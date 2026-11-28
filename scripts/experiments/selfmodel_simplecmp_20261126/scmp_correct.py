@@ -68,7 +68,8 @@ assert os.environ.get("REACHWM_X0_REF", "0") == "0", "--correct: REACHWM_X0_REF 
 # REACHWM_FDVEL as the model was trained (2026-11-26, selfmodel_simpleheft_20261126): 1 for selfmodel_simpledata's D
 # (SIMPLE, ScaleBFM: every run before), 0 for train3b's D (LocoManiLab; HEFT here). ModelD checks the model against it.
 # selfmodel_simplesonicdata_20261126's D_S (SIMPLE, SONIC, in place, 5 cm/s; simpledata's recipe): 1.
-MODEL_FDVEL = {"selfmodel_simpledata_20261126": "1", "selfmodel_train3b_20261125": "0", "selfmodel_simplesonicdata_20261126": "1"}
+MODEL_FDVEL = {"selfmodel_simpledata_20261126": "1", "selfmodel_train3b_20261125": "0", "selfmodel_simplesonicdata_20261126": "1",
+               "selfmodel_simpledata_vastgpu_20261127": "1"}  # 2026-11-27: vastgpu's rebuild, sdv_train.sh trains with FDVEL 1
 assert os.environ.get("REACHWM_FDVEL") in ("0", "1"), "--correct: REACHWM_FDVEL (0 or 1, the model's) must be set"
 # the controllers --correct runs with (2026-11-26, selfmodel_simpleheft_20261126: HEFT added; its Motor is ScaleBFM's
 # Motor subclass, so the recorder, the candidates' planning and the hand point are the same code; its reference delay in

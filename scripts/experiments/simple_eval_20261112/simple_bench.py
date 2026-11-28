@@ -100,6 +100,7 @@ SONIC's VR hand targets, SonicMotorConfig.vr_frame: robot (the default, every SO
 """
 
 import argparse
+import dataclasses
 import gc
 import json
 import math
@@ -130,6 +131,7 @@ LIMIT_S = {"XMovePickTeleop": 16.0, "XMoveBendPickTeleop": 16.0, "BendPickMP": 8
 HITCH_S = 45.0
 FILM_DT = 0.04  # s, --film's frames (25 Hz)
 PICK_TASKS = ("XMovePickTeleop", "XMoveBendPickTeleop", "BendPickMP", "TabletopGraspMP")
+USETTLE = None  # selfmodel_unified_20261127's uni_settle, imported by main() only with --settle-v
 CLEAR_OUT, CLEAR_UP = 0.10, 0.10  # m, room_grasp.CLEAR_OUT; the data's waypoint is 0.10 over the surface
 ENTRY_SPEED, ENTRY_CONT = 0.08, 0.5  # the data's REACH_GRASP_SPEED and REACH_GRASP_CONT
 LIFT_M = 0.15
@@ -700,6 +702,12 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
             s["shift_cm"] = round(100 * float(np.linalg.norm(target - goal_w)), 3)
         if getattr(a, "correct", "") and invert and via is None and stage in a.corr.stages:  # --correct (simplecmp)
             target, s["correct"] = a.corr.command(stage, goal_w, rot_w, pz, kw)
+        if getattr(a, "record_ref", False) and stage == "pregrasp" and via is None:  # selfmodel_unified_20261127
+            # the reference Motor.reach plans for the command about to be sent (stopped inside _blend, nothing moves),
+            # for the offline check of a straight pregrasp against the look's obstacles (uni_block.py)
+            cap, _ = a.corr.plan(side, np.asarray(target, float), np.asarray(rot_cmd, float),
+                                 dict(kw, servo=False, pelvis_z=None if pz < 0 else float(pz)))  # fmt: skip
+            s["ref_q"] = np.round(np.array([p.joints for p in cap["poses"]], float), 5).tolist()
         servo = method == "servo"
         if via is not None:  # a planned path's jaw points and wrist rotations up to the last leg (--avoid)
             kw = dict(kw, via=list(via["p"]), via_rot=list(via["R"]))
@@ -727,6 +735,9 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
                          comp_shift_goal=(100 * ci["shift"][-1]).round(2).tolist(),
                          comp_wrist_top=round(float((ci["ref0"][:, wr_, 2] + cm_.fk.radius[wr_]).max()), 3))  # fmt: skip
         live[0] = True
+        cfg_keep = m.cfg
+        if getattr(a, "settle_v", 0.0) > 0:  # selfmodel_unified_20261127: the reach ends with its motion; the data's
+            m.cfg = dataclasses.replace(cfg_keep, reach_settle_s=0.0)  # settle rule replaces the fixed waits (below)
         if via is not None and a.joint:  # the plan's right-arm joint trajectory itself as the reference (no IK of ours)
             from locomani.primitives.g1_joints import MUJOCO_JOINT_NAMES
 
@@ -752,12 +763,18 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
             out = m.reach(
                 side, np.asarray(target, float), rot_cmd, pelvis_z=None if pz < 0 else float(pz), servo=servo, **kw
             )
+        m.cfg = cfg_keep
         s["ik_cm"] = out.info.get(
             "ik_err_cm"
         )  # the whole-body IK's own miss of the command (the reference's, not the body's)
         last_cmd[0] = np.asarray(target, float)
         if m.fell_at is None:
-            m.hold(GR.POST_S)
+            if getattr(a, "settle_v", 0.0) > 0:  # the data's settle rule on the joint readings (uni_settle.py)
+                if a.settler is None or a.settler.m is not m:
+                    a.settler = USETTLE.Settle(m)
+                s["settle"] = a.settler.wait(a.settle_v)
+            else:
+                m.hold(GR.POST_S)
         live[0] = False
         p, Rm = m.jaw_centre(side)
         s.update(err_cm=round(100 * float(np.linalg.norm(p - goal_w)), 3), err_deg=round(angle_deg(rot_w, Rm), 2),
@@ -787,17 +804,17 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
     ok = ok and reach("entry", gw, Tg[:3, :3], 1, True, entry=True)
     if ok:
         look["phase"] = "close"
-        for u in np.linspace(0, 1, int(0.5 / 0.02)):
+        for u in np.linspace(0, 1, int(round(a.close_s / 0.02))):
             sim.fingers_cmd[side] = f_pre + u * (f_close + a.squeeze * (f_close - f_pre) - f_pre)
             m.hold(0.02)
-        m.hold(0.5)
+        m.hold(a.close_hold_s)
         row["obj_cm_closed"] = moved()
         kw = P.cont(m, side)
         h0 = float(m.jaw_centre(side)[0][2])
         look["phase"] = "lift"
         # from a crouch the pelvis rises with the hand, and the hand is sent higher (LIFT_CROUCH_M)
         m.reach(side, kw["start"] + np.r_[0.0, 0.0, LIFT_M if pz < 0 else LIFT_CROUCH_M], kw["start_rot"],
-                pelvis_z=None if pz < 0 else float(pz) + LIFT_M, speed=0.1, servo=False, **kw)  # fmt: skip
+                pelvis_z=None if pz < 0 else float(pz) + LIFT_M, speed=a.lift_speed, servo=False, **kw)  # fmt: skip
         m.hold(1.0)
         row["hand_rise_cm"] = round(100 * (float(m.jaw_centre(side)[0][2]) - h0), 2)
     return finish()
@@ -906,13 +923,28 @@ def main() -> None:
     ap.add_argument("--correct-arm-id", type=int, default=0, help="--correct: the arm's number in the record's reset ids")
     ap.add_argument("--joint-dur", default="", help="--joint: a json {episode name: s}, the joint-path pregrasp retimed to "
                     "that duration (selfmodel_simplecmp2_20261126 V1); empty: off")  # fmt: skip
+    # selfmodel_unified_20261127 (all off by default: the runs before it are unchanged)
+    ap.add_argument("--record-ref", action="store_true", help="with --correct: the straight pregrasp's planned reference "
+                    "joints (ref_q, MuJoCo order) in the stage record, for uni_block.py")  # fmt: skip
+    ap.add_argument("--settle-v", type=float, default=0.0, help="m/s > 0: after each reach's motion, wait as model D's "
+                    "data do (pelvis and both 13 cm hand points under this speed for 0.5 s, at most 3 s; joint readings "
+                    "only, uni_settle.py) instead of the motor's settle and the fixed POST_S; 0: off")  # fmt: skip
+    ap.add_argument("--close-s", type=float, default=0.5, help="s, the fingers' closing ramp")
+    ap.add_argument("--close-hold-s", type=float, default=0.5, help="s held after the closing ramp")
+    ap.add_argument("--lift-speed", type=float, default=0.1, help="m/s, the lift")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    a.settler = None
+    if a.settle_v > 0:
+        sys.path.insert(0, str(HERE.parent / "selfmodel_unified_20261127"))
+        global USETTLE
+        import uni_settle as USETTLE
     switches(a)
     assert not (a.comp and a.shift), "--comp or --shift, not both"
     assert not (a.collect and a.stance_jitter), "--collect moves the stance by --jitter"
     assert not (a.joint and (a.comp or a.shift or not a.avoid)), "--joint goes with --avoid alone"
     assert not a.joint_dur or a.joint, "--joint-dur goes with --joint"
+    assert not a.record_ref or a.correct, "--record-ref goes with --correct (its planner)"
     assert not a.relook or (a.column == "perception" and a.cloud == "cloud_blind"), "--relook: perception, sensor=rgbd"
     assert not a.relook_only or a.relook, "--relook-only goes with --relook"
     if a.collect:
