@@ -29,7 +29,17 @@
 
 ## 开发局
 
+### BendPickTeleop（`simple_dev3_vastgpu_20261129`，hard 档位置 30–39，工作区代码，只描述）
+
+- 准备：look 10 / 10 找到目标（IoU 0.97–0.98），抓取 10 个文件，路线 0（这个任务没有障碍，同 BendPickMP）。
+- 官方 16 s：A 8 / 10（成功时刻 11.3–12.9 s），RD2 10 / 10（11.3–13.8 s），RD2 多 2、少 0；手掌误差 A 2.0–7.0 cm，RD2 0.3–1.6 cm。
+- A 在开发局上比预测高（8 / 10）；预测不改。
+
 ## 冻结
+
+- 2026-11-29，BendPickTeleop 测试局的准备和运行都还没开始。
+- 代码：`outputs/simple_newtasks_20261129/asrun/repo`（scripts/、src/ 副本，assets、configs、outputs、third_party 为链接），CODE_MD5 md5 705cd8b34b9c07d1a4af2071c417368b；冻结时工作区里另一项（BendPickAndPlaceTeleop 的放置阶段）正在开发，所以核对了冻结副本：开发局 34、36 号两局 A 和 RD2 从冻结副本重跑，成败、手掌误差、成功时刻逐位相同。
+- 命令（从冻结副本）：测试树 `outputs/simple_eval_20261112` 上 `blind.py look BendPickTeleop --only 0..29`、`grasps_graspgen.py cloud_blind --only BendPickTeleop`、`blind.py run`（桌沿）、`look_frame.py`；然后 A、RD2 各 30 局（RD2 同开发局的 --correct 参数），一组一路，并行。
 
 ## 结果（贴原始输出，不转述）
 
