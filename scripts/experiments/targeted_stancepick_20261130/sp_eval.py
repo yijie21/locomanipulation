@@ -9,8 +9,11 @@ per level, wrong presses, falls; then the same scene's earlier ScaleBFM results 
 import json, math, sys
 from pathlib import Path
 RUN = Path(sys.argv[1])
+CTL = sys.argv[2] if len(sys.argv) > 2 else "scalebfm"  # sonic: targeted_stancepick_sonic_20261130 (no walk-in run)
 T = Path("/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130")
-OLD = {"start-at-stance (targeted_stance)": T / "test_stance" / "scalebfm", "walk-in (targeted_dex1)": T / "test_dex1"}
+OLD = {"start-at-stance (targeted_stance)": T / "test_stance" / CTL}
+if CTL == "scalebfm":
+    OLD["walk-in (targeted_dex1)"] = T / "test_dex1"
 
 
 def load(f):
@@ -52,4 +55,8 @@ for task in ("PianoPress", "ButtonPress", "ShelfPick"):
         o = {a: load(d / task / f"{task}_{a}.jsonl") for a in ("A", "RD", "RDT")}
         if all(v is not None for v in o.values()):
             print(f"   earlier, {nm}: " + ", ".join(f"{a} {sum(ok(r) for r in o[a].values())}/{len(o[a])}" for a in o))
+            for a in ("A", "RDT"):
+                kk = [k for k in keys if k in o[a]]
+                b = sum(ok(R[a][k]) and not ok(o[a][k]) for k in kk); c = sum(ok(o[a][k]) and not ok(R[a][k]) for k in kk)
+                print(f"     paired {a} this stance vs {nm}: this only {b}, earlier only {c}, exact McNemar p {mcnemar(b, c):.4g}")
     print(f"   criterion (RDT - A >= +10 and p < 0.05): {crit}")
