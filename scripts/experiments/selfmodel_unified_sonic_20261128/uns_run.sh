@@ -3,6 +3,9 @@
 # and helpers (selfmodel_unified_20261127/uni_*.py), --bench-set controller=sonic, the nets on the CPU (REACH_SONIC_NETS=allcpu,
 # one thread), model D_S (selfmodel_simplesonicdata_vastgpu_20261128, in place) with its walked input set to 0
 # (REACHWM_WALKED0=1), the planner's prep run MAIN = bench_unified_sonic_20261128/sonic; fast timing $O/FAST1 only.
+# Revision 1 (2026-11-30, registered before the test): blocked only when a sphere penetrates the voxels by more than
+# 2.5 cm (uni_block.py --margin -0.025); the development check found SONIC's straight references grazing the table by
+# 0-2.3 cm on the obstacle-free tasks (BendPick 14 / 20, XMovePick 7 / 10 blocked at 0).
 # From the frozen code copy $O/asrun/repo (checked against $O/asrun/CODE_MD5 before every step):
 #   uni_run.sh <step>     steps, in this order (all: every step in turn):
 #   A    the straight reach, the bench as it is (must equal the planner's prep run MAIN's A, episode by episode)
@@ -104,7 +107,7 @@ if [ $STEP = RD ] || [ $STEP = all ]; then run_arm RD --correct-rule R --record-
 if [ $STEP = block ] || [ $STEP = all ]; then
   mkdir -p $RUN/block
   for T in $TASKS; do
-    (cd $S && CUDA_VISIBLE_DEVICES=$PLAN_GPU nice -n 10 $SP -I $R/$U/uni_block.py $S $MAIN/step1 $MAIN/step2 $RUN/rows/RD_$T.jsonl \
+    (cd $S && CUDA_VISIBLE_DEVICES=$PLAN_GPU nice -n 10 $SP -I $R/$U/uni_block.py $S $MAIN/step1 $MAIN/step2 $RUN/rows/RD_$T.jsonl --margin -0.025 \
       --task $T --cloud-dir $CL > $RUN/block/$T.jsonl 2> $RUN/logs/block_$T.log) || { log "FAIL block $T"; exit 2; }
   done
   python3 - $RUN/block $MAIN/via > $RUN/blocked.txt <<'PY'

@@ -81,7 +81,44 @@ SONIC，每格 45 s / 官方时限，一个任务 30 局。参考 11-26（H20b�
 
 ## 开发局
 
+### 开发局：D_S 训完以前（2026-11-28 15:56–16:47 UTC，`uns_devprep.sh`，工作区代码，只描述）
+
+- SONIC 的规划器准备进 `<开发树>/bench/sonic`（A、plan、J；J = MAIN 的路线、关节参考、不用模型）。
+- 45 s / 官方：TabletopGrasp A 3 / 3（20 局），有路线 11 局（同 ScaleBFM 开发局的 11 局数）；这 11 局上 A 3 → J 6。BendPick A 3 / 0（ScaleBFM 开发局 11 / 0），没有路线。XMovePick A 1 / 1（ScaleBFM 10 / 10），有路线 1 局。
+- 走到站位的误差大：TabletopGrasp 10–37 cm，XMovePick 约 (+15, −11) cm，BendPick 2–19 cm。XMovePick 预抓取误差 3–9 cm，进入段手掌 5–9 cm——失败在进入段的位置，属于 R_D 能纠正的那一类；TabletopGrasp 直线预抓取 10–41 cm 是被桌沿挡住，路线能管的那一类。
+- 结论（只描述）：SONIC 能跟着关节路线走（11 局里 J 比 A 多成 3 局），"160 ms 延迟走不准路线"这条风险没有出现。
+
+
+### 开发局：D_S 训完以后（2026-11-30 02:21–02:44 UTC，`uns_devcheck.sh` = `DEV=1 uns_run.sh all`，两棵开发树，输出 `<树>/uns_check/`）
+
+- D_S：`selfmodel_simplesonicdata_vastgpu_20261128/train/models_D_s0/E3_ensemble_f1`（model.pt md5 ebbb4680…），SIMPLE val 3.487 cm，过了它自己的判据。FAST1 = `--settle-v 0.05`（登记的）。
+- 45 s / 官方（开发局，只描述）：
+
+| 任务 | A | AL | RD | U | AF1 | UF1 |
+|---|---|---|---|---|---|---|
+| TabletopGrasp（20） | 3 / 3 | 3 / 3 | 1 / 1 | 7 / 3 | 3 / 3 | 10 / 10 |
+| BendPick（20） | 3 / 0 | 3 / 0 | 6 / 0 | 6 / 0 | 3 / 0 | 5 / 0 |
+| XMovePick（10） | 1 / 1 | 1 / 1 | 3 / 3 | 3 / 3 | 2 / 2 | 2 / 2 |
+
+- 核对 1（一致性）：三个任务都过——A 和 MAIN 的 A 逐局相同，AL 和 A 逐局相同，U 在直线走的局上和 RD 逐局相同（20 / 20、9 / 9、9 / 9）。
+- 核对 2（没有障碍的任务上误判挡）：**没过**。按登记的规则（穿透 < 0）BendPick 判挡 14 / 20（上限 4），XMovePick 7 / 10（上限 2）；ScaleBFM 在同样的局上是 0 / 20、0 / 10。穿透只有 0.1–2.3 cm，部位是手掌、手指、腕（参考路线中段）：SONIC 站位偏 10–37 cm，直线参考从桌沿上方擦过。这些局里只有 1 局（XMovePick）走了路线，其余规划不出、退回直线 R_D，所以 U 在这两个任务上和 RD 相同。
+- 核对 3（TabletopGrasp 判挡覆盖 A 的失败）：20 / 20 判挡，A 失败的 17 局全在里面。
+- 开发局上 RD 在 TabletopGrasp 比 A 少（1 对 3），同 11-26（13 → 8）；U、UF1 的提高来自路线。
+
+## 修订 1（2026-11-30，测试局之前写、单独提交；用户 11-30 同意："SONIC 按 2.5 cm 修订后上测试局"）
+
+- 起因：开发局核对 2 没过（见上）。按登记："超过 → 测试前改挡路规则，作为修订单独登记、提交，再冻结"。
+- 改动：判挡改成"任何一个球穿进体素超过 2.5 cm"（`uni_block.py --margin -0.025`，写在 `uns_run.sh` 的 block 一步里）。**这个数是看了开发局的穿透深度才定的**：没有障碍的两个任务上最深 2.3 cm。
+- 开发局上按新规则重算（只用已有的 block 输出，没有重跑）：BendPick 2 / 20、XMovePick 0 / 10（都在上限内）；TabletopGrasp 16 / 20，A 失败 17 局里覆盖 15 局。
+- ScaleBFM 版（`selfmodel_unified_20261127`、`_f1_`）的规则和结果不变，仍是"穿透 < 0"。两个控制器用了不同的阈值，报告时写明。
+- 预测、判据不改。
+
 ## 冻结
+
+- 2026-11-30，测试局（含 MAIN 的 A）一局都还没跑。
+- 代码：`outputs/selfmodel_unified_sonic_20261128/asrun/repo`（scripts/、src/ 副本，其余为链接），CODE_MD5 md5 c3d06e981cdf0304b32ea9d5d76ea66f；含修订 1 的 `uns_run.sh`（--margin -0.025）、`data.py` 的 REACHWM_WALKED0 开关、`scmp_correct.py` 的 D_S 目录。和开发局检查跑的工作区代码相同（检查之后没有改过代码）。
+- D_S model.pt md5 ebbb468048f0df6cc214c74e6dc0a55a；FAST1 `--settle-v 0.05`。
+- 命令：`uns_test.sh`（md5 a55c6684）：MAIN（`bench_via.sh … sonic none A`、`plan`，四个任务 0–29）→ `uns_run.sh all`（10 路）→ `scmp_range.py`（RD、U、UF1）→ `uni_eval.py --fast 1`；然后独立复核。
 
 ## 结果（贴原始输出，不转述）
 
