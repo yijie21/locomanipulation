@@ -112,6 +112,11 @@
     - 冒烟 8 + 4 次重置，和登记时的冒烟（冻结副本 31376d6c）逐段相同：data3 12 段、data3b 8 段，命令差 0，落点逐位相同（`remote_test/smoke/smoke.txt`）。说明推送的代码和登记的冻结副本在采集上等价。
     - 整条流程小样走通（`remote_test/logs/run.log`，14:07:59–14:16:44 UTC）：两片各 3 次重置 → 等待 → 合并、检查、摘要 → 中间文件和三项检查（MID CHECKS PASS、MID FDVEL CHECK PASS、SPLIT CHECK PASS）→ 训练 → sd_eval → 回传清单 → DONE。训练这一段用的是 D_S 现成的 Dex3 数据、只训 300 步（验证 6.27 cm），只为确认命令能跑通，**不是结果**。
     - 没法在本机核对的：远端的启动器（`python3.10 -S py4090b.py`）、链接和 vePFS 路径。这部分照抄 11-26 在 H20b 上跑通的脚本，由远端的 env 和 smoke 两步把关。
+- **2026-12-01 14:45 UTC：远端第一次建代码树失败，改了 setup，配方和预测不变。**
+  - 现象：另一个 agent 在 4090 上跑 `sdr_setup.sh`，报 `FAIL: no G1 meshes at .../gear_sonic/data/robot_model/model_data/g1/meshes`。它只读核查的结果：那个目录只有 31 个 STL（含 Dex1 的 5 个），标准 G1 和 Dex3 手的 50 个在 `SIMPLE/data/robots/g1_sonic/meshes`。
+  - 原因：Dex1 空地场景只有一个网格目录，vastgpu 上 55 个文件都在那里，vePFS 上分在两处。我写脚本时没法登录远端核对，假设了目录内容和 vastgpu 一样。
+  - 改法：`remote/MESHES.md5` 记下 vastgpu 上 55 个文件的 md5；setup 在候选目录里按 md5 找齐，复制进冻结代码树自己的 `outputs/scene/simple_g1_dex1/meshes/`，场景文件的网格目录指向它。md5 对不上就停下，列出文件名。
+  - 本机核对：vastgpu 上这 50 个标准文件在两个目录里逐字节相同；把文件拆成"只有 Dex1 的 5 个"和"SIMPLE 的目录"两处重建代码树，env 检查里编译出的 Dex1 场景（质量、惯量、关节动力学、碰撞几何、网格顶点）和 vastgpu 参考逐项相同。
 
 ## 结果（贴原始输出，不转述）
 

@@ -64,12 +64,16 @@ cd git && git sparse-checkout set src scripts configs docs && git log --oneline 
 
 ### 第 2 步：建冻结代码树
 
+（脚本更新过的话先更新代码：`cd $O/git && git pull --ff-only`，再执行下面这条。）
+
 ```bash
 bash $O/git/scripts/experiments/selfmodel_sonicdex1data_20261201/remote/sdr_setup.sh $O/git
 ```
 
 - 应该看到：`set up: .../asrun/code`，以及提交号、文件数、链接数。
-- 它做了什么：把代码复制到 `$O/asrun/code`（之后所有命令都从这份运行，**不要再改它**）；核对采集和训练要用到的 807 个文件的 md5；按 11-26 在 H20b 上跑通的方式建好链接和 python 启动器（`/usr/bin/python3.10 -S py4090b.py`）；装好 Dex1 空地场景。
+- 它做了什么：把代码复制到 `$O/asrun/code`（之后所有命令都从这份运行，**不要再改它**）；核对采集和训练要用到的 807 个文件的 md5；按 11-26 在 H20b 上跑通的方式建好链接和 python 启动器（`/usr/bin/python3.10 -S py4090b.py`）；装好 Dex1 空地场景（它引用的 55 个网格文件，按 vastgpu 的 md5 从这台机器的几个目录里找齐、复制进代码树）。
+- 上一次 setup 中途失败留下的半成品（没有 `asrun/CODE_MD5`）会被自动重建，不用手工删。
+- `FAIL: no mesh file with vastgpu's md5 ...`：这台机器上找不到内容相同的网格文件。把这一行和 `looked in` 那一行原样报给用户。
 - `FAIL: ... is missing on this machine`：这台机器缺那个路径。把这一行原样报给用户，不要自己找替代品。
 - `FAIL: the copied code is not the pinned code`：代码不是分支 `selfwm` 的最新提交，重新拿代码（先 `rm -rf $O/asrun $O/git`，这两个目录只有你刚建的东西）。
 
@@ -213,7 +217,11 @@ grep -v Warn $O/train/eval_dex1.txt | head -n 20
 2. 续跑 `scripts/experiments/selfmodel_sonicdex1data_20261201/sdx_run.sh`（已完成的阶段会跳过）：D_Sx 和旧模型 D_S 在 Dex1、Dex3 两份数据上的离线对比；定靶测试（钢琴、按钮、书架各 60 局，旧模型 D_S 和 D_Sx 逐局配对）。
 3. 按预注册的判据下结论，开独立复核，更新报告。
 
-## 6. 文件索引
+## 6. 更新记录
+
+- 12-01 14:40 UTC：4090 上 setup 报 `FAIL: no G1 meshes`。原因：vePFS 上没有一个目录同时有 Dex1 的 5 个和标准 G1 的 50 个网格文件（vastgpu 上它们在同一个目录）。改法：`MESHES.md5` 记下 vastgpu 上 55 个文件的 md5，setup 从几个候选目录里按 md5 找齐并复制进代码树。本机把文件拆成两处模拟过：编译出的场景和 vastgpu 的逐项相同。
+
+## 7. 文件索引
 
 | 文件 | 内容 |
 |---|---|
@@ -221,6 +229,7 @@ grep -v Warn $O/train/eval_dex1.txt | head -n 20
 | `.../remote/sdr_run.sh` | `env`、`smoke`、`collect`、`chain`、`status` 五个子命令（文件头有完整说明） |
 | `.../remote/sdr_check.py`、`ref.json` | 和 vastgpu 的参考值对比（库版本、SONIC 模型 md5、Dex1 场景、冒烟段） |
 | `.../remote/PINS.md5` | 采集和训练用到的代码文件的 md5 |
+| `.../remote/MESHES.md5` | Dex1 空地场景引用的 55 个网格文件在 vastgpu 上的 md5 |
 | `.../remote/scene/` | Dex1 空地场景和规划器用的运动学模型 |
 | `.../sdx_run.sh`、`sdx_eval.py` | vastgpu 上的完整流程和定靶评估（你不用跑） |
 | `docs/handoff/notebook-20261120/selfmodel_sonicdex1data_20261201.md` | 预注册（假设、预测、判据） |

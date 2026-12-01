@@ -13,7 +13,7 @@ case $SDR_PROFILE in
     R=$O/asrun/code
     PY="/usr/bin/python3.10 -S $R/scripts/experiments/selfmodel_simplecollect_20261126/py4090b.py"
     export LOCOMANI_WORKSPACE=$WS SONIC_POLICY=$WS/sonic_models/sonic_v1_1
-    G1_MESHES=$WS/code/locomanipulation/third_party/GR00T-WholeBodyControl/gear_sonic/data/robot_model/model_data/g1/meshes
+    MESH_DIRS="$WS/code/locomanipulation/third_party/GR00T-WholeBodyControl/gear_sonic/data/robot_model/model_data/g1/meshes $WS/code/loco/third_party/SIMPLE/data/robots/g1_sonic/meshes $WS/code/loco/outputs/scene/nv_g1_43dof/meshes"
     ;;
   vastgpu)
     W=/workspace/code/locomanipulation-selfwm
@@ -21,13 +21,16 @@ case $SDR_PROFILE in
     R=$O/asrun/code
     PY=$W/third_party/GR00T-WholeBodyControl/.venv_sim/bin/python
     export PYTHONPATH=src NUMPY_MADVISE_HUGEPAGE=0 LML_G1_BACKEND=/workspace/third_party_downloads/g1_backend_25d262a
-    G1_MESHES=$W/third_party/GR00T-WholeBodyControl/gear_sonic/data/robot_model/model_data/g1/meshes
+    MESH_DIRS="$W/third_party/GR00T-WholeBodyControl/gear_sonic/data/robot_model/model_data/g1/meshes $W/third_party/SIMPLE/data/robots/g1_sonic/meshes"
     ;;
   *)
     echo "SDR_PROFILE must be vepfs or vastgpu"
     return 2 2> /dev/null || exit 2
     ;;
 esac
+# The Dex1 floor's 55 mesh files (MESHES.md5: vastgpu's md5s) are copied into the frozen tree from the first of these
+# directories that holds a file with the same md5 (on vePFS no single directory has them all).
+MESH_DIRS=${SDR_MESH_DIRS:-$MESH_DIRS}
 S=$R/scripts/experiments
 RM=$S/selfmodel_sonicdex1data_20261201/remote
 C=$S/selfmodel_simplecollect_20261126/sc_collect.py
