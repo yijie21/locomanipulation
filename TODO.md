@@ -1665,3 +1665,47 @@
       - [x] 等用户定：HumanoidArena 进主表报什么（成功局数几乎全是 0，分不出做法）（用户 11-26 定：官方成功、时限 3 倍，A 冒烟 ≤ 1/20 就改用抓起并举高；见 hatask）
     - [-] HumanoidArena 的 SONIC 自身模型（IsaacLab 里重采）；ScaleBFM 的 1 天可行性检查（ScaleBFM 做完并出了正式结果；SONIC 采集被用户 11-27 09:45 停掉，恢复要等用户说）
 - [ ] 38.7 演示（先仿真）：蹲下从塞满瓶子的矮柜底层取后排饮料；三联画面 + 半透明手臂叠加 + 缝越推越窄；参数事先定，所有试次都展示
+
+## 39. 自身模型线 11-27 至 12-01（vastgpu）：SIMPLE 主表、SONIC 版、自建 benchmark、三个针对性场景、SONIC 自身模型诊断（接 38.10；决策见 DECISIONS 2026-12-01 一节）
+
+- [x] 39.1 SONIC 的 SIMPLE 原地数据从零采、训 D_S（`selfmodel_simplesonicdata_vastgpu_20261128`，2026-11-29）：val 3.487 cm，采集 25.5 h
+- [x] 39.2 SIMPLE 统一做法，ScaleBFM（`selfmodel_unified_20261127` F2 没过 → `selfmodel_unified_f1_20261128`，2026-11-28）：官方 UF1 90 对 AF1 73（p 0.016），45 s 120 对 83
+- [x] 39.3 SONIC 版（`selfmodel_unified_sonic_20261128`，修订 1 判挡 2.5 cm，2026-11-30）：45 s 41 对 30（p 0.12），没证明
+- [x] 39.4 SIMPLE 新任务（`simple_newtasks_20261129`）：BendPickTeleop 30 对 22（p 0.008）
+  - [-] BendPickAndPlaceTeleop：用户 11-29 叫停
+- [x] 39.5 自建 benchmark（selfbench_v2_*、selfbench_grasp_clear，11-28/29）：感知第二轮 48 对 35（p 0.019）；执行视频报告已出
+  - [-] 继续扩展、路线选择、抓取选择：用户 11-29 认为说服力不够，改做 39.6
+- [x] 39.6 三个针对性场景（设计 `~/research-notebook/design/targeted_scenes_20261130.md`）
+  - [x] 39.6.1 Dex3 按按钮 `targeted_button_20261130`：33 对 7
+  - [x] 39.6.2 Dex1 + 修工具点，走过去 `targeted_dex1_20261130`：钢琴 42 对 0，按钮 27 对 0，书架 48 对 21（ScaleBFM 主结果）
+  - [x] 39.6.3 原地开始，两个控制器 `targeted_stance_20261130`
+  - [x] 39.6.4 原地开始按直接发命令挑站位：ScaleBFM `targeted_stancepick_20261130`（31/25/46 对 5/6/31），SONIC `targeted_stancepick_sonic_20261130`（57/23/39 对 14/5/40，书架不成立）；报告两列已换（用户 11-30、12-01）
+  - [ ] 39.6.5 ScaleBFM 原地钢琴比走过去少 11 局（31 对 42）：待用户选——(a) 站位网格再外扩一圈（约 1 h），(b) 原地伸手从"走过之后"的姿势出发生成（改生成伸手的代码，先开发局，约 2 h）
+  - [ ] 39.6.6 选点都在网格边角（ScaleBFM 三个、SONIC 两个），最优站位可能在外面：要不要外扩，和 39.6.5(a) 一起定
+  - [ ] 39.6.7 视频里还有"修手掌"画面（三联）：要不要重新合成只有"直接发命令 / 自身模型"两个画面的版本（不用重跑），待用户定
+- [x] 39.7 BendPick 官方 8 s 超时的原因和提速（11-30）
+  - [x] 39.7.1 原因：照搬采数据时的等待，每局约 5 s 停着（只读分析）
+  - [-] 39.7.2 F3（不停顿）：下蹲局 D 误差变差（`selfmodel_unified_f3_20261130`）
+  - [-] 39.7.3 F3S（固定停 0.2 s）：测试局直接发命令 TabletopGrasp 18 → 1（`_f3s_20261130`、`_f3s_test_20261130`）
+  - [x] 39.7.4 逐项拆开 `_abl_20261130`：只有固定停顿伤人
+  - [x] 39.7.5 更快但跟着手走的停稳 `_fastsettle_20261130`：选中 W12
+  - [x] 39.7.6 W12 测试局 `_w12_test_20261130`：自身模型 120 对 80；登记的 C3 没过（直接发命令 XMoveBendPick −3），用户 11-30 定照报 120
+  - [x] 39.7.7 SIMPLE ScaleBFM 视频按 W12 重录（`outputs/report_videos_w12_20261130/`），换进报告
+  - [ ] 39.7.8 XMoveBendPick 快合手 / 快抬起丢局的原因（碰桌后掉落，弱倾向抬起）：没有开发局，要先造（物体位置扰动生成新局）再拆开；用户没要求，挂着
+  - [-] 39.7.9 补跑"直接发命令 + cuRobo 路线"作 TabletopGrasp 公平对照：用户 12-01"暂时先不用"
+- [x] 39.8 汇总报告（artifact https://claude.ai/artifact/V1UveLrq3wwBotnbhCJGtb，第 7 版；源文件 `outputs/report_20261201/`）
+  - [x] 39.8.1 SIMPLE + 三个场景 + 代表性视频（11-30）
+  - [x] 39.8.2 主表 120 对 80、附表删除、所有表格只留"直接发命令 / 自身模型"（12-01）
+  - [ ] 39.8.3 画廊缩略图（Share 菜单里设）、分享给别人：用户自己做
+- [~] 39.9 SONIC 自身模型为什么不准（11-30 至 12-01，全部离线或开发局，全部有独立复核）
+  - [x] 39.9.1 覆盖诊断：缺口在第一次伸手（走完身体还在动、手臂垂着）（`uns_cov_diag.py`、`uns_vel_diag.py`，结果追加在 `selfmodel_unified_sonic_20261128` 条目末尾）
+  - [x] 39.9.2 先等停稳 `selfmodel_sonic_settlefirst_20261130`：覆盖补上，直接发命令变好更多，官方时限自身模型组变差 → 不采用
+  - [x] 39.9.3 底噪 `selfmodel_sonic_noisefloor_20261130`：同一历史内只散约 0.4 cm（ScaleBFM 0.01 cm）；量不到不同走路历史的差别
+  - [x] 39.9.4 离线 `selfmodel_sonic_offline_20261130`：近邻法没过方法检查；历史几乎没信息；学习曲线按重置
+  - [x] 39.9.5 大模型 `selfmodel_sonic_bigmodel_20261130`：无增益
+  - [x] 39.9.6 强正则和中段起点 `selfmodel_sonic_regdata_20261201`：无增益；中段起点 25 % 即饱和
+  - [ ] 39.9.7 **待用户定：要不要再采一倍同类数据**（约 25 h，预计 3.38 → 3.1–3.25 cm）；我的建议是不补
+  - [ ] 39.9.8 如果还想给 SONIC 机会，复核建议的便宜检查（都不跑仿真）：学习曲线补 0.45、0.8 两点、每点 3 个种子；中段起点只留 5 %、1 %；dropout 0.05–0.1 加长训练
+  - [ ] 39.9.9 没试过的方向：把 SONIC 规划器内部状态（步态相位等）记录下来作自身模型输入（要重采，新方向）
+- [ ] 39.10 提交本线的代码和结果：代码改动（`simple_bench.py` 新开关 `--pre-s`、`--short-hold`、`--no-settle`、`--settle-win-steps`、`--settle-first`、`--first-jitter-mm` 等，`uni_settle.py`，各实验目录的新脚本）和笔记条目的结果、复核都没提交，等用户说；`src/locomani/tasks/scene/perceive.py`、`selfcal.py` 属另一个会话，不要提交
+- [ ] 39.11 论文数字文件 `~/research-notebook/paper/rss_status.md` 是否按新主表（120 对 80、针对性场景两列）同步：待用户定（用户 11-25 说不投 RSS）

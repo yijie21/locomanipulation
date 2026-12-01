@@ -1,54 +1,75 @@
-# STATE — 2026-11-24（分支 `selfwm`，推到 `origin/selfwm`；自身模型线，vastgpu 上做到这里，接下来交给 4090）
+# STATE — 2026-12-01（分支 `selfwm`，工作区 `/workspace/code/locomanipulation-selfwm`，机器 vastgpu；自身模型线）
 
-主线场景 RSI 的状态在 `main` 分支的 STATE.md（2026-10-23），这里不再记。
+## 接手先读（按顺序）
 
-## 当前进度
+1. 本文件。
+2. `DECISIONS.md` 最后一节（2026-12-01）：做了什么决定、为什么，**哪些方案已否决、不要再提**。
+3. `TODO.md` 第 39 节：本线的全部待办，`[ ]` 是没做的。
+4. 实验细节：`~/research-notebook/experiments/<id>.md`（每条有预注册、原始输出、意外、结论、独立复核原文），id 见 TODO 第 39 节。
+5. 用户偏好和机器事实在自动记忆里：**新会话要从 `/workspace/code/locomanipulation` 启动**（记忆目录按这个路径存），但**所有读写都在 `locomanipulation-selfwm`**，不要写共享树 `/workspace/code/locomanipulation`。
 
-- **已确认，已提交：**归因、感知避障、grasp_kit；多路点自身模型的方案（`docs/handoff/notebook-20261120/selfmodel_via_20261120.md`）。
-- **11-20 在 vastgpu 上接着做的（已提交，`git log --oneline 453583f3..HEAD`）：**
-  - 查新做完：这个分工本身不新，最接近 Dynamic Tube MPC；留给我们的是预测偏差的方向。用户定了两处修改，已写进方案、TODO 和 DECISIONS。
-  - 代码写完并冒烟测试过：`gen_reach.py` 的 `REACH_VIA`、`REACH_VIA_REPLAY`；`scripts/experiments/selfmodel_via_20261120/` 下的 `via_gen.py`、`arm_spheres.py`、`via_dev.py`、`via_cover.py`；`tests/test_via_gen.py`。
-- **试跑做完了**（提交 `e5ba2b3e`，数据在 `outputs/reachwm_20261030/data_via_trial`、`data_via_replay`）：0 摔倒；真实路线回放时手偏 3.79 cm，不触发停止；偏差可重复（整条偏差曲线各遍之间一致度 0.84），其中一部分是和路线无关的常数。原始输出、独立复核和判据修订都在方案条目里。
-- **两轮评测都做完了**（11-21）。第一轮把整条路线一次交给网络：随机路线降 38 %，真实路线降 0。第二轮改成沿路线逐点预测并补了两类数据：随机路线留出降 68 %，新规划的 63 条真实路线降 80 %，其中 21 条长绕行路线降 61 %。事先定的停止线和最终判据都满足，独立复核没发现泄漏。全部在方案条目里。
-- **覆盖检查的规则改了**（用户 11-21 定）：真实路线不比 95 % 的随机路线更孤立就算盖住，生成器不再动。
-- **先读：**完整经过、用户原话、每个选择和被否决的方案在 `docs/handoff/selfmodel-avoid-20261120.md`，决策在 DECISIONS 的 2026-11-20 一节和它的"续"。
+## 当前进度（已确认：有笔记条目、原始输出和独立复核）
 
-## 下一步（编号见 TODO 第 38 节）
+- **SIMPLE，ScaleBFM，主表（W12 节奏，两组同节奏）**，官方时限内抓起 / 30：
+  - XMovePick 28 → 30，XMoveBendPick 24 → 30，BendPick（8 s）10 → 30，TabletopGrasp 18 → 30；合计 **80 → 120**，多 40 少 0，p 1.5e-05（`selfmodel_unified_w12_test_20261130`）。
+  - 已确认的限制（报告里都写了）：W12 是看过前几轮测试局后在开发局选的；同一批测试局看了四次；登记的 C3 没过（直接发命令 XMoveBendPick 27 → 24），照报 120 是用户 11-30 的决定。
+  - TabletopGrasp 的局数提升来自 cuRobo 避障路线（光走路线就 30 / 30）；自身模型在这里把落点误差减半（2.2 → 1.1 cm）（已确认，`selfmodel_unified_20261127` 的 JL / U 行）。
+- **SIMPLE 新任务 BendPickTeleop**：30 对 22（p 0.008，`simple_newtasks_20261129`）。
+- **SIMPLE，SONIC**：45 s 内 41 对 30（p 0.12），**没证明**（`selfmodel_unified_sonic_20261128`）。
+- **三个针对性场景**（Dex1 合爪，自身模型修指尖 / 夹爪中心，60 局，直接发命令 / 自身模型）：
+  - ScaleBFM 走过去（主结果，`targeted_dex1_20261130`）：钢琴 0 / 42，按钮 0 / 27，书架 21 / 48。
+  - ScaleBFM 原地、选过站位（`targeted_stancepick_20261130`）：5 / 31，6 / 25，31 / 46。
+  - SONIC 原地、选过站位（`targeted_stancepick_sonic_20261130`）：14 / 57，5 / 23，40 / 39（书架不成立）。
+  - Dex3 按按钮：33 对 7（`targeted_button_20261130`）。
+- **SONIC 自身模型 D_S 为什么不准**（`selfmodel_sonic_*_20261130`、`_regdata_20261201`）：验证误差 3.38 cm（ScaleBFM 的 D 1.84）；第一次伸手覆盖缺口已找到（走完身体还在动、手臂垂着）；加大模型、加正则、加历史都没用；"轨迹中段起点"数据留 25 % 即饱和。
+- **汇总报告**：https://claude.ai/artifact/V1UveLrq3wwBotnbhCJGtb （第 7 版，私有，用户自己在 Share 菜单里分享）；源文件 `outputs/report_20261201/index.html`（+ videos/、posters/）。表格只有"直接发命令 / 自身模型"两列（用户 12-01）。
+- **现在没有在跑的进程**（12-01 02:00 UTC 核对过；接手时用 `ps -eo cmd | grep -c "[s]imple_bench\|[t]3b_train"` 再查一次）。
 
-**11-24 用户换了方向，接下来只做 TODO 38.10，交给 4090 执行。** 多路点模型放回 SIMPLE 的抓取任务后没有被证明有用（方案条目 `docs/handoff/notebook-20261120/selfmodel_bench_20261123.md`）：ScaleBFM 上 120 局 45 秒成功是直线 80、路线原样发 92、先挪命令 103，但不用模型的固定后撤是 104，模型自己的预测差 11 cm，因为机器人贴着桌子站的姿态它没见过；SONIC 上 25 对 25。用户指出这三天没有回 SIMPLE 测，要求贡献集中在自身模型上，并决定把控制接口里的 IK 换成 cuRobo 的关节轨迹。第一件事是 38.10.2 的判别实验。下面 1 到 4 是 11-23 之前的状态，留作背景。
+## 假设 / 待验证（不要当结论继承）
 
-1. **38.6.0.1 四批测试路线都跑完了**（11-23）。前三批的结论：手的精度保持（8.2–8.7 → 3.4–3.9 cm）；窄缝比值三次没过，不再用；约 14 % 的伸手补不动，原因是高度（想要的路线上手腕要到 1.10 m 以上）；加朝向比只挪位置更容易碰到箱子。**用户定（"1. 改 2. 停 3. 做"）**：主方法是只挪位置，模型只见过随机路线（`via_point_20261121`）。**第四批**（种子 20261126，129 条绕行路线 516 次伸手，判据 `51d0bf33`）**登记的判据全部成立**：把箱子放回去，规划的间隙被执行吃掉的 95 % 分位，直接发命令 4.55 cm，只挪位置 2.67 cm，比值 0.59（0.49–0.76），箱子挪 ±1 cm 时 0.50–0.69；到位且不碰 4.5 % 对 72.3 %。结果在方案"第四步补充之五"的结果一节（还没提交）；独立复核在跑（`outputs/reachwm_20261030/review_via_test4_20261123`，要它用真实碰撞几何再算一遍）。限制：箱子不在仿真里，是几何重叠；计分的 24 个球包不住手（4090 的复核，手掌最多露出 3.4 cm）。
-2. **38.8 换控制器**。SONIC 做完了（留出随机路线降 48 %，测试绕行路线降 52 %）；它在第四批路线上的两份回放跑完了（判据 `12a675b6`）：**少吃间隙不成立**（95 % 分位 3.00 和 3.11 cm，比值 1.04，区间 0.94–1.24），到位且不碰成立（1.6 % 和 60.5 %），碰到的比例 15.7 % 升到 20.7 %；SONIC 的偏差不朝着箱子，补偿只是把手送到位。结果和复核都在方案“第五步补充之二”两节。复核确认了数，并指出“被吃掉的间隙”会奖励偏差背着障碍物的控制器，修正后的命令在 SONIC 上 81 % 穿进箱子，所以三个控制器的表只能说明“少吃间隙要看偏差朝哪边”，不能比谁更安全。**AMO 没过验证集上的停止线**（站立长路线上预测后反而更差，16.93 → 24.06 cm）：它伸手时自己走开的占两成到三成多，同类命令有两种结果，模型给的是平均。按事先写的规则到此停，要不要换做法由用户定（TODO 38.8.2.5）。4090 上 SONIC 的加朝向补偿和它的真障碍物窄缝测试都已停，已合并进来（`c902c8d7`，经过在 `docs/handoff/selfmodel-4090-20261123.md`）。
-3. **路线的分工**：`train_routes`（种子 20261123）训练；`dev_routes`（20261122）定轮数、定余量、选做法；`fresh_routes`（20261121）、`test2_routes`（20261124）、`test3_routes`（20261125）只计分，各只跑一次。新的度量要再测，得另外规划第四批（种子 20261126）。
-4. **RSS 第一阶段 12-04 截止**（5 页正文加 1 页参考文献）。**11-24 起写稿搁置，等 38.10 有结果。**用户 11-23 同意的顺序在 TODO 38.9：第四批复核（做完），把箱子真放进仿真，三个控制器同一套度量（做完），一个任务层面的数，写稿。**用户 11-23 说先停在这里**，结果和视频已导出成报告（https://claude.ai/artifact/Cp3E4u2sygAZypwxZRA95L，TODO 38.9.6），没有任务在跑。**再开始时先要用户确认“箱子真放进仿真”的设计**（TODO 38.9.2.3）：代码已备好并自检过；开发场景上只规划的探查发现余量很贵（54 个底场景，加 1、2、3、4 cm 余量后只剩 39、22、11、4 个规划得出来，6 cm 以上是 0），所以设计改成余量 0–4 cm、主要的量是全部底场景上的成功率（规划不出来算失败），见方案“据此改的设计”。确认前不跑回放。已推送到 `c902c8d7`；本地 `12a675b6`（SONIC 的预测和判据）没推；第四批和 SONIC 的结果、复核、AMO 的结果、新代码（`obst_*.py`、`gen_reach.py`、`via_comp.py`、`gap_scene.py`、`tests/test_obst_scene.py`）、TODO 和本文件都还没提交。数据、模型和路线不在 git 里，换机器要拷的清单在第三批测试之后还没重新生成。
+- 假设：ScaleBFM 原地按钢琴比走过去少 11 局，是因为走过去后腰多扭约 17°、左膝更弯，伸手落到另一族姿势、指尖能压下去（只做了诊断，没有实验验证）。
+- 假设：原地站位的最优点在扫描网格外（ScaleBFM 三个、SONIC 两个选点都在网格边上）。
+- 待验证：XMoveBendPick 上 W12 让直接发命令丢 3 局，弱倾向是快抬起甩掉碰过桌的物体，快合手没排除（该任务没有开发局）。
+- 外推：SONIC 再采一倍新重置（约 25 h）误差约 3.1–3.25 cm（三点学习曲线在变平，没有区间）。
+- 待验证：针对性场景 SONIC 钢琴的选点让直接发命令偏弱（开发局 10 / 30，邻点 18 / 30），自身模型的优势 +43 可能被抬高（粗估换邻点约 +25，没跑）。
 
-## 事实与假设
+## 下一步（编号见 TODO 第 39 节；都要先问用户）
 
-- **已确认：**
-  - 现有自身模型数据每段按 10 Hz 存全身状态。正运动学重建手的位置，误差中位数 0.003 cm（graspr_wrist_odo 200 段）。关节顺序按 `runtime.META` 的 `joint_names`，场景用 `simple_g1_sonic`。
-  - 现有数据里手偏离参考路线：站着 3.32 cm，蹲低 7.14 cm；蹲低、低目标、远伸手 9.66 cm（中位数，28336 次伸手）。
-  - 35 条真实 cuRobo 路线：长度约为直线的 2 倍，最远偏离直线 26 cm，手腕沿途累计转动 139°（中位数）。
-  - 4090 的仓库停在 `4344165c`，两个没提交的文件和 `d8993b35` 里的 md5 相同。`outputs/reachwm_20261030` 在 4090 上是指向 `loco_outputs/simple_selfmodel_20261119` 的符号链接。
-  - vastgpu 上建了同一个空地场景：`outputs/reachwm_20261030/scene/simple_g1_sonic`。那里的 `outputs/scene` 是指向主仓库的链接，所以没建在它下面。
-  - 35 条真实路线已拷到 vastgpu：`/workspace/tmp/curobo_routes_20261120`（md5 在 `data_via_replay/routes_md5.txt`）。标签脚本重建的手和记录的手相差中位数 0.025 cm（试跑 37145 帧）。
-  - 场景里左右手臂和手指的连杆坐标系互为镜像（零位下差 0.01 mm），左手用右手那组碰撞球的镜像。
-- **假设或待验证：**
-  - 模型能不能比"常数修正"好：试跑只说明同一条路线重复时偏差一样，没有训练过模型。
-  - 第 1 遍回放（原地站立出发）和走过一小段再出发的偏得不一样，原因没查。
-  - vastgpu 的场景和 4090 上那份是否逐字节相同，没有核对。
-  - 参考位姿序列末端的手和命令相差中位数 0.6 cm，规划自己报的 IK 误差只有 0.015 cm，原因没查（TODO 38.5.7.2）。
+1. **39.9.7**：问用户 SONIC 要不要再采一倍同类数据（我的建议：不补；没试过的方向见 39.9.9）。
+2. **39.6.5 / 39.6.6**：问用户要不要解决原地钢琴差距（站位网格外扩，或原地伸手从走过之后的姿势出发）。
+3. **39.10**：用户说提交时，提交本线的代码改动和笔记结果（只提交本线文件，见下面"不要提交"）。
 
-## 卡点和要注意的
+## 卡点 / 规矩
 
-- **4090 是共享机器：**GPU 0 常有别人的任务。`gen_part.sh` 写死了 `CUDA_VISIBLE_DEVICES=$((w % 4))`，开跑前看 `nvidia-smi`，需要时改成只用 1–3。运行脚本发现工作区有未提交改动会退出，要先把仓库更新干净。
-- **vastgpu：**只用 GPU 1，不超过 6 个进程；它的 SAM 3 服务、深度服务和 `/tmp/.tmp*` 都不是我们的。工作区里 `perceive.py` 的改动和 `selfcal.py` 是别的 session 的，不要动，也不要提交。
-- **实验纪律要手动照做**（Mac 上的笔记本和启动拦截 hook 这里没有）：启动前写假设、预测和判据；结果贴原始输出；要报告的结论做独立复核。
-- **`gen_reach.py` 的 worker 会吞掉 `ValueError`**，把那次开场记成 skipped 继续跑。改采集代码后先看 `w*_skipped.json` 是不是空的。
-- **几件事还没定：**左右手各一半还是只采右手（38.5.12，开关 `REACH_VIA_SIDE`）；curobo_avoid 复核留下的 E2 和 E3（38.2.1、38.2.2）。
-- a800 的 tmux `data_scaling_spin17` 不要碰。grasp_kit 的打包文件和示例只在 Mac 上。
+- 任何实验先得用户点头；先写笔记条目（假设、预测、判据），条目和脚本**单独提交**（`git commit --no-verify`）再运行；跑实验的 Bash 第一行写 `# notebook: <id>`；结果出来后贴原始输出，开独立子代理复核，复核原文贴进条目，按复核改写结论。
+- 回复用户一律用中文；报告和表格只放"直接发命令 / 自身模型"，用真名（ScaleBFM、SONIC），不造合成名。
+- 只用 GPU 1；整机进程 ≤ 15；`NUMPY_MADVISE_HUGEPAGE=0`；不碰别的会话的进程（4090 上的 SAM 3、GPU 0 上的任务、`simple_art_r5` 长任务）。
+- **会话结束会把后台训练一起杀掉**（12-01 发生过）：长任务用 `setsid nohup ... &` 脱离会话，再用后台 `until grep -q DONE <run.log>; do sleep 30; done` 等结果。
+- D_S 训练一次载入约 20 GB 数据：同时最多跑 2 个（4 个会被内存杀掉，exit 137）。
+- 不要提交：outputs/、third_party/、数据、密钥；`src/locomani/tasks/scene/perceive.py`、`selfcal.py` 属另一个会话。不要 `git add -A`。不要推送。
 
 ## 关键路径与命令
 
-- 4090 的登录、路径、更新仓库和现有抓取数据的采集方式：`docs/handoff/selfmodel-avoid-20261120.md` 第 3 节和 3.1。
-- 多路点采集、标签、偏差分析和覆盖检查的命令：`docs/selfwm.md` 第 7 节末尾。
-- 换到 4090 接着做要拷什么、开工前核对什么：`docs/handoff/selfmodel-avoid-20261120.md` 3.2。
+```bash
+W=/workspace/code/locomanipulation-selfwm; cd $W
+# SIMPLE 主表（W12）测试局的冻结副本、运行和评估
+ls outputs/selfmodel_unified_w12_test_20261130/{asrun,run}
+python3 scripts/experiments/selfmodel_unified_f3_20261130/w12_test_eval.py outputs/selfmodel_unified_w12_test_20261130/run outputs/selfmodel_unified_20261127/run
+# 针对性场景选站位（ScaleBFM / SONIC）：扫描 → 选 → 开发复核 → 冻结副本测试 → 评估
+bash scripts/experiments/targeted_stancepick_20261130/sp_drive.sh        # 输出 outputs/targeted_stancepick_20261130/
+bash scripts/experiments/targeted_stancepick_20261130/sp_drive_sonic.sh  # 输出 outputs/targeted_stancepick_sonic_20261130/
+python3 scripts/experiments/targeted_stancepick_20261130/sp_eval.py outputs/targeted_stancepick_sonic_20261130 sonic
+# SONIC D_S 离线训练变体（weight decay / dropout / 中段起点比例），两个一组
+bash scripts/experiments/selfmodel_sonic_offline_20261130/reg_run.sh     # 包装器 t3b_train_reg.py；大小变体 t3b_train_size.py
+# SIMPLE 视频：重跑测试局（--film）→ Isaac 渲染 → 2x2 合成
+ls outputs/report_videos_w12_20261130/{rerun.sh,render.sh,compose.py,run_all.sh}
+# 更新报告：编辑 outputs/report_20261201/index.html，用 Artifact 工具 publish（url 填上面的报告链接，先 read 再改）
+```
+
+- SIMPLE 的 W12 开关：`--settle-v 0.02 --close-s 0.3 --close-hold-s 0.2 --lift-speed 0.2 --pre-s 0 --settle-win-steps 12`（`simple_bench.py`，默认全关）。
+- 自身模型：ScaleBFM 的 D `outputs/selfmodel_simpledata_vastgpu_20261127/train/models_D_s0/E3_ensemble_f1`；Dex1 场景用 D2 `outputs/selfmodel_simpledata2_vastgpu_20261128/train/models_D2_s0/E3_ensemble_f1`；SONIC 的 D_S `outputs/selfmodel_simplesonicdata_vastgpu_20261128/train/models_D_s0/E3_ensemble_f1`（推理时 `REACHWM_WALKED0=1`）。
+
+## 已完成的改动（交给 git）
+
+- 已提交的只有预注册：`git log --oneline 50629337^..HEAD`（11-28 到 12-01 每个实验一条）。
+- 没提交的代码改动：`git status --short scripts src`。结果和复核在 `~/research-notebook/experiments/` 里（那是另一个目录，不在这个仓库）。
