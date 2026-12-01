@@ -77,6 +77,12 @@ def check(a, S, td, row) -> dict:
     ep = 10 * int(row["level"]) + int(row["index"])
     out = dict(name=name, ep=ep, task=a.task)
     pre = [s for s in row.get("stages", []) if s.get("stage") == "pregrasp"]
+    if len(a.stages) > 1:  # selfbench_route_20261128: SelfBench's front waypoint and the pregrasp, one reference in turn
+        pre = [s for st in a.stages for s in row.get("stages", []) if s.get("stage") == st]
+        if len(pre) == len(a.stages) and all("ref_q" in s for s in pre):
+            pre = [dict(pre[0], ref_q=[q for s in pre for q in s["ref_q"]], seg=[len(s["ref_q"]) for s in pre])]
+        else:
+            pre = []
     if not pre or "ref_q" not in pre[0]:
         return dict(out, blocked=False, why="no straight pregrasp reference (no reach or not recorded)")
     P2 = Path(a.s2) / f"prep_{name}.npz"
@@ -138,7 +144,9 @@ def check(a, S, td, row) -> dict:
     c_t, h_t = pr["table_pos"], 0.5 * pr["table_size"]
     sd_t = box_sd(W, c_t, h_t) - r[None, :]
     best = float(sd.min())
-    return dict(out, blocked=bool(best < a.margin), min_vox_cm=round(100 * best, 2), margin_cm=100 * a.margin,
+    seg = pre[0].get("seg")  # which stage the closest pose is in (several stages only)
+    stg = {} if not seg else dict(stage=a.stages[int(np.searchsorted(np.cumsum(seg), ip // SUB, side="right"))])
+    return dict(out, **stg, blocked=bool(best < a.margin), min_vox_cm=round(100 * best, 2), margin_cm=100 * a.margin,
                 link=inv.get(int(lidx[idx[isph]]), int(lidx[idx[isph]])), pose=int(ip // SUB), of=len(Q),
                 min_table_cm=round(100 * float(sd_t.min()), 2), vox=int(len(V)), vox_dropped=int(drop.sum()))  # fmt: skip
 
@@ -156,7 +164,9 @@ def main() -> None:
     ap.add_argument("--margin", type=float, default=0.0, help="m: blocked below this signed distance (0: penetration)")
     ap.add_argument("--tgt", type=float, default=0.02, help="m, plan2.py's --tgt")
     ap.add_argument("--free", type=float, default=0.01, help="m, plan2.py's --free")
+    ap.add_argument("--stages", default="pregrasp", help="the reach stages whose references are checked, in order (SelfBench: front,pregrasp)")
     a = ap.parse_args()
+    a.stages = a.stages.split(",")
     td = TensorDeviceType()
     S = Path(a.simple)
     for line in open(a.rows):

@@ -131,6 +131,64 @@ LIMIT_S = {"XMovePickTeleop": 16.0, "XMoveBendPickTeleop": 16.0, "BendPickMP": 8
 HITCH_S = 45.0
 FILM_DT = 0.04  # s, --film's frames (25 Hz)
 PICK_TASKS = ("XMovePickTeleop", "XMoveBendPickTeleop", "BendPickMP", "TabletopGraspMP")
+# 2026-11-29 (simple_newtasks_20261129): BendPickTeleop, BendPick at 16 s (800 steps); appended, so the four keep their ids
+PICK_TASKS = PICK_TASKS + ("BendPickTeleop",)
+LIMIT_S["BendPickTeleop"] = 16.0
+# 2026-11-29 (simple_newtasks_20261129): BendPickAndPlaceTeleop, 800 steps (16 s). After the pick (pregrasp, entry, close, lift)
+# the held object is carried over the basket and let go (the place phase in episode(), default off for every other task);
+# its success is SIMPLE's place check: the object touches the basket and no hand link touches it, in two reward steps
+# (0.02 s each) in a row. The place reaches are single commands the self model does not correct.
+PICK_TASKS = PICK_TASKS + ("BendPickAndPlaceTeleop",)
+LIMIT_S["BendPickAndPlaceTeleop"] = 16.0
+PLACE_TASKS = ("BendPickAndPlaceTeleop",)
+# 2026-11-30 (targeted_20261130): PianoPress and ButtonPress, scenes of targeted_20261130/tg_bench.py (the adapter module, as SelfBench's).
+# The hand's thumb is the tool (tg_scene.TIP_OFF from the palm point), the palm pressed along its y: pregrasp 5 cm before the
+# surface, entry to 1.5 cm past it (both are the straight reaches --correct corrects), then back out. Off for every other task.
+PRESS_TASKS = ("PianoPress", "ButtonPress")
+TG_TASKS = PRESS_TASKS + ("ShelfPick",)  # ShelfPick: SelfBench's flow (front waypoint, graspgen grasp, lift) in tg_bench's shelf
+PRESS_RETRACT_SPEED = 0.10  # m/s
+START_JITTER = tuple(float(v) for v in os.environ["TG_START_JITTER"].split(",")) if os.environ.get("TG_START_JITTER") else None  # (m, deg), default off; needs TG_START_AT_STANCE=1
+START_AT_STANCE = os.environ.get("TG_START_AT_STANCE") == "1"  # default off
+# TG_START_POSE_FROM=<rows.jsonl> (targeted_matchstart_20261201; default off; needs TG_START_AT_STANCE=1, no TG_START_JITTER):
+# each episode starts where the given run's walk ended -- its row's true pelvis pose "bel" pt / yt, keyed by (level, index)
+START_POSE_FROM = os.environ.get("TG_START_POSE_FROM", "")
+_START_POSES: dict = {}
+
+
+def start_pose_of(level, index) -> dict:
+    if not _START_POSES:
+        for line in open(START_POSE_FROM):
+            r = json.loads(line)
+            _START_POSES[(str(r["level"]), int(r["index"]))] = r["bel"]
+    return _START_POSES[(str(level), int(index))]
+
+
+# TG_FIRST_CMD_FROM=<rows.jsonl> (targeted_latefirst_20261201; default off; needs TG_START_AT_STANCE=1): the episode's first
+# reach waits, before its pre-command window, FIRST_CMD_BASE fewer ticks than the frame the given run's first command went
+# out at (its row's pregrasp "correct" f_cmd, keyed by (level, index)). FIRST_CMD_BASE is the frame an in-place start sends
+# its first command at without the wait (64: targeted_matchstart_20261201's match rows, all 60), so the command goes out at
+# the given run's frame (to a tick: Motor.hold's clock may take one more). The row gets first_wait (ticks, frames and root pose before and after).
+FIRST_CMD_FROM = os.environ.get("TG_FIRST_CMD_FROM", "")
+FIRST_CMD_BASE = 64
+_FIRST_CMDS: dict = {}
+
+
+def first_cmd_of(level, index) -> int:
+    if not _FIRST_CMDS:
+        for line in open(FIRST_CMD_FROM):
+            r = json.loads(line)
+            c = next(s.get("correct") for s in r["stages"] if s["stage"] == "pregrasp")
+            _FIRST_CMDS[(str(r["level"]), int(r["index"]))] = int(c["f_cmd"])
+    return _FIRST_CMDS[(str(level), int(index))]
+
+
+PRESS_HOLD_S = float(os.environ.get("TG_HOLD_S", 1.0))  # s held at the deepest point before the retract
+PLACE_OVER = 0.08  # m, the held object's foot above the basket's rim when it arrives over the basket (place.OVER_RIM + 0.06)
+PLACE_DROP = 0.02  # m, the foot above the rim where the hand opens (place.SEAT = -0.02)
+PLACE_CARRY_SPEED, PLACE_LOWER_SPEED = 0.15, 0.08  # m/s
+PLACE_TOP_BAND = 0.03  # m, the cloud's points this close under its top are the top face
+PLACE_MIN_PX = 200  # basket points the look needs, else the simulator's basket pose stands in (row place.basket_privileged)
+PLACE_AFTER_S = 1.5  # s the check runs on after the hand has backed off
 USETTLE = None  # selfmodel_unified_20261127's uni_settle, imported by main() only with --settle-v
 CLEAR_OUT, CLEAR_UP = 0.10, 0.10  # m, room_grasp.CLEAR_OUT; the data's waypoint is 0.10 over the surface
 ENTRY_SPEED, ENTRY_CONT = 0.08, 0.5  # the data's REACH_GRASP_SPEED and REACH_GRASP_CONT
@@ -295,6 +353,26 @@ def step_walk(m, forward: float, left: float, turn: float, extra_s: float, idle_
 TUCK = (0.30, 0.30, 0.0, 0.60, 0.0, 0.0, 0.0)  # --relook-tuck: one arm's 7 joints (shoulder pitch back, roll out, elbow)
 
 
+SB_FRONT_OUT = float(os.environ.get("SB_FRONT_OUT", 0.10))  # m, SelfBench: the front waypoint this far out of the front
+SB_FRONT_UP = float(os.environ.get("SB_FRONT_UP", 0.02))  # m, and this far over the pregrasp; SB_FRONT_OUT=0: no waypoint
+SB_STAND_CLEAR = float(os.environ.get("SB_STAND_CLEAR", 0.15))  # m, SelfBench: the pelvis at least this far behind
+# the surface's front edge at the stance (2026-11-28 dev: 0.25 put the grasp 0.47 m ahead, out of reach; compared with 0.15)
+
+
+def sb_walk(m, goal_xy, yaw: float):
+    """SelfBench's walk (2026-11-28): Motor.walk_to the stance turning toward it first, walking, then turning to `yaw`
+    (face "travel"), with the stop correction off as gen_reach.open_walk has it: the motor stops where its own pelvis
+    estimate (leg odometry) says the goal is, reading nothing of the simulator."""
+    import dataclasses
+
+    cfg = m.cfg
+    m.cfg = dataclasses.replace(cfg, stop_ki=0.0, stop_timeout=cfg.settle_s)
+    try:
+        return m.walk_to(np.asarray(goal_xy, float), float(yaw), face="travel")
+    finally:
+        m.cfg = cfg
+
+
 def tuck_arms(m, seconds: float, hold: float = 0.3):
     """--relook-tuck: bring both arms to TUCK (the hands by the hips, off a table in front) over `seconds`, standing,
     before a step; the walk then carries that arm pose (Motor.walk_to keeps the reference's joints)."""
@@ -414,6 +492,118 @@ def relook_stage(a, env, m, odo, bel: dict, r0: dict, p0, yaw0: float, walk, t0:
     return rk
 
 
+def place_phase(a, env, m, sim, side, info, row, bel, pz, b, jaw_close, f_close, pl, flags, name, t0) -> dict:
+    """BendPickAndPlaceTeleop (2026-11-29): the object is in the hand after the lift. Carry it over the basket, lower it, open
+    the hand, back the hand off the object, and let the check (episode's tick) run on. Each reach is one command, none
+    corrected by the self model. The basket: the start look's SAM 3 points (blind.py look, basket_pts, the robot's frame at
+    the start, kept where it lies from the believed pelvis as the grasp is); fewer than PLACE_MIN_PX of them (or the truth
+    column, which has no look): the simulator's basket pose, recorded as basket_privileged. The object's foot is the seen
+    cloud's lowest points and moves with the hand from where the jaw closed on it."""
+    import place as PL
+
+    out = dict(basket_found=False, basket_privileged=False)
+    bk = sim.m.body(info["objects"]["container"]["body"]).id
+    c_true, rim_true, _ = PL.basket_of(sim, bk)  # record, and the fallback
+
+    def to_world(p):  # a point of the robot's frame at the start, kept where it lies from the believed pelvis (grasp_now)
+        Rz = E.rot_z(bel["yt"] - bel["yb"])
+        q = np.array(p, float)
+        q[:2] = bel["pt"][:2] + (Rz @ np.r_[q[:2] - bel["pb"][:2], 0.0])[:2]
+        return q
+
+    bpts = None
+    if name is not None:
+        z_ = np.load(EP.OUT / a.cloud / f"{name}.npz")
+        bpts = z_["basket_pts"] if "basket_pts" in z_.files else None
+        out["basket_score"] = float(z_["basket_score"]) if "basket_score" in z_.files else None
+        out["basket_px"] = 0 if bpts is None else int(len(bpts))
+        cl = z_["pts"]
+    if bpts is not None and len(bpts) >= PLACE_MIN_PX:
+        lo, hi = np.percentile(bpts, [1, 99], axis=0)
+        seen = to_world(np.r_[0.5 * (lo + hi)[:2], hi[2]])
+        centre, rim = seen[:2], float(seen[2])
+        out.update(basket_found=True, basket_err_cm=round(100 * float(np.linalg.norm(centre - c_true)), 2),
+                   rim_err_cm=round(100 * (rim - rim_true), 2))  # fmt: skip
+    else:
+        centre, rim = c_true, rim_true
+        out["basket_privileged"] = True
+    if name is not None:  # the object's foot: the middle of its top face (a prism's footprint; the whole seen cloud's middle lies
+        lo, hi = np.percentile(cl, [1, 99], axis=0)  # 3-4 cm toward the camera: only the front and the top are seen), the lowest points' height
+        top = cl[cl[:, 2] > hi[2] - PLACE_TOP_BAND]
+        tlo, thi = np.percentile(top, [1, 99], axis=0)
+        foot0 = to_world(np.r_[0.5 * (tlo + thi)[:2], lo[2]])
+    else:
+        foot0 = np.r_[sim.d.xpos[b][:2], sim.d.xpos[b][2] - 0.1]  # truth column (not run on the development set)
+    pz_hold = None if pz < 0 else float(pz) + LIFT_M
+
+    def go(p, speed):
+        kw = P.cont(m, side)
+        m.reach(side, np.asarray(p, float), kw["start_rot"], pelvis_z=pz_hold, speed=speed, servo=False, **kw)
+
+    def foot_now():
+        return foot0 + (m.jaw_centre(side)[0] - jaw_close)
+
+    pl["released"] = None
+    t_ = float(m.t)
+    track = out["track"] = []  # record: the object against the true basket, after each step of the phase
+
+    def bbox():  # the object's collision geoms' box (its centre need not be the body origin), world
+        mm, dd = sim.m, sim.d
+        V = []
+        for g in np.flatnonzero(mm.geom_bodyid == b):
+            k = mm.geom_dataid[g]
+            V.append(dd.geom_xpos[g] + mm.mesh_vert[mm.mesh_vertadr[k] : mm.mesh_vertadr[k] + mm.mesh_vertnum[k]] @ dd.geom_xmat[g].reshape(3, 3).T)
+        V = np.vstack(V)
+        return V.min(0), V.max(0)
+
+    def snap(stage):
+        ins, hd = flags()
+        zax = sim.d.xmat[b].reshape(3, 3)[:, 2]
+        lo_, hi_ = bbox()
+        track.append(dict(stage=stage, t=round(float(m.t) - t0, 2), obj_cm=(100 * (0.5 * (lo_ + hi_)[:2] - c_true)).round(1).tolist(),
+                          z_cm=round(100 * float(lo_[2] - rim_true), 1),  # the lowest point over the true rim tilt_deg=round(math.degrees(math.acos(min(1.0, abs(float(zax[2]))))), 1),
+                          in_basket=bool(ins), hand_on=bool(hd), touch=P.touching(sim, b), jaw_cm=(100 * (m.jaw_centre(side)[0][:2] - c_true)).round(1).tolist()))  # fmt: skip
+    lo_, hi_ = bbox()  # record: where the object really is in the hand against what the look gave
+    out["held"] = dict(obj_minus_foot_cm=(100 * (0.5 * (lo_ + hi_)[:2] - foot_now()[:2])).round(2).tolist(),
+                       foot_z_err_cm=round(100 * float(lo_[2] - foot_now()[2]), 2), size_cm=(100 * (hi_ - lo_)).round(1).tolist())  # fmt: skip
+    pj, Rj = m.jaw_centre(side)
+    nn = Rj[:, 1]
+    out["held"]["obj_minus_jaw_perp_cm"] = (100 * (0.5 * (lo_ + hi_) - pj - nn * float(nn @ (0.5 * (lo_ + hi_) - pj)))).round(2).tolist()
+    out["held"]["palm_normal"] = nn.round(2).tolist()
+    for k, (h, speed) in enumerate(((PLACE_OVER, PLACE_CARRY_SPEED), (PLACE_DROP, PLACE_LOWER_SPEED))):
+        want = np.r_[centre, rim + h]
+        go(m.jaw_centre(side)[0] + (want - foot_now()), speed)
+        m.hold(0.3)
+        if m.fell_at is not None:
+            break
+        snap(("over", "drop")[k])
+        out[("over", "at_drop")[k]] = dict(foot_cm=(100 * (foot_now() - want)).round(2).tolist(),
+                                           obj_cm=(100 * (sim.d.xpos[b][:2] - c_true)).round(2).tolist(),
+                                           obj_z_cm=round(100 * float(sim.d.xpos[b][2] - rim_true), 2),
+                                           held=P.touching(sim, b))  # fmt: skip
+    if m.fell_at is None:
+        pl["released"] = float(m.t)  # pick_lifted counts up to here
+        out["release_h_cm"] = round(100 * float(sim.d.xpos[b][2] - rim_true), 2)  # the object's origin over the true rim
+        for u in np.linspace(0, 1, 15):
+            sim.fingers_cmd[side] = f_close + u * (PL.WIDE - f_close)
+            m.hold(0.02)
+        m.hold(1.0)  # the finger joints follow with a time constant of 0.4 s
+        snap("open")
+        for back, up in ((0.04, 0.0), (0.08, 0.08)):  # off the object against the palm's normal, then away and up
+            p, Rm = m.jaw_centre(side)
+            go(p - back * Rm[:, 1] + [0.0, 0.0, up], 0.05 if up == 0.0 else 0.1)
+            snap("back" if up == 0.0 else "away")
+        m.hold(PLACE_AFTER_S)
+        snap("end")
+    inside, hand = flags()
+    out.update(t_phase_s=round(float(m.t) - t_, 2), in_container_end=bool(inside), hand_contact_end=bool(hand),
+               obj_basket_cm=round(100 * float(np.linalg.norm(sim.d.xpos[b][:2] - c_true)), 2),
+               obj_z_end_cm=round(100 * float(sim.d.xpos[b][2] - rim_true), 2), t_released=None if pl["released"] is None else round(pl["released"] - t0, 2),
+               t_check_after_release=None if pl.get("after") is None else round(pl["after"], 2),
+               check_before_release=pl.get("first_pre_release"))  # fmt: skip
+    return out
+
+
 def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> dict:
     import approach_eval as AE
     import plan_invert as PI
@@ -428,18 +618,103 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
     m, sim = env.m, env.sim
     rec = GR.Recorder(env)
     b = sim.m.body(info["target"]).id
+    gp0_ = info.get("press") or info.get("dex1_grasp")
+    if START_AT_STANCE and "stand" in info and gp0_ is not None:  # TG_START_AT_STANCE=1 (targeted_20261130, SONIC option A): the robot starts at the stance the walk would
+        # reach (the same position and heading), the walk is skipped; everything after it is unchanged
+        Rf0_ = E.rot_z(info["stand"]["yaw"])
+        ah0_ = max(a.stand, info["stand"]["edge_m"] + SB_STAND_CLEAR)
+        st0_ = np.asarray(gp0_["p_o"], float)[:2] - (Rf0_ @ np.r_[ah0_, a.side_off, 0.0])[:2]
+        yaw0_ = float(info["stand"]["yaw"])
+        if START_JITTER:  # TG_START_JITTER="0.06,8": a seeded offset around the stance (forward / back and sideways uniform +-m, yaw uniform +-deg), the seed from the episode's id (the same for every controller and arm)
+            jm_, jd_ = START_JITTER
+            jr_ = np.random.default_rng(zlib.crc32(str(info["sb_id"]).encode()))
+            df_, ds_, dy_ = jr_.uniform(-jm_, jm_), jr_.uniform(-jm_, jm_), jr_.uniform(-jd_, jd_)
+            st0_ = st0_ + (Rf0_ @ np.r_[df_, ds_, 0.0])[:2]
+            yaw0_ += math.radians(dy_)
+        if START_POSE_FROM:  # TG_START_POSE_FROM: the pelvis pose where that run's walk ended (targeted_matchstart_20261201)
+            assert not START_JITTER, "TG_START_POSE_FROM goes without TG_START_JITTER"
+            sp_ = start_pose_of(ep["level"], ep["index"])
+            st0_, yaw0_ = np.asarray(sp_["pt"][:2], float), float(sp_["yt"])
+        info["start"] = dict(xy=st0_.tolist(), yaw=yaw0_)
     m.reset(info["start"]["xy"], info["start"]["yaw"])
     EP.pull_objects(sim.m, sim.d, info)
     m.hold(1.0)
     z0, t0, first = float(sim.d.xpos[b][2]), m.t, [None]
     tick0 = m.tick
+    still = dict(r=None)
+
+    def snap(tag: str, free: bool = False) -> None:  # --still (targeted_20261130): the head camera's image (and a third-person one) as a PNG
+        if not getattr(a, "still", ""):
+            return
+        import mujoco
+        from PIL import Image
+
+        if still["r"] is None:
+            still["r"] = mujoco.Renderer(sim.m, 360, 640)
+        os.makedirs(a.still, exist_ok=True)
+        stem = f"{a.still}/{task}_L{ep['level']}_e{ep['index']}_{method}_{tag}"
+        still["r"].update_scene(sim.d, camera="head")
+        Image.fromarray(still["r"].render()).save(stem + "_head.png")
+        if free:
+            cam = mujoco.MjvCamera()
+            cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+            cam.lookat[:] = sim.d.xpos[b] + np.array([0.0, 0.0, 0.1])
+            cam.distance, cam.azimuth, cam.elevation = 2.4, a.still_az, -18.0
+            still["r"].update_scene(sim.d, camera=cam)
+            Image.fromarray(still["r"].render()).save(stem + "_view.png")
+
+    placing = task in PLACE_TASKS
+    pressing = task in PRESS_TASKS
+    if getattr(a, "corr", None) is not None:  # --correct-point tip: the tool point's offset from the palm point (a press: the tip; the Dex1 side grasp: the jaw centre)
+        a.corr.tip_off = info["press"]["tip_off"] if pressing else [0.1515 - 0.0415, 0.0, 0.0] if "dex1_grasp" in info else None
+    if pressing:  # targeted_20261130
+        pr_info = info["press"]
+        pr_qadr = [int(sim.m.joint(n_).qposadr[0]) for n_ in pr_info["jnames"]]
+        pr_tgt = int(pr_info["target"])
+        pr_thr = pr_info.get("thr_list") or [float(pr_info["thr"])] * len(pr_qadr)  # per joint (the piano's hinges: 80 % of each key's range)
+        pr = dict(travel=[0.0] * len(pr_qadr), wrong=None)
+    pl = dict(next=0.0, run=0, lifted=False, released=None)  # the place check's state (placing only)
+    if placing:  # SIMPLE's check_object_in_container / check_hand_object_contact: body names, substring matches, any contact
+        names = [sim.m.body(k).name for k in range(sim.m.nbody)]
+        tname, cname = names[b], names[sim.m.body(info["objects"]["container"]["body"]).id]
+
+        def place_flags() -> tuple:  # (the object touches the basket, a hand link touches the object)
+            inside = hand = False
+            for i in range(sim.d.ncon):
+                c = sim.d.contact[i]
+                b1, b2 = names[sim.m.geom_bodyid[c.geom1]], names[sim.m.geom_bodyid[c.geom2]]
+                inside = inside or (tname in b1 and cname in b2) or (tname in b2 and cname in b1)
+                hand = hand or (tname in b1 and "hand" in b2) or (tname in b2 and "hand" in b1)
+            return inside, hand
+
     look = dict(at=None, phase="walk", knocked=None, touched=None)  # the target at the second look; when it first moved
     # 1 cm; when a robot link first touched it
     robot = sim.m.body_rootid == sim.m.body_rootid[sim.m.body("pelvis").id]
 
     def tick():  # SIMPLE's success check at every motor tick: when it first holds
         ok = tick0()
-        if first[0] is None and EP.lifted(task, z0, float(sim.d.xpos[b][2])):
+        if placing:
+            if pl["released"] is None and EP.lifted(task, z0, float(sim.d.xpos[b][2])):
+                pl["lifted"] = True  # pick_lifted: the object rose 5 cm at some time before the release
+            if m.t - t0 >= pl["next"] - 1e-9:  # SIMPLE's reward steps (0.02 s): +0.1 while in the basket and let go, else 0
+                pl["next"] = float(m.t - t0) + 0.02
+                inside, hand = place_flags()
+                pl["run"] = pl["run"] + 1 if inside and not hand else 0
+                if first[0] is None and pl["run"] >= 2:  # reward 0.2
+                    first[0] = float(m.t - t0)
+                    pl["first_pre_release"] = pl["released"] is None  # the check held before the hand let go (the layout or a push)
+                if pl["released"] is not None and pl.get("after") is None and pl["run"] >= 2:
+                    pl["after"] = float(m.t - t0)  # when it first holds with the object let go over the basket
+        elif pressing:  # the slide joints' travel (m): the target's first time at its threshold, any other key / button at its
+            for k_, qa_ in enumerate(pr_qadr):
+                v_ = float(sim.d.qpos[qa_])
+                pr["travel"][k_] = max(pr["travel"][k_], v_)
+                if k_ != pr_tgt and v_ >= pr_thr[k_] and pr["wrong"] is None:
+                    pr["wrong"] = dict(t=round(float(m.t - t0), 2), phase=look["phase"], key=k_, name=pr_info["jnames"][k_],
+                                       links=[n for n in contacts(sim, sim.m.body(pr_info["jnames"][k_][3:-6]).id) if robot[sim.m.body(n).id]])  # which robot links touch it
+            if first[0] is None and pr["travel"][pr_tgt] >= pr_thr[pr_tgt]:
+                first[0] = float(m.t - t0)
+        elif first[0] is None and EP.lifted(task, z0, float(sim.d.xpos[b][2])):
             first[0] = float(m.t - t0)
         if look["touched"] is None and look["at"] is not None:
             links = [n for n in contacts(sim, b) if robot[sim.m.body(n).id]]
@@ -485,9 +760,17 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
         gb = sim.m.geom_bodyid
         for i in range(sim.d.ncon):
             c = sim.d.contact[i]
-            if c.dist >= 0:
+            if c.dist >= (0.004 if task == "ShelfPick" else 0):  # ShelfPick: also contacts within 4 mm (the shelf's static geoms)
                 continue
             x, y = int(gb[c.geom1]), int(gb[c.geom2])
+            if task == "ShelfPick" and (x == 0 or y == 0):  # targeted_20261130: the shelf's own boards, panels and lips (world geoms)
+                g_, o_ = (c.geom2, c.geom1) if y == 0 else (c.geom1, c.geom2)
+                if robot[int(gb[o_])] and (sim.m.geom(g_).name or "").startswith("tg_"):
+                    key = (look["phase"], sim.m.body(int(gb[o_])).name, sim.m.geom(g_).name)
+                    hits[key] = max(hits.get(key, 0.0), -float(c.dist))
+                continue
+            if c.dist >= 0:
+                continue
             if robot[x] and scenery[y]:
                 key = (look["phase"], sim.m.body(x).name, sim.m.body(y).name)
             elif robot[y] and scenery[x]:
@@ -505,6 +788,7 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
     if sid is not None:
         row["sid"] = sid
     p0, Rp0 = env.pelvis()
+    snap("start", True)
     yaw0 = E.yaw_of(Rp0)
     R0 = E.rot_z(yaw0)
     bel = dict(pb=p0.copy(), yb=yaw0, pt=p0.copy(), yt=yaw0)  # believed and true pelvis, tied at the start
@@ -520,10 +804,38 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
         cloud = EP.OUT / a.cloud
         row["cloud"] = a.cloud
         found = None
-        if (cloud / f"grasp_{name}.npz").exists():  # no grasp (or no look) for the episode: it fails, nothing stands in
+        if pressing or "dex1_grasp" in info:  # targeted_20261130: the perfect look, the palm pose at the deepest point of the press / the Dex1 side grasp
+            gp_ = info["press"] if pressing else info["dex1_grasp"]
+            T_wo = np.eye(4)
+            T_wo[:3, 3] = np.asarray(gp_["p_o"], float)
+            T_og_ = np.eye(4)
+            T_og_[:3, :3] = np.asarray(gp_["R"], float)
+            found = (T_og_, None, np.zeros(7), np.zeros(7), 1.0)
+        elif (cloud / f"grasp_{name}.npz").exists():  # no grasp (or no look) for the episode: it fails, nothing stands in
             T_wo = np.eye(4)
             T_wo[:3, 3] = np.load(cloud / f"{name}.npz")["p_o"]  # the frame the grasps were worked out in
-            found = P.graspgen_grasp(name, T_wo, yaw0, cloud=a.cloud)
+            # SelfBench: the grasp the right arm can take from the stance, which faces the surface's front
+            rr_ = {}
+            if task == "ShelfPick" and os.environ.get("TG_SHELF_ROLL"):  # round 3: only grasps whose palm faces sideways (roll range, deg): the hand is thin vertically and fits a cell
+                rr_ = dict(roll_range=tuple(float(v) for v in os.environ["TG_SHELF_ROLL"].split(",")))
+            found = P.graspgen_grasp(name, T_wo, info["stand"]["yaw"] if "stand" in info else yaw0, cloud=a.cloud, **rr_)
+            if task == "ShelfPick" and os.environ.get("TG_SHELF_HAND_TOP"):  # round 3: the grasp's hand must fit under the cell's front opening
+                ht_, ceil_ = float(os.environ["TG_SHELF_HAND_TOP"]), info["shelf"]["lip_bottom"]  # hand top above the palm point (m)
+                found = None
+                cl_ = dict(clear=float(os.environ["TG_SHELF_CLEAR"])) if os.environ.get("TG_SHELF_CLEAR") else {}  # palm over the row's floor (default 0.06)
+                for _i, T_og_, T_op_, fc_, fo_, sc_ in P.graspgen_candidates(name, T_wo, info["stand"]["yaw"], cloud=a.cloud, **rr_, **cl_):
+                    Tw_ = T_wo @ T_og_
+                    z_ = max(Tw_[2, 3], Tw_[2, 3] - a.pre * Tw_[2, 1])  # the grasp and the pregrasp palm points
+                    if z_ + ht_ <= ceil_ - 0.005:
+                        found = (T_og_, T_op_, fc_, fo_, sc_)
+                        break
+            if getattr(a, "grasp_rank_file", "") and "stand" in info:  # selfbench_grasp_clear_20261129: another candidate of the same filter
+                rank = int(json.load(open(a.grasp_rank_file)).get(name, 0))
+                cands = list(P.graspgen_candidates(name, T_wo, info["stand"]["yaw"], cloud=a.cloud))
+                if cands and 0 <= rank < len(cands):
+                    found = cands[rank][1:]
+                    found = (found[0], found[1], found[2], found[3], found[4])
+                    row["grasp_rank"] = rank
         if found is None:
             return dict(row, why="no grasp", stages=[], palm_cm=None, palm_deg=None, success_end=False, t_success=None,
                         success_official=False, success_45=False, fell=None, knocked=None, touched=None)  # fmt: skip
@@ -567,16 +879,26 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
         row.update(jitter=jit.round(4).tolist(), jitter_rep=a.jitter_rep)
     if edge is not None:
         stance[0] = min(stance[0], edge - a.table_gap)
-    w = (R0.T @ np.r_[stance - p0[:2], 0.0])[:2]
-    lo, hi = GR.APPROACH_BOX
-    walk = np.r_[np.clip(w[0], lo[0], 9.0), np.clip(w[1], lo[1], hi[1])]
-    legs = max(1, math.ceil(walk[0] / hi[0]))
-    if np.linalg.norm(walk) > 0.02:
-        for _ in range(legs):
-            GR.open_walk(m, float(walk[0]) / legs, float(walk[1]) / legs, 0.0)
-            if m.fell_at is not None:
-                break
+    if "stand" in info:  # SelfBench: face the surface's front, the pelvis SB_STAND_CLEAR m behind its edge at least
+        Rf = E.rot_z(info["stand"]["yaw"])
+        ahead = max(a.stand, info["stand"]["edge_m"] + SB_STAND_CLEAR)
+        stance = Tg[:2, 3] - (Rf @ np.r_[ahead, a.side_off, 0.0])[:2]
+        walk = (R0.T @ np.r_[stance - p0[:2], 0.0])[:2]
+        row.update(sb_ahead=round(float(ahead), 3), sb_turn_deg=round(math.degrees(info["stand"]["yaw"] - yaw0), 1))
+        if not (START_AT_STANCE and gp0_ is not None):
+            sb_walk(m, stance, info["stand"]["yaw"])
+    else:
+        w = (R0.T @ np.r_[stance - p0[:2], 0.0])[:2]
+        lo, hi = GR.APPROACH_BOX
+        walk = np.r_[np.clip(w[0], lo[0], 9.0), np.clip(w[1], lo[1], hi[1])]
+        legs = max(1, math.ceil(walk[0] / hi[0]))
+        if np.linalg.norm(walk) > 0.02:
+            for _ in range(legs):
+                GR.open_walk(m, float(walk[0]) / legs, float(walk[1]) / legs, 0.0)
+                if m.fell_at is not None:
+                    break
     p1, Rp1 = env.pelvis()
+    snap("stance", True)
     row.update(walk=walk.round(3).tolist(), walk_err_cm=(100 * ((R0.T @ (p1 - p0))[:2] - walk)).round(2).tolist())
     if a.column == "perception":
         odo.on = False
@@ -602,10 +924,13 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
     Tg = grasp_now()  # truth: the second look, from the stance; perception: the start's look, by odometry
     o_look = look["at"] = sim.d.xpos[b].copy()
     gw = Tg[:3, 3]
-    pw = gw - a.pre * Tg[:3, 1]  # the palm link's y is its normal, towards the object
+    gp_ = info["press"] if pressing else info.get("dex1_grasp")
+    ax_ = np.asarray(gp_["approach"], float) if gp_ is not None and "approach" in gp_ else Tg[:3, 1]  # the push (a pitched hand's differs from its y)
+    pw = gw - (gp_["pre"] if gp_ is not None else a.pre) * ax_  # the palm link's y is its normal, towards the object
     top = max(t["top"] for t in info["tables"].values())
     ch = R0.T @ (pw - p1)  # heading frame at the start, from the pelvis at the stance
-    ch[0] = min(ch[0], float((R0.T @ np.r_[edge - p1[0], 0.0, 0.0])[0]) - CLEAR_OUT)
+    if edge is not None:  # (SelfBench has no table edge along x; its --clear waypoint is not defined)
+        ch[0] = min(ch[0], float((R0.T @ np.r_[edge - p1[0], 0.0, 0.0])[0]) - CLEAR_OUT)
     cw = p1 + R0 @ ch
     cw[2] = max(float(pw[2]), top + CLEAR_UP)
     pz = AE.pelvis_for(float(gw[2]))
@@ -619,6 +944,7 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
         return round(100 * float(np.linalg.norm(sim.d.xpos[b] - o_look)), 2)
 
     film_extra: dict = {}
+    place_row: dict = {}
 
     def finish() -> dict:  # the row's outcome and the film
         z = float(sim.d.xpos[b][2])
@@ -632,6 +958,18 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
             row["trace"] = trace
         row["success_official"] = first[0] is not None and first[0] <= LIMIT_S[task]
         row["success_45"] = first[0] is not None and first[0] <= HITCH_S
+        if pressing:  # the press check, not the lift: the target pressed and no other key / button
+            pi_ = info["press"]
+            ok_ = first[0] is not None and pr["wrong"] is None
+            row.update(success_end=bool(ok_), success_official=bool(ok_ and first[0] <= LIMIT_S[task]),
+                       success_45=bool(ok_ and first[0] <= HITCH_S))  # fmt: skip
+            rl_ = pi_.get("range_list")  # hinges: qpos in rad, reported as the share of each key's range
+            row["press"] = dict(target=pr_tgt, thr_mm=1000 * pr_thr[pr_tgt], travel_mm=[round(1000 * v, 2) for v in pr["travel"]],
+                                target_mm=round(1000 * pr["travel"][pr_tgt], 2), wrong=pr["wrong"],
+                                pressed=[k for k, v in enumerate(pr["travel"]) if v >= pr_thr[k]], kind=pi_["kind"],
+                                frac=None if rl_ is None else [round(v / g, 3) for v, g in zip(pr["travel"], rl_)])  # fmt: skip
+        if placing:  # the place check, not the lift, is the task's success
+            row.update(success_end=first[0] is not None, pick_lifted=bool(pl["lifted"]), place=place_row)
         if film is not None:
             J = range(sim.m.njnt)
             meta = dict({k: row[k] for k in ("task", "level", "index", "method", "column", "success_45", "success_official",
@@ -655,12 +993,33 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
         film_extra.update(extra)
         return finish()
 
+    first_settled = [False]
+
     def reach(
         stage: str, goal_w: np.ndarray, rot_w: np.ndarray, chain: int, invert: bool, entry: bool = False, via=None
     ):
         look["phase"] = stage
+        if getattr(a, "settle_first", 0.0) > 0 and not first_settled[0]:  # --settle-first (selfmodel_sonic_settlefirst_
+            first_settled[0] = True  # 20261130): before the episode's first reach, wait as the data did before every command
+            if a.settler is None or a.settler.m is not m:
+                a.settler = USETTLE.Settle(m)
+            row["settle_first"] = a.settler.wait(a.settle_first, max_f=int(round(a.settle_first_max_s / USETTLE.DT)))
+            if getattr(a, "first_delay_s", 0.0) > 0:  # --first-delay-s (selfmodel_sonic_noisefloor_20261130): a little
+                t_d = m.t  # longer at rest before the first command, so the start differs only in its micro-state
+                m.hold(a.first_delay_s)
+                row["first_delay_s"] = round(float(m.t - t_d), 3)
+        if FIRST_CMD_FROM and "first_wait" not in row:  # TG_FIRST_CMD_FROM (targeted_latefirst_20261201): the first reach only
+            assert START_AT_STANCE, "TG_FIRST_CMD_FROM needs TG_START_AT_STANCE=1"
+            n_w, k_w, q_w = first_cmd_of(ep["level"], ep["index"]) - FIRST_CMD_BASE, m.k, np.round(sim.d.qpos[:7], 5).tolist()
+            for _ in range(max(0, n_w)):  # one 50 Hz tick on the current (standing) reference each, as Motor.hold's
+                if not m.tick():
+                    break
+            row["first_wait"] = dict(ticks=int(n_w), k_before=int(k_w), k_after=int(m.k), root_before=q_w,
+                                     root_after=np.round(sim.d.qpos[:7], 5).tolist())  # free joint: xyz + quat wxyz
         rec.start(side)
-        m.hold(GR.PRE_S)
+        pre_s = GR.PRE_S if getattr(a, "pre_s", -1.0) < 0 else a.pre_s  # --pre-s (selfmodel_unified_f3_20261130)
+        if pre_s > 0:  # 0: the command goes out at once (rec.start has sampled the state once)
+            m.hold(pre_s)
         rec.on = False
         kw = {}
         if entry:  # as gen_reach records the entry: REACH_GRASP_SPEED, _CONT (from the measured palm), _IKREF
@@ -702,7 +1061,10 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
             s["shift_cm"] = round(100 * float(np.linalg.norm(target - goal_w)), 3)
         if getattr(a, "correct", "") and invert and via is None and stage in a.corr.stages:  # --correct (simplecmp)
             target, s["correct"] = a.corr.command(stage, goal_w, rot_w, pz, kw)
-        if getattr(a, "record_ref", False) and stage == "pregrasp" and via is None:  # selfmodel_unified_20261127
+            if getattr(a, "correct_rot", False) and s["correct"].get("rot_cmd_w") is not None:  # --correct-rot (selfmodel_rotcorr_20261201)
+                rot_cmd = np.asarray(s["correct"]["rot_cmd_w"], float)
+        if getattr(a, "record_ref", False) and stage in ("pregrasp", "front") and via is None:  # selfmodel_unified_20261127
+            # (2026-11-28: "front" is SelfBench's waypoint reach, which no other task has)
             # the reference Motor.reach plans for the command about to be sent (stopped inside _blend, nothing moves),
             # for the offline check of a straight pregrasp against the look's obstacles (uni_block.py)
             cap, _ = a.corr.plan(side, np.asarray(target, float), np.asarray(rot_cmd, float),
@@ -769,10 +1131,15 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
         )  # the whole-body IK's own miss of the command (the reference's, not the body's)
         last_cmd[0] = np.asarray(target, float)
         if m.fell_at is None:
-            if getattr(a, "settle_v", 0.0) > 0:  # the data's settle rule on the joint readings (uni_settle.py)
+            if stage in getattr(a, "short_hold_map", {}):  # --short-hold (selfmodel_unified_f3s_20261130): a fixed
+                m.hold(a.short_hold_map[stage])  # hold after the reference's end instead of the settle and POST_S
+                s["settle"] = dict(hold_s=a.short_hold_map[stage])
+            elif stage in getattr(a, "no_settle_set", ()):  # --no-settle (selfmodel_unified_f3_20261130): the next
+                s["settle"] = dict(skipped=True)  # command follows the reference's end, no settle and no POST_S hold
+            elif getattr(a, "settle_v", 0.0) > 0:  # the data's settle rule on the joint readings (uni_settle.py)
                 if a.settler is None or a.settler.m is not m:
                     a.settler = USETTLE.Settle(m)
-                s["settle"] = a.settler.wait(a.settle_v)
+                s["settle"] = a.settler.wait(a.settle_v, *([a.settle_win_steps] if getattr(a, "settle_win_steps", 0) > 0 else []))
             else:
                 m.hold(GR.POST_S)
         live[0] = False
@@ -784,12 +1151,22 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
         if trace is not None:  # the wanted and the settled jaw pose, world (mm; rotation matrix rows)
             s.update(goal_mm=(1000 * goal_w).round(1).tolist(), jaw_mm=(1000 * p).round(1).tolist(),
                      rot_want=np.asarray(rot_w).round(4).tolist(), rot_jaw=np.asarray(Rm).round(4).tolist())  # fmt: skip
+        if pressing and stage in ("pregrasp", "entry"):  # the tool's tip against the true deepest point / its 5 cm before it
+            push = np.asarray(info["press"]["push"], float)
+            want = np.asarray(info["press"]["tip_deep"], float) - (info["press"]["pre"] if stage == "pregrasp" else 0.0) * push
+            dv = p + Rm @ np.asarray(info["press"]["tip_off"], float) - want
+            s.update(tip_miss_cm=(100 * dv).round(2).tolist(), tip_lat_cm=round(100 * float(np.linalg.norm(dv - (dv @ push) * push)), 2),
+                     tip_depth_cm=round(100 * float(dv @ push), 2))  # fmt: skip
+        snap(stage)
         stages.append(s)
         return m.fell_at is None
 
     ok = m.fell_at is None
+    if pressing and info["press"].get("hand") == "dex1":  # the Dex1 gripper closed: its fingertips together are the tool
+        m.jaw[:] = m.cfg.jaw_close
     if a.clear:
         ok = ok and reach("clear", cw, Tg[:3, :3], 0, False)
+    sb_front = "stand" in info and SB_FRONT_OUT > 0 and not pressing
     via = None
     if (
         a.avoid
@@ -800,15 +1177,48 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
             row["avoid"] = dict(n_via=len(via["p"]), goal_cm=round(100 * float(np.linalg.norm(via["goal"] - pw)), 2))
         else:
             row["avoid"] = dict(n_via=0, why="no plan")
-    ok = ok and reach("pregrasp", pw, Tg[:3, :3], 1 if a.clear else 0, True, via=via)
+    if sb_front and via is not None:  # SelfBench, selfbench_route_20261128: the planned route starts where the front waypoint's
+        row["sb_front"] = None  # reach would have, and replaces it and the pregrasp reach: no front reach for a routed episode
+    elif sb_front:  # SelfBench (2026-11-28): the hand first in front of the surface's front at the pregrasp's height, sent as
+        # it is for every method (as the clear waypoint), so the pregrasp is entered straight from the front
+        n_ = E.rot_z(bel["yt"] - bel["yb"]) @ np.r_[info["stand"]["front"], 0.0]  # the front, as the start's look gave it
+        d_ = float((gw[:2] + n_[:2] * info["stand"]["edge_m"] - pw[:2]) @ n_[:2])
+        fw = pw + n_ * (max(0.0, d_) + SB_FRONT_OUT)
+        fw[2] = pw[2] + SB_FRONT_UP
+        row["sb_front"] = (R0.T @ (fw - p1)).round(3).tolist()
+        ok = ok and reach("front", fw, Tg[:3, :3], 0, False)
+    if getattr(a, "first_jitter_mm", 0.0) > 0:  # --first-jitter-mm (selfmodel_sonic_noisefloor_20261130): the pregrasp
+        jr = np.random.default_rng([a.first_jitter_seed, zlib.crc32(f"{task}:{ep['level']}:{ep['index']}".encode())])
+        dj = jr.normal(size=3)
+        dj = dj / np.linalg.norm(dj) * a.first_jitter_mm / 1000 * jr.uniform() ** (1 / 3)  # uniform in the ball
+        pw = np.asarray(pw, float) + dj  # goal (and so its command) moved by at most first_jitter_mm; the miss is to it
+        row["first_jitter_mm"] = (1000 * dj).round(3).tolist()
+    ok = ok and reach("pregrasp", pw, Tg[:3, :3], 1 if (a.clear or sb_front) else 0, True, via=via)
+    if getattr(a, "stop_after_first", False):  # --stop-after-first (selfmodel_sonic_noisefloor_20261130)
+        return finish()
     ok = ok and reach("entry", gw, Tg[:3, :3], 1, True, entry=True)
+    if pressing:  # hold, then back out along the push (the press check runs at every tick)
+        if ok:
+            look["phase"] = "press_hold"
+            m.hold(PRESS_HOLD_S)  # the arm creeps on under the load; the press check runs at every tick
+            look["phase"] = "retract"
+            kw = P.cont(m, side)
+            m.reach(side, kw["start"] - info["press"]["pre"] * ax_, kw["start_rot"], pelvis_z=None if pz < 0 else float(pz),
+                    speed=PRESS_RETRACT_SPEED, servo=False, **kw)  # fmt: skip
+            m.hold(0.5)
+        return finish()
     if ok:
         look["phase"] = "close"
-        for u in np.linspace(0, 1, int(round(a.close_s / 0.02))):
-            sim.fingers_cmd[side] = f_pre + u * (f_close + a.squeeze * (f_close - f_pre) - f_pre)
-            m.hold(0.02)
+        if "dex1_grasp" in info:  # the Dex1 jaw closes on the target (Motor.grip: ramp to jaw_close, the 20 N clamp)
+            m.grip(side, seconds=a.close_s)
+        else:
+            for u in np.linspace(0, 1, int(round(a.close_s / 0.02))):
+                sim.fingers_cmd[side] = f_pre + u * (f_close + a.squeeze * (f_close - f_pre) - f_pre)
+                m.hold(0.02)
         m.hold(a.close_hold_s)
         row["obj_cm_closed"] = moved()
+        if placing:
+            jaw_close = m.jaw_centre(side)[0].copy()
         kw = P.cont(m, side)
         h0 = float(m.jaw_centre(side)[0][2])
         look["phase"] = "lift"
@@ -817,6 +1227,9 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
                 pelvis_z=None if pz < 0 else float(pz) + LIFT_M, speed=a.lift_speed, servo=False, **kw)  # fmt: skip
         m.hold(1.0)
         row["hand_rise_cm"] = round(100 * (float(m.jaw_centre(side)[0][2]) - h0), 2)
+        if placing and m.fell_at is None:
+            place_row.update(place_phase(a, env, m, sim, side, info, row, bel, pz, b, jaw_close, f_close, pl, place_flags,
+                                         name if a.column == "perception" else None, t0))  # fmt: skip
     return finish()
 
 
@@ -841,7 +1254,7 @@ def switches(a) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("task", choices=PICK_TASKS)
+    ap.add_argument("task", choices=PICK_TASKS + ("SelfBench",) + TG_TASKS)
     ap.add_argument("--method", choices=("direct", "lookup", "model", "model_pose", "inverse", "servo"), required=True)
     ap.add_argument("--clear", action="store_true", help="a waypoint outside the table's edge before the pregrasp")
     ap.add_argument("--avoid", default="", help="dir of via_<task>_L<l>_e<i>.npz: the pregrasp reach goes through a planned "
@@ -916,14 +1329,17 @@ def main() -> None:
     ap.add_argument("--correct-rule", choices=("R", "S", "dryR"), default="R",
                     help="--correct: R (shrunk to IK <= 2 cm), S (no shrink), dryR (R recorded, the goal sent)")
     ap.add_argument("--correct-stages", default="pregrasp,entry", help="--correct: the straight reaches it changes")
-    ap.add_argument("--correct-point", choices=("palm", "p13"), default="palm",
+    ap.add_argument("--correct-point", choices=("palm", "p13", "tip"), default="palm",
                     help="--correct: the hand point the inversion aims (the palm from D's pose, or D's 13 cm point)")
+    ap.add_argument("--correct-rot", action="store_true", help="--correct (selfmodel_rotcorr_20261201): invert the wrist "
+                    "attitude with the position (D's predicted attitude to the goal's); off by default")  # fmt: skip
     ap.add_argument("--correct-out", default="", help="--correct: the record's dir (data/, log/)")
     ap.add_argument("--correct-template", default="", help="--correct: a data3-layout npz D is rebuilt on (shapes only)")
     ap.add_argument("--correct-arm-id", type=int, default=0, help="--correct: the arm's number in the record's reset ids")
     ap.add_argument("--joint-dur", default="", help="--joint: a json {episode name: s}, the joint-path pregrasp retimed to "
                     "that duration (selfmodel_simplecmp2_20261126 V1); empty: off")  # fmt: skip
     # selfmodel_unified_20261127 (all off by default: the runs before it are unchanged)
+    ap.add_argument("--grasp-rank-file", default="", help="SelfBench: json name -> rank of the GraspGen candidate (after the bench's filter) to use (selfbench_grasp_clear_20261129)")
     ap.add_argument("--record-ref", action="store_true", help="with --correct: the straight pregrasp's planned reference "
                     "joints (ref_q, MuJoCo order) in the stage record, for uni_block.py")  # fmt: skip
     ap.add_argument("--settle-v", type=float, default=0.0, help="m/s > 0: after each reach's motion, wait as model D's "
@@ -932,14 +1348,54 @@ def main() -> None:
     ap.add_argument("--close-s", type=float, default=0.5, help="s, the fingers' closing ramp")
     ap.add_argument("--close-hold-s", type=float, default=0.5, help="s held after the closing ramp")
     ap.add_argument("--lift-speed", type=float, default=0.1, help="m/s, the lift")
+    ap.add_argument("--pre-s", type=float, default=-1.0, help="(selfmodel_unified_f3_20261130) s held before each reach's "
+                    "command; < 0: gen_reach's PRE_S (0.3 s, the data's); 0: none")  # fmt: skip
+    ap.add_argument("--no-settle", default="", help="(selfmodel_unified_f3_20261130) comma list of stages (e.g. pregrasp) "
+                    "after whose reach the next command follows at once: no settle wait, no POST_S hold; '': off")  # fmt: skip
+    ap.add_argument("--settle-win-steps", type=int, default=0, help="(selfmodel_unified_fastsettle_20261130) with --settle-v: "
+                    "policy steps (0.02 s each) of speeds under the threshold that count as settled; 0: uni_settle's 25 (0.5 s)")  # fmt: skip
+    ap.add_argument("--settle-first", type=float, default=0.0, help="(selfmodel_sonic_settlefirst_20261130) m/s > 0: before "
+                    "the episode's first reach, wait until the pelvis and both hand points are under this speed for 0.5 s "
+                    "(uni_settle.py, joint readings only), at most --settle-first-max-s; 0: off")  # fmt: skip
+    ap.add_argument("--settle-first-max-s", type=float, default=6.0, help="--settle-first's cap, s")
+    ap.add_argument("--first-jitter-mm", type=float, default=0.0, help="(selfmodel_sonic_noisefloor_20261130) mm > 0: the "
+                    "first reach's goal moved by a random offset uniform in a ball of this radius (seed --first-jitter-seed and the "
+                    "episode); 0: off")  # fmt: skip
+    ap.add_argument("--first-jitter-seed", type=int, default=0, help="--first-jitter-mm's seed")
+    ap.add_argument("--first-delay-s", type=float, default=0.0, help="(selfmodel_sonic_noisefloor_20261130) with "
+                    "--settle-first: s held after the settle before the first reach's command; 0: off")  # fmt: skip
+    ap.add_argument("--stop-after-first", action="store_true", help="(selfmodel_sonic_noisefloor_20261130) end the episode "
+                    "after the first reach and its settle")  # fmt: skip
+    ap.add_argument("--short-hold", default="", help="(selfmodel_unified_f3s_20261130) comma list stage=seconds (e.g. "
+                    "pregrasp=0.2): after that stage's reach a fixed hold of that long, instead of the settle wait and the "
+                    "POST_S hold; '': off")  # fmt: skip
+    ap.add_argument("--still", default="", help="(targeted_20261130) a folder: the head camera's image at the start, the stance and after each reach, and a third-person one at the first two")
+    ap.add_argument("--still-az", type=float, default=150.0, help="--still: the third-person camera's azimuth, deg")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    a.no_settle_set = {s for s in a.no_settle.split(",") if s}
+    a.short_hold_map = {k: float(v) for k, v in (x.split("=") for x in a.short_hold.split(",") if x)}
     a.settler = None
-    if a.settle_v > 0:
+    if a.settle_v > 0 or a.settle_first > 0:
         sys.path.insert(0, str(HERE.parent / "selfmodel_unified_20261127"))
         global USETTLE
         import uni_settle as USETTLE
     switches(a)
+    if a.task == "SelfBench":  # selfbench_20261127 (2026-11-28): the self-built benchmark through sb_bench.py's EP interface
+        global EP
+        sys.path.insert(0, str(HERE.parent / "selfbench_20261127"))
+        import sb_bench
+
+        EP = P.EP = sb_bench
+        LIMIT_S["SelfBench"] = HITCH_S  # no official limit of its own
+        a.cloud = os.environ.get("SB_CLOUD", "cloud_truth")  # sb_prep.py's perfect look (first version)
+    if a.task in TG_TASKS:  # targeted_20261130: the controlled scenes through tg_bench.py's EP interface
+        sys.path.insert(0, str(HERE.parent / "targeted_20261130"))
+        import tg_bench
+
+        EP = P.EP = tg_bench
+        LIMIT_S[a.task] = 16.0 if a.task in PRESS_TASKS else HITCH_S  # official-like 16 s (the press tasks); the 45 s of HITCH is success_45
+        a.cloud = "cloud_truth"
     assert not (a.comp and a.shift), "--comp or --shift, not both"
     assert not (a.collect and a.stance_jitter), "--collect moves the stance by --jitter"
     assert not (a.joint and (a.comp or a.shift or not a.avoid)), "--joint goes with --avoid alone"
@@ -953,7 +1409,7 @@ def main() -> None:
         )
         a.film_ref = True
     a.edges = {}
-    if a.column == "perception":  # the table's edge as blind.py's look saw it
+    if a.column == "perception" and a.task != "SelfBench" and a.task not in TG_TASKS:  # the table's edge as blind.py's look saw it
         for r in json.load(open(EP.OUT / f"blind_f1_{a.task}.json")):
             a.edges[(str(r["level"]), int(r["index"]))] = r.get("edge")
     assert a.root == "odo" and os.environ.get("REACH_HAND_OFF"), "the self model's data settings"

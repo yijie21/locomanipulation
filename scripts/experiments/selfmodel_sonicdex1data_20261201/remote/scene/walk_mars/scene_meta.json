@@ -1,0 +1,38 @@
+{
+  "surfaces": {},
+  "objects": {},
+  "target_object": "blue_crate",
+  "target_pool": [
+    "blue_crate"
+  ],
+  "object_phrase": {
+    "can": "the red can",
+    "bottle": "the blue bottle",
+    "cup": "the cream cup",
+    "jar": "the green jar",
+    "orange": "the orange",
+    "plate": "the plate",
+    "fork": "the fork",
+    "napkin": "the napkin",
+    "blue_crate": "the blue crate"
+  },
+  "goal_object": "plate",
+  "robot_start": {
+    "xy": [
+      0.0,
+      0.0
+    ],
+    "yaw_deg": 0.0,
+    "pelvis_z": 0.793
+  },
+  "scene_xml": "/workspace/code/locomanipulation/outputs/scene/walk_mars/scene_locomani.xml",
+  "nbody": 35,
+  "ngeom": 88,
+  "nq": 40,
+  "crate_setback": 0.0,
+  "video_camera": "walk_follow",
+  "purpose": "floor-only mars G1: complex motions C1-C7 and clip tracking (TODO 25.4)",
+  "nv": 39,
+  "robot": "mars",
+  "hand_load_kg": {}
+}

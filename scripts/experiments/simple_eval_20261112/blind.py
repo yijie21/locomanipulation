@@ -53,6 +53,10 @@ SIDE = PL.SIDE
 CLOUD = "cloud_blind"
 BOWL = ("gray bowl", "basket", "bowl", "container")
 PLACE = ("LocomotionPickBetweenTablesTeleop", "HandoverTeleop")
+# 2026-11-29 (simple_newtasks_20261129): tasks whose start look also finds the basket (SAM 3 on the same image as the target;
+# no "bowl": the scene's distractors include one). The basket's points go in the target's npz as basket_pts.
+BASKET_TASKS = ("BendPickAndPlaceTeleop",)
+BASKET = ("basket", "gray basket", "container")
 SEARCH = (np.pi, 0.5 * np.pi, -0.5 * np.pi)  # rad from the start heading: where the robot turns to look for the basket
 OWN = 0.2  # m ahead of the pelvis: nearer points are the robot's own body
 HELD = 0.6  # m ahead of the pelvis: with an object carried in front, nearer points are the hand and the object
@@ -61,6 +65,9 @@ HELD = 0.6  # m ahead of the pelvis: with an object carried in front, nearer poi
 def named(instruction: str):
     """The object an instruction names, or None ("the object")."""
     s = instruction.lower().strip()
+    m = re.search(r"grasp the ([a-z ]+?) and drop it in the basket", s)  # 2026-11-29 BendPickAndPlaceTeleop (this wording only)
+    if m:
+        return m.group(1).strip()
     for pat in (r"pick up the ([a-z ]+?)(?: from|,|\.|$)", r"hand over (?:the )?([a-z ]+?) from"):
         m = re.search(pat, s)
         if m:
@@ -193,8 +200,21 @@ def look(a, pol) -> None:
             print(name, "no target seen", flush=True)
             continue
         iou = float((s["mask"] & true).sum() / max(1, (s["mask"] | true).sum()))
+        more = {}
+        if a.task in BASKET_TASKS:  # the basket on the same look (robot frame at the start); true_* are the record only
+            bm, bscore, bphrase = SEE.find(s["rgb"], BASKET)
+            bk_id = sim.m.body(info["objects"]["container"]["body"]).id
+            _, _, btrue = SEE.head_points(sim, bk_id)
+            more = dict(basket_pts=np.zeros((0, 3), np.float32), basket_score=bscore, basket_phrase=str(bphrase),
+                        basket_true_px=int(btrue.sum()), basket_p_true=sim.d.xpos[bk_id].copy())  # fmt: skip
+            if bm is not None and (bm & s["ok"]).sum() >= 100:
+                bc = s["pts"][bm & s["ok"] & ~s["mask"]]
+                bc = bc[np.linalg.norm(bc - np.median(bc, axis=0), axis=1) < 0.5]
+                more.update(basket_pts=bc.astype(np.float32), basket_iou=float((bm & btrue).sum() / max(1, (bm | btrue).sum())))
         np.savez_compressed(EP.OUT / CLOUD / f"{name}.npz", pts=s["cloud"], p_o=np.median(s["cloud"], axis=0),
-                            R_o=np.eye(3), rgb=s["rgb"], mask=s["mask"], iou=iou, score=s["score"], true_mask=true)  # fmt: skip
+                            R_o=np.eye(3), rgb=s["rgb"], mask=s["mask"], iou=iou, score=s["score"], true_mask=true, **more)  # fmt: skip
+        if more:
+            print(name, "basket px", len(more["basket_pts"]), "score", round(more["basket_score"], 2), more["basket_phrase"], "iou", round(more.get("basket_iou", 0.0), 3), flush=True)
         print(name, "px", len(s["cloud"]), "score", round(s["score"], 2), "iou", round(iou, 3), flush=True)
 
 

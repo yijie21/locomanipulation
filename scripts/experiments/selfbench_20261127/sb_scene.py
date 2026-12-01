@@ -90,11 +90,16 @@ def object_rest(o: dict, surface_z: float, root: Path) -> tuple[np.ndarray, np.n
 
 
 def build_spec(e: dict, a, robot: bool = True) -> tuple[mujoco.MjSpec, dict]:
+    """With the robot, the whole scene is moved down by the room's floor height so that its floor lies at z 0, where
+    Motor.reset stands the robot (feet 5 mm over z 0; the kitchen's floor is at 0.05 m): the room in a static body at
+    -floor_z, the objects' poses lowered as much; info["z_shift"] says by how much (the Isaac films add it back).
+    The objects rest at the episode's settled poses (sb_select.py "rest") when it has them, else as sb_place put them."""
     room = Path(a.mjroom) / e["room"]
     fz = float(np.load(Path(a.floors) / f"floor_{e['room']}.npz")["floor_z"])
+    shift = -fz if robot else 0.0
     spec = EP.robot_spec() if robot else plain_spec()
-    spec.geom("ground").pos = [0.0, 0.0, fz]
-    w = spec.worldbody
+    spec.geom("ground").pos = [0.0, 0.0, fz + shift]
+    w = spec.worldbody.add_body(name="room", pos=[0.0, 0.0, shift]) if robot else spec.worldbody  # one static body
     furniture = "/World/" + e["surface"].split("/")[1]
     removed = set(e.get("remove", []))
     opened = 0
@@ -112,7 +117,10 @@ def build_spec(e: dict, a, robot: bool = True) -> tuple[mujoco.MjSpec, dict]:
     objs = {}
     for name, o in [("target", e["target"])] + [(f"d{k}", d) for k, d in enumerate(e["distractors"])]:
         pos, quat, meta = object_rest(o, o.get("z", e["surface_z"]), Path(a.objects))
-        b = w.add_body(name=name, pos=pos, quat=quat)
+        if e.get("rest", {}).get(name):  # the settled pose (the episode's start state)
+            pos, quat = np.asarray(e["rest"][name]["pos"], float), np.asarray(e["rest"][name]["quat"], float)
+        pos = pos + np.array([0.0, 0.0, shift])
+        b = spec.worldbody.add_body(name=name, pos=pos, quat=quat)
         for i, p in enumerate(meta["pieces"]):
             nm = f"{name}_col{i}"
             spec.add_mesh(name=nm, file=str(Path(a.objects) / "mj" / o["asset"] / p))
@@ -120,8 +128,8 @@ def build_spec(e: dict, a, robot: bool = True) -> tuple[mujoco.MjSpec, dict]:
                        rgba=[0.9, 0.3, 0.2, 1] if name == "target" else [0.3, 0.5, 0.9, 1], **OBJ)  # fmt: skip
         b.add_freejoint(name=f"{name}_joint")
         objs[name] = dict(body=name, asset=o["asset"], pos=pos.tolist(), quat=quat.tolist())
-    info = dict(episode=e["id"], room=e["room"], floor_z=fz, start=dict(xy=e["start"]["xy"], yaw=e["start"]["yaw"]),
-                target="target", objects=objs, doors_opened=opened, surface=e["surface"], surface_z=e["surface_z"])  # fmt: skip
+    info = dict(episode=e["id"], room=e["room"], floor_z=fz, z_shift=shift, start=dict(xy=e["start"]["xy"], yaw=e["start"]["yaw"]),
+                target="target", objects=objs, doors_opened=opened, surface=e["surface"], surface_z=e["surface_z"] + shift)  # fmt: skip
     return spec, info
 
 

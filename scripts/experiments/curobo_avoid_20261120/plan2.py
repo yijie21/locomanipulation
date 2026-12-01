@@ -36,6 +36,7 @@ ap.add_argument("s1")
 ap.add_argument("s2")
 ap.add_argument("ep", type=int)
 ap.add_argument("--task", default="TabletopGraspMP")
+ap.add_argument("--name", default="", help="the episode's name when it is not <task>_L<ep//10>_e<ep%10> (SelfBench: SelfBench_L<band>_e<i>)")
 ap.add_argument("--act", type=float, default=0.03, help="m, cuRobo's collision activation distance")
 ap.add_argument("--tgt", type=float, default=0.02, help="m: voxels within this of the target's cloud are dropped (3D)")
 ap.add_argument(
@@ -43,6 +44,7 @@ ap.add_argument(
     default="",
     help="the target clouds the bench picked its grasp from (cloud_eyes_final/<NAME>.npz, pts, world); the look dump's own mask and cloud are a table patch in 17 of 30 episodes",
 )
+ap.add_argument("--free-waist", action="store_true", help="the waist's 3 joints are planned too (selfbench_route_20261128: SelfBench's reaches use the waist 20-60 deg; locked, cuRobo has no IK for 36 of 42 goals)")
 ap.add_argument("--no-finetune", action="store_true", help="skip cuRobo's finetune trajopt")
 ap.add_argument(
     "--ik-seed",
@@ -56,7 +58,7 @@ ap.add_argument("--free", type=float, default=0.01,
 a = ap.parse_args()
 S, S1, S2 = Path(a.simple), Path(a.s1), Path(a.s2)
 e = a.ep
-name = f"{a.task}_L{e // 10}_e{e % 10}"
+name = a.name or f"{a.task}_L{e // 10}_e{e % 10}"
 P = S2 / f"prep_{name}.npz"
 if not P.exists():
     print(json.dumps(dict(ep=e, name=name, skip="no prep (no grasp)")))
@@ -102,7 +104,10 @@ missing = [n for n in cspace if n not in reading]
 # the tree cuRobo builds runs from the pelvis to the right wrist and the right arm's and hand's collision links: the waist,
 # the right arm, the right hand; the legs and the left arm are not in it (locking them fails: KeyError in joint_data)
 LOCK = [n for n in cspace if n not in ARM and (n.startswith("waist_") or n.startswith("right_hand_"))]
-keep = [i for i, n in enumerate(cspace) if n in ARM or n in LOCK]
+if a.free_waist:
+    LOCK = [n for n in LOCK if not n.startswith("waist_")]
+WAIST = [n for n in cspace if n.startswith("waist_")] if a.free_waist else []
+keep = [i for i, n in enumerate(cspace) if n in ARM or n in LOCK or n in WAIST]
 for k_, v_ in list(cs.items()):
     if isinstance(v_, list) and len(v_) == len(cspace):
         cs[k_] = [v_[i] for i in keep]

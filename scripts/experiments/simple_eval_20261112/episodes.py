@@ -38,6 +38,11 @@ OBJ_PULL = (
 )  # N on every object besides its weight (SIMPLE's "pseudo gravity"; a 0.1 kg object weighs double)
 # m; XMoveBendPickTeleop's last version (eef474f^, 2026-08-27) tests reward >= 0.8 of its 0.1 m lift, the others 0.9
 LIFT = {"XMovePickTeleop": 0.09, "XMoveBendPickTeleop": 0.08, "BendPickMP": 0.09, "TabletopGraspMP": 0.018}
+LIFT["BendPickTeleop"] = 0.08  # 2026-11-29: its reward >= 0.8 of the 0.1 m lift (g1_wholebody_bend_pick_teleop.py)
+
+# 2026-11-29 (simple_newtasks_20261129): BendPickAndPlaceTeleop's pick_lifted (the object rose 5 cm); its success is the place check
+# (simple_bench.py: SIMPLE's check_object_in_container / check_hand_object_contact), not this
+LIFT["BendPickAndPlaceTeleop"] = 0.05
 
 
 AMO_PELVIS = (

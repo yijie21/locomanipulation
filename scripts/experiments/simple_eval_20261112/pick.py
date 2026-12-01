@@ -57,17 +57,17 @@ def stored_grasp(side: str, obj: str = "0"):
     return T_ob @ T(g[:3], g[3:7]), T_ob @ T(pre[:3], pre[3:7]), g[7:], pre[7:]
 
 
-def graspgen_grasp(
+def graspgen_candidates(
     name: str, T_wo: np.ndarray, yaw: float, clear: float = CLEAR, roll_range=ROLL, cloud: str = "cloud"
 ):
-    """GraspGen-X's best-scored palm pose that the right hand can take, with the palm link `clear` above the object's
-    foot and the palm's facing within `roll_range`, in the object's frame, or None."""
+    """Every GraspGen-X palm pose the right hand can take (graspgen_grasp's filter), in the file's order: yields
+    (file index, T_og, T_op, f_close, f_open, score)."""
     z = np.load(EP.OUT / cloud / f"grasp_{name}.npz")
     support = np.percentile(
         np.load(EP.OUT / cloud / f"{name}.npz")["pts"][:, 2], 2
     )  # the cloud's foot: what it stands on
     ahead, left = np.array([np.cos(yaw), np.sin(yaw), 0.0]), np.array([-np.sin(yaw), np.cos(yaw), 0.0])
-    for T_og, score in zip(z["T_op"], z["score"]):
+    for i, (T_og, score) in enumerate(zip(z["T_op"], z["score"])):
         Rw = (T_wo @ T_og)[:3, :3]
         roll = np.degrees(np.arctan2(-Rw[2, 1], Rw[:, 1] @ left))  # of the palm's normal: 0 faces left, 90 faces down
         if (
@@ -77,7 +77,16 @@ def graspgen_grasp(
         ):
             T_op = T_og.copy()
             T_op[:3, 3] -= PRE * T_og[:3, 1]
-            return T_og, T_op, z["f_close"], z["f_open"], float(score)
+            yield i, T_og, T_op, z["f_close"], z["f_open"], float(score)
+
+
+def graspgen_grasp(
+    name: str, T_wo: np.ndarray, yaw: float, clear: float = CLEAR, roll_range=ROLL, cloud: str = "cloud"
+):
+    """GraspGen-X's best-scored palm pose that the right hand can take, with the palm link `clear` above the object's
+    foot and the palm's facing within `roll_range`, in the object's frame, or None."""
+    for _, T_og, T_op, f_close, f_open, score in graspgen_candidates(name, T_wo, yaw, clear, roll_range, cloud):
+        return T_og, T_op, f_close, f_open, score
     return None
 
 

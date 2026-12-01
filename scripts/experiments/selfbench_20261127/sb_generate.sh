@@ -12,10 +12,14 @@ SR=$W/outputs/reachwm_20261030/simready
 mkdir -p $G
 log() { echo "[$(date -u +%FT%TZ)] $*" | tee -a $G/generate.log; }
 # split, seed0, per band kept, candidates per band
-for spec in "dev 972000 20 40" "test 973000 40 80"; do
+# v2 (2026-11-28): two bands (midlow, midhigh), no fridge, new seeds; v1 (three bands) is in episodes_v1/
+NB=2
+# pdev (2026-11-28): a second development split for the perception rules only (looks and segmentation, no robot run)
+for spec in "dev 974000 30 60" "test 975000 60 120" "pdev 976000 60 120"; do
   set -- $spec; sp=$1 seed0=$2 keep=$3 cand=$4
+  [[ " ${SPLITS:-dev test} " == *" $sp "* ]] || continue  # SPLITS="dev": the development split only
   /venv/main/bin/python -I $X/sb_place.py --surfaces $O/surfaces --objects $SR --dex3 $O/dex3 --mjroom $O/mjroom \
-    --out $G/${sp}_candidates.jsonl --n $((3 * cand)) --seed0 $seed0 > $G/${sp}_place.log 2>&1 || { log "FAIL place $sp"; exit 2; }
+    --out $G/${sp}_candidates.jsonl --n $((NB * cand)) --seed0 $seed0 > $G/${sp}_place.log 2>&1 || { log "FAIL place $sp"; exit 2; }
   log "$sp: $(wc -l < $G/${sp}_candidates.jsonl) candidates; $(tail -1 $G/${sp}_place.log)"
   nice -n 10 $PY -I $X/sb_scene.py settle $G/${sp}_candidates.jsonl $G/${sp}_settle --mjroom $O/mjroom --objects $SR \
     --floors $O/surfaces > $G/${sp}_settle.log 2>&1 || { log "FAIL settle $sp"; exit 2; }
@@ -34,5 +38,5 @@ with open('$G/${sp}_resting.jsonl', 'w') as f:
   python3 $X/sb_select.py $G/${sp}_candidates.jsonl $G/${sp}_settle/settle.json $G/${sp}_look/look.jsonl $G/$sp.jsonl \
     --per-band $keep 2>&1 | tee -a $G/generate.log
 done
-md5sum $G/dev.jsonl $G/test.jsonl | tee $G/MD5
+md5sum $(ls $G/dev.jsonl $G/test.jsonl 2>/dev/null) | tee $G/MD5
 log "done"

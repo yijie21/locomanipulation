@@ -53,13 +53,14 @@ for e in sorted(cands, key=lambda e: e["seed"]):
     e["rest"] = {n: dict(pos=o["pos"], quat=o["quat"]) for n, o in s["objects"].items()}
     e["look"] = {k: lk[k] for k in ("visible_px", "box", "occluded", "doors_opened")}
     kept[e["band"]].append(e)
+BANDS = [b for b in ("low", "midlow", "midhigh") if any(e["band"] == b for e in cands)]  # the bands drawn
 with open(a.out, "w") as f:
-    for band in ("low", "midlow", "midhigh"):
+    for band in BANDS:
         for e in kept.get(band, []):
             f.write(json.dumps(e) + "\n")
 md5 = hashlib.md5(open(a.out, "rb").read()).hexdigest()
 print(json.dumps(dict(out=a.out, md5=md5, kept={b: len(v) for b, v in kept.items()}, per_band=a.per_band,
                       candidates=len(cands), rejected=why)))  # fmt: skip
-short = [b for b in ("low", "midlow", "midhigh") if len(kept.get(b, [])) < a.per_band]
+short = [b for b in BANDS if len(kept.get(b, [])) < a.per_band]
 if short:
     raise SystemExit(f"short of {a.per_band} in {short}: draw more candidates")

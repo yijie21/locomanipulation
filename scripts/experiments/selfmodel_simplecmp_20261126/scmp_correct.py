@@ -20,7 +20,9 @@ pregrasp and the entry) go through lmlcmp3's inversion on D before they are sent
 In SIMPLE's terms (lmlcmp's are LocoManiLab's):
   - a command is the palm pose simple_bench sends (Motor.reach's point, REACH_HAND_OFF 0.0415); D's command target is the
     13 cm point of that pose (lml_selfmodel.HAND_OFF; sd_real's convention): target = palm + R (HAND_OFF - OFF). The
-    attitude is the goal's and never changes; a candidate moves the palm and the 13 cm point together.
+    attitude is the goal's and never changes; a candidate moves the palm and the 13 cm point together. (--correct-rot,
+    selfmodel_rotcorr_20261201, off by default: the attitude is inverted too, see ROT_W below; simple_bench sends the
+    record's rot_cmd_w.)
   - the candidates t are 13 cm-point targets in the heading frame of the command row (data.py's frame); clip_t is
     lml_tasks.clip_t (the data's WIDE box), copied here with ITERS 6 and LAMBDA 1.0.
   - --correct-point palm (default): D's landing is turned into the palm, palm = pos + R(rot6) (OFF - HAND_OFF), and the
@@ -69,7 +71,10 @@ assert os.environ.get("REACHWM_X0_REF", "0") == "0", "--correct: REACHWM_X0_REF 
 # (SIMPLE, ScaleBFM: every run before), 0 for train3b's D (LocoManiLab; HEFT here). ModelD checks the model against it.
 # selfmodel_simplesonicdata_20261126's D_S (SIMPLE, SONIC, in place, 5 cm/s; simpledata's recipe): 1.
 MODEL_FDVEL = {"selfmodel_simpledata_20261126": "1", "selfmodel_train3b_20261125": "0", "selfmodel_simplesonicdata_20261126": "1",
-               "selfmodel_simpledata_vastgpu_20261127": "1"}  # 2026-11-27: vastgpu's rebuild, sdv_train.sh trains with FDVEL 1
+               "selfmodel_simpledata_vastgpu_20261127": "1",  # 2026-11-27: vastgpu's rebuild, sdv_train.sh trains with FDVEL 1
+               "selfmodel_simpledata2_vastgpu_20261128": "1", "selfmodel_simplesonicdata_vastgpu_20261128": "1",  # 2026-11-28: D2 (data doubled), sd2_train.sh, FDVEL 1
+               "selfmodel_dex1data_20261201": "1",  # 2026-12-01: D2x, D2's recipe on the Dex1 body (dx_run.sh), FDVEL 1
+               "selfmodel_sonicdex1data_20261201": "1"}  # 2026-12-01: D_Sx, D_S's recipe on the Dex1 body (sdx_run.sh), FDVEL 1
 assert os.environ.get("REACHWM_FDVEL") in ("0", "1"), "--correct: REACHWM_FDVEL (0 or 1, the model's) must be set"
 # the controllers --correct runs with (2026-11-26, selfmodel_simpleheft_20261126: HEFT added; its Motor is ScaleBFM's
 # Motor subclass, so the recorder, the candidates' planning and the hand point are the same code; its reference delay in
@@ -104,6 +109,29 @@ def gram(r6: np.ndarray) -> np.ndarray:
     b = b - (c0 @ b) * c0
     c1 = b / np.linalg.norm(b)
     return np.c_[c0, c1, np.cross(c0, c1)]
+
+
+# --correct-rot (selfmodel_rotcorr_20261201; off by default, and off nothing below changes): the command's wrist attitude is
+# inverted with the position. D's predicted landed attitude R_p (world) of a command attitude R_c is read as a world-frame
+# error E = R_p R_c^T, so the next candidate is R_c <- E^T R_goal = R_c R_p^T R_goal, kept within ROT_MAX_DEG of the goal's;
+# a candidate's score adds ROT_W x (D's predicted attitude miss to the goal, rad)^2 (5 deg weigh as 1 cm).
+ROT_W = (0.01 / math.radians(5.0)) ** 2
+ROT_MAX_DEG = 30.0
+
+
+def ang_deg(Ra, Rb) -> float:
+    return float(np.degrees(np.arccos(np.clip((np.trace(np.asarray(Ra).T @ np.asarray(Rb)) - 1) / 2, -1.0, 1.0))))
+
+
+def cap_rot(Rc: np.ndarray, Rg: np.ndarray, max_deg: float) -> np.ndarray:
+    """Rc pulled back along the geodesic towards Rg to within max_deg of it."""
+    d = ang_deg(Rg, Rc)
+    if d <= max_deg:
+        return Rc
+    from scipy.spatial.transform import Rotation
+
+    rv = Rotation.from_matrix(Rg.T @ Rc).as_rotvec()
+    return Rg @ Rotation.from_rotvec(rv * (max_deg / d)).as_matrix()
 
 
 class _PlanOnly(Exception):
@@ -211,7 +239,10 @@ class Corrector:
     def __init__(self, a):
         assert a.correct_rule in RULES, a.correct_rule
         self.a = a
+        self.sb_task = getattr(a, "task", "") in ("SelfBench", "ShelfPick", "PianoPress", "ButtonPress")  # selfbench_20261127: its pregrasp can be chained
         self.rule, self.point = a.correct_rule, a.correct_point
+        self.rot_on = bool(getattr(a, "correct_rot", False))  # --correct-rot (selfmodel_rotcorr_20261201), default off
+        self.tip_off = None  # targeted_20261130: the tool point's wrist-frame offset from the palm point (simple_bench sets it per episode); --correct-point tip
         self.stages = tuple(s for s in a.correct_stages.split(",") if s)
         self.D = ModelD(Path(a.correct), Path(a.correct_template))
         self.out = Path(a.correct_out)
@@ -220,7 +251,8 @@ class Corrector:
         self.rec: CorrRec | None = None
         self.segs_all: list[dict] = []
         self.stage_recs: list[dict] = []
-        print(f"--correct: model {self.D.dir}, rule {self.rule}, point {self.point}, stages {self.stages}, out {self.out}", flush=True)
+        print(f"--correct: model {self.D.dir}, rule {self.rule}, point {self.point}, stages {self.stages}, out {self.out}"
+              + (", attitude inverted too (--correct-rot)" if self.rot_on else ""), flush=True)  # fmt: skip
 
     # frames and the heading frame of the command row
     def _frame(self, f: int):
@@ -299,14 +331,15 @@ class Corrector:
         x, p, yaw, Rh = self._frame(f_cmd)
         kwr = dict(kw, servo=False)
         cap, plan_s = self.plan(rec.side, palm_w, rot_w, kwr)
-        rc = rec.rec("pre" if n == 0 else "entry", n, x, f_cmd, open_f, palm_w, rot_w, kwr, cap, plan_s)
+        rc = rec.rec(self.kind_of(n), n, x, f_cmd, open_f, palm_w, rot_w, kwr, cap, plan_s)
         z = self.features(f_cmd, rc)
         pos, std, r6 = self.D.predict(z)
         Rp = gram(r6)
         palm = pos + Rp @ (rec.h.off - L.HAND_OFF)
+        tipp = None if self.tip_off is None else pos + Rp @ (rec.h.off + np.asarray(self.tip_off, float) - L.HAND_OFF)  # D's wrist pose (pos, rot6) composed with the rigid wrist -> tool offset
         hk = rec.h.nfk.fk_world(*_root_of(rec.h, cap["poses"][-1]))
         palm_last = hk[rec.side][0] + hk[rec.side][1] @ (rec.h.off - L.HAND_OFF)
-        return dict(rc=rc, z=z, pos=pos, std=std, rot6=r6, palm=palm, ik13=float(rc["hands"][rec.side]["ik_err"]),
+        return dict(rc=rc, z=z, pos=pos, std=std, rot6=r6, palm=palm, tip=tipp, ik13=float(rc["hands"][rec.side]["ik_err"]),
                     ik_palm=float(np.linalg.norm(palm_last - np.asarray(palm_w, float))), plan_s=plan_s)  # fmt: skip
 
     # -- the straight reaches ----------------------------------------------------------------------------------------
@@ -315,7 +348,11 @@ class Corrector:
         rec = self.rec
         side = rec.side
         n = rec.n_reach
-        assert stage == ("pregrasp" if n == 0 else "entry"), (stage, n)
+        # the reach's kind from its stage (2026-11-28, SelfBench: a front waypoint before the pregrasp makes it the chain's
+        # second reach, which data3b has as chained pre-grasp reaches); on SIMPLE pregrasp is n 0 and entry n 1, as before
+        assert stage in ("pregrasp", "entry"), (stage, n)
+        assert (stage == "pregrasp") == (n == 0) or self.sb_task, (stage, n)
+        self.kind = "pre" if stage == "pregrasp" else "entry"
         f_cmd = rec.last()
         open_f = (rec.walk_end_f if rec.walk_end_f is not None else f_cmd) if n == 0 else rec.reaches[-1]["f_end"]
         x, p, yaw, Rh = self._frame(f_cmd)
@@ -323,25 +360,38 @@ class Corrector:
         lever = rot_w @ (L.HAND_OFF - rec.h.off)  # palm -> 13 cm point of the commanded pose
         gh13, ghp = self.to_h(goal_w + lever, p, Rh), self.to_h(goal_w, p, Rh)
         g_pt = ghp if self.point == "palm" else gh13
+        if self.point == "tip":  # the tool point: the goal's palm + R_cmd @ tip_off (the commanded orientation stays), against D's predicted tool point
+            g_pt = self.to_h(goal_w + rot_w @ np.asarray(self.tip_off, float), p, Rh)
         kwp = dict(kw, pelvis_z=None if pz < 0 else float(pz))
         self.goal_w = goal_w
         tic = time.time()
         t, evs, shr = gh13.copy(), [], []
         shrink_on = self.rule in ("R", "dryR")
+        R_c = rot_w.copy()  # the candidate's command attitude: the goal's unless --correct-rot moves it
         for it in range(ITERS + 1):
+            at_goal = np.array_equal(R_c, rot_w)
+            lever_c = lever if at_goal else R_c @ (L.HAND_OFF - rec.h.off)
             if shrink_on and it > 0:
-                t, sh = self.shrink(n, f_cmd, open_f, gh13, t, lever, p, Rh, rot_w, kwp)
+                t, sh = self.shrink(n, f_cmd, open_f, gh13, t, lever_c, p, Rh, R_c, kwp, at_goal)
                 shr.append(dict(sh, it=it))
-            palm_c = goal_w.copy() if np.array_equal(t, gh13) else self.from_h(t, p, Rh) - lever
+            palm_c = goal_w.copy() if (at_goal and np.array_equal(t, gh13)) else self.from_h(t, p, Rh) - lever_c
             try:
-                ev = self.evaluate(n, f_cmd, open_f, palm_c, rot_w, kwp)
+                ev = self.evaluate(n, f_cmd, open_f, palm_c, R_c, kwp)
             except (np.linalg.LinAlgError, ValueError) as e:  # this candidate cannot be planned
                 evs.append(dict(t=t.copy(), l=math.inf, err=f"{type(e).__name__}: {str(e)[:120]}"))
                 break
-            pt = ev["palm"] if self.point == "palm" else ev["pos"]
-            ev.update(t=t.copy(), palm_cmd=palm_c, l=float(((pt - g_pt) ** 2).sum() + LAMBDA * (ev["std"] ** 2).sum()))
+            pt = ev["palm"] if self.point == "palm" else ev["tip"] if self.point == "tip" else ev["pos"]
+            loss = float(((pt - g_pt) ** 2).sum() + LAMBDA * (ev["std"] ** 2).sum())
+            if self.rot_on:
+                R_pw = Rh @ gram(ev["rot6"])  # D's landed attitude, world
+                att = ang_deg(R_pw, rot_w)
+                loss += ROT_W * math.radians(att) ** 2
+                ev.update(R_cmd=R_c.copy(), att_goal_deg=att, cmd_dev_deg=ang_deg(R_c, rot_w))
+            ev.update(t=t.copy(), palm_cmd=palm_c, l=loss)
             evs.append(ev)
             t = clip_t(t + (g_pt - pt), side)
+            if self.rot_on:
+                R_c = cap_rot(R_c @ R_pw.T @ rot_w, rot_w, ROT_MAX_DEG)
         bi = min(range(len(evs)), key=lambda i: evs[i]["l"])  # the first least
         best = evs[bi]
         fallback = "rc" not in best
@@ -361,16 +411,24 @@ class Corrector:
                            for e in evs],
                     shrink=shr if shrink_on else None, cmd_w=r3(cmd), corr_cm=round(100 * float(np.linalg.norm(cmd - goal_w)), 4),
                     choice_corr_cm=round(100 * float(np.linalg.norm(best["t"] - gh13)), 4) if "t" in best else None)  # fmt: skip
+        if self.rot_on:  # the attitude to send (the goal's when the goal itself is sent), and each candidate's attitude terms
+            R_sent = rot_w if (sent_i == 0 or sent is None) else evs[sent_i]["R_cmd"]
+            srec.update(rot_cmd_w=np.round(R_sent, 6).tolist(), cmd_dev_deg=round(ang_deg(R_sent, rot_w), 3),
+                        pred_att_goal_deg=None if sent is None else round(float(sent["att_goal_deg"]), 3))  # fmt: skip
+            for c, e in zip(srec["cands"], evs):
+                c.update(att_goal_deg=round(float(e["att_goal_deg"]), 3) if "att_goal_deg" in e else None,
+                         cmd_dev_deg=round(float(e["cmd_dev_deg"]), 3) if "cmd_dev_deg" in e else None)  # fmt: skip
         if sent is not None:
             srec.update(self.pred_record(sent, p, Rh, ghp, gh13))
             srec["_rc"] = sent["rc"]  # compared with the executed plan in landed(); popped there
         return cmd, srec
 
-    def shrink(self, n, f_cmd, open_f, gh13, t, lever, p, Rh, rot_w, kwp):
-        """lmlcmp2 (g): IK error > SHRINK_IK -> the largest fraction a of t - gh13 with IK error <= SHRINK_IK."""
+    def shrink(self, n, f_cmd, open_f, gh13, t, lever, p, Rh, rot_w, kwp, at_goal: bool = True):
+        """lmlcmp2 (g): IK error > SHRINK_IK -> the largest fraction a of t - gh13 with IK error <= SHRINK_IK.
+        rot_w: the candidate's command attitude; at_goal: it is the goal's (always, without --correct-rot)."""
 
         def ik(tt: np.ndarray) -> float:
-            palm_c = self.goal_w.copy() if np.array_equal(tt, gh13) else self.from_h(tt, p, Rh) - lever
+            palm_c = self.goal_w.copy() if (at_goal and np.array_equal(tt, gh13)) else self.from_h(tt, p, Rh) - lever
             try:
                 return self.evaluate_ik(n, f_cmd, open_f, palm_c, rot_w, kwp)
             except (np.linalg.LinAlgError, ValueError):
@@ -393,18 +451,22 @@ class Corrector:
         sh.update(alpha=lo, shrunk=True, n_plans=k, corr_cm=100 * float(np.linalg.norm(t2 - gh13)))
         return t2, sh
 
+    def kind_of(self, n: int) -> str:
+        """The reach's kind for its record: the stage's (command / joint set it), else by its place in the chain."""
+        return getattr(self, "kind", None) or ("pre" if n == 0 else "entry")
+
     def evaluate_ik(self, n, f_cmd, open_f, palm_w, rot_w, kw) -> float:
         rec = self.rec
         x = rec.rows[f_cmd]
         kwr = dict(kw, servo=False)
         cap, plan_s = self.plan(rec.side, palm_w, rot_w, kwr)
-        rc = rec.rec("pre" if n == 0 else "entry", n, x, f_cmd, open_f, palm_w, rot_w, kwr, cap, plan_s)
+        rc = rec.rec(self.kind_of(n), n, x, f_cmd, open_f, palm_w, rot_w, kwr, cap, plan_s)
         return float(rc["hands"][rec.side]["ik_err"])
 
     def pred_record(self, ev: dict, p, Rh, ghp, gh13) -> dict:
         pw = self.from_h(ev["palm"], p, Rh)
         p13w = self.from_h(ev["pos"], p, Rh)
-        return dict(pred_h13=r3(ev["pos"]), pred_hp=r3(ev["palm"]), pred_std=r3(ev["std"]), pred_rot6=r3(ev["rot6"]),
+        return dict(pred_htip=None if ev.get("tip") is None else r3(ev["tip"]), pred_h13=r3(ev["pos"]), pred_hp=r3(ev["palm"]), pred_std=r3(ev["std"]), pred_rot6=r3(ev["rot6"]),
                     pred_w13=r3(p13w), pred_wp=r3(pw), pred_miss_palm_cm=round(100 * float(np.linalg.norm(ev["palm"] - ghp)), 4),
                     pred_miss13_cm=round(100 * float(np.linalg.norm(ev["pos"] - gh13)), 4),
                     ik13_cm=round(100 * ev["ik13"], 4), ik_palm_cm=round(100 * ev["ik_palm"], 4),
@@ -414,11 +476,12 @@ class Corrector:
     def joint(self, stage: str, goal_w, rot_w, path, joint_idx, speed) -> dict:
         rec = self.rec
         n = rec.n_reach
+        self.kind = "pre" if stage == "pregrasp" else "entry"
         f_cmd = rec.last()
         open_f = rec.walk_end_f if rec.walk_end_f is not None else f_cmd
         x, p, yaw, Rh = self._frame(f_cmd)
         cap, end_p, end_R = joint_plan(rec.mot, rec.side, path, joint_idx, speed)
-        rc = rec.rec("pre" if n == 0 else "entry", n, x, f_cmd, open_f, end_p, end_R, {"speed": speed}, cap, 0.0)
+        rc = rec.rec(self.kind_of(n), n, x, f_cmd, open_f, end_p, end_R, {"speed": speed}, cap, 0.0)
         z = self.features(f_cmd, rc)
         pos, std, r6 = self.D.predict(z)
         palm = pos + gram(r6) @ (rec.h.off - L.HAND_OFF)
@@ -444,6 +507,14 @@ class Corrector:
         p13 = palm_w + np.asarray(R_w, float) @ (L.HAND_OFF - self.rec.h.off)
         lp, l13 = self.to_h(palm_w, p, Rh), self.to_h(p13, p, Rh)
         srec.update(land_hp=r3(lp), land_h13=r3(l13))
+        if "pred_rot6" in srec:  # D's predicted wrist attitude against the landed one (heading frame), deg
+            Rp_ = gram(np.asarray(srec["pred_rot6"], float))
+            Rl_ = Rh.T @ np.asarray(R_w, float)
+            srec["pred_att_deg"] = round(float(np.degrees(np.arccos(np.clip((np.trace(Rp_.T @ Rl_) - 1) / 2, -1, 1)))), 3)
+            if srec.get("pred_htip") is not None:
+                ltip = self.to_h(palm_w + np.asarray(R_w, float) @ np.asarray(self.tip_off, float), p, Rh)
+                srec["land_htip"] = r3(ltip)
+                srec["pred_err_tip_cm"] = round(100 * float(np.linalg.norm(ltip - np.asarray(srec["pred_htip"]))), 4)
         if "pred_hp" in srec:
             srec.update(pred_err_palm_cm=round(100 * float(np.linalg.norm(lp - np.asarray(srec["pred_hp"]))), 4),
                         pred_err13_cm=round(100 * float(np.linalg.norm(l13 - np.asarray(srec["pred_h13"]))), 4))  # fmt: skip
@@ -508,9 +579,26 @@ def install(SB, a) -> Corrector:
         return out
 
     GR.open_walk = open_walk
+    if hasattr(SB, "sb_walk"):  # selfbench_20261127 (2026-11-28): its walk turns; recorded as one leg in the start heading
+        sb_walk0 = SB.sb_walk
+
+        def sb_walk(m, goal_xy, yaw):
+            r = C.rec
+            y0 = m.yaw()
+            d = np.asarray(goal_xy, float) - m.sim.d.qpos[:2]
+            r.walk_leg(float(np.cos(y0) * d[0] + np.sin(y0) * d[1]), float(-np.sin(y0) * d[0] + np.cos(y0) * d[1]))
+            out = sb_walk0(m, goal_xy, yaw)
+            r.walk_end_f = r.last()
+            return out
+
+        SB.sb_walk = sb_walk
     episode0 = SB.episode
     ti = {t: i for i, t in enumerate(TASKS)}
-
+    ti.setdefault("SelfBench", len(TASKS))  # selfbench_20261127
+    ti.setdefault("BendPickTeleop", len(TASKS) + 1)  # simple_newtasks_20261129
+    ti.setdefault("BendPickAndPlaceTeleop", len(TASKS) + 2)
+    for k_, t_ in enumerate(("ShelfPick", "PianoPress", "ButtonPress")):  # targeted_20261130
+        ti.setdefault(t_, len(TASKS) + 3 + k_)
     def episode(ep, method, sb_a, models, rep=None):
         row = episode0(ep, method, sb_a, models, rep)
         rec = C.rec

@@ -23,12 +23,13 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage
 
-BANDS = {"low": (0.0, 0.30), "midlow": (0.30, 0.65), "midhigh": (0.65, 0.95)}  # by surface height, m (user 2026-11-27:
+BANDS = {"midlow": (0.30, 0.65), "midhigh": (0.65, 0.95)}  # 2026-11-28 (user): no low band -- ScaleBFM's hand cannot get
+# down to the bookshelves' bottom shelf (0.14 m), 27 cm short on every development episode  # by surface height, m (user 2026-11-27:
 # no high band -- the G1 head camera, pitched down 47.6 deg, cannot see a surface over about 1 m from any start)
 USABLE = {  # curated: open surfaces only (no closed door or drawer in front); the fridge's doors are opened at build time
-    "livingroom": {"model_bookshelf": (0.14, 0.49, 0.70), "model_bookshelf_anti": (0.14, 0.49, 0.70),
+    "livingroom": {"model_bookshelf": (0.49, 0.70), "model_bookshelf_anti": (0.49, 0.70),
                    "model_BigTable": (0.50,), "model_SmallTable": (0.60,), "model_SmallTable_01": (0.60,), "model_TVCabinet": (0.48,)},
-    "kitchen": {"model_largecabinet": (0.85,), "model_fridge": (0.50, 0.75)},
+    "kitchen": {"model_largecabinet": (0.85,)}  # 2026-11-28 (user): no fridge -- its open doors stand in the walk to it,
 }  # fmt: skip
 NEEDS = {"model_fridge": "doors open"}  # by furniture; plus the bookshelves' bottom shelf, behind two lattice doors
 
@@ -282,7 +283,7 @@ def main() -> None:
     short = {b: 0 for b in BANDS}
     with open(a.out, "w") as f:
         for i in range(a.n):
-            band = list(BANDS)[i % 3]
+            band = list(BANDS)[i % len(BANDS)]
             seed = a.seed0 + i
             if not surfs[band]:
                 short[band] += 1

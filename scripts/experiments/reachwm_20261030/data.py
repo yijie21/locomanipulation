@@ -242,7 +242,10 @@ def derive(D: dict) -> None:
     # command vector and start features
     stand = (D["pelvis_z"] == -1).astype(np.float32)
     D["u"] = np.c_[side, D["target"], D["rot6"], stand, np.where(stand > 0, 0.0, D["pelvis_z"])].astype(np.float32)
-    D["x0"] = np.c_[S[k0], S[k0 - 1], S[k0 - 2], D["jaw0"], D["rot0"], D["walked"], D["chain"]].astype(np.float32)
+    # REACHWM_WALKED0=1 (selfmodel_unified_sonic_20261128, inference with an in-place model such as SONIC's D_S): x0 column
+    # 204 (walked) set to 0, as selfmodel_simplesonicdata_20261126 revision 2 and selfmodel_nowalk_20261126's model N did
+    walked = np.zeros(len(k0)) if os.environ.get("REACHWM_WALKED0") == "1" else D["walked"]
+    D["x0"] = np.c_[S[k0], S[k0 - 1], S[k0 - 2], D["jaw0"], D["rot0"], walked, D["chain"]].astype(np.float32)
     if X0_REF:
         g = S[k0][:, GRAV].astype(np.float64)
         th, ph = np.arcsin(np.clip(g[:, 0], -1, 1)), np.arctan2(-g[:, 1], -g[:, 2])

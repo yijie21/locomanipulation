@@ -29,6 +29,7 @@ import sd_range as SR  # noqa: E402  (data, train, d3_collect on its path)
 
 DT, TR, M = SR.DT, SR.TR, SR.M
 TASKS = ("XMovePickTeleop", "XMoveBendPickTeleop", "BendPickMP", "TabletopGraspMP")
+TASKS += ("SelfBench", "BendPickTeleop", "BendPickAndPlaceTeleop", "ShelfPick", "PianoPress", "ButtonPress")  # scmp_correct.py's task ids (appended)
 
 
 def main() -> None:

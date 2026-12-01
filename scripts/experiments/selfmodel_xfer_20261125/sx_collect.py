@@ -78,7 +78,10 @@ CONTROLLERS = {  # env.Env's switches for each controller in the SIMPLE body (ge
     # (odometry) only integrates alongside.
     "heft": dict(REACH_CONTROLLER="heft", REACH_HEFT_DELAY="0"),
 }
-SIMPLE_BODY = dict(REACH_SCENE_DIR=str(REPO / "outputs" / "scene" / "simple_g1_sonic"), REACH_HAND_OFF="0.13,0,0", BFM_ROOT="odo")
+# SX_SCENE (selfmodel_dex1data_20261201; default simple_g1_sonic, the Dex3 body): the floor scene under outputs/scene the
+# body is read from; simple_g1_dex1 is the same G1 with the Dex1 hands (the targeted scenes' robot, dex1_floor.py)
+SX_SCENE = os.environ.get("SX_SCENE", "simple_g1_sonic")
+SIMPLE_BODY = dict(REACH_SCENE_DIR=str(REPO / "outputs" / "scene" / SX_SCENE), REACH_HAND_OFF="0.13,0,0", BFM_ROOT="odo")
 
 
 def md5(p: Path) -> str:
@@ -480,7 +483,7 @@ def code_md5() -> dict:
                 "src/locomani/backends/sonic_onnx/runtime.py", "src/locomani/backends/heft/motor.py",
                 "src/locomani/backends/heft/runtime.py", "src/locomani/backends/heft/obs.py",
                 "src/locomani/primitives/whole_body_ik.py",
-                "src/locomani/primitives/arm_ik.py", "outputs/scene/simple_g1_sonic/scene_locomani.xml"):  # fmt: skip
+                "src/locomani/primitives/arm_ik.py", f"outputs/scene/{SX_SCENE}/scene_locomani.xml"):  # fmt: skip
         if (REPO / rel).exists():
             out[rel] = md5(REPO / rel)
     return out
