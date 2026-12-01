@@ -117,6 +117,30 @@
   - 原因：Dex1 空地场景只有一个网格目录，vastgpu 上 55 个文件都在那里，vePFS 上分在两处。我写脚本时没法登录远端核对，假设了目录内容和 vastgpu 一样。
   - 改法：`remote/MESHES.md5` 记下 vastgpu 上 55 个文件的 md5；setup 在候选目录里按 md5 找齐，复制进冻结代码树自己的 `outputs/scene/simple_g1_dex1/meshes/`，场景文件的网格目录指向它。md5 对不上就停下，列出文件名。
   - 本机核对：vastgpu 上这 50 个标准文件在两个目录里逐字节相同；把文件拆成"只有 Dex1 的 5 个"和"SIMPLE 的目录"两处重建代码树，env 检查里编译出的 Dex1 场景（质量、惯量、关节动力学、碰撞几何、网格顶点）和 vastgpu 参考逐项相同。
+- **2026-12-01 15:10 UTC：远端冒烟被我定错的门槛拦下，改了检查脚本的门槛。预测和判据不变。这是看到远端结果之后改的，照实记在这里。**
+  - 远端原始输出（4090，另一个 agent 贴回）：
+    ```
+    WARN python 3.10.12 (vastgpu 3.10.20)
+    WARN numpy 2.2.6 (vastgpu 1.26.4)
+    WARN torch 2.6.0+cu124 (vastgpu 2.14.1+cu130)
+    （mujoco 3.11.0、onnxruntime 1.23.2、scipy 1.15.3、SONIC 五个模型文件的 md5、Dex1 场景都 OK）ENV OK
+    data3: sc sonic shard 0: 8/8 resets, 16 segments, walked 0, falls 0, lost 2, unsettled 1/15, 165 s (20.7 s/reset)
+    data3b: scb sonic shard 0: 4/4 resets, 11 segments, walked 0, falls 0, lost 1, unsettled 2/12, 112 s (28.0 s/reset)
+    OK data3: clean stance z 0.786935218 m, vastgpu 0.786935218 (differs 0.0e+00 m)
+    FAIL data3: 12 segments here, 12 on vastgpu, 12 common; max |command diff| 5.96e-08
+    WARN data3: landed points differ from vastgpu's by median 0.00 cm, max 9.73 cm
+    OK data3b: 7 segments here, 8 on vastgpu, 7 common; max |command diff| 1.98e-02 (data3b's commands depend on the state)
+    WARN data3b: landed points differ from vastgpu's by median 0.07 cm, max 7.37 cm
+    SMOKE FAIL
+    ```
+  - 判断：命令按 float32 存（本机核对：`u` 的 dtype 是 float32，绝对值最大 1.30），float32 在 0.5–1 之间的最小间隔正好是 5.96e-08。所以远端和本机的命令只差最后一位舍入。我定的门槛 1e-9 比这个分辨率还细，只有逐位相同才能过，是门槛定错了。
+  - 改法：data3 命令的门槛改为 1e-6，同时打印有多少个数不同。本机核对：真参考 0 / 144 个数不同，通过；参考值人为改一个最小间隔，通过；改 1e-3，报 FAIL。
+  - 其他可能的解释（没排除）：最后一位的差也可能来自 CPU 指令集不同，而不是 numpy 版本。两者对结论的影响相同。
+  - **这说明了什么、没说明什么**：
+    - 说明：远端的种子、到达表、运动学模型、SONIC 模型文件、MuJoCo 版本、Dex1 场景都和本机一致；站稳高度逐位相同。
+    - 落点：data3 中位差 0.00 cm、最大 9.73 cm，即多数段和本机几乎相同，少数段完全走散。这和 SONIC 对微小扰动敏感一致（noisefloor 那条），但 12 段太少，**不能排除远端和本机之间有小的系统差**。
+    - 所以结论里要带上的限制不变：D_Sx 对 D_S 的差里混有"换机器、换 numpy 版本"。检验办法也不变：用本机备份采集采到的 Dex1 段，看远端训练的 D_Sx 在本机数据上的误差是否和在远端验证集上一样。
+  - 远端每次重置 20.7 s（data3）、28.0 s（data3b），是本机单进程（11.7 s、17.2 s）的约 1.7 倍，而且这是只有 2 个进程时的数；满载时还会更慢。
 
 ## 结果（贴原始输出，不转述）
 

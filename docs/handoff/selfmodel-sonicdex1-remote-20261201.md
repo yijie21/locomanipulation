@@ -94,7 +94,8 @@ bash $RM/sdr_run.sh env
 bash $RM/sdr_run.sh smoke
 ```
 
-- 最后一行必须是 `SMOKE OK`。它采 8 + 4 次重置，和 vastgpu 的同一批重置对比：data3 的命令必须逐位相同；落点只报差多少（不同机器上 SONIC 的落点不保证逐位相同，`WARN ... landed points differ` 可以继续，写进汇报）。
+- 最后一行必须是 `SMOKE OK`。它采 8 + 4 次重置，和 vastgpu 的同一批重置对比：data3 的命令相差必须小于 1e-6（命令按 float32 存，不同 numpy 版本最后一位舍入可能不同，约 6e-8；种子或运动学模型不对时相差在 1e-3 以上）；落点只报差多少（不同机器上 SONIC 的落点不保证逐位相同，`WARN ... landed points differ` 可以继续，写进汇报）。
+- 目录里留有上一次的冒烟（`$O/smoke_try1` 之类）时，还会打印 `INFO` 行：这台机器两次冒烟之间是否逐位相同。只是记录，不影响通过，写进汇报。
 - 记下它打印的 `s/reset`（每次重置秒数），第 5 步估时间用。
 - `SMOKE FAIL` 或进程退出码非 0：停下，把 `$O/smoke/smoke.txt` 和 `$O/smoke/data3.log` 末尾 30 行报给用户。
 - 你的环境里有"实验笔记"拦截钩子、并且它说找不到条目时：`cp $O/git/docs/handoff/notebook-20261120/selfmodel_sonicdex1data_20261201.md ~/research-notebook/experiments/` 后重试。
@@ -220,6 +221,8 @@ grep -v Warn $O/train/eval_dex1.txt | head -n 20
 ## 6. 更新记录
 
 - 12-01 14:40 UTC：4090 上 setup 报 `FAIL: no G1 meshes`。原因：vePFS 上没有一个目录同时有 Dex1 的 5 个和标准 G1 的 50 个网格文件（vastgpu 上它们在同一个目录）。改法：`MESHES.md5` 记下 vastgpu 上 55 个文件的 md5，setup 从几个候选目录里按 md5 找齐并复制进代码树。本机把文件拆成两处模拟过：编译出的场景和 vastgpu 的逐项相同。
+- 12-01 15:10 UTC：4090 上冒烟报 `SMOKE FAIL`，data3 命令最大相差 5.96e-08。原因：检查脚本的门槛 1e-9 比 float32 的分辨率还细（命令按 float32 存，0.5–1 之间的最小间隔正好是 5.96e-08），只有逐位相同才能过；那边 numpy 是 2.2.6，vastgpu 是 1.26.4，最后一位舍入不同。改法：门槛改为 1e-6，并打印有多少个数不同。这是检查脚本定错了，配方和数据不受影响。
+  - 已经建过代码树、想换成新脚本时（只在正式采集开始之前可以这样做）：`cd $O && git -C git pull --ff-only && mv asrun asrun_try1 && mv smoke smoke_try1 && mv logs logs_try1`，然后从第 2 步重做。不要删，改名留着。
 
 ## 7. 文件索引
 

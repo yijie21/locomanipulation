@@ -3,14 +3,17 @@
   $PY sdr_check.py makeref <vastgpu smoke dir>   vastgpu only: writes ref.json beside this file (SX_REPO = the frozen copy)
   $PY sdr_check.py env                           library versions, the SONIC policy files, the Dex1 floor and walk_mars compiled
   $PY sdr_check.py smoke <smoke dir>             the smoke's segments (<smoke dir>/<part>/data/w000_000.npz) against vastgpu's
+  $PY sdr_check.py repeat <smoke dir> <other>    two smokes of this machine against each other (INFO lines only)
 SX_REPO = the frozen tree (sdr_env.sh). Lines start with OK, WARN or FAIL; the last line is "ENV OK" / "ENV FAIL" or
 "SMOKE OK" / "SMOKE FAIL" (exit 0 / 1). FAIL: do not go on. WARN: go on, and copy the line into the report.
   env    FAIL: an encoder / decoder ONNX with another md5; a body mass, inertia, frame, joint range or joint dynamics of the
          Dex1 floor off by more than 1e-9; a scene that does not compile.  WARN: a library version, a policy yaml, a geom
          or the mesh vertices differ.
-  smoke  FAIL: a missing part, no common segment, a data3 command that differs from vastgpu's (the commands come from the
-         seed and the planner's kinematic model alone), a collection code file with another md5.  The landed points are
-         reported only: SONIC's rollouts need not repeat bit for bit across machines.
+  smoke  FAIL: a missing part, no common segment, a data3 command more than CMD_TOL = 1e-6 from vastgpu's (the commands
+         come from the seed and the planner's kinematic model alone; they are stored as float32, whose step is 6e-8 to
+         1.2e-7 at their size, so another numpy build may round the last bit differently: 12-01, the 4090 with numpy 2.2.6
+         against vastgpu's 1.26.4 gave 5.96e-08; another seed or model gives 1e-3 and more), a collection code file with
+         another md5.  The landed points are reported only: SONIC's rollouts need not repeat bit for bit across machines.
 """
 
 import hashlib
@@ -22,7 +25,8 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-REF = HERE / "ref.json"
+REF = Path(os.environ.get("SDR_REF", HERE / "ref.json"))
+CMD_TOL = 1e-6
 REPO = Path(os.environ["SX_REPO"])
 FLOOR = REPO / "outputs/scene/simple_g1_dex1/scene_locomani.xml"
 MARS = REPO / "outputs/scene/walk_mars/scene_locomani.xml"
@@ -152,18 +156,41 @@ def smoke(d):
         if not ks:
             say("FAIL", f"{part}: no common segment with vastgpu's smoke ({len(a)} here, {len(b)} there)")
             continue
-        du = max(float(np.abs(np.asarray(a[k]["u"]) - np.asarray(b[k]["u"])).max()) for k in ks)
+        dua = np.concatenate([np.abs(np.asarray(a[k]["u"]) - np.asarray(b[k]["u"])) for k in ks])
+        du, nu = float(dua.max()), f"{int((dua > 0).sum())} of {dua.size} numbers differ"
         dp = np.array([np.linalg.norm(np.asarray(a[k]["pos_f"]) - np.asarray(b[k]["pos_f"])) for k in ks]) * 100
         same = "bit-identical with vastgpu" if dp.max() == 0 else f"differ from vastgpu's by median {np.median(dp):.2f} cm, max {dp.max():.2f} cm"
         if part == "data3":
-            say("OK" if du < 1e-9 else "FAIL", f"{part}: {len(a)} segments here, {len(b)} on vastgpu, {len(ks)} common; max |command diff| {du:.2e}")
+            say("OK" if du < CMD_TOL else "FAIL", f"{part}: {len(a)} segments here, {len(b)} on vastgpu, {len(ks)} common; max |command diff| {du:.2e} "
+                f"({nu}; limit {CMD_TOL:.0e}, float32 step at this size about 6e-08)")  # fmt: skip
         else:
-            say("OK", f"{part}: {len(a)} segments here, {len(b)} on vastgpu, {len(ks)} common; max |command diff| {du:.2e} (data3b's commands depend on the state)")
-        say("OK" if dp.max() == 0 else "WARN", f"{part}: landed points {same}")
+            say("OK", f"{part}: {len(a)} segments here, {len(b)} on vastgpu, {len(ks)} common; max |command diff| {du:.2e} ({nu}; data3b's commands depend on the state)")
+        say("OK" if dp.max() == 0 else "WARN", f"{part}: landed points {same}; {int((dp == 0).sum())} of {len(ks)} segments bit-identical, {int((dp > 1).sum())} more than 1 cm away")
     print("SMOKE FAIL" if "FAIL" in lines else "SMOKE OK")
     return 1 if "FAIL" in lines else 0
 
 
+def repeat(d, other):
+    for part in PARTS:
+        try:
+            a = {tuple(x["key"]): x for x in segments(d, part)["segments"]}
+            b = {tuple(x["key"]): x for x in segments(other, part)["segments"]}
+        except Exception as e:  # noqa: BLE001
+            print(f"INFO {part}: no repeat comparison ({e})")
+            continue
+        ks = sorted(set(a) & set(b))
+        if not ks:
+            print(f"INFO {part}: the two smokes of this machine share no segment ({len(a)}, {len(b)})")
+            continue
+        du = max(float(np.abs(np.asarray(a[k]["u"]) - np.asarray(b[k]["u"])).max()) for k in ks)
+        dp = np.array([np.linalg.norm(np.asarray(a[k]["pos_f"]) - np.asarray(b[k]["pos_f"])) for k in ks]) * 100
+        same = "bit-identical" if dp.max() == 0 else f"differ by median {np.median(dp):.2f} cm, max {dp.max():.2f} cm"
+        print(f"INFO {part}: two smokes of this machine, {len(a)} and {len(b)} segments, {len(ks)} common; max |command diff| {du:.2e}; landed points {same}")
+    return 0
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
+    if cmd == "repeat":
+        sys.exit(repeat(sys.argv[2], sys.argv[3]))
     sys.exit(makeref(sys.argv[2]) if cmd == "makeref" else env() if cmd == "env" else smoke(sys.argv[2]))

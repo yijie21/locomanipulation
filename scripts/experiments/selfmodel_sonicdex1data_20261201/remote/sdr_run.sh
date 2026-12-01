@@ -6,7 +6,8 @@
 # Run from the frozen tree sdr_setup.sh built (R = $O/asrun/code; sdr_env.sh has the paths):
 #   bash $RM/sdr_run.sh env                               versions, policy files and scenes against vastgpu's -> logs/env.txt
 #   bash $RM/sdr_run.sh smoke                             8 + 4 resets on the Dex1 floor (2 processes, ~3 min) against
-#                                                         vastgpu's smoke -> smoke/smoke.txt
+#                                                         vastgpu's smoke -> smoke/smoke.txt (and against an earlier
+#                                                         smoke of this machine kept as smoke_try<n> -> smoke/repeat.txt)
 #   bash $RM/sdr_run.sh collect <data3|data3b> <N> <first> <last>
 #                                                         starts shards first..last of N, detached, one process each
 #                                                         (nice 10, one thread, CPU only). Needs "ENV OK" and "SMOKE OK".
@@ -96,6 +97,10 @@ case ${1:-} in
       touch $SM/done
     fi
     env $DRIVE_ENV $PY $RM/sdr_check.py smoke $SM 2>&1 | grep -v Warn | tee $SM/smoke.txt
+    # an earlier smoke of this machine kept as smoke_try<n>: does the machine repeat itself? (INFO lines, not a gate)
+    for prev in $O/smoke_try*; do
+      [ -d "$prev/data3" ] && env $DRIVE_ENV $PY $RM/sdr_check.py repeat $SM $prev 2>&1 | grep "^INFO" | sed "s#^INFO#INFO ($(basename $prev))#" | tee -a $SM/repeat.txt
+    done
     grep -q "^SMOKE OK" $SM/smoke.txt || exit 1
     echo "next: bash $RM/sdr_run.sh collect data3 <N3> 0 <N3-1>; bash $RM/sdr_run.sh collect data3b <N3B> 0 <N3B-1>; then chain"
     ;;
