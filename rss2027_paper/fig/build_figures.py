@@ -86,6 +86,7 @@ svg {{ display: block; width: {w_mm}mm; height: {h_mm}mm; }}
 {svg_body}
 </body></html>"""
     out_pdf = os.path.join(HERE, out_name)
+    tmp_pdf = out_pdf + ".chrome.pdf"
     with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as tf:
         tf.write(html)
         tmp_html = tf.name
@@ -96,13 +97,34 @@ svg {{ display: block; width: {w_mm}mm; height: {h_mm}mm; }}
             "--disable-gpu",
             "--no-sandbox",
             "--no-pdf-header-footer",
-            f"--print-to-pdf={out_pdf}",
+            f"--print-to-pdf={tmp_pdf}",
             tmp_html,
         ]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        gs_bin = shutil.which("gs")
+        if gs_bin:
+            subprocess.run(
+                [
+                    gs_bin,
+                    "-dNoOutputFonts",
+                    "-sDEVICE=pdfwrite",
+                    "-dCompatibilityLevel=1.5",
+                    "-dBATCH",
+                    "-dNOPAUSE",
+                    "-q",
+                    f"-sOutputFile={out_pdf}",
+                    tmp_pdf,
+                ],
+                check=True,
+            )
+            os.remove(tmp_pdf)
+        else:
+            os.replace(tmp_pdf, out_pdf)
     finally:
         if os.path.exists(tmp_html):
             os.remove(tmp_html)
+        if os.path.exists(tmp_pdf):
+            os.remove(tmp_pdf)
     print(f"Rendered {out_pdf} ({os.path.getsize(out_pdf):,} B, {w_mm}x{h_mm} mm)")
     return out_pdf
 
@@ -192,10 +214,10 @@ def build_fig1_teaser():
             )
         return "\n".join(parts)
 
-    # ---- Panel (b): Minimal Clean 2-Gripper Top-Down Schematic (direct vs. SelfAim, true scale) ----
-    # Box x=[303..497] (w=194), y=[6..152] (h=146). Isotropic scale: 7.9 px/cm.
-    sc = 7.9
-    x0, y0 = 399.0, 49.0
+    # ---- Panel (b): Minimal Clean 2-Gripper Working-Point Lever Schematic (ep. 45, 2x keys) ----
+    # Box x=[303..497] (w=194), y=[6..152] (h=146). Isotropic scale: 6.8 px/cm.
+    sc = 6.8
+    x0, y0 = 400.0, 50.0
 
     def gx(u_cm):
         return x0 + u_cm * sc
@@ -203,8 +225,9 @@ def build_fig1_teaser():
     def gy(f_cm):
         return y0 + f_cm * sc  # +f toward robot (downward)
 
-    width_cm, pitch_cm = 3.375, 3.525
-    y_back, y_front = gy(-5.0), gy(4.5)
+    # 2x RoboPianist white-key width (4.50 cm; half-width 2.25 cm) and pitch (4.70 cm)
+    width_cm, pitch_cm = 4.50, 4.70
+    y_back, y_front = gy(-5.6), gy(4.8)
     key_h = y_front - y_back
     white_keys_svg = []
     for k in range(-2, 3):
@@ -229,8 +252,8 @@ def build_fig1_teaser():
                 f'fill="#E2E8F0" fill-opacity="0.65"/>'
             )
 
-    bw_px = 1.45 * sc
-    bf_front = gy(-3.0)
+    bw_px = 1.9 * sc
+    bf_front = gy(-3.3)
     black_keys_svg = []
     for kb in (-1.5, -0.5, +1.5):
         bx = gx(kb * pitch_cm) - bw_px / 2
@@ -239,9 +262,10 @@ def build_fig1_teaser():
             f'fill="url(#gradBlackKey)" stroke="#0F172A" stroke-width="0.5"/>'
         )
 
-    # Exact PianoPress ep. 1 entry coordinates (cm): ONLY direct vs. SelfAim
-    p_dir, t_dir = (-1.48, 7.165 - 0.11), (-2.52, -1.74)
-    p_slf, t_slf = (+1.74, 7.165 + 1.78), (+0.69, +0.18)
+    # Schematic working-point lever anchored to exact ep. 45 lateral tip errors from episodes_targeted.csv:
+    # Direct tip_lat = 2.98 cm (misses 2.25 cm half-key); SelfAim tip_lat = 0.30 cm (centered on target key).
+    p_dir, t_dir = (-0.80, 9.2), (-2.98, 0.45)
+    p_slf, t_slf = (+1.45, 9.0), (+0.30, 0.10)
 
     def sleek_gripper_svg(p, t, color, is_hero=True):
         """Bespoke top-down Unitree Dex1 parallel-jaw gripper silhouette along palm->tip vector."""
@@ -414,7 +438,7 @@ def build_fig1_teaser():
   </g>
   <!-- Clean top pill badges -->
   <rect x="10" y="12" width="44" height="14.5" rx="7.2" fill="{COL_PRIOR}"/>
-  <text x="32" y="22" text-anchor="middle" font-size="7.7" font-weight="700" fill="#FFFFFF">direct</text>
+  <text x="32" y="22" text-anchor="middle" font-size="7.7" font-weight="700" fill="#FFFFFF">Direct</text>
   <rect x="157" y="12" width="50" height="14.5" rx="7.2" fill="{COL_OURS}"/>
   <text x="182" y="22" text-anchor="middle" font-size="7.7" font-weight="700" fill="#FFFFFF">SelfAim</text>
   <!-- Bottom translucent status pills -->
@@ -447,36 +471,41 @@ def build_fig1_teaser():
     {sleek_gripper_svg(p_slf, t_slf, COL_OURS, is_hero=True)}
 
     <!-- Direct miss vector indicator from target p* to direct tip -->
-    <line x1="{nx2 - 4.0:.1f}" y1="{ny2 - 2.6:.1f}" x2="{dx_t + 4.5:.1f}" y2="{dy_t + 2.5:.1f}" stroke="{COL_PRIOR}" stroke-width="1.05" stroke-dasharray="1.8,1.2" marker-end="url(#arrPrior)"/>
+    <line x1="{nx2 - 4.2:.1f}" y1="{ny2 + 0.5:.1f}" x2="{dx_t + 4.8:.1f}" y2="{dy_t + 0.2:.1f}" stroke="{COL_PRIOR}" stroke-width="1.05" stroke-dasharray="1.8,1.2" marker-end="url(#arrPrior)"/>
 
-    <!-- Clean left callout card (direct) -->
-    <rect x="308" y="40" width="54" height="29" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="{COL_PRIOR}" stroke-width="0.65"/>
-    <text x="335" y="49.5" text-anchor="middle" font-size="7.1" font-weight="700" fill="{COL_PRIOR}">direct</text>
-    <text x="335" y="58.0" text-anchor="middle" font-size="6.5" fill="{COL_SLATE}">tip 3.1 cm off</text>
-    <text x="335" y="66.0" text-anchor="middle" font-size="6.2" font-weight="600" fill="{COL_PRIOR}">✗ wrong key</text>
-    <line x1="362" y1="46" x2="{dx_t - 4.6:.1f}" y2="{dy_t + 2.0:.1f}" stroke="{COL_PRIOR}" stroke-width="0.8" marker-end="url(#arrPrior)"/>
+    <!-- Subtle vertical reference line + wrist-tilt arc ΔR_w cleanly in open space -->
+    <line x1="{gx(p_dir[0]):.1f}" y1="{gy(p_dir[1]):.1f}" x2="{gx(p_dir[0]):.1f}" y2="{gy(p_dir[1] - 4.2):.1f}" stroke="#94A3B8" stroke-width="0.7" stroke-dasharray="1.6,1.4"/>
+    <path d="M {gx(p_dir[0]):.1f},{gy(p_dir[1] - 3.3):.1f} A 22.5,22.5 0 0,0 {gx(p_dir[0]) - 5.5:.1f},{gy(p_dir[1] - 3.2):.1f}" fill="none" stroke="{COL_PRIOR}" stroke-width="0.9"/>
+    <text x="{gx(p_dir[0]) - 15.5:.1f}" y="{gy(p_dir[1] - 3.6):.1f}" text-anchor="middle" font-size="6.1" font-style="italic" font-weight="600" fill="{COL_PRIOR}">ΔR<tspan dy="1.3" font-size="4.4">w</tspan></text>
+
+    <!-- Clean left callout card (Direct) -->
+    <rect x="307" y="42" width="54" height="29" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="{COL_PRIOR}" stroke-width="0.65"/>
+    <text x="334" y="51.5" text-anchor="middle" font-size="7.1" font-weight="700" fill="{COL_PRIOR}">Direct</text>
+    <text x="334" y="60.0" text-anchor="middle" font-size="6.5" fill="{COL_SLATE}">tip 3.0 cm off</text>
+    <text x="334" y="68.0" text-anchor="middle" font-size="6.2" font-weight="600" fill="{COL_PRIOR}">✗ misses key</text>
+    <line x1="361" y1="53" x2="{dx_t - 4.4:.1f}" y2="{dy_t + 0.5:.1f}" stroke="{COL_PRIOR}" stroke-width="0.8" marker-end="url(#arrPrior)"/>
 
     <!-- Clean right callout card (SelfAim) -->
-    <rect x="434" y="43" width="57" height="29" rx="4" fill="#FFFFFF" fill-opacity="0.95" stroke="{COL_OURS}" stroke-width="0.75"/>
-    <text x="462.5" y="52.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="{COL_OURS}">SelfAim</text>
-    <text x="462.5" y="61.0" text-anchor="middle" font-size="6.5" fill="{COL_SLATE}">tip 0.7 cm</text>
-    <text x="462.5" y="69.0" text-anchor="middle" font-size="6.2" font-weight="700" fill="{COL_OURS}">✓ target key</text>
-    <line x1="434" y1="55" x2="{sx_t + 5.2:.1f}" y2="{sy_t + 0.5:.1f}" stroke="{COL_OURS}" stroke-width="0.85" marker-end="url(#arrBlue)"/>
+    <rect x="435" y="42" width="57" height="29" rx="4" fill="#FFFFFF" fill-opacity="0.95" stroke="{COL_OURS}" stroke-width="0.75"/>
+    <text x="463.5" y="51.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="{COL_OURS}">SelfAim</text>
+    <text x="463.5" y="60.0" text-anchor="middle" font-size="6.5" fill="{COL_SLATE}">tip 0.3 cm</text>
+    <text x="463.5" y="68.0" text-anchor="middle" font-size="6.2" font-weight="700" fill="{COL_OURS}">✓ target key</text>
+    <line x1="435" y1="53" x2="{sx_t + 5.2:.1f}" y2="{sy_t + 0.5:.1f}" stroke="{COL_OURS}" stroke-width="0.85" marker-end="url(#arrBlue)"/>
 
-    <!-- True-scale bar (2 cm) + footer -->
+    <!-- Scale bar (2 cm) + footer -->
     <rect x="303" y="136.5" width="194" height="15.5" fill="#EEF2F6"/>
     <line x1="312" y1="145.5" x2="{312 + 2.0 * sc:.1f}" y2="145.5" stroke="{COL_SLATE}" stroke-width="1.2"/>
     <line x1="312" y1="143.3" x2="312" y2="147.5" stroke="{COL_SLATE}" stroke-width="0.9"/>
     <line x1="{312 + 2.0 * sc:.1f}" y1="143.3" x2="{312 + 2.0 * sc:.1f}" y2="147.5" stroke="{COL_SLATE}" stroke-width="0.9"/>
     <text x="{312 + sc:.1f}" y="143.2" text-anchor="middle" font-size="5.8" font-weight="600" fill="{COL_SLATE}">2 cm</text>
-    <text x="415" y="146.8" text-anchor="middle" font-size="6.6" font-style="italic" fill="{COL_SLATE}">16.5° wrist tilt × 14.3 cm lever</text>
+    <text x="415" y="146.8" text-anchor="middle" font-size="6.4" font-style="italic" fill="{COL_SLATE}">wrist tilt ΔR<tspan dy="1.1" font-size="4.6">w</tspan><tspan dy="-1.1"> × 14.3 cm palm-to-tip lever</tspan></text>
   </g>
-  <text x="400" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(b) True-scale top view (ep. 1)</text>
+  <text x="400" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(b) Working-point lever (ep. 45)</text>
 
   <!-- ==================== (c) Dex1 Precision Tasks Bar Chart (in-place / in-place / walk-in) ==================== -->
   <!-- Clean 1-row centered legend -->
   <rect x="577" y="5.5" width="8.0" height="6.5" rx="1.4" fill="{COL_PRIOR}"/>
-  <text x="588" y="11.3" font-size="7.1" font-weight="600" fill="{COL_SLATE}">direct</text>
+  <text x="588" y="11.3" font-size="7.1" font-weight="600" fill="{COL_SLATE}">Direct</text>
   <rect x="625" y="5.5" width="8.0" height="6.5" rx="1.4" fill="{COL_OURS}"/>
   <text x="636" y="11.3" font-size="7.1" font-weight="700" fill="{COL_OURS}">SelfAim</text>
 
@@ -527,21 +556,21 @@ def build_fig2_overview():
   </g>
   <text x="42" y="37.2" text-anchor="middle" font-size="8" font-weight="600" fill="{COL_SLATE}">target <tspan font-family="{FONT_SERIF}" font-style="italic" font-size="8.8">p*</tspan></text>
 
-  <!-- Arrow nominal p_cmd -->
-  <line x1="72" y1="34.5" x2="180" y2="34.5" stroke="#64748B" stroke-width="1.15" marker-end="url(#arrDark)"/>
-  <rect x="96" y="23.5" width="59" height="11.5" rx="3" fill="{COL_PRIOR_BG}"/>
-  <text x="125.5" y="31.5" text-anchor="middle" font-size="7.2" fill="{COL_MUTED}">nominal <tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan><tspan dy="1.8" font-size="5.3">cmd</tspan></text>
+  <!-- Arrow nominal p_cmd via IK -->
+  <line x1="72" y1="34.5" x2="174" y2="34.5" stroke="#64748B" stroke-width="1.15" marker-end="url(#arrDark)"/>
+  <rect x="85" y="23.5" width="76" height="11.5" rx="3" fill="{COL_PRIOR_BG}"/>
+  <text x="123" y="31.5" text-anchor="middle" font-size="7.1" fill="{COL_MUTED}">nominal <tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan><tspan dy="1.6" font-size="5.3">cmd</tspan><tspan dy="-1.6"> → IK</tspan></text>
 
-  <!-- Frozen WBC (a) -->
+  <!-- Frozen controller (a) -->
   <g filter="url(#sh)">
-    <rect x="182" y="22" width="82" height="25" rx="5" fill="url(#frozenGrad)" stroke="#94A3B8" stroke-width="0.95"/>
+    <rect x="176" y="22" width="90" height="25" rx="5" fill="url(#frozenGrad)" stroke="#94A3B8" stroke-width="0.95"/>
   </g>
   <!-- Lock icon -->
-  <rect x="189" y="33.5" width="6.5" height="5.2" rx="1" fill="#64748B"/>
-  <path d="M190.4,33.5 V31.6 a1.9,1.9 0 0,1 3.7,0 V33.5" fill="none" stroke="#64748B" stroke-width="1.05"/>
-  <text x="228" y="37.2" text-anchor="middle" font-size="7.9" font-weight="600" fill="{COL_SLATE}">frozen WBC <tspan font-family="{FONT_SERIF}" font-style="italic">π</tspan></text>
+  <rect x="182" y="33.5" width="6.2" height="5.0" rx="1" fill="#64748B"/>
+  <path d="M183.3,33.5 V31.6 a1.8,1.8 0 0,1 3.6,0 V33.5" fill="none" stroke="#64748B" stroke-width="1.0"/>
+  <text x="225.5" y="37.2" text-anchor="middle" font-size="7.6" font-weight="600" fill="{COL_SLATE}">frozen controller <tspan font-family="{FONT_SERIF}" font-style="italic">π</tspan></text>
 
-  <line x1="264" y1="34.5" x2="294" y2="34.5" stroke="#64748B" stroke-width="1.15" marker-end="url(#arrDark)"/>
+  <line x1="266" y1="34.5" x2="294" y2="34.5" stroke="#64748B" stroke-width="1.15" marker-end="url(#arrDark)"/>
 
   <!-- Missed bullseye -->
   <circle cx="314" cy="32" r="10.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="0.8" stroke-dasharray="2.2,1.8"/>
@@ -553,37 +582,39 @@ def build_fig2_overview():
   <rect x="4" y="61" width="346" height="84" rx="7" fill="#F8FBFF" stroke="#B7D3EE" stroke-width="0.95"/>
   <text x="12" y="73.5" font-size="7.8" font-weight="700" fill="{COL_OURS}">(b) SelfAim · online command calibration</text>
 
-  <!-- Target (+ route) -->
+  <!-- Target (+ route) & live state s_t -->
   <g filter="url(#sh)">
-    <rect x="12" y="83" width="58" height="38" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.95"/>
+    <rect x="12" y="81" width="58" height="42" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.95"/>
   </g>
-  <text x="41" y="99" text-anchor="middle" font-size="8" font-weight="600" fill="{COL_SLATE}">target <tspan font-family="{FONT_SERIF}" font-style="italic" font-size="8.8">p*</tspan></text>
-  <text x="41" y="111.5" text-anchor="middle" font-size="6.7" fill="{COL_MUTED}">(+ route)</text>
+  <text x="41" y="95.5" text-anchor="middle" font-size="7.9" font-weight="600" fill="{COL_SLATE}">target <tspan font-family="{FONT_SERIF}" font-style="italic" font-size="8.6">p*</tspan></text>
+  <text x="41" y="106.5" text-anchor="middle" font-size="6.7" fill="{COL_MUTED}">state <tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.3" font-size="4.9">t</tspan></text>
+  <text x="41" y="117.5" text-anchor="middle" font-size="6.3" fill="{COL_MUTED}">(+ route)</text>
 
   <line x1="70" y1="102" x2="86" y2="102" stroke="{COL_OURS}" stroke-width="1.2" marker-end="url(#arrBlue)"/>
 
   <!-- Hero Calibration Card -->
   <g filter="url(#sh)">
-    <rect x="88" y="80" width="102" height="44" rx="6" fill="url(#oursGrad)" stroke="{COL_OURS}" stroke-width="1.25"/>
+    <rect x="88" y="80" width="106" height="44" rx="6" fill="url(#oursGrad)" stroke="{COL_OURS}" stroke-width="1.25"/>
   </g>
-  <text x="139" y="93.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="{COL_OURS}">Command Calibration</text>
-  <text x="139" y="105.5" text-anchor="middle" font-size="7.4" fill="{COL_SLATE}">aim <tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.6" font-size="5.3">w</tspan><tspan dy="-1.6"> + </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="1.6" font-size="5.3">w</tspan><tspan dy="-1.6" font-family="{FONT_SERIF}" font-style="italic"> o</tspan><tspan> → </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan></text>
-  <text x="139" y="117" text-anchor="middle" font-size="6.6" fill="{COL_MUTED}">reachable <tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan><tspan dy="1.3" font-size="5">cmd</tspan><tspan dy="-1.3"> ∈ C(</tspan><tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.3" font-size="5">t</tspan><tspan dy="-1.3">), min Σ</tspan><tspan dy="1.3" font-size="5">θ</tspan></text>
+  <text x="141" y="93.5" text-anchor="middle" font-size="7.7" font-weight="700" fill="{COL_OURS}">Command Calibration</text>
+  <text x="141" y="105.5" text-anchor="middle" font-size="7.4" fill="{COL_SLATE}">aim <tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.6" font-size="5.3">w</tspan><tspan dy="-1.6"> + </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="1.6" font-size="5.3">w</tspan><tspan dy="-1.6" font-family="{FONT_SERIF}" font-style="italic"> o</tspan><tspan> → </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan></text>
+  <text x="141" y="117" text-anchor="middle" font-size="6.4" fill="{COL_MUTED}"><tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan><tspan dy="1.2" font-size="4.8">cmd</tspan><tspan dy="-1.2"> ∈ C(</tspan><tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.2" font-size="4.8">t</tspan><tspan dy="-1.2">), min tr(Σ</tspan><tspan dy="1.2" font-size="4.8">θ</tspan><tspan dy="-1.2">)</tspan></text>
 
-  <!-- Arrow p*_cmd -->
-  <line x1="190" y1="102" x2="213" y2="102" stroke="{COL_OURS}" stroke-width="1.25" marker-end="url(#arrBlue)"/>
-  <text x="201.5" y="96.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="{COL_OURS}"><tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan><tspan dy="2" font-size="5.2">cmd</tspan></text>
+  <!-- Arrow p*_cmd -> IK -->
+  <line x1="194" y1="102" x2="215" y2="102" stroke="{COL_OURS}" stroke-width="1.25" marker-end="url(#arrBlue)"/>
+  <text x="204.5" y="96.5" text-anchor="middle" font-size="7.4" font-weight="700" fill="{COL_OURS}"><tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan><tspan dy="2" font-size="5.1">cmd</tspan></text>
+  <text x="204.5" y="112" text-anchor="middle" font-size="6.2" fill="{COL_MUTED}">→ IK</text>
 
-  <!-- Frozen WBC (b) -->
+  <!-- Frozen controller (b) -->
   <g filter="url(#sh)">
-    <rect x="215" y="83" width="66" height="38" rx="5" fill="url(#frozenGrad)" stroke="#94A3B8" stroke-width="0.95"/>
+    <rect x="217" y="83" width="66" height="38" rx="5" fill="url(#frozenGrad)" stroke="#94A3B8" stroke-width="0.95"/>
   </g>
-  <rect x="221.5" y="92.5" width="5.8" height="4.8" rx="0.9" fill="#64748B"/>
-  <path d="M222.8,92.5 V90.9 a1.6,1.6 0 0,1 3.2,0 V92.5" fill="none" stroke="#64748B" stroke-width="0.95"/>
-  <text x="252" y="98.5" text-anchor="middle" font-size="7.7" font-weight="600" fill="{COL_SLATE}">frozen <tspan font-family="{FONT_SERIF}" font-style="italic">π</tspan></text>
-  <text x="248" y="111.5" text-anchor="middle" font-size="6.5" fill="{COL_MUTED}">weights fixed</text>
+  <rect x="223.5" y="92.5" width="5.8" height="4.8" rx="0.9" fill="#64748B"/>
+  <path d="M224.8,92.5 V90.9 a1.6,1.6 0 0,1 3.2,0 V92.5" fill="none" stroke="#64748B" stroke-width="0.95"/>
+  <text x="254" y="98.5" text-anchor="middle" font-size="7.6" font-weight="600" fill="{COL_SLATE}">frozen <tspan font-family="{FONT_SERIF}" font-style="italic">π</tspan></text>
+  <text x="250" y="111.5" text-anchor="middle" font-size="6.5" fill="{COL_MUTED}">weights fixed</text>
 
-  <line x1="281" y1="102" x2="299" y2="102" stroke="{COL_OURS}" stroke-width="1.25" marker-end="url(#arrBlue)"/>
+  <line x1="283" y1="102" x2="299" y2="102" stroke="{COL_OURS}" stroke-width="1.25" marker-end="url(#arrBlue)"/>
 
   <!-- Hit bullseye -->
   <circle cx="319" cy="100" r="11.5" fill="{COL_OURS_BG}" stroke="{COL_OURS}" stroke-width="1.0" stroke-dasharray="2.4,1.8"/>
@@ -593,14 +624,14 @@ def build_fig2_overview():
 
   <!-- ==================== Offline Layer ==================== -->
   <rect x="4" y="156" width="346" height="65" rx="7" fill="#F4F9F7" stroke="#BCE3D5" stroke-width="0.85" stroke-dasharray="3.5,2.5"/>
-  <text x="12" y="167.5" font-size="7.1" font-weight="700" fill="#147D5D">Offline · per controller &amp; hand</text>
+  <text x="12" y="167.5" font-size="7.2" font-weight="700" fill="#147D5D">Offline · per controller &amp; hand</text>
 
   <!-- Free-space reaches -->
   <g filter="url(#sh)">
     <rect x="12" y="173" width="90" height="35" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.9"/>
   </g>
   <text x="57" y="187.5" text-anchor="middle" font-size="7.6" font-weight="600" fill="{COL_SLATE}">Free-space reaches</text>
-  <text x="57" y="199" text-anchor="middle" font-size="6.4" fill="{COL_MUTED}">no tasks, no humans</text>
+  <text x="57" y="199" text-anchor="middle" font-size="6.6" fill="{COL_MUTED}">no tasks, no humans</text>
 
   <line x1="102" y1="190.5" x2="117" y2="190.5" stroke="{COL_GREEN}" stroke-width="1.15" marker-end="url(#arrGreen)"/>
 
@@ -609,17 +640,17 @@ def build_fig2_overview():
     <rect x="119" y="173" width="118" height="35" rx="5" fill="url(#oursGrad)" stroke="{COL_OURS}" stroke-width="1.1"/>
   </g>
   <text x="178" y="187" text-anchor="middle" font-size="7.7" font-weight="700" fill="{COL_OURS}">Self-model <tspan font-family="{FONT_SERIF}" font-style="italic">f</tspan><tspan dy="1.4" font-size="5.2">θ</tspan><tspan dy="-1.4" font-weight="500"> (5-MLP)</tspan></text>
-  <text x="178" y="199.5" text-anchor="middle" font-size="6.6" fill="{COL_SLATE}">(<tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.2" font-size="4.8">t</tspan><tspan dy="-1.2">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">q</tspan><tspan dy="1.2" font-size="4.8">ref</tspan><tspan dy="-1.2">) → (</tspan><tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.2" font-size="4.8">w</tspan><tspan dy="-1.2">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="1.2" font-size="4.8">w</tspan><tspan dy="-1.2">, Σ</tspan><tspan dy="1.2" font-size="4.8">θ</tspan><tspan dy="-1.2">)</tspan></text>
+  <text x="178" y="199.5" text-anchor="middle" font-size="6.8" fill="{COL_SLATE}">(<tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.2" font-size="4.8">t</tspan><tspan dy="-1.2">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">c</tspan>) → (<tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.2" font-size="4.8">w</tspan><tspan dy="-1.2">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="1.2" font-size="4.8">w</tspan><tspan dy="-1.2">, Σ</tspan><tspan dy="1.2" font-size="4.8">θ</tspan><tspan dy="-1.2">)</tspan></text>
 
   <!-- Known End-effector Offset o -->
   <g filter="url(#sh)">
     <rect x="252" y="173" width="90" height="35" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.9"/>
   </g>
-  <text x="297" y="187.5" text-anchor="middle" font-size="7.3" font-weight="600" fill="{COL_SLATE}">End-effector offset <tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_GREEN}">o</tspan></text>
-  <text x="297" y="199" text-anchor="middle" font-size="6.4" fill="{COL_MUTED}">known rigid geometry</text>
+  <text x="297" y="187.5" text-anchor="middle" font-size="7.4" font-weight="600" fill="{COL_SLATE}">End-effector offset <tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_GREEN}">o</tspan></text>
+  <text x="297" y="199" text-anchor="middle" font-size="6.6" fill="{COL_MUTED}">known rigid geometry</text>
 
   <!-- Subtle bottom cost footer (100% clear of all arrows!) -->
-  <text x="177" y="217.5" text-anchor="middle" font-size="6.5" font-weight="500" fill="#2E7D63">6–25.5 h CPU collection · 5 min GPU training · controller weights never modified</text>
+  <text x="177" y="217.5" text-anchor="middle" font-size="6.6" font-weight="500" fill="#2E7D63">6–25.5 h CPU collection · 5 min GPU training · controller weights fixed</text>
 
   <!-- Clean Bezier upward feeds into Calibration (zero text crossings!) -->
   <path d="M 155 173 C 155 152, 126 146, 126 126" fill="none" stroke="{COL_OURS}" stroke-width="1.2" marker-end="url(#arrBlue)"/>
@@ -673,9 +704,9 @@ def build_fig3_h1():
             }
             R[ctrl] = [(lab, cells[t]["point"]["direct"], cells[t]["point"]["D"]) for t, lab in names]
 
-    # ---- Panel (a): Waterfall Log Bar Chart (x=[30..146], y=[34..158]) ----
-    ax0, ax1, ay_top, ay_bot = 30.0, 146.0, 34.0, 158.0
-    log_min, log_max = math.log10(0.004), math.log10(260.0)
+    # ---- Panel (a): Waterfall Log Bar Chart (x=[30..148], y=[34..158]) ----
+    ax0, ax1, ay_top, ay_bot = 30.0, 148.0, 34.0, 158.0
+    log_min, log_max = math.log10(0.0025), math.log10(260.0)
 
     def ly(v):
         frac = (math.log10(v) - log_min) / (log_max - log_min)
@@ -692,14 +723,19 @@ def build_fig3_h1():
         )
 
     a_bars = []
-    # Waterfall order left->right: direct (coral) -> SelfAim (cobalt) -> repeat* (slate)
+    # Waterfall order left->right: Direct (coral) -> SelfAim (cobalt) | repeat* (slate, SIMPLE dev)
     a_data = [
-        ("ScaleBFM", 60.0, (6.52, 0.65, 0.011), "−90%"),
-        ("SONIC", 118.0, (11.29, 2.76, 0.43), "−76%"),
+        ("ScaleBFM", 61.0, (6.52, 0.65, 0.011), "−90%"),
+        ("SONIC", 119.5, (11.29, 2.76, 0.43), "−76%"),
     ]
-    bw = 13.5
+    bw = 13.0
     for ctrl, cx, (vd, vm, vs), drop in a_data:
-        xs = [cx - bw - 1.8, cx, cx + bw + 1.8]
+        xs = [cx - bw - 1.5, cx, cx + bw + 3.4]
+        x_div = (xs[1] + xs[2]) / 2.0
+        # Subtle divider separating held-out free-space bars from SIMPLE-dev repeat spread*
+        a_bars.append(
+            f'<line x1="{x_div:.1f}" y1="{ay_top + 28:.1f}" x2="{x_div:.1f}" y2="{ay_bot:.1f}" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="2,2"/>'
+        )
         fills = [COL_PRIOR, "url(#gradCob3)", "#94A3B8"]
         tcols = [COL_PRIOR, COL_OURS, "#64748B"]
         for xb, v, fl, tc, bold in zip(xs, (vd, vm, vs), fills, tcols, [False, True, False]):
@@ -708,10 +744,10 @@ def build_fig3_h1():
             a_bars.append(
                 f'<rect x="{xb - bw / 2:.1f}" y="{yt:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="2.0" fill="{fl}"/>'
             )
-            lbl = f"{v:.2f}" if v < 1.0 else f"{v:.1f}"
+            lbl = f"{v:.3f}" if v < 0.05 else f"{v:.2f}"
             fw = "700" if bold else "600"
             a_bars.append(
-                f'<text x="{xb:.1f}" y="{yt - 2.6:.1f}" text-anchor="middle" font-size="6.4" font-weight="{fw}" fill="{tc}">{lbl}</text>'
+                f'<text x="{xb:.1f}" y="{yt - 2.6:.1f}" text-anchor="middle" font-size="5.8" font-weight="{fw}" fill="{tc}">{lbl}</text>'
             )
         # Clean drop pill well above direct number + sleek bracket connecting direct -> SelfAim
         y_top_lbl = ly(vd) - 10.5
@@ -724,12 +760,12 @@ def build_fig3_h1():
             f'<text x="{x_mid:.1f}" y="{y_pill + 7.4:.1f}" text-anchor="middle" font-size="6.2" font-weight="700" fill="{COL_OURS}">{drop}</text>'
         )
         a_bars.append(
-            f'<text x="{cx:.1f}" y="{ay_bot + 12.5:.1f}" text-anchor="middle" font-size="7.4" font-weight="700" fill="{COL_SLATE}">{ctrl}</text>'
+            f'<text x="{cx + 0.8:.1f}" y="{ay_bot + 12.5:.1f}" text-anchor="middle" font-size="7.4" font-weight="700" fill="{COL_SLATE}">{ctrl}</text>'
         )
 
     # ---- Panel (b): Clean Dual-Track Paired Bars (ScaleBFM top, SONIC bottom) ----
-    bx0, bx1 = 184.0, 349.0
-    xs_cat = [bx0 + 13.8 + i * 27.5 for i in range(6)]
+    bx0, bx1 = 185.0, 349.0
+    xs_cat = [bx0 + 13.7 + i * 27.3 for i in range(6)]
     unseen_x = (xs_cat[0] + xs_cat[1]) / 2.0
 
     tracks = [
@@ -737,12 +773,18 @@ def build_fig3_h1():
         ("SONIC", "−68 to −79%", 103.0, 158.0, 21.5, (0, 10, 20)),
     ]
     b_elems = []
-    # Shared subtle shading for the 5 unseen regions across both mini-tracks
+    # Shared subtle shading + crisp vertical dashed divider separating test (i.i.d.) from 5 withheld regions
     b_elems.append(
         f'<rect x="{unseen_x:.1f}" y="34.0" width="{bx1 - unseen_x:.1f}" height="124.0" rx="2.5" fill="#F1F5F9"/>'
     )
     b_elems.append(
         f'<rect x="{unseen_x:.1f}" y="89.0" width="{bx1 - unseen_x:.1f}" height="14.0" fill="#FFFFFF"/>'
+    )
+    b_elems.append(
+        f'<line x1="{unseen_x:.1f}" y1="34.0" x2="{unseen_x:.1f}" y2="89.0" stroke="#94A3B8" stroke-width="0.75" stroke-dasharray="2.2,1.8"/>'
+    )
+    b_elems.append(
+        f'<line x1="{unseen_x:.1f}" y1="103.0" x2="{unseen_x:.1f}" y2="158.0" stroke="#94A3B8" stroke-width="0.75" stroke-dasharray="2.2,1.8"/>'
     )
 
     bw_b = 7.4
@@ -777,9 +819,9 @@ def build_fig3_h1():
         # Clean track axes
         b_elems.append(f'<line x1="{bx0}" y1="{ty_bot}" x2="{bx1}" y2="{ty_bot}" stroke="#94A3B8" stroke-width="0.8"/>')
         b_elems.append(f'<line x1="{bx0}" y1="{ty_top}" x2="{bx0}" y2="{ty_bot}" stroke="#94A3B8" stroke-width="0.8"/>')
-        # Track title pill inside clean top-left + reduction badge top-right
+        # Track title cleanly inside shaded unseen region + reduction badge top-right (zero divider overlap!)
         b_elems.append(
-            f'<text x="{bx0 + 3.5:.1f}" y="{ty_top + 7.5:.1f}" font-size="6.7" font-weight="700" fill="{COL_SLATE}">{ctrl}</text>'
+            f'<text x="{unseen_x + 4.0:.1f}" y="{ty_top + 7.5:.1f}" font-size="6.7" font-weight="700" fill="{COL_SLATE}">{ctrl}</text>'
             f'<text x="{bx1 - 3.5:.1f}" y="{ty_top + 7.5:.1f}" text-anchor="end" font-size="6.1" font-weight="700" fill="{COL_OURS}">unseen {drop_rng}</text>'
         )
 
@@ -801,16 +843,16 @@ def build_fig3_h1():
   </defs>
 
   <!-- Unified 3-item top legend for both panels (centered) -->
-  <rect x="96" y="4.5" width="8.0" height="6.2" rx="1.3" fill="{COL_PRIOR}"/>
-  <text x="107" y="10.0" font-size="6.8" font-weight="600" fill="{COL_SLATE}">direct</text>
-  <rect x="144" y="4.5" width="8.0" height="6.2" rx="1.3" fill="{COL_OURS}"/>
-  <text x="155" y="10.0" font-size="6.8" font-weight="700" fill="{COL_OURS}">SelfAim</text>
-  <rect x="200" y="4.5" width="8.0" height="6.2" rx="1.3" fill="#94A3B8"/>
-  <text x="211" y="10.0" font-size="6.8" fill="{COL_MUTED}">repeat spread*</text>
+  <rect x="86" y="4.5" width="8.0" height="6.2" rx="1.3" fill="{COL_PRIOR}"/>
+  <text x="97" y="10.0" font-size="6.8" font-weight="600" fill="{COL_SLATE}">Direct</text>
+  <rect x="134" y="4.5" width="8.0" height="6.2" rx="1.3" fill="{COL_OURS}"/>
+  <text x="145" y="10.0" font-size="6.8" font-weight="700" fill="{COL_OURS}">SelfAim (pred.)</text>
+  <rect x="210" y="4.5" width="8.0" height="6.2" rx="1.3" fill="#94A3B8"/>
+  <text x="221" y="10.0" font-size="6.8" fill="{COL_MUTED}">repeat spread* (dev)</text>
 
   <!-- Panel titles -->
-  <text x="88" y="25.5" text-anchor="middle" font-size="8.0" font-weight="700" fill="{COL_SLATE}">(a) Repeatability vs. bias</text>
-  <text x="266" y="25.5" text-anchor="middle" font-size="8.0" font-weight="700" fill="{COL_SLATE}">(b) Unseen workspace regions</text>
+  <text x="89" y="25.5" text-anchor="middle" font-size="7.9" font-weight="700" fill="{COL_SLATE}">(a) Repeatability vs. prediction</text>
+  <text x="267" y="25.5" text-anchor="middle" font-size="7.9" font-weight="700" fill="{COL_SLATE}">(b) i.i.d. vs. withheld regions</text>
 
   <!-- Panel (a) -->
   {"".join(a_grid)}
@@ -871,8 +913,8 @@ def build_fig5_cdf():
 
     y_top, y_bot = 30.0, 130.0
     panels = [
-        ("Piano keys (in-place)", "PianoPress", 30.0, 178.0, (1.69, 2.25), (102, 108)),
-        ("Wall buttons (in-place)", "ButtonPress", 198.0, 346.0, (1.0, 2.5), (270, 108)),
+        ("Piano keys (in-place)", "PianoPress", 30.0, 178.0, (1.69, 2.25), "1.7–2.25", (102, 108)),
+        ("Wall buttons (in-place)", "ButtonPress", 198.0, 346.0, (1.0, 2.5), "1.0–2.5", (270, 108)),
     ]
     body = []
     # Shared y-axis ticks on left panel
@@ -882,14 +924,14 @@ def build_fig5_cdf():
             f'<text x="25.5" y="{yt + 2.4:.1f}" text-anchor="end" font-size="6.8" fill="{COL_MUTED}">{frac:.2f}</text>'
         )
 
-    for title, task, x0, x1, tol, (px_s, py_s) in panels:
+    for title, task, x0, x1, tol, tol_lbl, (px_s, py_s) in panels:
         # Gridlines
         for frac in (0.25, 0.5, 0.75, 1.0):
             yt = y_bot - frac * (y_bot - y_top)
             body.append(
                 f'<line x1="{x0}" y1="{yt:.1f}" x2="{x1}" y2="{yt:.1f}" stroke="{COL_GRID}" stroke-width="0.65" stroke-dasharray="2,2"/>'
             )
-        # Tolerance band (emerald tint)
+        # Tolerance band (emerald tint) + crisp numeric range label
         tx0 = x0 + (tol[0] / xmax) * (x1 - x0)
         tx1 = x0 + (tol[1] / xmax) * (x1 - x0)
         body.append(
@@ -900,6 +942,11 @@ def build_fig5_cdf():
         )
         body.append(
             f'<line x1="{tx1:.1f}" y1="{y_top}" x2="{tx1:.1f}" y2="{y_bot}" stroke="{COL_GREEN}" stroke-width="0.65" stroke-opacity="0.50" stroke-dasharray="2,2"/>'
+        )
+        tol_x = (tx0 + tx1) / 2.0 if task == "PianoPress" else (tx0 + tx1) / 2.0 + 6.0
+        tol_y = y_top + 20.0 if task == "PianoPress" else y_top + 24.0
+        body.append(
+            f'<text x="{tol_x:.1f}" y="{tol_y:.1f}" text-anchor="middle" font-size="5.5" font-weight="700" fill="#147D5D">{tol_lbl} cm</text>'
         )
 
         # Paired in-place curves: direct vs SelfAim (D2x)
@@ -936,11 +983,11 @@ def build_fig5_cdf():
             f'<text x="{(x0 + x1) / 2:.1f}" y="23.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="{COL_SLATE}">{title}</text>'
         )
 
-        # Clean SelfAim vs direct summary card (median + <=2 cm fraction)
+        # Clean SelfAim vs Direct summary card (median + <=2 cm fraction)
         body.append(
             f'<rect x="{px_s}" y="{py_s - 4}" width="74.5" height="22.5" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="{COL_OURS}" stroke-width="0.65"/>'
             f'<text x="{px_s + 37.25}" y="{py_s + 4.8}" text-anchor="middle" font-size="5.6" font-weight="700" fill="{COL_OURS}">SelfAim: {med_s + 1e-9:.2f} cm ({pct_s}%≤2)</text>'
-            f'<text x="{px_s + 37.25}" y="{py_s + 14.0}" text-anchor="middle" font-size="5.6" fill="{COL_PRIOR}">direct: {med_a + 1e-9:.2f} cm ({pct_a}%≤2)</text>'
+            f'<text x="{px_s + 37.25}" y="{py_s + 14.0}" text-anchor="middle" font-size="5.6" fill="{COL_PRIOR}">Direct: {med_a + 1e-9:.2f} cm ({pct_a}%≤2)</text>'
         )
 
     svg = f"""<svg viewBox="0 0 354 160" xmlns="http://www.w3.org/2000/svg">
@@ -953,7 +1000,7 @@ def build_fig5_cdf():
 
   <!-- Clean 1-row centered top legend -->
   <line x1="86" y1="8.5" x2="100" y2="8.5" stroke="{COL_PRIOR}" stroke-width="1.65" stroke-dasharray="3.6,2.0"/>
-  <text x="104" y="11" font-size="6.9" font-weight="600" fill="{COL_SLATE}">direct</text>
+  <text x="104" y="11" font-size="6.9" font-weight="600" fill="{COL_SLATE}">Direct</text>
   <line x1="142" y1="8.5" x2="156" y2="8.5" stroke="{COL_OURS}" stroke-width="2.15"/>
   <text x="160" y="11" font-size="6.9" font-weight="700" fill="{COL_OURS}">SelfAim</text>
   <rect x="206" y="5" width="9.0" height="7.0" rx="1.2" fill="{COL_GREEN}" fill-opacity="0.22" stroke="{COL_GREEN}" stroke-width="0.55"/>
@@ -973,10 +1020,10 @@ def build_fig4_simple():
     u_ts = img_data_uri("simple/tabletop_selfaim.jpg")
 
     cards = [
-        (4, 4, u_bd, "direct", COL_PRIOR, "BendPick", "✗ box knocked over", False),
+        (4, 4, u_bd, "Direct", COL_PRIOR, "BendPick", "✗ box knocked over", False),
         (180, 4, u_bs, "SelfAim", COL_OURS, "BendPick", "✓ box lifted (30/30)", True),
-        (4, 102, u_td, "direct", COL_PRIOR, "TabletopGrasp", "✗ stopped at edge", False),
-        (180, 102, u_ts, "SelfAim", COL_OURS, "TabletopGrasp", "✓ routed & lifted", True),
+        (4, 102, u_td, "Direct", COL_PRIOR, "TabletopGrasp", "✗ stopped at edge", False),
+        (180, 102, u_ts, "SelfAim + cuRobo", COL_OURS, "TabletopGrasp", "✓ routed & lifted (30/30)", True),
     ]
     clips, items = [], []
     w, h = 170, 93
@@ -984,9 +1031,9 @@ def build_fig4_simple():
         clips.append(f'<clipPath id="sc{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5"/></clipPath>')
         bcol = COL_OURS if hero else COL_BORDER
         blw = "1.0" if hero else "0.75"
-        bw_arm = 36 if arm == "direct" else 42
+        bw_arm = 36 if arm == "Direct" else (42 if arm == "SelfAim" else 76)
         bw_task = 46 if task == "BendPick" else 64
-        bw_note = 84 if not hero else 92
+        bw_note = 84 if not hero else (92 if task == "BendPick" else 108)
         items.append(f"""
   <g filter="url(#sSh)">
     <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#FFFFFF"/>
