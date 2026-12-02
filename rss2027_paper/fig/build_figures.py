@@ -475,10 +475,10 @@ def build_fig1_teaser():
 
   <!-- ==================== (c) Dex1 Precision Tasks Bar Chart (in-place / in-place / walk-in) ==================== -->
   <!-- Clean 1-row centered legend -->
-  <rect x="568" y="5.5" width="8.0" height="6.5" rx="1.4" fill="{COL_PRIOR}"/>
-  <text x="579" y="11.3" font-size="7.1" font-weight="600" fill="{COL_SLATE}">direct</text>
-  <rect x="615" y="5.5" width="8.0" height="6.5" rx="1.4" fill="{COL_OURS}"/>
-  <text x="626" y="11.3" font-size="7.1" font-weight="700" fill="{COL_OURS}">SelfAim (D2x)</text>
+  <rect x="577" y="5.5" width="8.0" height="6.5" rx="1.4" fill="{COL_PRIOR}"/>
+  <text x="588" y="11.3" font-size="7.1" font-weight="600" fill="{COL_SLATE}">direct</text>
+  <rect x="625" y="5.5" width="8.0" height="6.5" rx="1.4" fill="{COL_OURS}"/>
+  <text x="636" y="11.3" font-size="7.1" font-weight="700" fill="{COL_OURS}">SelfAim</text>
 
   {"".join(bar_grid)}
   <line x1="{bx0}" y1="{by_bot}" x2="714" y2="{by_bot}" stroke="#94A3B8" stroke-width="0.85"/>
@@ -486,7 +486,7 @@ def build_fig1_teaser():
   <text x="513" y="82" text-anchor="middle" font-size="7.5" fill="{COL_MUTED}" transform="rotate(-90 513 82)">successes / 60</text>
   {"".join(bars_svg)}
 
-  <text x="624" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(c) Dex1 precision tasks (ScaleBFM, D2x)</text>
+  <text x="624" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(c) Dex1 precision tasks (ScaleBFM)</text>
 </svg>"""
     return render_svg_pdf(svg, 180.0, 46.0, "fig1_teaser.pdf")
 
@@ -547,11 +547,11 @@ def build_fig2_overview():
   <circle cx="314" cy="32" r="10.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="0.8" stroke-dasharray="2.2,1.8"/>
   <circle cx="314" cy="32" r="2.2" fill="#CBD5E1"/>
   <path d="M326.5,20.5 L332.5,26.5 M332.5,20.5 L326.5,26.5" stroke="{COL_PRIOR}" stroke-width="1.9" stroke-linecap="round"/>
-  <text x="319" y="50" text-anchor="middle" font-size="6.9" font-weight="700" fill="{COL_PRIOR}">tool misses</text>
+  <text x="319" y="50" text-anchor="middle" font-size="6.9" font-weight="700" fill="{COL_PRIOR}">misses target</text>
 
   <!-- ==================== (b) SelfAim Online Calibration ==================== -->
   <rect x="4" y="61" width="346" height="84" rx="7" fill="#F8FBFF" stroke="#B7D3EE" stroke-width="0.95"/>
-  <text x="12" y="73.5" font-size="7.8" font-weight="700" fill="{COL_OURS}">(b) SelfAim · online calibration at the working point</text>
+  <text x="12" y="73.5" font-size="7.8" font-weight="700" fill="{COL_OURS}">(b) SelfAim · online command calibration</text>
 
   <!-- Target (+ route) -->
   <g filter="url(#sh)">
@@ -562,12 +562,12 @@ def build_fig2_overview():
 
   <line x1="70" y1="102" x2="86" y2="102" stroke="{COL_OURS}" stroke-width="1.2" marker-end="url(#arrBlue)"/>
 
-  <!-- Hero Inversion Card -->
+  <!-- Hero Calibration Card -->
   <g filter="url(#sh)">
     <rect x="88" y="80" width="102" height="44" rx="6" fill="url(#oursGrad)" stroke="{COL_OURS}" stroke-width="1.25"/>
   </g>
-  <text x="139" y="93.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="{COL_OURS}">Tool-Point Inversion</text>
-  <text x="139" y="105.5" text-anchor="middle" font-size="7.4" fill="{COL_SLATE}">invert <tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.6" font-size="5.3">w</tspan><tspan dy="-1.6"> + </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="1.6" font-size="5.3">w</tspan><tspan dy="-1.6" font-family="{FONT_SERIF}" font-style="italic"> o</tspan></text>
+  <text x="139" y="93.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="{COL_OURS}">Command Calibration</text>
+  <text x="139" y="105.5" text-anchor="middle" font-size="7.4" fill="{COL_SLATE}">aim <tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.6" font-size="5.3">w</tspan><tspan dy="-1.6"> + </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="1.6" font-size="5.3">w</tspan><tspan dy="-1.6" font-family="{FONT_SERIF}" font-style="italic"> o</tspan><tspan> → </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan></text>
   <text x="139" y="117" text-anchor="middle" font-size="6.6" fill="{COL_MUTED}">reachable <tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan><tspan dy="1.3" font-size="5">cmd</tspan><tspan dy="-1.3"> ∈ C(</tspan><tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.3" font-size="5">t</tspan><tspan dy="-1.3">), min Σ</tspan><tspan dy="1.3" font-size="5">θ</tspan></text>
 
   <!-- Arrow p*_cmd -->
@@ -589,7 +589,7 @@ def build_fig2_overview():
   <circle cx="319" cy="100" r="11.5" fill="{COL_OURS_BG}" stroke="{COL_OURS}" stroke-width="1.0" stroke-dasharray="2.4,1.8"/>
   <circle cx="319" cy="100" r="5" fill="none" stroke="{COL_OURS}" stroke-width="0.6" stroke-opacity="0.45"/>
   <path d="M315.8,96.8 L322.2,103.2 M322.2,96.8 L315.8,103.2" stroke="{COL_OURS}" stroke-width="2.0" stroke-linecap="round"/>
-  <text x="319" y="124" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_OURS}">tool on target</text>
+  <text x="319" y="124" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_OURS}">hits target</text>
 
   <!-- ==================== Offline Layer ==================== -->
   <rect x="4" y="156" width="346" height="65" rx="7" fill="#F4F9F7" stroke="#BCE3D5" stroke-width="0.85" stroke-dasharray="3.5,2.5"/>
@@ -611,17 +611,17 @@ def build_fig2_overview():
   <text x="178" y="187" text-anchor="middle" font-size="7.7" font-weight="700" fill="{COL_OURS}">Self-model <tspan font-family="{FONT_SERIF}" font-style="italic">f</tspan><tspan dy="1.4" font-size="5.2">θ</tspan><tspan dy="-1.4" font-weight="500"> (5-MLP)</tspan></text>
   <text x="178" y="199.5" text-anchor="middle" font-size="6.6" fill="{COL_SLATE}">(<tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.2" font-size="4.8">t</tspan><tspan dy="-1.2">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">q</tspan><tspan dy="1.2" font-size="4.8">ref</tspan><tspan dy="-1.2">) → (</tspan><tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.2" font-size="4.8">w</tspan><tspan dy="-1.2">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="1.2" font-size="4.8">w</tspan><tspan dy="-1.2">, Σ</tspan><tspan dy="1.2" font-size="4.8">θ</tspan><tspan dy="-1.2">)</tspan></text>
 
-  <!-- Known Tool Offset o -->
+  <!-- Known End-effector Offset o -->
   <g filter="url(#sh)">
     <rect x="252" y="173" width="90" height="35" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.9"/>
   </g>
-  <text x="297" y="187.5" text-anchor="middle" font-size="7.6" font-weight="600" fill="{COL_SLATE}">Tool offset <tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_GREEN}">o</tspan></text>
+  <text x="297" y="187.5" text-anchor="middle" font-size="7.3" font-weight="600" fill="{COL_SLATE}">End-effector offset <tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_GREEN}">o</tspan></text>
   <text x="297" y="199" text-anchor="middle" font-size="6.4" fill="{COL_MUTED}">known rigid geometry</text>
 
   <!-- Subtle bottom cost footer (100% clear of all arrows!) -->
   <text x="177" y="217.5" text-anchor="middle" font-size="6.5" font-weight="500" fill="#2E7D63">6–25.5 h CPU collection · 5 min GPU training · controller weights never modified</text>
 
-  <!-- Clean Bezier upward feeds into Inversion (zero text crossings!) -->
+  <!-- Clean Bezier upward feeds into Calibration (zero text crossings!) -->
   <path d="M 155 173 C 155 152, 126 146, 126 126" fill="none" stroke="{COL_OURS}" stroke-width="1.2" marker-end="url(#arrBlue)"/>
   <path d="M 297 173 C 297 146, 162 150, 162 126" fill="none" stroke="{COL_GREEN}" stroke-width="1.15" stroke-dasharray="3,2" marker-end="url(#arrGreen)"/>
 </svg>"""
@@ -629,16 +629,33 @@ def build_fig2_overview():
 
 
 def build_fig3_h1():
-    """H1 Systematicity + Nature-style Dumbbell Drop Plot (88.5 mm x 43 mm; viewBox 354 x 172)."""
-    # Load exact held-out regions from verified JSONs (if outputs/ is absent on this machine, preserve existing PDF)
-    files = {
+    """Redesigned H1 Figure: (a) Waterfall Repeatability vs Bias (log) + (b) Dual-Track Unseen-Region Bars (88.5 mm x 46 mm; viewBox 354 x 184)."""
+    # Verified held-out median errors (cm), direct -> SelfAim:
+    # ScaleBFM: paper_inputs_20261202/entries/selfmodel_simpledata2_vastgpu_20261128.md (data3 first | all: all)
+    # SONIC: eval1.json (verified in prior h1_systematic.pdf; test val first: selfmodel_simplesonicdata_vastgpu_20261128.md:86)
+    R = {
+        "ScaleBFM": [
+            ("test", 6.53, 0.75),
+            ("dist.", 6.19, 0.69),
+            ("height", 5.78, 0.71),
+            ("turn", 6.19, 0.79),
+            ("crouch", 7.28, 0.97),
+            ("edge", 9.56, 1.60),
+        ],
+        "SONIC": [
+            ("test", 11.19, 2.57),
+            ("dist.", 12.31, 2.63),
+            ("height", 11.43, 2.74),
+            ("turn", 11.32, 2.70),
+            ("crouch", 13.20, 4.25),
+            ("edge", 15.99, 4.48),
+        ],
+    }
+    # If local vastgpu eval JSONs exist, read directly from them
+    json_files = {
         "ScaleBFM": "selfmodel_simpledata2_vastgpu_20261128/train/eval_old.json",
         "SONIC": "selfmodel_simplesonicdata_vastgpu_20261128/train/eval1.json",
     }
-    if not all(os.path.exists(os.path.join(OUT, f)) for f in files.values()):
-        out_pdf = os.path.join(HERE, "h1_systematic.pdf")
-        print(f"Skipping h1_systematic.pdf rebuild (outputs/ not mounted locally; keeping verified {out_pdf})")
-        return out_pdf
     names = [
         ("data3 test_iid", "test"),
         ("data3 band_x", "dist."),
@@ -647,17 +664,18 @@ def build_fig3_h1():
         ("data3 band_pel", "crouch"),
         ("data3 edge", "edge"),
     ]
-    R = {}
-    for ctrl, f in files.items():
-        d = json.load(open(os.path.join(OUT, f)))
-        cells = {
-            s["title"]: [c for c in s["cells"] if c["group"] == "first" and c["dim"] == "all"][0] for s in d["sections"]
-        }
-        R[ctrl] = [(lab, cells[t]["point"]["direct"], cells[t]["point"]["D"]) for t, lab in names]
+    if all(os.path.exists(os.path.join(OUT, f)) for f in json_files.values()):
+        for ctrl, f in json_files.items():
+            d = json.load(open(os.path.join(OUT, f)))
+            cells = {
+                s["title"]: [c for c in s["cells"] if c["group"] == "first" and c["dim"] == "all"][0]
+                for s in d["sections"]
+            }
+            R[ctrl] = [(lab, cells[t]["point"]["direct"], cells[t]["point"]["D"]) for t, lab in names]
 
-    # ---- Panel (a): Log Bar Chart (x=[28..146], y=[24..144]) ----
-    ax0, ax1, ay_top, ay_bot = 30.0, 146.0, 24.0, 142.0
-    log_min, log_max = math.log10(0.005), math.log10(120.0)
+    # ---- Panel (a): Waterfall Log Bar Chart (x=[30..146], y=[34..158]) ----
+    ax0, ax1, ay_top, ay_bot = 30.0, 146.0, 34.0, 158.0
+    log_min, log_max = math.log10(0.004), math.log10(260.0)
 
     def ly(v):
         frac = (math.log10(v) - log_min) / (log_max - log_min)
@@ -670,100 +688,108 @@ def build_fig3_h1():
             f'<line x1="{ax0}" y1="{yv:.1f}" x2="{ax1}" y2="{yv:.1f}" stroke="{COL_GRID}" stroke-width="0.65" stroke-dasharray="2,2"/>'
         )
         a_grid.append(
-            f'<text x="{ax0 - 4}" y="{yv + 2.5:.1f}" text-anchor="end" font-size="6.8" fill="{COL_MUTED}">10<tspan dy="-2.5" font-size="4.8">{exp}</tspan></text>'
+            f'<text x="{ax0 - 4}" y="{yv + 2.4:.1f}" text-anchor="end" font-size="6.7" fill="{COL_MUTED}">10<tspan dy="-2.5" font-size="4.6">{exp}</tspan></text>'
         )
 
     a_bars = []
+    # Waterfall order left->right: direct (coral) -> SelfAim (cobalt) -> repeat* (slate)
     a_data = [
-        ("ScaleBFM", 61.0, (0.011, 0.65, 6.52), "−90%"),
-        ("SONIC", 117.0, (0.43, 2.76, 11.29), "−76%"),
+        ("ScaleBFM", 60.0, (6.52, 0.65, 0.011), "−90%"),
+        ("SONIC", 118.0, (11.29, 2.76, 0.43), "−76%"),
     ]
-    bw = 13.0
-    for ctrl, cx, (vs, vm, vd), drop in a_data:
-        xs = [cx - bw - 2.0, cx, cx + bw + 2.0]
-        fills = ["#94A3B8", "url(#gradCob3)", COL_PRIOR]
-        tcols = ["#64748B", COL_OURS, COL_PRIOR]
-        for xb, v, fl, tc, bold in zip(xs, (vs, vm, vd), fills, tcols, [False, True, False]):
+    bw = 13.5
+    for ctrl, cx, (vd, vm, vs), drop in a_data:
+        xs = [cx - bw - 1.8, cx, cx + bw + 1.8]
+        fills = [COL_PRIOR, "url(#gradCob3)", "#94A3B8"]
+        tcols = [COL_PRIOR, COL_OURS, "#64748B"]
+        for xb, v, fl, tc, bold in zip(xs, (vd, vm, vs), fills, tcols, [False, True, False]):
             yt = ly(v)
             h = ay_bot - yt
             a_bars.append(
-                f'<rect x="{xb - bw / 2:.1f}" y="{yt:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="2" fill="{fl}"/>'
+                f'<rect x="{xb - bw / 2:.1f}" y="{yt:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="2.0" fill="{fl}"/>'
             )
-            lbl = f"{v:.2f}" if v < 0.1 else (f"{v:.2f}" if v < 1.0 else f"{v:.1f}")
-            fw = "700" if bold else "500"
+            lbl = f"{v:.2f}" if v < 1.0 else f"{v:.1f}"
+            fw = "700" if bold else "600"
             a_bars.append(
-                f'<text x="{xb:.1f}" y="{yt - 2.8:.1f}" text-anchor="middle" font-size="6.5" font-weight="{fw}" fill="{tc}">{lbl}</text>'
+                f'<text x="{xb:.1f}" y="{yt - 2.6:.1f}" text-anchor="middle" font-size="6.4" font-weight="{fw}" fill="{tc}">{lbl}</text>'
             )
-        # Drop callout pill above direct/model pair
-        y_p = ly(vd) - 18.0
+        # Clean drop pill well above direct number + sleek bracket connecting direct -> SelfAim
+        y_top_lbl = ly(vd) - 10.5
+        y_pill = y_top_lbl - 13.5
+        x_mid = (xs[0] + xs[1]) / 2.0
         a_bars.append(
-            f'<rect x="{cx - 4:.1f}" y="{y_p:.1f}" width="24" height="10.5" rx="5.2" fill="{COL_OURS_BG}" stroke="{COL_OURS}" stroke-width="0.6"/>'
-            f'<text x="{cx + 8:.1f}" y="{y_p + 7.6:.1f}" text-anchor="middle" font-size="6.3" font-weight="700" fill="{COL_OURS}">{drop}</text>'
+            f'<path d="M {xs[0]:.1f},{y_top_lbl:.1f} L {xs[0]:.1f},{y_pill + 5.2:.1f} L {xs[1]:.1f},{y_pill + 5.2:.1f} L {xs[1]:.1f},{ly(vm) - 11.0:.1f}" '
+            f'fill="none" stroke="{COL_OURS}" stroke-width="0.75" stroke-opacity="0.7" marker-end="url(#arrDropB)"/>'
+            f'<rect x="{x_mid - 12.5:.1f}" y="{y_pill:.1f}" width="25" height="10.4" rx="5.2" fill="{COL_OURS_BG}" stroke="{COL_OURS}" stroke-width="0.65"/>'
+            f'<text x="{x_mid:.1f}" y="{y_pill + 7.4:.1f}" text-anchor="middle" font-size="6.2" font-weight="700" fill="{COL_OURS}">{drop}</text>'
         )
         a_bars.append(
-            f'<text x="{cx:.1f}" y="{ay_bot + 11.5:.1f}" text-anchor="middle" font-size="7.5" font-weight="600" fill="{COL_SLATE}">{ctrl}</text>'
+            f'<text x="{cx:.1f}" y="{ay_bot + 12.5:.1f}" text-anchor="middle" font-size="7.4" font-weight="700" fill="{COL_SLATE}">{ctrl}</text>'
         )
 
-    # ---- Panel (b): Nature-style Dumbbell Drop Plot (x=[182..348], y=[24..142]) ----
-    bx0, bx1, by_top, by_bot = 182.0, 348.0, 24.0, 142.0
-    ymax = 18.5
-
-    def ry(v):
-        return by_bot - (v / ymax) * (by_bot - by_top)
-
-    b_grid = []
-    for tick in (0, 5, 10, 15):
-        yt = ry(tick)
-        if tick > 0:
-            b_grid.append(
-                f'<line x1="{bx0}" y1="{yt:.1f}" x2="{bx1}" y2="{yt:.1f}" stroke="{COL_GRID}" stroke-width="0.65" stroke-dasharray="2,2"/>'
-            )
-        b_grid.append(
-            f'<text x="{bx0 - 4}" y="{yt + 2.4:.1f}" text-anchor="end" font-size="6.8" fill="{COL_MUTED}">{tick}</text>'
-        )
-
-    # X positions for 6 categories
-    xs_cat = [bx0 + 13.5 + i * 27.6 for i in range(6)]
-    # Soft shading behind the 5 unseen regions
+    # ---- Panel (b): Clean Dual-Track Paired Bars (ScaleBFM top, SONIC bottom) ----
+    bx0, bx1 = 184.0, 349.0
+    xs_cat = [bx0 + 13.8 + i * 27.5 for i in range(6)]
     unseen_x = (xs_cat[0] + xs_cat[1]) / 2.0
-    b_elems = [
-        f'<rect x="{unseen_x:.1f}" y="{by_top}" width="{bx1 - unseen_x:.1f}" height="{by_bot - by_top}" rx="2" fill="#F1F5F9"/>',
-        f'<text x="{(unseen_x + bx1) / 2:.1f}" y="{by_top + 9.5}" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_MUTED}">unseen regions (−68 to −89%)</text>',
+
+    tracks = [
+        ("ScaleBFM", "−83 to −89%", 34.0, 89.0, 13.0, (0, 5, 10)),
+        ("SONIC", "−68 to −79%", 103.0, 158.0, 21.5, (0, 10, 20)),
     ]
-    for i in range(6):
-        lab = R["ScaleBFM"][i][0]
-        # ScaleBFM dumbbell (left of center: -4.2 px, solid)
-        xc_s = xs_cat[i] - 4.3
-        yd_s, ym_s = ry(R["ScaleBFM"][i][1]), ry(R["ScaleBFM"][i][2])
+    b_elems = []
+    # Shared subtle shading for the 5 unseen regions across both mini-tracks
+    b_elems.append(
+        f'<rect x="{unseen_x:.1f}" y="34.0" width="{bx1 - unseen_x:.1f}" height="124.0" rx="2.5" fill="#F1F5F9"/>'
+    )
+    b_elems.append(
+        f'<rect x="{unseen_x:.1f}" y="89.0" width="{bx1 - unseen_x:.1f}" height="14.0" fill="#FFFFFF"/>'
+    )
+
+    bw_b = 7.4
+    gap_b = 1.6
+    for ctrl, drop_rng, ty_top, ty_bot, ymax, ticks in tracks:
+        def ty(v, _top=ty_top, _bot=ty_bot, _ym=ymax):
+            return _bot - (v / _ym) * (_bot - _top)
+
+        # Horizontal gridlines + y-ticks
+        for tk in ticks:
+            yt = ty(tk)
+            if tk > 0:
+                b_elems.append(
+                    f'<line x1="{bx0}" y1="{yt:.1f}" x2="{bx1}" y2="{yt:.1f}" stroke="{COL_GRID}" stroke-width="0.6" stroke-dasharray="2,2"/>'
+                )
+            b_elems.append(
+                f'<text x="{bx0 - 3.8}" y="{yt + 2.2:.1f}" text-anchor="end" font-size="6.4" fill="{COL_MUTED}">{tk}</text>'
+            )
+        # Paired bars for each of the 6 regions
+        for i, (lab, vd, vm) in enumerate(R[ctrl]):
+            xc = xs_cat[i]
+            xd = xc - (bw_b / 2.0 + gap_b / 2.0)
+            xm = xc + (bw_b / 2.0 + gap_b / 2.0)
+            hd = ty_bot - ty(vd)
+            hm = ty_bot - ty(vm)
+            b_elems.append(
+                f'<rect x="{xd - bw_b / 2:.1f}" y="{ty(vd):.1f}" width="{bw_b:.1f}" height="{hd:.1f}" rx="1.4" fill="{COL_PRIOR}"/>'
+            )
+            b_elems.append(
+                f'<rect x="{xm - bw_b / 2:.1f}" y="{ty(vm):.1f}" width="{bw_b:.1f}" height="{hm:.1f}" rx="1.4" fill="url(#gradCob3)"/>'
+            )
+        # Clean track axes
+        b_elems.append(f'<line x1="{bx0}" y1="{ty_bot}" x2="{bx1}" y2="{ty_bot}" stroke="#94A3B8" stroke-width="0.8"/>')
+        b_elems.append(f'<line x1="{bx0}" y1="{ty_top}" x2="{bx0}" y2="{ty_bot}" stroke="#94A3B8" stroke-width="0.8"/>')
+        # Track title pill inside clean top-left + reduction badge top-right
         b_elems.append(
-            f'<line x1="{xc_s:.1f}" y1="{yd_s + 3:.1f}" x2="{xc_s:.1f}" y2="{ym_s - 4.2:.1f}" stroke="{COL_OURS}" stroke-width="1.35" stroke-opacity="0.72" marker-end="url(#arrDropB)"/>'
-        )
-        b_elems.append(
-            f'<circle cx="{xc_s:.1f}" cy="{yd_s:.1f}" r="2.7" fill="{COL_PRIOR}" stroke="#FFFFFF" stroke-width="0.6"/>'
-        )
-        b_elems.append(
-            f'<circle cx="{xc_s:.1f}" cy="{ym_s:.1f}" r="2.9" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.6"/>'
+            f'<text x="{bx0 + 3.5:.1f}" y="{ty_top + 7.5:.1f}" font-size="6.7" font-weight="700" fill="{COL_SLATE}">{ctrl}</text>'
+            f'<text x="{bx1 - 3.5:.1f}" y="{ty_top + 7.5:.1f}" text-anchor="end" font-size="6.1" font-weight="700" fill="{COL_OURS}">unseen {drop_rng}</text>'
         )
 
-        # SONIC dumbbell (right of center: +4.3 px, hollow/outlined triangle or diamond)
-        xc_n = xs_cat[i] + 4.3
-        yd_n, ym_n = ry(R["SONIC"][i][1]), ry(R["SONIC"][i][2])
+    # Shared x-axis region labels under bottom track
+    for i, (lab, _, _) in enumerate(R["ScaleBFM"]):
         b_elems.append(
-            f'<line x1="{xc_n:.1f}" y1="{yd_n + 3.2:.1f}" x2="{xc_n:.1f}" y2="{ym_n - 4.4:.1f}" stroke="#79B3D6" stroke-width="1.25" stroke-dasharray="2.0,1.2" marker-end="url(#arrDropS)"/>'
-        )
-        # Diamond markers for SONIC
-        b_elems.append(
-            f'<polygon points="{xc_n:.1f},{yd_n - 3.1:.1f} {xc_n + 2.9:.1f},{yd_n:.1f} {xc_n:.1f},{yd_n + 3.1:.1f} {xc_n - 2.9:.1f},{yd_n:.1f}" fill="#FFFFFF" stroke="{COL_PRIOR}" stroke-width="1.15"/>'
-        )
-        b_elems.append(
-            f'<polygon points="{xc_n:.1f},{ym_n - 3.1:.1f} {xc_n + 2.9:.1f},{ym_n:.1f} {xc_n:.1f},{ym_n + 3.1:.1f} {xc_n - 2.9:.1f},{ym_n:.1f}" fill="#FFFFFF" stroke="{COL_OURS}" stroke-width="1.2"/>'
+            f'<text x="{xs_cat[i]:.1f}" y="170.5" text-anchor="middle" font-size="6.8" font-weight="500" fill="{COL_SLATE}">{lab}</text>'
         )
 
-        b_elems.append(
-            f'<text x="{xs_cat[i]:.1f}" y="{by_bot + 11.5:.1f}" text-anchor="middle" font-size="6.9" font-weight="500" fill="{COL_SLATE}">{lab}</text>'
-        )
-
-    svg = f"""<svg viewBox="0 0 354 172" xmlns="http://www.w3.org/2000/svg">
+    svg = f"""<svg viewBox="0 0 354 178" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="gradCob3" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="{COL_OURS_LT}"/>
@@ -772,49 +798,32 @@ def build_fig3_h1():
     <marker id="arrDropB" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="4.2" markerHeight="4.2" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="{COL_OURS}"/>
     </marker>
-    <marker id="arrDropS" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="4.0" markerHeight="4.0" orient="auto">
-      <path d="M0,1 L7,4 L0,7 z" fill="#5A9BC4"/>
-    </marker>
   </defs>
 
+  <!-- Unified 3-item top legend for both panels (centered) -->
+  <rect x="96" y="4.5" width="8.0" height="6.2" rx="1.3" fill="{COL_PRIOR}"/>
+  <text x="107" y="10.0" font-size="6.8" font-weight="600" fill="{COL_SLATE}">direct</text>
+  <rect x="144" y="4.5" width="8.0" height="6.2" rx="1.3" fill="{COL_OURS}"/>
+  <text x="155" y="10.0" font-size="6.8" font-weight="700" fill="{COL_OURS}">SelfAim</text>
+  <rect x="200" y="4.5" width="8.0" height="6.2" rx="1.3" fill="#94A3B8"/>
+  <text x="211" y="10.0" font-size="6.8" fill="{COL_MUTED}">repeat spread*</text>
+
   <!-- Panel titles -->
-  <text x="88" y="13" text-anchor="middle" font-size="8.2" font-weight="700" fill="{COL_SLATE}">(a) Repeatability vs. bias</text>
-  <text x="265" y="13" text-anchor="middle" font-size="8.2" font-weight="700" fill="{COL_SLATE}">(b) Error drop in unseen regions</text>
+  <text x="88" y="25.5" text-anchor="middle" font-size="8.0" font-weight="700" fill="{COL_SLATE}">(a) Repeatability vs. bias</text>
+  <text x="266" y="25.5" text-anchor="middle" font-size="8.0" font-weight="700" fill="{COL_SLATE}">(b) Unseen workspace regions</text>
 
   <!-- Panel (a) -->
   {"".join(a_grid)}
   <line x1="{ax0}" y1="{ay_bot}" x2="{ax1}" y2="{ay_bot}" stroke="#94A3B8" stroke-width="0.8"/>
   <line x1="{ax0}" y1="{ay_top}" x2="{ax0}" y2="{ay_bot}" stroke="#94A3B8" stroke-width="0.8"/>
-  <text x="9.5" y="83" text-anchor="middle" font-size="7.2" fill="{COL_MUTED}" transform="rotate(-90 9.5 83)">cm (median, log)</text>
+  <text x="9.5" y="96" text-anchor="middle" font-size="7.1" fill="{COL_MUTED}" transform="rotate(-90 9.5 96)">cm (median, log)</text>
   {"".join(a_bars)}
 
-  <!-- Compact legend under Panel (a) -->
-  <rect x="14" y="160" width="7" height="6" rx="1.2" fill="#94A3B8"/>
-  <text x="23.5" y="165.4" font-size="6.4" fill="{COL_MUTED}">repeat*</text>
-  <rect x="53" y="160" width="7" height="6" rx="1.2" fill="{COL_OURS}"/>
-  <text x="62.5" y="165.4" font-size="6.4" font-weight="600" fill="{COL_OURS}">self-model</text>
-  <rect x="103" y="160" width="7" height="6" rx="1.2" fill="{COL_PRIOR}"/>
-  <text x="112.5" y="165.4" font-size="6.4" fill="{COL_PRIOR}">direct</text>
-
   <!-- Panel (b) -->
-  {"".join(b_grid)}
   {"".join(b_elems)}
-  <line x1="{bx0}" y1="{by_bot}" x2="{bx1}" y2="{by_bot}" stroke="#94A3B8" stroke-width="0.8"/>
-  <line x1="{bx0}" y1="{by_top}" x2="{bx0}" y2="{by_bot}" stroke="#94A3B8" stroke-width="0.8"/>
-  <text x="163" y="83" text-anchor="middle" font-size="7.2" fill="{COL_MUTED}" transform="rotate(-90 163 83)">error (cm)</text>
-
-  <!-- Compact legend under Panel (b) -->
-  <circle cx="186" cy="163" r="2.6" fill="{COL_PRIOR}"/>
-  <text x="191.5" y="165.4" font-size="6.4" fill="{COL_MUTED}">direct</text>
-  <circle cx="215" cy="163" r="2.6" fill="{COL_OURS}"/>
-  <text x="220.5" y="165.4" font-size="6.4" font-weight="600" fill="{COL_OURS}">model</text>
-  <text x="245" y="165.4" font-size="6.4" fill="#94A3B8">|</text>
-  <circle cx="255" cy="163" r="2.5" fill="{COL_SLATE}"/>
-  <text x="260.5" y="165.4" font-size="6.4" fill="{COL_SLATE}">ScaleBFM</text>
-  <polygon points="301,160.2 303.6,163 301,165.8 298.4,163" fill="#FFFFFF" stroke="{COL_SLATE}" stroke-width="1.1"/>
-  <text x="307" y="165.4" font-size="6.4" fill="{COL_SLATE}">SONIC</text>
+  <text x="164" y="96" text-anchor="middle" font-size="7.1" fill="{COL_MUTED}" transform="rotate(-90 164 96)">median error (cm)</text>
 </svg>"""
-    return render_svg_pdf(svg, 88.5, 43.0, "h1_systematic.pdf")
+    return render_svg_pdf(svg, 88.5, 44.5, "h1_systematic.pdf")
 
 
 def build_fig5_cdf():
@@ -943,12 +952,12 @@ def build_fig5_cdf():
   </defs>
 
   <!-- Clean 1-row centered top legend -->
-  <line x1="76" y1="8.5" x2="90" y2="8.5" stroke="{COL_PRIOR}" stroke-width="1.65" stroke-dasharray="3.6,2.0"/>
-  <text x="94" y="11" font-size="6.9" font-weight="600" fill="{COL_SLATE}">direct</text>
-  <line x1="132" y1="8.5" x2="146" y2="8.5" stroke="{COL_OURS}" stroke-width="2.15"/>
-  <text x="150" y="11" font-size="6.9" font-weight="700" fill="{COL_OURS}">SelfAim (D2x)</text>
-  <rect x="218" y="5" width="9.0" height="7.0" rx="1.2" fill="{COL_GREEN}" fill-opacity="0.22" stroke="{COL_GREEN}" stroke-width="0.55"/>
-  <text x="230" y="11" font-size="6.9" fill="#147D5D">target tol.</text>
+  <line x1="86" y1="8.5" x2="100" y2="8.5" stroke="{COL_PRIOR}" stroke-width="1.65" stroke-dasharray="3.6,2.0"/>
+  <text x="104" y="11" font-size="6.9" font-weight="600" fill="{COL_SLATE}">direct</text>
+  <line x1="142" y1="8.5" x2="156" y2="8.5" stroke="{COL_OURS}" stroke-width="2.15"/>
+  <text x="160" y="11" font-size="6.9" font-weight="700" fill="{COL_OURS}">SelfAim</text>
+  <rect x="206" y="5" width="9.0" height="7.0" rx="1.2" fill="{COL_GREEN}" fill-opacity="0.22" stroke="{COL_GREEN}" stroke-width="0.55"/>
+  <text x="218" y="11" font-size="6.9" fill="#147D5D">target tol.</text>
 
   <text x="8.5" y="80" text-anchor="middle" font-size="7.3" fill="{COL_MUTED}" transform="rotate(-90 8.5 80)">fraction of episodes</text>
   {"".join(body)}
