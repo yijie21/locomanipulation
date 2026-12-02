@@ -39,12 +39,12 @@
 \begin{center}
 \includegraphics[width=\textwidth]{fig/fig1_teaser.pdf}
 \vspace{-0.5em}
-\captionof{figure}{\textbf{SelfAim calibrates frozen humanoid controllers to aim the point that does the work.} (a)~ScaleBFM pressing a single white key on a 2$\times$ piano (test ep.~30, target key tinted green; succeeds under the current Dex1 model and route): the translucent green shadow shows the desired press pose; direct commands miss the shadow, while SelfAim aligns with it and depresses only the target key. (b)~True-scale top view (ep.~1): direct commands miss by 3.1\,cm under palm drift and a 16.5$^\circ$ wrist tilt across the 14.3\,cm finger lever; SelfAim predicts the full wrist pose to place the tip within 0.7\,cm. (c)~ScaleBFM test successes of 60 with Dex1-trained $D_{2x}$: piano and buttons in place, shelf walk-in (Table~\ref{tab:precision}).}
+\captionof{figure}{\textbf{SelfAim calibrates frozen humanoid controllers to aim the point that does the work.} (a)~ScaleBFM pressing the center white key (8/14) on a 2$\times$ piano (in-place test ep.~45, $D_{2x}$, target key tinted green): the translucent green shadow shows the desired press pose; direct commands miss the shadow by 3.0\,cm, while SelfAim aligns within 0.3\,cm and depresses only the center key (all other 23 keys 0\,mm). (b)~True-scale top view (ep.~1): direct commands miss by 3.1\,cm under palm drift and a 16.5$^\circ$ wrist tilt across the 14.3\,cm finger lever; SelfAim predicts the full wrist pose to place the tip within 0.7\,cm. (c)~ScaleBFM test successes of 60 with Dex1-trained $D_{2x}$: piano and buttons in place, shelf walk-in (Table~\ref{tab:precision}).}
 \label{fig:teaser}
 \end{center}
 \vspace{0.3em}
 }]
-% src (Fig. 1a/b): paper_inputs_20261202/media/MEDIA.md (piano_2x test ep. 30 also succeeds under D2x + 7 cm route); lever schematic geometry from PianoPress ep. 1 (direct 3.1 cm miss, SelfAim 0.7 cm tip error, 14.3 cm finger lever, 16.5 deg wrist tilt).
+% src (Fig. 1a/b): paper_inputs_20261202/media/MEDIA.md (piano_2x_ep45_d2x_h7: exact ScaleBFM D2x in-place H7 test ep. 45, center white key 8/14, direct tip_lat 2.98 cm, SelfAim D2x tip_lat 0.30 cm, all other 23 keys 0.0 mm); lever schematic geometry from PianoPress ep. 1 (direct 3.1 cm miss, SelfAim 0.7 cm tip error, 14.3 cm finger lever, 16.5 deg wrist tilt).
 % src (Fig. 1c): paper_inputs_20261202/results/results.json + tables.tex (ScaleBFM D2x: PianoPress in_place 0/60, ButtonPress in_place 6/58, ShelfPick walk_in 21/48 of 60).
 
 \begin{abstract}

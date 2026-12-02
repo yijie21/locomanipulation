@@ -109,36 +109,33 @@ svg {{ display: block; width: {w_mm}mm; height: {h_mm}mm; }}
 
 def build_fig1_teaser():
     """Full-width Page-1 Teaser (180 mm x 46 mm; viewBox 720 x 184 -> 1 mm = 4 px)."""
-    uri_a = img_data_uri("teaser_piano2x_direct.jpg")
-    uri_r = img_data_uri("teaser_piano2x_selfaim.jpg")
+    uri_a = img_data_uri("teaser_ep45_direct.jpg")
+    uri_r = img_data_uri("teaser_ep45_selfaim.jpg")
 
-    # ---- Panel (a) Single-Key Tint + Shadow Dex1 Gripper overlay (exact 465x458 piano_2x frame) ----
-    # Cards are 142x146 with preserveAspectRatio="xMidYMid slice" on 465x458 images.
-    # s = max(142/465, 146/458) = 146/458; x cropped slightly symmetrically.
-    img_w, img_h = 465.0, 458.0
-    img_s = 146.0 / img_h
-    crop_x = (img_w * img_s - 142.0) / 2.0
+    # ---- Panel (a) Center-Key Tint + Shadow Dex1 Gripper overlay (exact 568x584 ep45 D2x in-place) ----
+    # Cards are 142x146 and source crops are 568x584 -> exact 1:4 integer scale (zero cropping).
+    img_s = 146.0 / 584.0  # 0.25 exact
 
-    def piano2x_overlay(card_x: float, card_y: float, is_direct: bool = False) -> str:
-        """Exact single-key emerald highlight + translucent shadow Dex1 gripper on Key 1 (piano_2x ep. 30)."""
+    def piano_ep45_overlay(card_x: float, card_y: float, is_direct: bool = False) -> str:
+        """Exact center-key (white key 8/14) emerald highlight + translucent shadow Dex1 gripper (ep. 45 D2x)."""
 
         def pt(ix: float, iy: float) -> str:
-            return f"{card_x + ix * img_s - crop_x:.2f},{card_y + iy * img_s:.2f}"
+            return f"{card_x + ix * img_s:.2f},{card_y + iy * img_s:.2f}"
 
         def xy(ix: float, iy: float):
-            return (card_x + ix * img_s - crop_x, card_y + iy * img_s)
+            return (card_x + ix * img_s, card_y + iy * img_s)
 
         def poly(pts_img, dx=0.0, dy=0.0):
             return " ".join(pt(x + dx, y + dy) for x, y in pts_img)
 
         parts = []
-        # 1. Exact emerald highlight on ONLY Key 1 (leftmost white key) — unpressed on left, cleanly depressed on right
+        # 1. Exact emerald highlight on ONLY center white key 8/14 (all other 23 keys 0.0 mm under SelfAim)
         if is_direct:
-            key_top = [(224, 181), (318, 161), (336, 172), (243, 193)]
-            key_front = [(224, 181), (243, 193), (243, 227), (224, 215)]
+            key_top = [(193, 263), (304, 232), (327, 244), (220, 281)]
+            key_front = [(193, 263), (220, 281), (220, 329), (193, 310)]
         else:
-            key_top = [(224, 195), (318, 165), (336, 175), (243, 206)]
-            key_front = [(224, 195), (243, 206), (243, 237), (224, 226)]
+            key_top = [(193, 276), (304, 236), (325, 247), (220, 293)]
+            key_front = [(193, 276), (220, 293), (220, 342), (193, 324)]
         parts.extend(
             [
                 f'<polygon points="{poly(key_top)}" fill="#10B981" fill-opacity="0.28" stroke="#059669" stroke-width="0.7" stroke-linejoin="round"/>',
@@ -146,50 +143,50 @@ def build_fig1_teaser():
             ]
         )
 
-        # 2. Target shadow Dex1 gripper traced directly from grid2_selfaim.png (pressed pose on Key 1)
-        dx, dy = 3.0, 1.0
-        wrist_cuff = [(216, 128), (234, 138), (215, 172), (194, 162)]
-        upper_rail = [(241, 144), (255, 114), (264, 118), (250, 151)]
-        lower_rail = [(205, 168), (193, 200), (203, 206), (218, 176)]
-        body_block = [(234, 138), (255, 154), (236, 185), (215, 172)]
-        jaw_upper = [(247, 161), (269, 184), (264, 190), (239, 172)]
-        jaw_lower = [(239, 172), (264, 190), (255, 192), (234, 183)]
+        # 2. Target shadow Dex1 gripper traced directly from grid2_selfaim.png (center-key pressed pose)
+        dx, dy = 2.0, 1.0
+        wrist_cuff = [(179, 195), (207, 211), (184, 256), (153, 239)]
+        upper_rail = [(216, 217), (235, 173), (251, 180), (231, 226)]
+        lower_rail = [(172, 249), (154, 294), (169, 302), (189, 259)]
+        body_block = [(207, 211), (235, 229), (214, 267), (184, 256)]
+        jaw_upper = [(229, 234), (259, 261), (253, 267), (218, 249)]
+        jaw_lower = [(218, 249), (253, 267), (242, 271), (211, 263)]
 
-        tip_x, tip_y = xy(266 + dx, 187 + dy)
+        tip_x, tip_y = xy(256 + dx, 264 + dy)
         parts.extend(
             [
                 '<g filter="url(#ghostGlow)">',
                 f'<polygon points="{poly(upper_rail, dx, dy)}" fill="#34D399" fill-opacity="0.28" stroke="#059669" stroke-width="0.85" stroke-linejoin="round" stroke-dasharray="2.1,1.3"/>',
-                f'<polygon points="{poly(lower_rail, dx, dy)}" fill="#34D399" fill-opacity="0.28" stroke="#059669" stroke-width="0.85" stroke-linejoin="round" stroke-dasharray="2.1,1.3"/>',
+                f'<polygon points="{poly(lower_rail, dx, dy)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.85" stroke-linejoin="round" stroke-dasharray="2.1,1.3"/>',
                 f'<polygon points="{poly(wrist_cuff, dx, dy)}" fill="#10B981" fill-opacity="0.22" stroke="#059669" stroke-width="0.85" stroke-linejoin="round" stroke-dasharray="2.1,1.3"/>',
                 f'<polygon points="{poly(body_block, dx, dy)}" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.9" stroke-linejoin="round" stroke-dasharray="2.3,1.3"/>',
-                f'<polygon points="{poly(jaw_upper, dx, dy)}" fill="#34D399" fill-opacity="0.42" stroke="#047857" stroke-width="1.0" stroke-linejoin="round"/>',
-                f'<polygon points="{poly(jaw_lower, dx, dy)}" fill="#059669" fill-opacity="0.34" stroke="#047857" stroke-width="1.0" stroke-linejoin="round"/>',
+                f'<polygon points="{poly(jaw_upper, dx, dy)}" fill="#34D399" fill-opacity="0.44" stroke="#047857" stroke-width="1.0" stroke-linejoin="round"/>',
+                f'<polygon points="{poly(jaw_lower, dx, dy)}" fill="#059669" fill-opacity="0.36" stroke="#047857" stroke-width="1.0" stroke-linejoin="round"/>',
                 f'<circle cx="{tip_x:.2f}" cy="{tip_y:.2f}" r="2.5" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.85"/>',
                 f'<circle cx="{tip_x:.2f}" cy="{tip_y:.2f}" r="1.2" fill="#FFFFFF" stroke="#047857" stroke-width="0.55"/>',
                 "</g>",
             ]
         )
         if is_direct:
-            # Mark actual direct fingertip hovering off Key 1 and dashed offset to shadow tip
-            ax_tip, ay_tip = xy(258, 173)
+            # Mark actual direct fingertip (2.98 cm off-target) and dashed offset to shadow target tip
+            ax_tip, ay_tip = xy(269, 247)
             parts.append(
-                f'<line x1="{tip_x - 1.0:.2f}" y1="{tip_y - 2.2:.2f}" x2="{ax_tip + 0.8:.2f}" y2="{ay_tip + 1.8:.2f}" '
+                f'<line x1="{tip_x + 0.8:.2f}" y1="{tip_y - 2.0:.2f}" x2="{ax_tip - 0.8:.2f}" y2="{ay_tip + 1.8:.2f}" '
                 f'stroke="{COL_PRIOR}" stroke-width="1.05" stroke-dasharray="1.6,1.1"/>'
                 f'<circle cx="{ax_tip:.2f}" cy="{ay_tip:.2f}" r="2.1" fill="{COL_PRIOR}" stroke="#FFFFFF" stroke-width="0.7"/>'
             )
-            # Clean "target shadow" callout pill in open top-right gray background
-            lx, ly = xy(352, 82)
-            rx_arr, ry_arr = xy(267 + dx, 118 + dy)
+            # Clean "target shadow" callout pill placed in open wood region below-left pointing directly to exposed shadow rail
+            lx, ly = xy(184, 396)
+            rx_arr, ry_arr = xy(164 + dx, 305 + dy)
             parts.append(
-                f'<rect x="{lx - 29:.1f}" y="{ly - 7.8:.1f}" width="58" height="12.2" rx="6.1" fill="#FFFFFF" fill-opacity="0.93" stroke="#059669" stroke-width="0.65"/>'
-                f'<text x="{lx:.1f}" y="{ly + 0.5:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#047857">target shadow</text>'
-                f'<path d="M {lx - 15:.1f},{ly + 4.5:.1f} Q {lx - 22:.1f},{ry_arr - 2.5:.1f} {rx_arr + 2.2:.1f},{ry_arr:.1f}" '
+                f'<rect x="{lx - 29:.1f}" y="{ly - 7.5:.1f}" width="58" height="12.2" rx="6.1" fill="#FFFFFF" fill-opacity="0.94" stroke="#059669" stroke-width="0.65"/>'
+                f'<text x="{lx:.1f}" y="{ly + 0.7:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#047857">target shadow</text>'
+                f'<path d="M {lx - 4:.1f},{ly - 7.5:.1f} Q {lx - 6:.1f},{ry_arr + 9.0:.1f} {rx_arr:.1f},{ry_arr + 2.0:.1f}" '
                 f'fill="none" stroke="#059669" stroke-width="0.85" marker-end="url(#arrGreen1)"/>'
             )
         else:
-            # SelfAim actual fingertip aligned inside the emerald shadow target ring
-            sx_tip, sy_tip = xy(266, 187)
+            # SelfAim actual fingertip (0.30 cm lat error) aligned inside the emerald shadow target ring
+            sx_tip, sy_tip = xy(256, 264)
             parts.append(
                 f'<circle cx="{sx_tip:.2f}" cy="{sy_tip:.2f}" r="1.9" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.65"/>'
             )
@@ -399,19 +396,19 @@ def build_fig1_teaser():
     </marker>
   </defs>
 
-  <!-- ==================== (a) Single-Key PianoPress (piano_2x ep. 30) + Target Shadow ==================== -->
+  <!-- ==================== (a) Center-Key PianoPress (ep. 45 D2x in-place) + Target Shadow ==================== -->
   <g filter="url(#cardSh)">
     <rect x="4" y="6" width="142" height="146" rx="5" fill="#FFFFFF"/>
     <image href="{uri_a}" x="4" y="6" width="142" height="146" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipA)"/>
     <g clip-path="url(#clipA)">
-      {piano2x_overlay(4, 6, is_direct=True)}
+      {piano_ep45_overlay(4, 6, is_direct=True)}
     </g>
     <rect x="4" y="6" width="142" height="146" rx="5" fill="none" stroke="{COL_BORDER}" stroke-width="0.8"/>
 
     <rect x="151" y="6" width="142" height="146" rx="5" fill="#FFFFFF"/>
     <image href="{uri_r}" x="151" y="6" width="142" height="146" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipR)"/>
     <g clip-path="url(#clipR)">
-      {piano2x_overlay(151, 6, is_direct=False)}
+      {piano_ep45_overlay(151, 6, is_direct=False)}
     </g>
     <rect x="151" y="6" width="142" height="146" rx="5" fill="none" stroke="{COL_OURS}" stroke-width="1.05"/>
   </g>
@@ -424,9 +421,9 @@ def build_fig1_teaser():
   <rect x="46" y="133.5" width="94" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.93" stroke="{COL_PRIOR}" stroke-width="0.6"/>
   <text x="93" y="142.8" text-anchor="middle" font-size="7.0" font-weight="600" fill="{COL_PRIOR}">✗ misses target shadow</text>
   <rect x="186" y="133.5" width="101" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.93" stroke="{COL_OURS}" stroke-width="0.6"/>
-  <text x="236.5" y="142.8" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_OURS}">✓ presses target key only</text>
+  <text x="236.5" y="142.8" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_OURS}">✓ presses center key only</text>
 
-  <text x="148.5" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(a) Single-key piano press (ScaleBFM + Dex1)</text>
+  <text x="148.5" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(a) Center-key piano press (ScaleBFM + Dex1)</text>
 
   <!-- ==================== (b) Minimal Clean 2-Gripper Top-Down Schematic (direct vs. SelfAim) ==================== -->
   <g filter="url(#cardSh)">
