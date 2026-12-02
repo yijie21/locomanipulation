@@ -112,23 +112,88 @@ def build_fig1_teaser():
     uri_a = img_data_uri("teaser_piano_direct.jpg")
     uri_r = img_data_uri("teaser_piano_selfaim.jpg")
 
-    # ---- Panel (b): True-scale PianoPress ep. 1 geometry in SVG ----
-    # Coordinate mapping: real (u, f) cm -> SVG inside panel b box x=[302..496], y=[6..158]
-    # Center u=0 at x0=400, y_target (f=0) at y0=66; scale = 9.0 px/cm (100% true isotropic scale!)
-    # Check bounds: u in [-8.8..+9.0] -> x in [321..481]; -f in [-10.0..+6.2] -> y in [10..156]
-    sc = 8.1  # px per cm
-    x0, y0 = 399.0, 56.0
+    # ---- Panel (a) Shadow Dex1 Gripper overlay (exact perspective match to 490x385 renders) ----
+    # Both cards are 142x146 with preserveAspectRatio="xMidYMid slice" on 490x385 images.
+    # Mapping image pixel (ix, iy) -> card-local (x_card + ix*s - crop_x, y_card + iy*s).
+    img_s = 146.0 / 385.0
+    crop_x = (490.0 * img_s - 142.0) / 2.0
+
+    def shadow_gripper_overlay(card_x: float, card_y: float, is_direct: bool = False) -> str:
+        """Luminous translucent emerald shadow Dex1 gripper at the target press pose on the green key."""
+
+        def pt(ix: float, iy: float) -> str:
+            return f"{card_x + ix * img_s - crop_x:.2f},{card_y + iy * img_s:.2f}"
+
+        def xy(ix: float, iy: float):
+            return (card_x + ix * img_s - crop_x, card_y + iy * img_s)
+
+        # Target pressed pose centered on green key centroid (~274, 219) in the 490x385 camera frame
+        dx, dy = 2.0, 1.0
+
+        def poly(pts_img):
+            return " ".join(pt(x + dx, y + dy) for x, y in pts_img)
+
+        # Traced directly from the 490x385 grid of teaser_piano_selfaim.jpg (exact Dex1 3D perspective)
+        wrist_cuff = [(225, 160), (242, 169), (222, 200), (203, 190)]
+        upper_rail = [(250, 173), (262, 142), (273, 146), (260, 180)]
+        lower_rail = [(216, 195), (202, 225), (213, 232), (228, 203)]
+        body_block = [(242, 169), (260, 180), (245, 209), (225, 201)]
+        jaw_upper = [(256, 185), (276, 213), (271, 218), (248, 198)]
+        jaw_lower = [(248, 198), (271, 218), (264, 221), (242, 207)]
+
+        tip_x, tip_y = xy(273 + dx, 218 + dy)
+        parts = [
+            '<g filter="url(#ghostGlow)">',
+            # Soft ghosted emerald 3D facets with subtle white-mint highlight & crisp dashed ghost outline
+            f'<polygon points="{poly(upper_rail)}" fill="#34D399" fill-opacity="0.28" stroke="#059669" stroke-width="0.9" stroke-linejoin="round" stroke-dasharray="2.2,1.3"/>',
+            f'<polygon points="{poly(lower_rail)}" fill="#34D399" fill-opacity="0.28" stroke="#059669" stroke-width="0.9" stroke-linejoin="round" stroke-dasharray="2.2,1.3"/>',
+            f'<polygon points="{poly(wrist_cuff)}" fill="#10B981" fill-opacity="0.22" stroke="#059669" stroke-width="0.85" stroke-linejoin="round" stroke-dasharray="2.2,1.3"/>',
+            f'<polygon points="{poly(body_block)}" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.95" stroke-linejoin="round" stroke-dasharray="2.4,1.3"/>',
+            f'<polygon points="{poly(jaw_upper)}" fill="#34D399" fill-opacity="0.42" stroke="#047857" stroke-width="1.05" stroke-linejoin="round"/>',
+            f'<polygon points="{poly(jaw_lower)}" fill="#059669" fill-opacity="0.34" stroke="#047857" stroke-width="1.05" stroke-linejoin="round"/>',
+            # Target tip ring on the green key center
+            f'<circle cx="{tip_x:.2f}" cy="{tip_y:.2f}" r="2.6" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.9"/>',
+            f'<circle cx="{tip_x:.2f}" cy="{tip_y:.2f}" r="1.25" fill="#FFFFFF" stroke="#047857" stroke-width="0.55"/>',
+            "</g>",
+        ]
+        if is_direct:
+            # Mark actual direct fingertip on the adjacent white key to highlight the offset from the shadow
+            ax_tip, ay_tip = xy(266, 200)
+            parts.append(
+                f'<line x1="{tip_x - 0.8:.2f}" y1="{tip_y - 2.4:.2f}" x2="{ax_tip + 0.8:.2f}" y2="{ay_tip + 2.2:.2f}" '
+                f'stroke="{COL_PRIOR}" stroke-width="1.05" stroke-dasharray="1.6,1.1"/>'
+                f'<circle cx="{ax_tip:.2f}" cy="{ay_tip:.2f}" r="2.1" fill="{COL_PRIOR}" stroke="#FFFFFF" stroke-width="0.7"/>'
+            )
+            # Clean "target shadow" callout pill placed in open gray background pointing to upper rail tip
+            lx, ly = xy(340, 118)
+            rx_arr, ry_arr = xy(274 + dx, 145 + dy)
+            parts.append(
+                f'<rect x="{lx - 29:.1f}" y="{ly - 7.8:.1f}" width="58" height="12.2" rx="6.1" fill="#FFFFFF" fill-opacity="0.92" stroke="#059669" stroke-width="0.65"/>'
+                f'<text x="{lx:.1f}" y="{ly + 0.5:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#047857">target shadow</text>'
+                f'<path d="M {lx - 14:.1f},{ly + 4.6:.1f} Q {lx - 20:.1f},{ry_arr - 2.0:.1f} {rx_arr + 2.0:.1f},{ry_arr:.1f}" '
+                f'fill="none" stroke="#059669" stroke-width="0.85" marker-end="url(#arrGreen1)"/>'
+            )
+        else:
+            # SelfAim actual fingertip dot aligned right inside the emerald shadow tip ring
+            sx_tip, sy_tip = xy(272, 218)
+            parts.append(
+                f'<circle cx="{sx_tip:.2f}" cy="{sy_tip:.2f}" r="1.9" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.65"/>'
+            )
+        return "\n".join(parts)
+
+    # ---- Panel (b): Redesigned Clean 2-Gripper Top-Down Schematic (direct vs. SelfAim, true scale) ----
+    # Box x=[303..497] (w=194), y=[6..152] (h=146). Isotropic scale: 7.9 px/cm.
+    sc = 7.9
+    x0, y0 = 399.0, 49.0
 
     def gx(u_cm):
         return x0 + u_cm * sc
 
     def gy(f_cm):
-        return y0 + f_cm * sc  # +f is toward robot (downward in top view!)
+        return y0 + f_cm * sc  # +f toward robot (downward)
 
     width_cm, pitch_cm = 3.375, 3.525
-    # Press point is 4.5 cm behind front edge (front edge at f = +4.5 cm -> gy(+4.5))
-    # Back of drawn white keys at f = -5.8 cm -> gy(-5.8)
-    y_back, y_front = gy(-5.8), gy(4.5)
+    y_back, y_front = gy(-5.0), gy(4.5)
     key_h = y_front - y_back
     white_keys_svg = []
     for k in range(-2, 3):
@@ -136,85 +201,92 @@ def build_fig1_teaser():
         kw = width_cm * sc
         if k == 0:
             white_keys_svg.append(
-                f'<rect x="{kx:.1f}" y="{y_back:.1f}" width="{kw:.1f}" height="{key_h:.1f}" rx="1.5" '
+                f'<rect x="{kx:.1f}" y="{y_back:.1f}" width="{kw:.1f}" height="{key_h:.1f}" rx="2.0" '
                 f'fill="url(#gradTargetKey)" stroke="{COL_GREEN}" stroke-width="1.25"/>'
             )
-            # Subtle 3D front lip bevel on target key
             white_keys_svg.append(
-                f'<rect x="{kx + 0.6:.1f}" y="{y_front - 4.0:.1f}" width="{kw - 1.2:.1f}" height="3.6" rx="0.8" '
+                f'<rect x="{kx + 0.8:.1f}" y="{y_front - 4.0:.1f}" width="{kw - 1.6:.1f}" height="3.4" rx="0.8" '
                 f'fill="{COL_GREEN}" fill-opacity="0.22"/>'
             )
         else:
             white_keys_svg.append(
-                f'<rect x="{kx:.1f}" y="{y_back:.1f}" width="{kw:.1f}" height="{key_h:.1f}" rx="1.5" '
-                f'fill="url(#gradWhiteKey)" stroke="#CBD5E1" stroke-width="0.75"/>'
+                f'<rect x="{kx:.1f}" y="{y_back:.1f}" width="{kw:.1f}" height="{key_h:.1f}" rx="1.8" '
+                f'fill="url(#gradWhiteKey)" stroke="#CBD5E1" stroke-width="0.7"/>'
             )
             white_keys_svg.append(
-                f'<rect x="{kx + 0.5:.1f}" y="{y_front - 3.5:.1f}" width="{kw - 1.0:.1f}" height="3.2" rx="0.5" '
+                f'<rect x="{kx + 0.6:.1f}" y="{y_front - 3.5:.1f}" width="{kw - 1.2:.1f}" height="2.9" rx="0.5" '
                 f'fill="#E2E8F0" fill-opacity="0.65"/>'
             )
 
-    # Black keys at k = -1.5, -0.5, +1.5 (front edge at f = -4.5 cm -> gy(-4.5))
-    bw_px = 1.5 * sc
-    bf_front = gy(-3.4)  # slightly pulled into frame top for visual balance while behind press line
+    bw_px = 1.45 * sc
+    bf_front = gy(-3.0)
     black_keys_svg = []
-    for kb in (-1.5, -0.5, 1.5):
+    for kb in (-1.5, -0.5, +1.5):
         bx = gx(kb * pitch_cm) - bw_px / 2
         black_keys_svg.append(
-            f'<rect x="{bx:.1f}" y="{y_back:.1f}" width="{bw_px:.1f}" height="{bf_front - y_back:.1f}" rx="1.5" '
+            f'<rect x="{bx:.1f}" y="{y_back:.1f}" width="{bw_px:.1f}" height="{bf_front - y_back:.1f}" rx="1.6" '
             f'fill="url(#gradBlackKey)" stroke="#0F172A" stroke-width="0.5"/>'
         )
 
-    # Exact PianoPress ep. 1 entry coordinates (cm):
+    # Exact PianoPress ep. 1 entry coordinates (cm), ONLY direct vs. SelfAim (aim-palm removed):
     palm_nom = (0.0, 7.165)
     p_dir, t_dir = (-1.48, 7.165 - 0.11), (-2.52, -1.74)
-    p_plm, t_plm = (-0.14, 7.165 + 0.28), (-1.24, -1.29)
     p_slf, t_slf = (+1.74, 7.165 + 1.78), (+0.69, +0.18)
 
-    # Helper to draw a sleek wrist-to-fingertip gripper silhouette along segment (p -> t)
-    def gripper_svg(p, t, color, dashed=False, opacity=1.0, lw=2.2):
+    def sleek_gripper_svg(p, t, color, is_hero=True):
+        """Bespoke top-down Unitree Dex1 parallel-jaw gripper silhouette along palm->tip vector."""
         x1, y1 = gx(p[0]), gy(p[1])
         x2, y2 = gx(t[0]), gy(t[1])
         dx, dy = x2 - x1, y2 - y1
         ang = math.degrees(math.atan2(dy, dx))
         L = math.hypot(dx, dy)
-        dash = ' stroke-dasharray="3.2,2.2"' if dashed else ""
-        # Tapered closed Dex1 parallel-finger outline rotated along lever + palm wrist cuff
-        parts = []
-        if not dashed:
-            parts.append(
-                f'<g transform="translate({x1:.1f},{y1:.1f}) rotate({ang:.2f})" opacity="{opacity}">'
-                # wrist base cuff
-                f'<rect x="-5.5" y="-5.2" width="11" height="10.4" rx="2.4" fill="{color}" fill-opacity="0.18" stroke="{color}" stroke-width="1.0"/>'
-                # closed tapered Dex1 finger silhouette
-                f'<polygon points="5.5,-3.6 {L - 3:.1f},-1.3 {L:.1f},0 {L - 3:.1f},1.3 5.5,3.6" fill="{color}" fill-opacity="0.15" stroke="{color}" stroke-width="0.9"/>'
-                f"</g>"
-            )
-        parts.append(
-            f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
-            f'stroke="{color}" stroke-width="{lw}" stroke-linecap="round"{dash} opacity="{opacity}"/>'
+        fill_base = "#EFF6FF" if is_hero else "#FEF2F0"
+        fill_op = "0.24" if is_hero else "0.14"
+        dash = "" if is_hero else ' stroke-dasharray="2.6,1.8"'
+        lw_out = "1.15" if is_hero else "1.0"
+        sh = ' filter="url(#gripSh)"' if is_hero else ""
+        # Stepped parallel Dex1 jaw contours (left & right symmetrical blades meeting at tip L)
+        jaw_top = (
+            f"M 4.0,-5.4 L 11.0,-5.0 L 14.5,-3.3 L {L - 10.0:.1f},-2.4 "
+            f"L {L - 3.5:.1f},-1.6 L {L:.1f},-0.4 L {L:.1f},-0.2 L 4.0,-0.2 Z"
         )
-        # palm marker (rounded square)
-        parts.append(
-            f'<rect x="{x1 - 2.8:.1f}" y="{y1 - 2.8:.1f}" width="5.6" height="5.6" rx="1.2" '
-            f'fill="{color}" stroke="#FFFFFF" stroke-width="0.9" opacity="{opacity}"/>'
+        jaw_bot = (
+            f"M 4.0,5.4 L 11.0,5.0 L 14.5,3.3 L {L - 10.0:.1f},2.4 "
+            f"L {L - 3.5:.1f},1.6 L {L:.1f},0.4 L {L:.1f},0.2 L 4.0,0.2 Z"
         )
-        # fingertip marker (crisp circle)
-        r_tip = 3.8 if not dashed else 3.2
-        fill_tip = color if not dashed else "#FFFFFF"
-        parts.append(
-            f'<circle cx="{x2:.1f}" cy="{y2:.1f}" r="{r_tip}" fill="{fill_tip}" stroke="{color}" stroke-width="1.3" opacity="{opacity}"/>'
-        )
+        parts = [
+            f'<g transform="translate({x1:.1f},{y1:.1f}) rotate({ang:.2f})"{sh}>',
+            # Wrist mounting cuff behind rail
+            f'<rect x="-8.4" y="-3.8" width="5.4" height="7.6" rx="1.6" fill="{fill_base}" stroke="{color}" stroke-width="{lw_out}"{dash}/>',
+            f'<rect x="-8.4" y="-3.8" width="5.4" height="7.6" rx="1.6" fill="{color}" fill-opacity="{fill_op}"/>',
+            # Iconic Dex1 perpendicular linear actuator rail / crossbar
+            f'<rect x="-3.4" y="-7.6" width="7.4" height="15.2" rx="2.0" fill="#FFFFFF" fill-opacity="0.92" stroke="{color}" stroke-width="{lw_out}"{dash}/>',
+            f'<rect x="-3.4" y="-7.6" width="7.4" height="15.2" rx="2.0" fill="{color}" fill-opacity="{fill_op}"/>',
+            # Subtle sliding rail carriage tick marks on crossbar
+            f'<line x1="-2.2" y1="-5.2" x2="2.8" y2="-5.2" stroke="{color}" stroke-width="0.6" opacity="0.45"/>',
+            f'<line x1="-2.2" y1="5.2" x2="2.8" y2="5.2" stroke="{color}" stroke-width="0.6" opacity="0.45"/>',
+            # Symmetrical parallel closed Dex1 finger jaws
+            f'<path d="{jaw_top}" fill="#FFFFFF" fill-opacity="0.86" stroke="{color}" stroke-width="{lw_out}" stroke-linejoin="round"{dash}/>',
+            f'<path d="{jaw_top}" fill="{color}" fill-opacity="{fill_op}"/>',
+            f'<path d="{jaw_bot}" fill="#FFFFFF" fill-opacity="0.86" stroke="{color}" stroke-width="{lw_out}" stroke-linejoin="round"{dash}/>',
+            f'<path d="{jaw_bot}" fill="{color}" fill-opacity="{fill_op}"/>',
+            "</g>",
+            # Palm center marker
+            f'<circle cx="{x1:.1f}" cy="{y1:.1f}" r="2.4" fill="{color}" stroke="#FFFFFF" stroke-width="0.85"/>',
+            # Fingertip contact point
+            f'<circle cx="{x2:.1f}" cy="{y2:.1f}" r="{3.9 if is_hero else 3.4}" fill="{color if is_hero else "#FFFFFF"}" stroke="{color}" stroke-width="1.4"/>',
+        ]
+        if is_hero:
+            parts.append(f'<circle cx="{x2:.1f}" cy="{y2:.1f}" r="1.45" fill="#FFFFFF"/>')
         return "\n".join(parts)
 
-    # Dashed nominal palm-to-target centerline (vertical reference showing 16.5 deg wrist tilt!)
     nx1, ny1 = gx(palm_nom[0]), gy(palm_nom[1])
     nx2, ny2 = gx(0.0), gy(0.0)
-    # Angle arc between vertical nominal line and aim-palm tilted lever
-    # aim-palm goes from (gx(-0.14), gy(7.445)) up-left toward (gx(-1.24), gy(-1.29)) -> tilt ~7.2 deg in 2D top projection (16.5 deg in 3D!)
-    ax_c, ay_c = gx(p_plm[0]), gy(p_plm[1])
+    sx_p, sy_p = gx(p_slf[0]), gy(p_slf[1])
+    dx_t, dy_t = gx(t_dir[0]), gy(t_dir[1])
+    sx_t, sy_t = gx(t_slf[0]), gy(t_slf[1])
 
-    # ---- Panel (c): ScaleBFM Dex1 (D2x, walk-in) Bar Chart from paper_inputs_20261202/results/results.json ----
+    # ---- Panel (c): ScaleBFM Dex1 (D2x) Paired Walk-in & In-place Bar Chart from results.json ----
     res = json.load(open(os.path.join(PAPER_INPUTS, "results", "results.json"), encoding="utf-8"))
 
     def get_dex1(setting, task):
@@ -235,8 +307,8 @@ def build_fig1_teaser():
     ip_btn = get_dex1("in_place", "ButtonPress")
     ip_shelf = get_dex1("in_place", "ShelfPick")
 
-    bx0, by_bot, by_top = 538.0, 140.0, 32.0
-    bh_max = by_bot - by_top  # 108 px for 60 eps
+    bx0, by_bot, by_top = 534.0, 140.0, 34.0
+    bh_max = by_bot - by_top  # 106 px for 60 eps
 
     def by(val):
         return by_bot - (val / 60.0) * bh_max
@@ -246,41 +318,46 @@ def build_fig1_teaser():
         yt = by(tick)
         if tick > 0:
             bar_grid.append(
-                f'<line x1="{bx0}" y1="{yt:.1f}" x2="712" y2="{yt:.1f}" stroke="{COL_GRID}" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>'
+                f'<line x1="{bx0}" y1="{yt:.1f}" x2="714" y2="{yt:.1f}" stroke="{COL_GRID}" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>'
             )
         bar_grid.append(
-            f'<text x="{bx0 - 5}" y="{yt + 2.8:.1f}" text-anchor="end" font-size="7.5" fill="{COL_MUTED}">{tick}</text>'
+            f'<text x="{bx0 - 4.5}" y="{yt + 2.6:.1f}" text-anchor="end" font-size="7.3" fill="{COL_MUTED}">{tick}</text>'
         )
 
-    # Paired walk-in direct vs SelfAim (D2x), plus in-place SelfAim diamond marker / compact 3-bar or clean 2-bar walk-in
+    # 4 paired bars per task: [walk direct, walk SelfAim, in-place direct, in-place SelfAim]
     groups = [
-        ("Piano keys", w_piano[0], w_piano[1], ip_piano[1]),
-        ("Buttons", w_btn[0], w_btn[1], ip_btn[1]),
-        ("Shelf", w_shelf[0], w_shelf[1], ip_shelf[1]),
+        ("Piano keys", w_piano[0], w_piano[1], ip_piano[0], ip_piano[1]),
+        ("Buttons", w_btn[0], w_btn[1], ip_btn[0], ip_btn[1]),
+        ("Shelf", w_shelf[0], w_shelf[1], ip_shelf[0], ip_shelf[1]),
     ]
     bars_svg = []
-    bw = 18.0
-    gap = 4.0
-    centers = [567.0, 626.0, 685.0]
-    for (label, va, vr_w, vr_ip), cx in zip(groups, centers):
-        xs = [cx - (bw + gap) / 2.0, cx + (bw + gap) / 2.0]
-        vals = [va, vr_w]
-        fills = [COL_PRIOR, "url(#gradCobalt)"]
-        tcols = [COL_PRIOR, COL_OURS]
-        for x_b, v, fl, tc, is_hero in zip(xs, vals, fills, tcols, [False, True]):
+    bw = 10.6
+    g_in = 1.6
+    g_mid = 3.8
+    centers = [562.0, 624.0, 686.0]
+    col_prior_lt = "#E79986"
+    col_sky_txt = "#2A72A0"
+    for (label, wd, ws, pd, ps), cx in zip(groups, centers):
+        off_out = bw * 1.5 + g_in + g_mid / 2.0
+        off_in = bw * 0.5 + g_mid / 2.0
+        xs = [cx - off_out, cx - off_in, cx + off_in, cx + off_out]
+        vals = [wd, ws, pd, ps]
+        fills = [COL_PRIOR, "url(#gradCobalt)", "url(#gradPriorLt)", "url(#gradSky)"]
+        tcols = [COL_PRIOR, COL_OURS, "#B86653", col_sky_txt]
+        bolds = [False, True, False, True]
+        for x_b, v, fl, tc, is_b in zip(xs, vals, fills, tcols, bolds):
             h = max((v / 60.0) * bh_max, 1.8 if v == 0 else 0)
             y_b = by_bot - h
-            rx = "2.5" if h > 4 else "0.6"
+            rx = "1.8" if h > 4 else "0.5"
             bars_svg.append(
                 f'<rect x="{x_b - bw / 2:.1f}" y="{y_b:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="{rx}" fill="{fl}"/>'
             )
-            fw = "700" if is_hero else "600"
+            fw = "700" if is_b else "500"
             bars_svg.append(
-                f'<text x="{x_b:.1f}" y="{y_b - 3.5:.1f}" text-anchor="middle" font-size="7.8" font-weight="{fw}" fill="{tc}">{v}</text>'
+                f'<text x="{x_b:.1f}" y="{y_b - 3.0:.1f}" text-anchor="middle" font-size="6.8" font-weight="{fw}" fill="{tc}">{v}</text>'
             )
-        # Subtle secondary diamond marker for in-place SelfAim (60, 58, 47) on the right bar center? No: keep ultra-clean 2 bars!
         bars_svg.append(
-            f'<text x="{cx:.1f}" y="{by_bot + 12.5:.1f}" text-anchor="middle" font-size="7.8" font-weight="500" fill="{COL_SLATE}">{label}</text>'
+            f'<text x="{cx:.1f}" y="{by_bot + 12.5:.1f}" text-anchor="middle" font-size="7.7" font-weight="500" fill="{COL_SLATE}">{label}</text>'
         )
 
     svg = f"""<svg viewBox="0 0 720 184" xmlns="http://www.w3.org/2000/svg">
@@ -288,9 +365,23 @@ def build_fig1_teaser():
     <filter id="cardSh" x="-6%" y="-6%" width="114%" height="118%">
       <feDropShadow dx="0" dy="1.2" stdDeviation="1.6" flood-color="#0F172A" flood-opacity="0.08"/>
     </filter>
+    <filter id="gripSh" x="-18%" y="-18%" width="136%" height="136%">
+      <feDropShadow dx="0" dy="1.1" stdDeviation="1.3" flood-color="#0F172A" flood-opacity="0.14"/>
+    </filter>
+    <filter id="ghostGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="0" stdDeviation="1.0" flood-color="#10B981" flood-opacity="0.35"/>
+    </filter>
     <linearGradient id="gradCobalt" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="{COL_OURS_LT}"/>
       <stop offset="100%" stop-color="{COL_OURS}"/>
+    </linearGradient>
+    <linearGradient id="gradSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#80BCE0"/>
+      <stop offset="100%" stop-color="#589BC7"/>
+    </linearGradient>
+    <linearGradient id="gradPriorLt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F1AB9A"/>
+      <stop offset="100%" stop-color="{col_prior_lt}"/>
     </linearGradient>
     <linearGradient id="gradWhiteKey" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#FFFFFF"/>
@@ -307,25 +398,31 @@ def build_fig1_teaser():
     <clipPath id="clipA"><rect x="4" y="6" width="142" height="146" rx="5"/></clipPath>
     <clipPath id="clipR"><rect x="151" y="6" width="142" height="146" rx="5"/></clipPath>
     <clipPath id="clipB"><rect x="303" y="6" width="194" height="146" rx="5"/></clipPath>
-    <marker id="arrBlue" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+    <marker id="arrBlue" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.2" markerHeight="5.2" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="{COL_OURS}"/>
     </marker>
-    <marker id="arrPalm" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-      <path d="M0,1 L7,4 L0,7 z" fill="{COL_PALM}"/>
-    </marker>
-    <marker id="arrPrior" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+    <marker id="arrPrior" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.0" markerHeight="5.0" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="{COL_PRIOR}"/>
+    </marker>
+    <marker id="arrGreen1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.8" markerHeight="4.8" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="#059669"/>
     </marker>
   </defs>
 
-  <!-- ==================== (a) Isaac Sim PianoPress ep. 1 ==================== -->
+  <!-- ==================== (a) Isaac Sim PianoPress ep. 1 + Target Shadow Gripper ==================== -->
   <g filter="url(#cardSh)">
     <rect x="4" y="6" width="142" height="146" rx="5" fill="#FFFFFF"/>
     <image href="{uri_a}" x="4" y="6" width="142" height="146" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipA)"/>
+    <g clip-path="url(#clipA)">
+      {shadow_gripper_overlay(4, 6, is_direct=True)}
+    </g>
     <rect x="4" y="6" width="142" height="146" rx="5" fill="none" stroke="{COL_BORDER}" stroke-width="0.8"/>
 
     <rect x="151" y="6" width="142" height="146" rx="5" fill="#FFFFFF"/>
     <image href="{uri_r}" x="151" y="6" width="142" height="146" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipR)"/>
+    <g clip-path="url(#clipR)">
+      {shadow_gripper_overlay(151, 6, is_direct=False)}
+    </g>
     <rect x="151" y="6" width="142" height="146" rx="5" fill="none" stroke="{COL_OURS}" stroke-width="1.05"/>
   </g>
   <!-- Top pill badges -->
@@ -334,71 +431,90 @@ def build_fig1_teaser():
   <rect x="157" y="12" width="70" height="14.5" rx="7.2" fill="{COL_OURS}"/>
   <text x="192" y="22" text-anchor="middle" font-size="7.6" font-weight="700" fill="#FFFFFF">SelfAim ({w_piano[1]}/60)</text>
   <!-- Bottom translucent status pills -->
-  <rect x="52" y="133.5" width="88" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.90" stroke="{COL_PRIOR}" stroke-width="0.6"/>
-  <text x="96" y="142.8" text-anchor="middle" font-size="7.2" font-weight="600" fill="{COL_PRIOR}">✗ hits adjacent key</text>
-  <rect x="197" y="133.5" width="90" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.92" stroke="{COL_OURS}" stroke-width="0.6"/>
-  <text x="242" y="142.8" text-anchor="middle" font-size="7.2" font-weight="700" fill="{COL_OURS}">✓ presses target key</text>
+  <rect x="48" y="133.5" width="92" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.92" stroke="{COL_PRIOR}" stroke-width="0.6"/>
+  <text x="94" y="142.8" text-anchor="middle" font-size="7.1" font-weight="600" fill="{COL_PRIOR}">✗ misses target shadow</text>
+  <rect x="193" y="133.5" width="94" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.92" stroke="{COL_OURS}" stroke-width="0.6"/>
+  <text x="240" y="142.8" text-anchor="middle" font-size="7.1" font-weight="700" fill="{COL_OURS}">✓ aligns with shadow</text>
 
   <text x="148.5" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(a) Same piano press, two commands (ScaleBFM + Dex1)</text>
 
-  <!-- ==================== (b) True-scale ep. 1 landing SVG ==================== -->
+  <!-- ==================== (b) Clean 2-Gripper Top-Down Schematic (direct vs. SelfAim) ==================== -->
   <g filter="url(#cardSh)">
     <rect x="303" y="6" width="194" height="146" rx="5" fill="{COL_CARD}" stroke="{COL_BORDER}" stroke-width="0.8"/>
   </g>
   <g clip-path="url(#clipB)">
     {"".join(white_keys_svg)}
     {"".join(black_keys_svg)}
-    <!-- Target crosshair -->
-    <line x1="{nx2 - 5:.1f}" y1="{ny2:.1f}" x2="{nx2 + 5:.1f}" y2="{ny2:.1f}" stroke="{COL_GREEN}" stroke-width="1.3"/>
-    <line x1="{nx2:.1f}" y1="{ny2 - 5:.1f}" x2="{nx2:.1f}" y2="{ny2 + 5:.1f}" stroke="{COL_GREEN}" stroke-width="1.3"/>
-    <text x="{nx2:.1f}" y="{y_back + 29:.1f}" text-anchor="middle" font-size="6.8" font-weight="700" fill="#0F7657">target</text>
-    <text x="{nx2:.1f}" y="{y_back + 36.5:.1f}" text-anchor="middle" font-size="6.8" font-weight="700" fill="#0F7657">key</text>
 
-    <!-- Nominal vertical axis + nominal palm X -->
-    <line x1="{nx1:.1f}" y1="{ny1:.1f}" x2="{nx2:.1f}" y2="{ny2:.1f}" stroke="#94A3B8" stroke-width="0.8" stroke-dasharray="2,2"/>
-    <path d="M{nx1 - 3.2:.1f},{ny1 - 3.2:.1f} L{nx1 + 3.2:.1f},{ny1 + 3.2:.1f} M{nx1 + 3.2:.1f},{ny1 - 3.2:.1f} L{nx1 - 3.2:.1f},{ny1 + 3.2:.1f}" stroke="#64748B" stroke-width="1.1"/>
-    <text x="{nx1 - 7:.1f}" y="{ny1 + 10.5:.1f}" text-anchor="end" font-size="6.6" fill="{COL_MUTED}">nom. palm</text>
+    <!-- Target key label cleanly inside open top-right area of green key -->
+    <text x="401.5" y="18.0" text-anchor="middle" font-size="6.1" font-weight="700" fill="#047857">target</text>
+    <text x="401.5" y="24.5" text-anchor="middle" font-size="6.1" font-weight="700" fill="#047857">key</text>
 
-    <!-- Gripper levers (true scale!) -->
-    {gripper_svg(p_dir, t_dir, COL_PRIOR, dashed=True, opacity=0.92, lw=1.6)}
-    {gripper_svg(p_plm, t_plm, COL_PALM, dashed=False, opacity=0.95, lw=2.0)}
-    {gripper_svg(p_slf, t_slf, COL_OURS, dashed=False, opacity=1.0, lw=2.4)}
+    <!-- Target bullseye crosshair p* -->
+    <circle cx="{nx2:.1f}" cy="{ny2:.1f}" r="5.4" fill="#10B981" fill-opacity="0.18" stroke="{COL_GREEN}" stroke-width="0.9" stroke-dasharray="1.8,1.2"/>
+    <line x1="{nx2 - 4.0:.1f}" y1="{ny2:.1f}" x2="{nx2 + 4.0:.1f}" y2="{ny2:.1f}" stroke="#047857" stroke-width="1.2"/>
+    <line x1="{nx2:.1f}" y1="{ny2 - 4.0:.1f}" x2="{nx2:.1f}" y2="{ny2 + 4.0:.1f}" stroke="#047857" stroke-width="1.2"/>
 
-    <!-- Clean side callouts -->
-    <text x="309" y="42" font-size="7.1" font-weight="700" fill="{COL_PRIOR}">direct</text>
-    <text x="309" y="50.5" font-size="6.7" fill="{COL_PRIOR}">tip 3.1 cm</text>
-    <line x1="344" y1="45" x2="{gx(t_dir[0]) - 4.5:.1f}" y2="{gy(t_dir[1]):.1f}" stroke="{COL_PRIOR}" stroke-width="0.75" marker-end="url(#arrPrior)"/>
+    <!-- Subtle nominal axis + nominal palm marker -->
+    <line x1="{nx1:.1f}" y1="{ny1:.1f}" x2="{nx2:.1f}" y2="{ny2 + 5.4:.1f}" stroke="#94A3B8" stroke-width="0.85" stroke-dasharray="2.2,2.0"/>
+    <circle cx="{nx1:.1f}" cy="{ny1:.1f}" r="2.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.15"/>
+    <line x1="392.0" y1="122.5" x2="{nx1 - 1.4:.1f}" y2="{ny1 + 2.6:.1f}" stroke="#94A3B8" stroke-width="0.7"/>
+    <text x="390.5" y="125.8" text-anchor="end" font-size="6.2" fill="{COL_MUTED}">nom. palm</text>
 
-    <text x="309" y="81" font-size="7.1" font-weight="700" fill="#2B7BA8">aim palm</text>
-    <text x="309" y="89.5" font-size="6.6" fill="{COL_MUTED}">palm 0.4 cm</text>
-    <text x="309" y="97.5" font-size="6.6" font-weight="600" fill="#2B7BA8">tip 1.8 cm ✗</text>
-    <path d="M 347 78 Q 364 68 {gx(t_plm[0]) - 4.5:.1f} {gy(t_plm[1]) + 3.5:.1f}" fill="none" stroke="{COL_PALM}" stroke-width="0.85" marker-end="url(#arrPalm)"/>
+    <!-- Compensation shift arrow: nominal palm -> SelfAim shifted palm -->
+    <path d="M {nx1 + 1.5:.1f},{ny1 + 2.8:.1f} Q {nx1 + 2.0:.1f},{sy_p + 1.5:.1f} {sx_p - 8.2:.1f},{sy_p + 1.2:.1f}" fill="none" stroke="{COL_OURS}" stroke-width="1.15" marker-end="url(#arrBlue)"/>
+    <text x="{sx_p + 10.2:.1f}" y="{sy_p + 2.2:.1f}" font-size="6.3" font-weight="600" fill="{COL_OURS}">shifted palm</text>
 
-    <text x="434" y="79" font-size="7.4" font-weight="700" fill="{COL_OURS}">SelfAim</text>
-    <text x="434" y="87.5" font-size="6.6" fill="{COL_MUTED}">palm shifted</text>
-    <text x="434" y="95.8" font-size="6.8" font-weight="700" fill="{COL_OURS}">tip 0.7 cm ✓</text>
-    <path d="M 432 76 Q 422 70 {gx(t_slf[0]) + 5.5:.1f} {gy(t_slf[1]) + 2.0:.1f}" fill="none" stroke="{COL_OURS}" stroke-width="0.9" marker-end="url(#arrBlue)"/>
+    <!-- Only TWO bespoke Dex1 grippers: direct (dashed terracotta) and SelfAim (hero cobalt) -->
+    {sleek_gripper_svg(p_dir, t_dir, COL_PRIOR, is_hero=False)}
+    {sleek_gripper_svg(p_slf, t_slf, COL_OURS, is_hero=True)}
 
-    <!-- Footer insight bar inside card -->
+    <!-- Direct miss vector indicator from target p* to direct tip -->
+    <line x1="{nx2 - 4.0:.1f}" y1="{ny2 - 2.6:.1f}" x2="{dx_t + 4.5:.1f}" y2="{dy_t + 2.5:.1f}" stroke="{COL_PRIOR}" stroke-width="1.05" stroke-dasharray="1.8,1.2" marker-end="url(#arrPrior)"/>
+
+    <!-- Clean left callout card (direct) -->
+    <rect x="308" y="40" width="54" height="29" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="{COL_PRIOR}" stroke-width="0.65"/>
+    <text x="335" y="49.5" text-anchor="middle" font-size="7.1" font-weight="700" fill="{COL_PRIOR}">direct</text>
+    <text x="335" y="58.0" text-anchor="middle" font-size="6.5" fill="{COL_SLATE}">tip 3.1 cm off</text>
+    <text x="335" y="66.0" text-anchor="middle" font-size="6.2" font-weight="600" fill="{COL_PRIOR}">✗ wrong key</text>
+    <line x1="362" y1="46" x2="{dx_t - 4.6:.1f}" y2="{dy_t + 2.0:.1f}" stroke="{COL_PRIOR}" stroke-width="0.8" marker-end="url(#arrPrior)"/>
+
+    <!-- Clean right callout card (SelfAim) -->
+    <rect x="434" y="43" width="57" height="29" rx="4" fill="#FFFFFF" fill-opacity="0.95" stroke="{COL_OURS}" stroke-width="0.75"/>
+    <text x="462.5" y="52.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="{COL_OURS}">SelfAim</text>
+    <text x="462.5" y="61.0" text-anchor="middle" font-size="6.5" fill="{COL_SLATE}">tip 0.7 cm</text>
+    <text x="462.5" y="69.0" text-anchor="middle" font-size="6.2" font-weight="700" fill="{COL_OURS}">✓ target key</text>
+    <line x1="434" y1="55" x2="{sx_t + 5.2:.1f}" y2="{sy_t + 0.5:.1f}" stroke="{COL_OURS}" stroke-width="0.85" marker-end="url(#arrBlue)"/>
+
+    <!-- True-scale bar (2 cm) + footer -->
     <rect x="303" y="136.5" width="194" height="15.5" fill="#EEF2F6"/>
-    <text x="400" y="146.8" text-anchor="middle" font-size="6.9" font-style="italic" fill="{COL_SLATE}">16.5° wrist tilt × 14.3 cm lever (true scale)</text>
+    <line x1="312" y1="145.5" x2="{312 + 2.0 * sc:.1f}" y2="145.5" stroke="{COL_SLATE}" stroke-width="1.2"/>
+    <line x1="312" y1="143.3" x2="312" y2="147.5" stroke="{COL_SLATE}" stroke-width="0.9"/>
+    <line x1="{312 + 2.0 * sc:.1f}" y1="143.3" x2="{312 + 2.0 * sc:.1f}" y2="147.5" stroke="{COL_SLATE}" stroke-width="0.9"/>
+    <text x="{312 + sc:.1f}" y="143.2" text-anchor="middle" font-size="5.8" font-weight="600" fill="{COL_SLATE}">2 cm</text>
+    <text x="415" y="146.8" text-anchor="middle" font-size="6.6" font-style="italic" fill="{COL_SLATE}">16.5° wrist tilt × 14.3 cm lever</text>
   </g>
-  <text x="400" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(b) True-scale ep. 1 landing</text>
+  <text x="400" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(b) True-scale ep. 1 top view</text>
 
-  <!-- ==================== (c) Native Dex1 Precision Tasks Bar Chart (ScaleBFM walk-in, D2x) ==================== -->
-  <!-- Compact top legend -->
-  <rect x="548" y="8" width="9" height="6.8" rx="1.5" fill="{COL_PRIOR}"/>
-  <text x="560" y="14.2" font-size="7.4" fill="{COL_SLATE}">direct</text>
-  <rect x="606" y="8" width="9" height="6.8" rx="1.5" fill="{COL_OURS}"/>
-  <text x="618" y="14.2" font-size="7.4" font-weight="700" fill="{COL_OURS}">SelfAim (Dex1 model)</text>
+  <!-- ==================== (c) Dex1 Precision Tasks Bar Chart (ScaleBFM walk-in & in-place, D2x) ==================== -->
+  <!-- Balanced 2-row top legend matching Table II & Fig. 5 terminology -->
+  <rect x="541" y="5.5" width="7.5" height="6" rx="1.2" fill="{COL_PRIOR}"/>
+  <text x="551" y="11" font-size="6.4" fill="{COL_SLATE}">direct (walk-in)</text>
+  <rect x="625" y="5.5" width="7.5" height="6" rx="1.2" fill="{COL_OURS}"/>
+  <text x="635" y="11" font-size="6.4" font-weight="700" fill="{COL_OURS}">SelfAim (walk-in)</text>
+
+  <rect x="541" y="15.0" width="7.5" height="6" rx="1.2" fill="{col_prior_lt}"/>
+  <text x="551" y="20.5" font-size="6.4" fill="{COL_MUTED}">direct (in-place)</text>
+  <rect x="625" y="15.0" width="7.5" height="6" rx="1.2" fill="#63A5CE"/>
+  <text x="635" y="20.5" font-size="6.4" font-weight="700" fill="{col_sky_txt}">SelfAim (in-place)</text>
 
   {"".join(bar_grid)}
-  <line x1="{bx0}" y1="{by_bot}" x2="712" y2="{by_bot}" stroke="#94A3B8" stroke-width="0.85"/>
+  <line x1="{bx0}" y1="{by_bot}" x2="714" y2="{by_bot}" stroke="#94A3B8" stroke-width="0.85"/>
   <line x1="{bx0}" y1="{by_top}" x2="{bx0}" y2="{by_bot}" stroke="#94A3B8" stroke-width="0.85"/>
-  <text x="515" y="86" text-anchor="middle" font-size="7.6" fill="{COL_MUTED}" transform="rotate(-90 515 86)">successes / 60</text>
+  <text x="513" y="88" text-anchor="middle" font-size="7.5" fill="{COL_MUTED}" transform="rotate(-90 513 88)">successes / 60</text>
   {"".join(bars_svg)}
 
-  <text x="624" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(c) Dex1 precision tasks (ScaleBFM, walk-in)</text>
+  <text x="624" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(c) Dex1 precision tasks (ScaleBFM, D2x)</text>
 </svg>"""
     return render_svg_pdf(svg, 180.0, 46.0, "fig1_teaser.pdf")
 
