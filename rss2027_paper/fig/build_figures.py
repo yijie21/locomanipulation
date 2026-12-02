@@ -821,24 +821,26 @@ def build_fig3_h1():
 
 
 def build_fig5_cdf():
-    """Gradient-shaded Empirical CDFs from paper_inputs_20261202/results/episodes_targeted.csv (88.5 mm x 40 mm; viewBox 354 x 160)."""
+    """Gradient-shaded Empirical CDFs for in-place Piano & Buttons from episodes_targeted.csv (88.5 mm x 40 mm; viewBox 354 x 160)."""
     csv_path = os.path.join(PAPER_INPUTS, "results", "episodes_targeted.csv")
     all_rows = list(csv.DictReader(open(csv_path, encoding="utf-8")))
 
-    def load_lat(setting, task, arm):
+    def load_lat(task, arm):
         vals = [
             float(r["press_tip_sideways_cm"])
             for r in all_rows
             if r["controller"] == "ScaleBFM"
-            and r["setting"] == setting
+            and r["setting"] == "in_place"
             and r["task"] == task
             and r["arm"] == arm
             and r["press_tip_sideways_cm"] != ""
         ]
-        assert len(vals) == 60, (setting, task, arm, len(vals))
+        assert len(vals) == 60, (task, arm, len(vals))
         return np.sort(np.array(vals))
 
-    def step_path(vals, x0, x1, y_top, y_bot, xmax=8.5, close_area=False):
+    xmax = 5.5
+
+    def step_path(vals, x0, x1, y_top, y_bot, close_area=False):
         n = len(vals)
 
         def px(v):
@@ -863,8 +865,8 @@ def build_fig5_cdf():
 
     y_top, y_bot = 30.0, 130.0
     panels = [
-        ("Piano keys", "PianoPress", 30.0, 178.0, (1.69, 2.25), (99, 106)),
-        ("Wall buttons", "ButtonPress", 198.0, 346.0, (1.0, 2.5), (267, 106)),
+        ("Piano keys (in-place)", "PianoPress", 30.0, 178.0, (1.69, 2.25), (102, 108)),
+        ("Wall buttons (in-place)", "ButtonPress", 198.0, 346.0, (1.0, 2.5), (270, 108)),
     ]
     body = []
     # Shared y-axis ticks on left panel
@@ -882,48 +884,39 @@ def build_fig5_cdf():
                 f'<line x1="{x0}" y1="{yt:.1f}" x2="{x1}" y2="{yt:.1f}" stroke="{COL_GRID}" stroke-width="0.65" stroke-dasharray="2,2"/>'
             )
         # Tolerance band (emerald tint)
-        tx0 = x0 + (tol[0] / 8.5) * (x1 - x0)
-        tx1 = x0 + (tol[1] / 8.5) * (x1 - x0)
+        tx0 = x0 + (tol[0] / xmax) * (x1 - x0)
+        tx1 = x0 + (tol[1] / xmax) * (x1 - x0)
         body.append(
-            f'<rect x="{tx0:.1f}" y="{y_top}" width="{tx1 - tx0:.1f}" height="{y_bot - y_top}" fill="{COL_GREEN}" fill-opacity="0.13"/>'
+            f'<rect x="{tx0:.1f}" y="{y_top}" width="{tx1 - tx0:.1f}" height="{y_bot - y_top}" fill="{COL_GREEN}" fill-opacity="0.14"/>'
         )
         body.append(
-            f'<line x1="{tx0:.1f}" y1="{y_top}" x2="{tx0:.1f}" y2="{y_bot}" stroke="{COL_GREEN}" stroke-width="0.6" stroke-opacity="0.45" stroke-dasharray="2,2"/>'
+            f'<line x1="{tx0:.1f}" y1="{y_top}" x2="{tx0:.1f}" y2="{y_bot}" stroke="{COL_GREEN}" stroke-width="0.65" stroke-opacity="0.50" stroke-dasharray="2,2"/>'
         )
         body.append(
-            f'<line x1="{tx1:.1f}" y1="{y_top}" x2="{tx1:.1f}" y2="{y_bot}" stroke="{COL_GREEN}" stroke-width="0.6" stroke-opacity="0.45" stroke-dasharray="2,2"/>'
+            f'<line x1="{tx1:.1f}" y1="{y_top}" x2="{tx1:.1f}" y2="{y_bot}" stroke="{COL_GREEN}" stroke-width="0.65" stroke-opacity="0.50" stroke-dasharray="2,2"/>'
         )
 
-        # Curves: direct vs SelfAim (D2x), walk-in (primary) & in-place (secondary)
-        vA_w = load_lat("walk_in", task, "direct")
-        vS_w = load_lat("walk_in", task, "selfmodel")
-        vA_i = load_lat("in_place", task, "direct")
-        vS_i = load_lat("in_place", task, "selfmodel")
+        # Paired in-place curves: direct vs SelfAim (D2x)
+        vA = load_lat(task, "direct")
+        vS = load_lat(task, "selfmodel")
+        med_a = float(np.median(vA))
+        pct_a = int(round(float(np.mean(vA <= 2.0)) * 100))
+        med_s = float(np.median(vS))
+        pct_s = int(round(float(np.mean(vS <= 2.0)) * 100))
 
-        med_w = float(np.median(vS_w))
-        pct_w = int(round(float(np.mean(vS_w <= 2.0)) * 100))
-        med_i = float(np.median(vS_i))
-        pct_i = int(round(float(np.mean(vS_i <= 2.0)) * 100))
-
-        body.append(f'<path d="{step_path(vS_w, x0, x1, y_top, y_bot, close_area=True)}" fill="url(#cdfArea)"/>')
+        body.append(f'<path d="{step_path(vS, x0, x1, y_top, y_bot, close_area=True)}" fill="url(#cdfArea)"/>')
         body.append(
-            f'<path d="{step_path(vA_i, x0, x1, y_top, y_bot)}" fill="none" stroke="#E59887" stroke-width="1.15" stroke-dasharray="1.6,1.6"/>'
+            f'<path d="{step_path(vA, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_PRIOR}" stroke-width="1.65" stroke-dasharray="3.6,2.0"/>'
         )
         body.append(
-            f'<path d="{step_path(vA_w, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_PRIOR}" stroke-width="1.4" stroke-dasharray="3.5,2.0"/>'
-        )
-        body.append(
-            f'<path d="{step_path(vS_i, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_PALM}" stroke-width="1.65"/>'
-        )
-        body.append(
-            f'<path d="{step_path(vS_w, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_OURS}" stroke-width="2.1"/>'
+            f'<path d="{step_path(vS, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_OURS}" stroke-width="2.15"/>'
         )
 
         # Axes
         body.append(f'<line x1="{x0}" y1="{y_bot}" x2="{x1}" y2="{y_bot}" stroke="#94A3B8" stroke-width="0.85"/>')
         body.append(f'<line x1="{x0}" y1="{y_top}" x2="{x0}" y2="{y_bot}" stroke="#94A3B8" stroke-width="0.85"/>')
-        for xt_val in (0, 2, 4, 6, 8):
-            xp = x0 + (xt_val / 8.5) * (x1 - x0)
+        for xt_val in (0, 1, 2, 3, 4, 5):
+            xp = x0 + (xt_val / xmax) * (x1 - x0)
             body.append(
                 f'<line x1="{xp:.1f}" y1="{y_bot}" x2="{xp:.1f}" y2="{y_bot + 2.6}" stroke="#94A3B8" stroke-width="0.7"/>'
             )
@@ -934,15 +927,14 @@ def build_fig5_cdf():
             f'<text x="{(x0 + x1) / 2:.1f}" y="{y_bot + 21.5}" text-anchor="middle" font-size="7.3" fill="{COL_SLATE}">lateral fingertip error (cm)</text>'
         )
         body.append(
-            f'<text x="{(x0 + x1) / 2:.1f}" y="23.5" text-anchor="middle" font-size="8.0" font-weight="700" fill="{COL_SLATE}">{title}</text>'
+            f'<text x="{(x0 + x1) / 2:.1f}" y="23.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="{COL_SLATE}">{title}</text>'
         )
 
-        # Clean SelfAim highlight card (walk-in + in-place medians & <=2 cm)
+        # Clean SelfAim vs direct summary card (median + <=2 cm fraction)
         body.append(
-            f'<rect x="{px_s}" y="{py_s - 10}" width="77" height="28.5" rx="4" fill="#FFFFFF" fill-opacity="0.93" stroke="{COL_OURS}" stroke-width="0.65"/>'
-            f'<text x="{px_s + 38.5}" y="{py_s - 1.5}" text-anchor="middle" font-size="6.3" font-weight="700" fill="{COL_OURS}">walk: {med_w + 1e-9:.2f} cm ({pct_w}%≤2)</text>'
-            f'<text x="{px_s + 38.5}" y="{py_s + 7.2}" text-anchor="middle" font-size="6.3" font-weight="600" fill="#2E78A6">place: {med_i + 1e-9:.2f} cm ({pct_i}%≤2)</text>'
-            f'<text x="{px_s + 38.5}" y="{py_s + 15.2}" text-anchor="middle" font-size="5.8" fill="{COL_PRIOR}">direct: {float(np.median(vA_w)) + 1e-9:.1f} / {float(np.median(vA_i)) + 1e-9:.1f} cm</text>'
+            f'<rect x="{px_s}" y="{py_s - 4}" width="74.5" height="22.5" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="{COL_OURS}" stroke-width="0.65"/>'
+            f'<text x="{px_s + 37.25}" y="{py_s + 4.8}" text-anchor="middle" font-size="5.6" font-weight="700" fill="{COL_OURS}">SelfAim: {med_s + 1e-9:.2f} cm ({pct_s}%≤2)</text>'
+            f'<text x="{px_s + 37.25}" y="{py_s + 14.0}" text-anchor="middle" font-size="5.6" fill="{COL_PRIOR}">direct: {med_a + 1e-9:.2f} cm ({pct_a}%≤2)</text>'
         )
 
     svg = f"""<svg viewBox="0 0 354 160" xmlns="http://www.w3.org/2000/svg">
@@ -953,17 +945,13 @@ def build_fig5_cdf():
     </linearGradient>
   </defs>
 
-  <!-- Centered top legend -->
-  <line x1="22" y1="8.5" x2="34" y2="8.5" stroke="{COL_PRIOR}" stroke-width="1.4" stroke-dasharray="3.2,1.8"/>
-  <text x="37" y="11" font-size="6.7" fill="{COL_SLATE}">direct (walk)</text>
-  <line x1="87" y1="8.5" x2="99" y2="8.5" stroke="#E59887" stroke-width="1.2" stroke-dasharray="1.6,1.6"/>
-  <text x="102" y="11" font-size="6.7" fill="{COL_MUTED}">direct (place)</text>
-  <line x1="154" y1="8.5" x2="166" y2="8.5" stroke="{COL_OURS}" stroke-width="2.1"/>
-  <text x="169" y="11" font-size="6.7" font-weight="700" fill="{COL_OURS}">SelfAim (walk)</text>
-  <line x1="226" y1="8.5" x2="238" y2="8.5" stroke="{COL_PALM}" stroke-width="1.7"/>
-  <text x="241" y="11" font-size="6.7" font-weight="600" fill="#2E78A6">SelfAim (place)</text>
-  <rect x="299" y="5" width="8.5" height="6.8" rx="1" fill="{COL_GREEN}" fill-opacity="0.22" stroke="{COL_GREEN}" stroke-width="0.5"/>
-  <text x="310" y="11" font-size="6.7" fill="#147D5D">target tol.</text>
+  <!-- Clean 1-row centered top legend -->
+  <line x1="76" y1="8.5" x2="90" y2="8.5" stroke="{COL_PRIOR}" stroke-width="1.65" stroke-dasharray="3.6,2.0"/>
+  <text x="94" y="11" font-size="6.9" font-weight="600" fill="{COL_SLATE}">direct</text>
+  <line x1="132" y1="8.5" x2="146" y2="8.5" stroke="{COL_OURS}" stroke-width="2.15"/>
+  <text x="150" y="11" font-size="6.9" font-weight="700" fill="{COL_OURS}">SelfAim (D2x)</text>
+  <rect x="218" y="5" width="9.0" height="7.0" rx="1.2" fill="{COL_GREEN}" fill-opacity="0.22" stroke="{COL_GREEN}" stroke-width="0.55"/>
+  <text x="230" y="11" font-size="6.9" fill="#147D5D">target tol.</text>
 
   <text x="8.5" y="80" text-anchor="middle" font-size="7.3" fill="{COL_MUTED}" transform="rotate(-90 8.5 80)">fraction of episodes</text>
   {"".join(body)}
