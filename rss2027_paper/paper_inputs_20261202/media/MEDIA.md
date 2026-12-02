@@ -43,3 +43,16 @@ outcome matches the test result of that episode.
 - No clip yet shows SONIC with a Dex1-trained self model (that model is still being trained on another machine).
 - Re-recording path on the experiment machine: `scripts/experiments/targeted_20261130/tg_test_dex1_film.sh` (ScaleBFM),
   `tg_test_dex1_sonic_stance_film.sh` (SONIC), then the Isaac render; ask the experiment session to do it.
+
+## ScaleBFM D2x in-place PianoPress 7 cm route (`TG_KEY_PRE=0.07`, text-free 2-column Fig. 1(a) media)
+
+Re-recorded on the frozen `piano_route_20261202` repo (`stand=0.36`, `side_off=-0.11`, `TG_START_AT_STANCE=1`, `TG_START_JITTER=0.06,8`, `TG_KEY_PRE=0.07`, `D2x` = `models_D2x_s0/E3_ensemble_f1`), bit-for-bit matched to `H7_stance_{A,RDTX}` test rows. Two columns only (`left = direct`, `right = SelfAim (D2x)`; no `aim palm` column) with zero text overlay. Full-res source recordings are archived on `vastgpu` under `outputs/piano_d2x_fig1_20261202/`.
+
+| file | controller | scene, setting | panels | what it shows | consistent with the numbers in this package? |
+|---|---|---|---|---|---|
+| `piano_2x_ep45_d2x_h7` | ScaleBFM | piano, keys x2, in-place, 7 cm route (test ep 45, center white key `8/14`, `target=7`) | 2 cols x 2 rows (left: direct, right: SelfAim D2x; top: third-person, bottom: head; no text) | direct misses off-center/shallow (`target_mm=19.64`, `tip_lat=2.98 cm`); SelfAim D2x presses the single center white key cleanly (`t_ok=4.94 s`, `target_mm=68.96`, `tip_lat=0.30 cm`, all other 23 keys `0.0 mm`). Preview `.mp4` is 469,817 B (`1280x720`, `12.5 fps`, `13.12 s`) | YES (exact current ScaleBFM D2x in-place H7 test row) |
+| `piano_15x_ep1_d2x_h7` | ScaleBFM | piano, keys x1.5, in-place, 7 cm route (test ep 1, middle white key `10/14`, `target=9`) | 2 cols x 2 rows (left: direct, right: SelfAim D2x; top: third-person, bottom: head; no text) | direct straddles the key gap (`target_mm=16.73`, `tip_lat=2.72 cm`); SelfAim D2x presses the middle white key cleanly (`t_ok=5.88 s`, `target_mm=69.68`, `tip_lat=0.27 cm`, `wrong=None`). Preview `.mp4` is 422,783 B (`1280x720`, `12.5 fps`, `12.48 s`) | YES (exact current ScaleBFM D2x in-place H7 test row) |
+
+High-resolution text-free deepest-press stills (`1920x1080` per camera, Isaac Sim path-traced `spp=32, subframes=4`) in `posters/`:
+- `ep 45` (`2x`, `direct` at `k=167` / `t=6.66 s`, `SelfAim D2x` at `k=127` / `t=5.06 s`): `piano_2x_ep45_d2x_h7.jpg` (2x2), `piano_2x_ep45_d2x_h7_third_2col.png` (3846x1080 1x2 third-person), `piano_2x_ep45_d2x_h7_{direct,selfaim}_{third,head}.png` (1920x1080 individual lossless PNGs).
+- `ep 1` (`1.5x`, `direct` at `k=155` / `t=6.18 s`, `SelfAim D2x` at `k=150` / `t=5.98 s`): `piano_15x_ep1_d2x_h7.jpg` (2x2), `piano_15x_ep1_d2x_h7_third_2col.png` (3846x1080 1x2 third-person), `piano_15x_ep1_d2x_h7_{direct,selfaim}_{third,head}.png` (1920x1080 individual lossless PNGs).
