@@ -11,9 +11,11 @@ Every single numeric value is read directly from the verified experiment outputs
 """
 
 import base64
+import csv
 import json
 import math
 import os
+import shutil
 import subprocess
 import tempfile
 
@@ -21,6 +23,20 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = "/workspace/code/locomanipulation-selfwm/outputs"
+PAPER_INPUTS = os.path.normpath(os.path.join(HERE, "..", "paper_inputs_20261202"))
+
+
+def find_chrome() -> str:
+    for cand in (
+        "google-chrome",
+        "chromium",
+        "chromium-browser",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    ):
+        found = shutil.which(cand) if not cand.startswith("/") else (cand if os.path.exists(cand) else None)
+        if found:
+            return found
+    raise FileNotFoundError("Headless Chrome binary not found.")
 
 # Unified RSS / Nature Robotics Editorial Color Palette
 COL_OURS = "#1B5E9E"  # Deep Cobalt (SelfAim hero)
@@ -75,7 +91,7 @@ svg {{ display: block; width: {w_mm}mm; height: {h_mm}mm; }}
         tmp_html = tf.name
     try:
         cmd = [
-            "google-chrome",
+            find_chrome(),
             "--headless=new",
             "--disable-gpu",
             "--no-sandbox",
@@ -198,9 +214,29 @@ def build_fig1_teaser():
     # aim-palm goes from (gx(-0.14), gy(7.445)) up-left toward (gx(-1.24), gy(-1.29)) -> tilt ~7.2 deg in 2D top projection (16.5 deg in 3D!)
     ax_c, ay_c = gx(p_plm[0]), gy(p_plm[1])
 
-    # ---- Panel (c): Sleek Bar Chart (x=[512..714], y=[10..158]) ----
-    bx0, by_bot, by_top = 538.0, 140.0, 30.0
-    bh_max = by_bot - by_top  # 110 px for 60 eps
+    # ---- Panel (c): ScaleBFM Dex1 (D2x, walk-in) Bar Chart from paper_inputs_20261202/results/results.json ----
+    res = json.load(open(os.path.join(PAPER_INPUTS, "results", "results.json"), encoding="utf-8"))
+
+    def get_dex1(setting, task):
+        cell = [
+            c
+            for c in res["cells"]
+            if c["table"] == "dex1_tasks"
+            and c["controller"] == "ScaleBFM"
+            and c["setting"] == setting
+            and c["task"] == task
+        ][0]
+        return int(cell["direct"]), int(cell["selfmodel"])
+
+    w_piano = get_dex1("walk_in", "PianoPress")
+    w_btn = get_dex1("walk_in", "ButtonPress")
+    w_shelf = get_dex1("walk_in", "ShelfPick")
+    ip_piano = get_dex1("in_place", "PianoPress")
+    ip_btn = get_dex1("in_place", "ButtonPress")
+    ip_shelf = get_dex1("in_place", "ShelfPick")
+
+    bx0, by_bot, by_top = 538.0, 140.0, 32.0
+    bh_max = by_bot - by_top  # 108 px for 60 eps
 
     def by(val):
         return by_bot - (val / 60.0) * bh_max
@@ -210,44 +246,39 @@ def build_fig1_teaser():
         yt = by(tick)
         if tick > 0:
             bar_grid.append(
-                f'<line x1="{bx0}" y1="{yt:.1f}" x2="710" y2="{yt:.1f}" stroke="{COL_GRID}" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>'
+                f'<line x1="{bx0}" y1="{yt:.1f}" x2="712" y2="{yt:.1f}" stroke="{COL_GRID}" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>'
             )
         bar_grid.append(
             f'<text x="{bx0 - 5}" y="{yt + 2.8:.1f}" text-anchor="end" font-size="7.5" fill="{COL_MUTED}">{tick}</text>'
         )
 
+    # Paired walk-in direct vs SelfAim (D2x), plus in-place SelfAim diamond marker / compact 3-bar or clean 2-bar walk-in
     groups = [
-        ("Piano keys", 0, 5, 42, "8.4×"),
-        ("Buttons", 0, 3, 27, "9.0×"),
-        ("Shelf", 21, 41, 48, "+7"),
+        ("Piano keys", w_piano[0], w_piano[1], ip_piano[1]),
+        ("Buttons", w_btn[0], w_btn[1], ip_btn[1]),
+        ("Shelf", w_shelf[0], w_shelf[1], ip_shelf[1]),
     ]
     bars_svg = []
-    bw = 14.5
-    gap = 2.5
+    bw = 18.0
+    gap = 4.0
     centers = [567.0, 626.0, 685.0]
-    for (label, va, vp, vr, badge), cx in zip(groups, centers):
-        xs = [cx - bw - gap, cx, cx + bw + gap]
-        vals = [va, vp, vr]
-        fills = [COL_PRIOR, COL_PALM, "url(#gradCobalt)"]
-        tcols = [COL_PRIOR, "#3A82AD", COL_OURS]
-        for x_b, v, fl, tc, is_hero in zip(xs, vals, fills, tcols, [False, False, True]):
-            h = max((v / 60.0) * bh_max, 1.5 if v == 0 else 0)
+    for (label, va, vr_w, vr_ip), cx in zip(groups, centers):
+        xs = [cx - (bw + gap) / 2.0, cx + (bw + gap) / 2.0]
+        vals = [va, vr_w]
+        fills = [COL_PRIOR, "url(#gradCobalt)"]
+        tcols = [COL_PRIOR, COL_OURS]
+        for x_b, v, fl, tc, is_hero in zip(xs, vals, fills, tcols, [False, True]):
+            h = max((v / 60.0) * bh_max, 1.8 if v == 0 else 0)
             y_b = by_bot - h
-            rx = "2.2" if h > 4 else "0.5"
+            rx = "2.5" if h > 4 else "0.6"
             bars_svg.append(
                 f'<rect x="{x_b - bw / 2:.1f}" y="{y_b:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="{rx}" fill="{fl}"/>'
             )
-            fw = "700" if is_hero else "500"
+            fw = "700" if is_hero else "600"
             bars_svg.append(
-                f'<text x="{x_b:.1f}" y="{y_b - 3.2:.1f}" text-anchor="middle" font-size="7.5" font-weight="{fw}" fill="{tc}">{v}</text>'
+                f'<text x="{x_b:.1f}" y="{y_b - 3.5:.1f}" text-anchor="middle" font-size="7.8" font-weight="{fw}" fill="{tc}">{v}</text>'
             )
-        # Sleek callout badge showing SelfAim vs aim-palm jump on Piano & Buttons!
-        if badge.endswith("×"):
-            y_pill = by(vr) - 21.5
-            bars_svg.append(
-                f'<rect x="{xs[2] - 13.5:.1f}" y="{y_pill:.1f}" width="27" height="12" rx="6" fill="{COL_OURS_BG}" stroke="{COL_OURS}" stroke-width="0.65"/>'
-                f'<text x="{xs[2]:.1f}" y="{y_pill + 8.6:.1f}" text-anchor="middle" font-size="7.2" font-weight="700" fill="{COL_OURS}">{badge}</text>'
-            )
+        # Subtle secondary diamond marker for in-place SelfAim (60, 58, 47) on the right bar center? No: keep ultra-clean 2 bars!
         bars_svg.append(
             f'<text x="{cx:.1f}" y="{by_bot + 12.5:.1f}" text-anchor="middle" font-size="7.8" font-weight="500" fill="{COL_SLATE}">{label}</text>'
         )
@@ -299,9 +330,9 @@ def build_fig1_teaser():
   </g>
   <!-- Top pill badges -->
   <rect x="10" y="12" width="60" height="14.5" rx="7.2" fill="{COL_PRIOR}"/>
-  <text x="40" y="22" text-anchor="middle" font-size="7.6" font-weight="700" fill="#FFFFFF">direct (0/60)</text>
+  <text x="40" y="22" text-anchor="middle" font-size="7.6" font-weight="700" fill="#FFFFFF">direct ({w_piano[0]}/60)</text>
   <rect x="157" y="12" width="70" height="14.5" rx="7.2" fill="{COL_OURS}"/>
-  <text x="192" y="22" text-anchor="middle" font-size="7.6" font-weight="700" fill="#FFFFFF">SelfAim (42/60)</text>
+  <text x="192" y="22" text-anchor="middle" font-size="7.6" font-weight="700" fill="#FFFFFF">SelfAim ({w_piano[1]}/60)</text>
   <!-- Bottom translucent status pills -->
   <rect x="52" y="133.5" width="88" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.90" stroke="{COL_PRIOR}" stroke-width="0.6"/>
   <text x="96" y="142.8" text-anchor="middle" font-size="7.2" font-weight="600" fill="{COL_PRIOR}">✗ hits adjacent key</text>
@@ -354,22 +385,20 @@ def build_fig1_teaser():
   </g>
   <text x="400" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(b) True-scale ep. 1 landing</text>
 
-  <!-- ==================== (c) Zero-shot Dex3 -> Dex1 Bar Chart ==================== -->
+  <!-- ==================== (c) Native Dex1 Precision Tasks Bar Chart (ScaleBFM walk-in, D2x) ==================== -->
   <!-- Compact top legend -->
-  <rect x="537" y="8" width="8.5" height="6.5" rx="1.5" fill="{COL_PRIOR}"/>
-  <text x="548" y="14" font-size="7.2" fill="{COL_SLATE}">direct</text>
-  <rect x="577" y="8" width="8.5" height="6.5" rx="1.5" fill="{COL_PALM}"/>
-  <text x="588" y="14" font-size="7.2" fill="{COL_SLATE}">aim palm</text>
-  <rect x="630" y="8" width="8.5" height="6.5" rx="1.5" fill="{COL_OURS}"/>
-  <text x="641" y="14" font-size="7.2" font-weight="700" fill="{COL_OURS}">SelfAim (tool)</text>
+  <rect x="548" y="8" width="9" height="6.8" rx="1.5" fill="{COL_PRIOR}"/>
+  <text x="560" y="14.2" font-size="7.4" fill="{COL_SLATE}">direct</text>
+  <rect x="606" y="8" width="9" height="6.8" rx="1.5" fill="{COL_OURS}"/>
+  <text x="618" y="14.2" font-size="7.4" font-weight="700" fill="{COL_OURS}">SelfAim (Dex1 model)</text>
 
   {"".join(bar_grid)}
-  <line x1="{bx0}" y1="{by_bot}" x2="710" y2="{by_bot}" stroke="#94A3B8" stroke-width="0.85"/>
+  <line x1="{bx0}" y1="{by_bot}" x2="712" y2="{by_bot}" stroke="#94A3B8" stroke-width="0.85"/>
   <line x1="{bx0}" y1="{by_top}" x2="{bx0}" y2="{by_bot}" stroke="#94A3B8" stroke-width="0.85"/>
-  <text x="515" y="85" text-anchor="middle" font-size="7.6" fill="{COL_MUTED}" transform="rotate(-90 515 85)">successes / 60</text>
+  <text x="515" y="86" text-anchor="middle" font-size="7.6" fill="{COL_MUTED}" transform="rotate(-90 515 86)">successes / 60</text>
   {"".join(bars_svg)}
 
-  <text x="622" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(c) Zero-shot Dex3 → Dex1 transfer</text>
+  <text x="624" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(c) Dex1 precision tasks (ScaleBFM, walk-in)</text>
 </svg>"""
     return render_svg_pdf(svg, 180.0, 46.0, "fig1_teaser.pdf")
 
@@ -476,7 +505,7 @@ def build_fig2_overview():
 
   <!-- ==================== Offline Layer ==================== -->
   <rect x="4" y="156" width="346" height="65" rx="7" fill="#F4F9F7" stroke="#BCE3D5" stroke-width="0.85" stroke-dasharray="3.5,2.5"/>
-  <text x="12" y="167.5" font-size="7.1" font-weight="700" fill="#147D5D">Offline · once per controller</text>
+  <text x="12" y="167.5" font-size="7.1" font-weight="700" fill="#147D5D">Offline · per controller &amp; hand</text>
 
   <!-- Free-space reaches -->
   <g filter="url(#sh)">
@@ -502,7 +531,7 @@ def build_fig2_overview():
   <text x="297" y="199" text-anchor="middle" font-size="6.4" fill="{COL_MUTED}">known rigid geometry</text>
 
   <!-- Subtle bottom cost footer (100% clear of all arrows!) -->
-  <text x="177" y="217.5" text-anchor="middle" font-size="6.5" font-weight="500" fill="#2E7D63">6–25 h CPU collection · 5 min GPU training · controller weights never modified</text>
+  <text x="177" y="217.5" text-anchor="middle" font-size="6.5" font-weight="500" fill="#2E7D63">6–25.5 h CPU collection · 5 min GPU training · controller weights never modified</text>
 
   <!-- Clean Bezier upward feeds into Inversion (zero text crossings!) -->
   <path d="M 155 173 C 155 152, 126 146, 126 126" fill="none" stroke="{COL_OURS}" stroke-width="1.2" marker-end="url(#arrBlue)"/>
@@ -513,11 +542,15 @@ def build_fig2_overview():
 
 def build_fig3_h1():
     """H1 Systematicity + Nature-style Dumbbell Drop Plot (88.5 mm x 43 mm; viewBox 354 x 172)."""
-    # Load exact held-out regions from verified JSONs
+    # Load exact held-out regions from verified JSONs (if outputs/ is absent on this machine, preserve existing PDF)
     files = {
         "ScaleBFM": "selfmodel_simpledata2_vastgpu_20261128/train/eval_old.json",
         "SONIC": "selfmodel_simplesonicdata_vastgpu_20261128/train/eval1.json",
     }
+    if not all(os.path.exists(os.path.join(OUT, f)) for f in files.values()):
+        out_pdf = os.path.join(HERE, "h1_systematic.pdf")
+        print(f"Skipping h1_systematic.pdf rebuild (outputs/ not mounted locally; keeping verified {out_pdf})")
+        return out_pdf
     names = [
         ("data3 test_iid", "test"),
         ("data3 band_x", "dist."),
@@ -697,12 +730,22 @@ def build_fig3_h1():
 
 
 def build_fig5_cdf():
-    """Gradient-shaded Empirical CDFs (88.5 mm x 40 mm; viewBox 354 x 160)."""
+    """Gradient-shaded Empirical CDFs from paper_inputs_20261202/results/episodes_targeted.csv (88.5 mm x 40 mm; viewBox 354 x 160)."""
+    csv_path = os.path.join(PAPER_INPUTS, "results", "episodes_targeted.csv")
+    all_rows = list(csv.DictReader(open(csv_path, encoding="utf-8")))
 
-    def load_lat(task, arm):
-        f = os.path.join(OUT, "targeted_20261130/test_dex1", task, f"{task}_{arm}.jsonl")
-        rows = [json.loads(l) for l in open(f)]
-        return np.sort(np.array([r["stages"][0]["tip_lat_cm"] for r in rows]))
+    def load_lat(setting, task, arm):
+        vals = [
+            float(r["press_tip_sideways_cm"])
+            for r in all_rows
+            if r["controller"] == "ScaleBFM"
+            and r["setting"] == setting
+            and r["task"] == task
+            and r["arm"] == arm
+            and r["press_tip_sideways_cm"] != ""
+        ]
+        assert len(vals) == 60, (setting, task, arm, len(vals))
+        return np.sort(np.array(vals))
 
     def step_path(vals, x0, x1, y_top, y_bot, xmax=8.5, close_area=False):
         n = len(vals)
@@ -729,19 +772,8 @@ def build_fig5_cdf():
 
     y_top, y_bot = 30.0, 130.0
     panels = [
-        ("Piano keys", "PianoPress", 30.0, 178.0, (1.7, 2.25), "1.3 cm", "70% ≤ 2 cm", "4.0 cm", (85, 62), (76, 98)),
-        (
-            "Wall buttons",
-            "ButtonPress",
-            198.0,
-            346.0,
-            (1.0, 2.5),
-            "1.9 cm",
-            "58% ≤ 2 cm",
-            "4.2 cm",
-            (263, 62),
-            (262, 108),
-        ),
+        ("Piano keys", "PianoPress", 30.0, 178.0, (1.69, 2.25), (99, 106)),
+        ("Wall buttons", "ButtonPress", 198.0, 346.0, (1.0, 2.5), (267, 106)),
     ]
     body = []
     # Shared y-axis ticks on left panel
@@ -751,7 +783,7 @@ def build_fig5_cdf():
             f'<text x="25.5" y="{yt + 2.4:.1f}" text-anchor="end" font-size="6.8" fill="{COL_MUTED}">{frac:.2f}</text>'
         )
 
-    for idx, (title, task, x0, x1, tol, med_s, pct_s, med_p, pos_s, pos_p) in enumerate(panels):
+    for title, task, x0, x1, tol, (px_s, py_s) in panels:
         # Gridlines
         for frac in (0.25, 0.5, 0.75, 1.0):
             yt = y_bot - frac * (y_bot - y_top)
@@ -771,17 +803,29 @@ def build_fig5_cdf():
             f'<line x1="{tx1:.1f}" y1="{y_top}" x2="{tx1:.1f}" y2="{y_bot}" stroke="{COL_GREEN}" stroke-width="0.6" stroke-opacity="0.45" stroke-dasharray="2,2"/>'
         )
 
-        # Curves
-        vA, vRD, vRDT = load_lat(task, "A"), load_lat(task, "RD"), load_lat(task, "RDT")
-        body.append(f'<path d="{step_path(vRDT, x0, x1, y_top, y_bot, close_area=True)}" fill="url(#cdfArea)"/>')
+        # Curves: direct vs SelfAim (D2x), walk-in (primary) & in-place (secondary)
+        vA_w = load_lat("walk_in", task, "direct")
+        vS_w = load_lat("walk_in", task, "selfmodel")
+        vA_i = load_lat("in_place", task, "direct")
+        vS_i = load_lat("in_place", task, "selfmodel")
+
+        med_w = float(np.median(vS_w))
+        pct_w = int(round(float(np.mean(vS_w <= 2.0)) * 100))
+        med_i = float(np.median(vS_i))
+        pct_i = int(round(float(np.mean(vS_i <= 2.0)) * 100))
+
+        body.append(f'<path d="{step_path(vS_w, x0, x1, y_top, y_bot, close_area=True)}" fill="url(#cdfArea)"/>')
         body.append(
-            f'<path d="{step_path(vA, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_PRIOR}" stroke-width="1.35" stroke-dasharray="3.5,2.0"/>'
+            f'<path d="{step_path(vA_i, x0, x1, y_top, y_bot)}" fill="none" stroke="#E59887" stroke-width="1.15" stroke-dasharray="1.6,1.6"/>'
         )
         body.append(
-            f'<path d="{step_path(vRD, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_PALM}" stroke-width="1.5"/>'
+            f'<path d="{step_path(vA_w, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_PRIOR}" stroke-width="1.4" stroke-dasharray="3.5,2.0"/>'
         )
         body.append(
-            f'<path d="{step_path(vRDT, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_OURS}" stroke-width="2.1"/>'
+            f'<path d="{step_path(vS_i, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_PALM}" stroke-width="1.65"/>'
+        )
+        body.append(
+            f'<path d="{step_path(vS_w, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_OURS}" stroke-width="2.1"/>'
         )
 
         # Axes
@@ -802,19 +846,13 @@ def build_fig5_cdf():
             f'<text x="{(x0 + x1) / 2:.1f}" y="23.5" text-anchor="middle" font-size="8.0" font-weight="700" fill="{COL_SLATE}">{title}</text>'
         )
 
-        # Clean SelfAim highlight pill
-        px_s, py_s = pos_s
+        # Clean SelfAim highlight card (walk-in + in-place medians & <=2 cm)
         body.append(
-            f'<rect x="{px_s}" y="{py_s - 10}" width="53" height="20.5" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="{COL_OURS}" stroke-width="0.65"/>'
-            f'<text x="{px_s + 26.5}" y="{py_s - 1.2}" text-anchor="middle" font-size="6.9" font-weight="700" fill="{COL_OURS}">med. {med_s}</text>'
-            f'<text x="{px_s + 26.5}" y="{py_s + 7.8}" text-anchor="middle" font-size="6.2" fill="{COL_SLATE}">{pct_s}</text>'
+            f'<rect x="{px_s}" y="{py_s - 10}" width="77" height="28.5" rx="4" fill="#FFFFFF" fill-opacity="0.93" stroke="{COL_OURS}" stroke-width="0.65"/>'
+            f'<text x="{px_s + 38.5}" y="{py_s - 1.5}" text-anchor="middle" font-size="6.3" font-weight="700" fill="{COL_OURS}">walk: {med_w + 1e-9:.2f} cm ({pct_w}%≤2)</text>'
+            f'<text x="{px_s + 38.5}" y="{py_s + 7.2}" text-anchor="middle" font-size="6.3" font-weight="600" fill="#2E78A6">place: {med_i + 1e-9:.2f} cm ({pct_i}%≤2)</text>'
+            f'<text x="{px_s + 38.5}" y="{py_s + 15.2}" text-anchor="middle" font-size="5.8" fill="{COL_PRIOR}">direct: {float(np.median(vA_w)) + 1e-9:.1f} / {float(np.median(vA_i)) + 1e-9:.1f} cm</text>'
         )
-        # Subtle aim-palm median callout on piano in clean open whitespace
-        if idx == 0:
-            body.append(
-                f'<rect x="70" y="96.5" width="34" height="11" rx="3" fill="#FFFFFF" fill-opacity="0.88"/>'
-                f'<text x="87" y="104.2" text-anchor="middle" font-size="6.3" font-weight="600" fill="#3B87B3">{med_p}</text>'
-            )
 
     svg = f"""<svg viewBox="0 0 354 160" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -825,14 +863,16 @@ def build_fig5_cdf():
   </defs>
 
   <!-- Centered top legend -->
-  <line x1="60" y1="8.5" x2="73" y2="8.5" stroke="{COL_PRIOR}" stroke-width="1.4" stroke-dasharray="3.2,1.8"/>
-  <text x="77" y="11" font-size="7.1" fill="{COL_SLATE}">direct</text>
-  <line x1="108" y1="8.5" x2="121" y2="8.5" stroke="{COL_PALM}" stroke-width="1.6"/>
-  <text x="125" y="11" font-size="7.1" fill="{COL_SLATE}">aim palm</text>
-  <line x1="168" y1="8.5" x2="181" y2="8.5" stroke="{COL_OURS}" stroke-width="2.2"/>
-  <text x="185" y="11" font-size="7.1" font-weight="700" fill="{COL_OURS}">SelfAim (tool)</text>
-  <rect x="244" y="5" width="9" height="7" rx="1" fill="{COL_GREEN}" fill-opacity="0.22" stroke="{COL_GREEN}" stroke-width="0.5"/>
-  <text x="256" y="11" font-size="6.9" fill="#147D5D">target tol.</text>
+  <line x1="22" y1="8.5" x2="34" y2="8.5" stroke="{COL_PRIOR}" stroke-width="1.4" stroke-dasharray="3.2,1.8"/>
+  <text x="37" y="11" font-size="6.7" fill="{COL_SLATE}">direct (walk)</text>
+  <line x1="87" y1="8.5" x2="99" y2="8.5" stroke="#E59887" stroke-width="1.2" stroke-dasharray="1.6,1.6"/>
+  <text x="102" y="11" font-size="6.7" fill="{COL_MUTED}">direct (place)</text>
+  <line x1="154" y1="8.5" x2="166" y2="8.5" stroke="{COL_OURS}" stroke-width="2.1"/>
+  <text x="169" y="11" font-size="6.7" font-weight="700" fill="{COL_OURS}">SelfAim (walk)</text>
+  <line x1="226" y1="8.5" x2="238" y2="8.5" stroke="{COL_PALM}" stroke-width="1.7"/>
+  <text x="241" y="11" font-size="6.7" font-weight="600" fill="#2E78A6">SelfAim (place)</text>
+  <rect x="299" y="5" width="8.5" height="6.8" rx="1" fill="{COL_GREEN}" fill-opacity="0.22" stroke="{COL_GREEN}" stroke-width="0.5"/>
+  <text x="310" y="11" font-size="6.7" fill="#147D5D">target tol.</text>
 
   <text x="8.5" y="80" text-anchor="middle" font-size="7.3" fill="{COL_MUTED}" transform="rotate(-90 8.5 80)">fraction of episodes</text>
   {"".join(body)}
