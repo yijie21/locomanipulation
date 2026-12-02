@@ -1,0 +1,40 @@
+== PianoPress: stance {'stand': 0.28, 'side': -0.11}; rows A 60, RD 60, RDT 60; same episodes True
+   success: A 14/60, RD 55/60, RDT 57/60
+   RDT vs A: RDT only 43, A only 0, diff +43, exact McNemar p 2.274e-13
+   RD vs A: RD only 41, A only 0, diff +41, exact McNemar p 9.095e-13
+   RDT vs RD: RDT only 5, RD only 3, diff +2, exact McNemar p 0.7266
+   level 0 (n 30): A 3, RD 25, RDT 27
+   level 1 (n 30): A 11, RD 30, RDT 30
+   wrong presses: A 0, RD 5, RDT 3
+   fell: A 0, RD 0, RDT 0
+   earlier, start-at-stance (targeted_stance): A 6/60, RD 49/60, RDT 60/60
+     paired A this stance vs start-at-stance (targeted_stance): this only 12, earlier only 4, exact McNemar p 0.07681
+     paired RDT this stance vs start-at-stance (targeted_stance): this only 0, earlier only 3, exact McNemar p 0.25
+   criterion (RDT - A >= +10 and p < 0.05): True
+== ButtonPress: stance {'stand': 0.42, 'side': -0.26}; rows A 60, RD 60, RDT 60; same episodes True
+   success: A 5/60, RD 27/60, RDT 23/60
+   RDT vs A: RDT only 18, A only 0, diff +18, exact McNemar p 7.629e-06
+   RD vs A: RD only 22, A only 0, diff +22, exact McNemar p 4.768e-07
+   RDT vs RD: RDT only 6, RD only 10, diff -4, exact McNemar p 0.4545
+   level 0 (n 20): A 0, RD 4, RDT 3
+   level 1 (n 20): A 0, RD 10, RDT 6
+   level 2 (n 20): A 5, RD 13, RDT 14
+   wrong presses: A 0, RD 0, RDT 0
+   fell: A 0, RD 0, RDT 0
+   earlier, start-at-stance (targeted_stance): A 7/60, RD 11/60, RDT 24/60
+     paired A this stance vs start-at-stance (targeted_stance): this only 4, earlier only 6, exact McNemar p 0.7539
+     paired RDT this stance vs start-at-stance (targeted_stance): this only 15, earlier only 16, exact McNemar p 1
+   criterion (RDT - A >= +10 and p < 0.05): True
+== ShelfPick: stance {'stand': 0.42, 'side': -0.2}; rows A 60, RD 60, RDT 60; same episodes True
+   success: A 40/60, RD 42/60, RDT 39/60
+   RDT vs A: RDT only 7, A only 8, diff -1, exact McNemar p 1
+   RD vs A: RD only 5, A only 3, diff +2, exact McNemar p 0.7266
+   RDT vs RD: RDT only 6, RD only 9, diff -3, exact McNemar p 0.6072
+   level 0 (n 20): A 7, RD 7, RDT 8
+   level 1 (n 20): A 18, RD 20, RDT 18
+   level 2 (n 20): A 15, RD 15, RDT 13
+   fell: A 0, RD 0, RDT 0
+   earlier, start-at-stance (targeted_stance): A 39/60, RD 29/60, RDT 31/60
+     paired A this stance vs start-at-stance (targeted_stance): this only 11, earlier only 10, exact McNemar p 1
+     paired RDT this stance vs start-at-stance (targeted_stance): this only 13, earlier only 5, exact McNemar p 0.09625
+   criterion (RDT - A >= +10 and p < 0.05): False

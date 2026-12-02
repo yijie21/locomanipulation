@@ -1,0 +1,50 @@
+% Ready-to-paste tables for the two in-scope comparisons (numbers: results/results.json, 2026-12-02).
+% Needs \usepackage{booktabs}. "Direct" = the command sent as it is; "Self model" = the command corrected by the self model first.
+
+% ---------------------------------------------------------------- Table A: SIMPLE
+\begin{table}[t]
+\centering
+\caption{SIMPLE: successful grasps out of 30 test episodes per task, direct command vs.\ self model.
+ScaleBFM: within the official time limit. SONIC: within 45\,s.}
+\label{tab:simple}
+\begin{tabular}{llcc}
+\toprule
+Controller & Task (official limit) & Direct & Self model \\
+\midrule
+ScaleBFM & XMovePick (16\,s)      & 28 & \textbf{30} \\
+         & XMoveBendPick (16\,s)  & 24 & \textbf{30} \\
+         & BendPick (8\,s)        & 10 & \textbf{30} \\
+         & TabletopGrasp (16\,s)  & 18 & \textbf{30} \\
+         & \emph{Total}           & 80 & \textbf{120} \\
+         & BendPickTeleop (16\,s) & 22 & \textbf{30} \\
+\midrule
+SONIC    & XMovePick              &  8 &  2 \\
+         & XMoveBendPick          &  3 &  6 \\
+         & BendPick               &  9 & 17 \\
+         & TabletopGrasp          & 10 & 16 \\
+         & \emph{Total}           & 30 & 41 \\
+\bottomrule
+\end{tabular}
+\end{table}
+% Paired tests. ScaleBFM total: +40 / -0 episodes, exact McNemar p = 1.8e-12; sign test over the 40 layouts p = 1.5e-5.
+% ScaleBFM BendPickTeleop: +8 / -0, p = 0.008. SONIC total: +26 / -15 episodes, exact McNemar p = 0.117 (not significant).
+
+% ---------------------------------------------------------------- Table B: the three Dex1 tasks
+\begin{table}[t]
+\centering
+\caption{Three precision tasks with the Dex1 gripper: successes out of 60 test episodes, direct command / self model.
+The self model is trained on data collected with the Dex1 hands.}
+\label{tab:dex1}
+\begin{tabular}{lccc}
+\toprule
+Task & ScaleBFM, walk-in & ScaleBFM, in place & SONIC, in place \\
+\midrule
+Piano key  &  0 / \textbf{56} &  0 / \textbf{60} & TBD \\
+Wall button &  0 / \textbf{42} &  6 / \textbf{58} & TBD \\
+Shelf pick & 21 / \textbf{48} & 31 / \textbf{47} & TBD \\
+\bottomrule
+\end{tabular}
+\end{table}
+% SONIC column: the Dex1-trained SONIC self model is still being trained (experiment selfmodel_sonicdex1data_20261201).
+% Placeholder numbers with SONIC's earlier self model (trained on Dex3-hand data): 14 / 57, 5 / 23, 40 / 39. Do not label them Dex1-trained.
+% Paired exact sign tests, ScaleBFM: all six cells p < 1e-4 (largest: in-place shelf, +16 / -0, p = 3.1e-5).

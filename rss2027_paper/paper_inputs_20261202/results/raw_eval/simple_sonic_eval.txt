@@ -1,0 +1,72 @@
+(round 2: AF and UF below are the rows AF1 and UF1)
+== 1. consistency
+  A = prep A: 120 / 120 episodes the same
+  AL = A: 120 / 120 episodes the same
+  U = RD where U went straight: 101 / 101
+  AF S0 = A S0: 120 / 120
+  UF S0 = U S0: 120 / 120
+== 2. the switch (uni_block.py)
+  XMovePick     : blocked 0 []; U routed 0 []
+  XMoveBendPick : blocked 0 []; U routed 0 []
+  BendPick      : blocked 1 [29]; U routed 0 []
+  TabletopGrasp : blocked 19 [3, 4, 5, 6, 7, 8, 13, 14, 15, 16, 17, 18, 20, 21, 22, 24, 25, 27, 28]; U routed 19 [3, 4, 5, 6, 7, 8, 13, 14, 15, 16, 17, 18, 20, 21, 22, 24, 25, 27, 28]
+  TabletopGrasp: A fails (45 s) 18; blocked 19; both 12; A fails not blocked [0, 1, 10, 11, 12, 29]; blocked A succeeds [3, 5, 6, 7, 8, 13, 25]
+  TabletopGrasp straight reference clearance to the voxels (cm): median -3.28, min -4.32, max -2.13
+== 3. success per task (of 30)
+  -- 45 s
+  XMovePick     : A 7, AL 7, RD 4, U 4, AF 8, UF 2
+  XMoveBendPick : A 4, AL 4, RD 5, U 5, AF 3, UF 6
+  BendPick      : A 10, AL 10, RD 17, U 17, AF 9, UF 17
+  TabletopGrasp : A 12, AL 12, RD 5, U 16, AF 10, UF 16
+  all four      : A 33/120, AL 33/120, RD 31/120, U 42/120, AF 30/120, UF 41/120
+  -- official
+  XMovePick     : A 7, AL 7, RD 4, U 4, AF 8, UF 2
+  XMoveBendPick : A 4, AL 4, RD 5, U 5, AF 3, UF 6
+  BendPick      : A 0, AL 0, RD 0, U 0, AF 0, UF 0
+  TabletopGrasp : A 12, AL 12, RD 5, U 8, AF 10, UF 11
+  all four      : A 23/120, AL 23/120, RD 14/120, U 17/120, AF 21/120, UF 19/120
+== 4. paired comparisons
+  MAIN UF vs AF        45 s     all four: 41 / 120 vs 30 / 120 (+9.2 pp [-4.2, +21.7] by layout); layouts + 16 / - 10 of 40, sign test p 0.3269; episodes + 26 / - 15, McNemar p 0.1173
+  MAIN UF vs AF        45 s     TabletopGrasp: 16 / 30 vs 10 / 30 (+20.0 pp [-10.0, +46.7] by layout); layouts + 5 / - 2 of 10, sign test p 0.4531; episodes + 10 / - 4, McNemar p 0.1796
+  U vs A               45 s     all four: 42 / 120 vs 33 / 120 (+7.5 pp [-3.4, +18.3] by layout); layouts + 16 / - 9 of 40, sign test p 0.2295; episodes + 23 / - 14, McNemar p 0.1877
+  U vs A               45 s     TabletopGrasp: 16 / 30 vs 12 / 30 (+13.3 pp [-13.3, +40.0] by layout); layouts + 4 / - 2 of 10, sign test p 0.6875; episodes + 9 / - 5, McNemar p 0.424
+  AF vs A              45 s     all four: 30 / 120 vs 33 / 120 (-2.5 pp [-7.5, +1.7] by layout); layouts + 2 / - 4 of 40, sign test p 0.6875; episodes + 2 / - 5, McNemar p 0.4531
+  AF vs A              45 s     TabletopGrasp: 10 / 30 vs 12 / 30 (-6.7 pp [-20.0, +0.0] by layout); layouts + 0 / - 1 of 10, sign test p 1; episodes + 0 / - 2, McNemar p 0.5
+  RD vs A              45 s     all four: 31 / 120 vs 33 / 120 (-1.7 pp [-12.5, +8.3] by layout); layouts + 12 / - 12 of 40, sign test p 1; episodes + 16 / - 18, McNemar p 0.8642
+  RD vs A              45 s     TabletopGrasp: 5 / 30 vs 12 / 30 (-23.3 pp [-40.0, -10.0] by layout); layouts + 0 / - 5 of 10, sign test p 0.0625; episodes + 2 / - 9, McNemar p 0.06543
+  UF vs A (described)  45 s     all four: 41 / 120 vs 33 / 120 (+6.7 pp [-5.8, +19.2] by layout); layouts + 15 / - 10 of 40, sign test p 0.4244; episodes + 24 / - 16, McNemar p 0.2682
+  UF vs A (described)  45 s     TabletopGrasp: 16 / 30 vs 12 / 30 (+13.3 pp [-13.3, +40.0] by layout); layouts + 4 / - 2 of 10, sign test p 0.6875; episodes + 9 / - 5, McNemar p 0.424
+  MAIN UF vs AF        official all four: 19 / 120 vs 21 / 120 (-1.7 pp [-11.7, +8.3] by layout); layouts + 9 / - 10 of 40, sign test p 1; episodes + 13 / - 15, McNemar p 0.8506
+  MAIN UF vs AF        official TabletopGrasp: 11 / 30 vs 10 / 30 (+3.3 pp [-20.0, +26.7] by layout); layouts + 4 / - 3 of 10, sign test p 1; episodes + 6 / - 5, McNemar p 1
+  U vs A               official all four: 17 / 120 vs 23 / 120 (-5.0 pp [-15.0, +4.2] by layout); layouts + 9 / - 12 of 40, sign test p 0.6636; episodes + 11 / - 17, McNemar p 0.3449
+  U vs A               official TabletopGrasp: 8 / 30 vs 12 / 30 (-13.3 pp [-36.7, +10.0] by layout); layouts + 2 / - 5 of 10, sign test p 0.4531; episodes + 4 / - 8, McNemar p 0.3877
+  AF vs A              official all four: 21 / 120 vs 23 / 120 (-1.7 pp [-5.8, +1.7] by layout); layouts + 1 / - 2 of 40, sign test p 1; episodes + 1 / - 3, McNemar p 0.625
+  AF vs A              official TabletopGrasp: 10 / 30 vs 12 / 30 (-6.7 pp [-20.0, +0.0] by layout); layouts + 0 / - 1 of 10, sign test p 1; episodes + 0 / - 2, McNemar p 0.5
+  RD vs A              official all four: 14 / 120 vs 23 / 120 (-7.5 pp [-16.7, +0.8] by layout); layouts + 7 / - 12 of 40, sign test p 0.3593; episodes + 9 / - 18, McNemar p 0.1221
+  RD vs A              official TabletopGrasp: 5 / 30 vs 12 / 30 (-23.3 pp [-40.0, -6.7] by layout); layouts + 0 / - 5 of 10, sign test p 0.0625; episodes + 2 / - 9, McNemar p 0.06543
+  UF vs A (described)  official all four: 19 / 120 vs 23 / 120 (-3.3 pp [-14.2, +6.7] by layout); layouts + 10 / - 11 of 40, sign test p 1; episodes + 13 / - 17, McNemar p 0.5847
+  UF vs A (described)  official TabletopGrasp: 11 / 30 vs 12 / 30 (-3.3 pp [-30.0, +23.3] by layout); layouts + 4 / - 4 of 10, sign test p 1; episodes + 6 / - 7, McNemar p 1
+== 5. timing (s, successful episodes, 45 s)
+  A   success time median: XMovePick 12.10 (n 7); XMoveBendPick 13.30 (n 4); BendPick 12.52 (n 10); TabletopGrasp 12.38 (n 12)
+  AL  success time median: XMovePick 12.10 (n 7); XMoveBendPick 13.30 (n 4); BendPick 12.52 (n 10); TabletopGrasp 12.38 (n 12)
+  RD  success time median: XMovePick 13.28 (n 4); XMoveBendPick 13.24 (n 5); BendPick 13.06 (n 17); TabletopGrasp 12.54 (n 5)
+  U   success time median: XMovePick 13.28 (n 4); XMoveBendPick 13.24 (n 5); BendPick 13.06 (n 17); TabletopGrasp 16.12 (n 16)
+  AF  success time median: XMovePick 11.61 (n 8); XMoveBendPick 13.22 (n 3); BendPick 12.88 (n 9); TabletopGrasp 11.92 (n 10)
+  UF  success time median: XMovePick 13.13 (n 2); XMoveBendPick 14.18 (n 6); BendPick 14.00 (n 17); TabletopGrasp 14.51 (n 16)
+  AF pregrasp settle wait median 3.00 s, settled 56 / 120
+  AF entry settle wait median 2.28 s, settled 85 / 120
+  UF pregrasp settle wait median 3.00 s, settled 58 / 120
+  UF entry settle wait median 2.27 s, settled 80 / 120
+== 6. the gate (scmp_range.py)
+  RD  XMovePick     : in range 40.0 % of 60 reaches; D error at the label median 3.397 cm
+  RD  XMoveBendPick : in range 33.3 % of 60 reaches; D error at the label median 4.463 cm
+  RD  BendPick      : in range 38.3 % of 60 reaches; D error at the label median 3.479 cm
+  RD  TabletopGrasp : in range 30.0 % of 60 reaches; D error at the label median 12.695 cm
+  U   XMovePick     : in range 40.0 % of 60 reaches; D error at the label median 3.397 cm
+  U   XMoveBendPick : in range 33.3 % of 60 reaches; D error at the label median 4.463 cm
+  U   BendPick      : in range 38.3 % of 60 reaches; D error at the label median 3.479 cm
+  U   TabletopGrasp : in range 35.0 % of 60 reaches; D error at the label median 5.620 cm
+  UF1 XMovePick     : in range 41.7 % of 60 reaches; D error at the label median 3.330 cm
+  UF1 XMoveBendPick : in range 31.7 % of 60 reaches; D error at the label median 5.173 cm
+  UF1 BendPick      : in range 38.3 % of 60 reaches; D error at the label median 3.159 cm
+  UF1 TabletopGrasp : in range 35.0 % of 60 reaches; D error at the label median 6.376 cm

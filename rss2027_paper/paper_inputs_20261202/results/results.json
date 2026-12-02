@@ -1,0 +1,524 @@
+{
+ "scope": "direct command vs self model: SIMPLE (ScaleBFM, SONIC) and the three Dex1 tasks (ScaleBFM, SONIC)",
+ "cells": [
+  {
+   "table": "simple",
+   "controller": "ScaleBFM",
+   "task": "XMovePick",
+   "official_limit_s": 16,
+   "metric": "success_official",
+   "pace": "main-table pace",
+   "experiment": "selfmodel_unified_w12_test_20261130",
+   "rows_direct": "outputs/selfmodel_unified_w12_test_20261130/run/rows/AW12_XMovePickTeleop.jsonl",
+   "rows_selfmodel": "outputs/selfmodel_unified_w12_test_20261130/run/rows/UW12_XMovePickTeleop.jsonl",
+   "n": 30,
+   "direct": 28,
+   "selfmodel": 30,
+   "selfmodel_only": 2,
+   "direct_only": 0,
+   "p_sign_exact": 0.5
+  },
+  {
+   "table": "simple",
+   "controller": "ScaleBFM",
+   "task": "XMoveBendPick",
+   "official_limit_s": 16,
+   "metric": "success_official",
+   "pace": "main-table pace",
+   "experiment": "selfmodel_unified_w12_test_20261130",
+   "rows_direct": "outputs/selfmodel_unified_w12_test_20261130/run/rows/AW12_XMoveBendPickTeleop.jsonl",
+   "rows_selfmodel": "outputs/selfmodel_unified_w12_test_20261130/run/rows/UW12_XMoveBendPickTeleop.jsonl",
+   "n": 30,
+   "direct": 24,
+   "selfmodel": 30,
+   "selfmodel_only": 6,
+   "direct_only": 0,
+   "p_sign_exact": 0.03125
+  },
+  {
+   "table": "simple",
+   "controller": "ScaleBFM",
+   "task": "BendPick",
+   "official_limit_s": 8,
+   "metric": "success_official",
+   "pace": "main-table pace",
+   "experiment": "selfmodel_unified_w12_test_20261130",
+   "rows_direct": "outputs/selfmodel_unified_w12_test_20261130/run/rows/AW12_BendPickMP.jsonl",
+   "rows_selfmodel": "outputs/selfmodel_unified_w12_test_20261130/run/rows/UW12_BendPickMP.jsonl",
+   "n": 30,
+   "direct": 10,
+   "selfmodel": 30,
+   "selfmodel_only": 20,
+   "direct_only": 0,
+   "p_sign_exact": 1.9073486328125e-06
+  },
+  {
+   "table": "simple",
+   "controller": "ScaleBFM",
+   "task": "TabletopGrasp",
+   "official_limit_s": 16,
+   "metric": "success_official",
+   "pace": "main-table pace",
+   "experiment": "selfmodel_unified_w12_test_20261130",
+   "rows_direct": "outputs/selfmodel_unified_w12_test_20261130/run/rows/AW12_TabletopGraspMP.jsonl",
+   "rows_selfmodel": "outputs/selfmodel_unified_w12_test_20261130/run/rows/UW12_TabletopGraspMP.jsonl",
+   "n": 30,
+   "direct": 18,
+   "selfmodel": 30,
+   "selfmodel_only": 12,
+   "direct_only": 0,
+   "p_sign_exact": 0.00048828125
+  },
+  {
+   "table": "simple",
+   "controller": "ScaleBFM",
+   "task": "BendPickTeleop",
+   "official_limit_s": 16,
+   "metric": "success_official",
+   "pace": "earlier pace (waits copied from the data)",
+   "experiment": "simple_newtasks_20261129",
+   "rows_direct": "outputs/simple_newtasks_20261129/test/rows/A.jsonl",
+   "rows_selfmodel": "outputs/simple_newtasks_20261129/test/rows/RD2.jsonl",
+   "n": 30,
+   "direct": 22,
+   "selfmodel": 30,
+   "selfmodel_only": 8,
+   "direct_only": 0,
+   "p_sign_exact": 0.0078125
+  },
+  {
+   "table": "simple",
+   "controller": "SONIC",
+   "task": "XMovePick",
+   "official_limit_s": 16,
+   "metric": "success_45",
+   "pace": "same pace in both arms",
+   "experiment": "selfmodel_unified_sonic_20261128",
+   "rows_direct": "outputs/selfmodel_unified_sonic_20261128/run/rows/AF1_XMovePickTeleop.jsonl",
+   "rows_selfmodel": "outputs/selfmodel_unified_sonic_20261128/run/rows/UF1_XMovePickTeleop.jsonl",
+   "n": 30,
+   "direct": 8,
+   "selfmodel": 2,
+   "selfmodel_only": 1,
+   "direct_only": 7,
+   "p_sign_exact": 0.0703125
+  },
+  {
+   "table": "simple",
+   "controller": "SONIC",
+   "task": "XMoveBendPick",
+   "official_limit_s": 16,
+   "metric": "success_45",
+   "pace": "same pace in both arms",
+   "experiment": "selfmodel_unified_sonic_20261128",
+   "rows_direct": "outputs/selfmodel_unified_sonic_20261128/run/rows/AF1_XMoveBendPickTeleop.jsonl",
+   "rows_selfmodel": "outputs/selfmodel_unified_sonic_20261128/run/rows/UF1_XMoveBendPickTeleop.jsonl",
+   "n": 30,
+   "direct": 3,
+   "selfmodel": 6,
+   "selfmodel_only": 6,
+   "direct_only": 3,
+   "p_sign_exact": 0.5078125
+  },
+  {
+   "table": "simple",
+   "controller": "SONIC",
+   "task": "BendPick",
+   "official_limit_s": 8,
+   "metric": "success_45",
+   "pace": "same pace in both arms",
+   "experiment": "selfmodel_unified_sonic_20261128",
+   "rows_direct": "outputs/selfmodel_unified_sonic_20261128/run/rows/AF1_BendPickMP.jsonl",
+   "rows_selfmodel": "outputs/selfmodel_unified_sonic_20261128/run/rows/UF1_BendPickMP.jsonl",
+   "n": 30,
+   "direct": 9,
+   "selfmodel": 17,
+   "selfmodel_only": 9,
+   "direct_only": 1,
+   "p_sign_exact": 0.021484375
+  },
+  {
+   "table": "simple",
+   "controller": "SONIC",
+   "task": "TabletopGrasp",
+   "official_limit_s": 16,
+   "metric": "success_45",
+   "pace": "same pace in both arms",
+   "experiment": "selfmodel_unified_sonic_20261128",
+   "rows_direct": "outputs/selfmodel_unified_sonic_20261128/run/rows/AF1_TabletopGraspMP.jsonl",
+   "rows_selfmodel": "outputs/selfmodel_unified_sonic_20261128/run/rows/UF1_TabletopGraspMP.jsonl",
+   "n": 30,
+   "direct": 10,
+   "selfmodel": 16,
+   "selfmodel_only": 10,
+   "direct_only": 4,
+   "p_sign_exact": 0.1795654296875
+  },
+  {
+   "table": "dex1_tasks",
+   "controller": "ScaleBFM",
+   "setting": "walk_in",
+   "task": "PianoPress",
+   "metric": "success (task rule, within 45 s)",
+   "self_model": "D2x (Dex1 data)",
+   "route": "tip 7 cm over the key before the press",
+   "status": "final",
+   "experiment": "piano_route_20261202",
+   "rows_direct": "outputs/piano_route_20261202/test/H7_walk_A/PianoPress_A.jsonl",
+   "rows_selfmodel": "outputs/piano_route_20261202/test/H7_walk_RDTX/PianoPress_RDTX.jsonl",
+   "n": 60,
+   "direct": 0,
+   "selfmodel": 56,
+   "selfmodel_only": 56,
+   "direct_only": 0,
+   "p_sign_exact": 2.7755575615628914e-17,
+   "by_level": {
+    "keys x1.5": {
+     "direct": 0,
+     "selfmodel": 26,
+     "n": 30
+    },
+    "keys x2": {
+     "direct": 0,
+     "selfmodel": 30,
+     "n": 30
+    }
+   }
+  },
+  {
+   "table": "dex1_tasks",
+   "controller": "ScaleBFM",
+   "setting": "walk_in",
+   "task": "ButtonPress",
+   "metric": "success (task rule, within 45 s)",
+   "self_model": "D2x (Dex1 data)",
+   "route": "as designed",
+   "status": "final",
+   "experiment": "targeted_dex1_20261130 (direct), selfmodel_dex1data_20261201 (self model)",
+   "rows_direct": "outputs/targeted_20261130/test_dex1/ButtonPress/ButtonPress_A.jsonl",
+   "rows_selfmodel": "outputs/selfmodel_dex1data_20261201/tg/walk/ButtonPress_RDTX.jsonl",
+   "n": 60,
+   "direct": 0,
+   "selfmodel": 42,
+   "selfmodel_only": 42,
+   "direct_only": 0,
+   "p_sign_exact": 4.547473508864641e-13,
+   "by_level": {
+    "button 2 cm": {
+     "direct": 0,
+     "selfmodel": 12,
+     "n": 20
+    },
+    "button 3 cm": {
+     "direct": 0,
+     "selfmodel": 11,
+     "n": 20
+    },
+    "button 5 cm": {
+     "direct": 0,
+     "selfmodel": 19,
+     "n": 20
+    }
+   }
+  },
+  {
+   "table": "dex1_tasks",
+   "controller": "ScaleBFM",
+   "setting": "walk_in",
+   "task": "ShelfPick",
+   "metric": "success (task rule, within 45 s)",
+   "self_model": "D2x (Dex1 data)",
+   "route": "as designed",
+   "status": "final",
+   "experiment": "targeted_dex1_20261130 (direct), selfmodel_dex1data_20261201 (self model)",
+   "rows_direct": "outputs/targeted_20261130/test_dex1/ShelfPick/ShelfPick_A.jsonl",
+   "rows_selfmodel": "outputs/selfmodel_dex1data_20261201/tg/walk/ShelfPick_RDTX.jsonl",
+   "n": 60,
+   "direct": 21,
+   "selfmodel": 48,
+   "selfmodel_only": 29,
+   "direct_only": 2,
+   "p_sign_exact": 4.628673195838928e-07,
+   "by_level": {
+    "bottom row": {
+     "direct": 4,
+     "selfmodel": 12,
+     "n": 20
+    },
+    "middle row": {
+     "direct": 11,
+     "selfmodel": 20,
+     "n": 20
+    },
+    "top row": {
+     "direct": 6,
+     "selfmodel": 16,
+     "n": 20
+    }
+   }
+  },
+  {
+   "table": "dex1_tasks",
+   "controller": "ScaleBFM",
+   "setting": "in_place",
+   "task": "PianoPress",
+   "metric": "success (task rule, within 45 s)",
+   "self_model": "D2x (Dex1 data)",
+   "route": "tip 7 cm over the key before the press",
+   "status": "final",
+   "experiment": "piano_route_20261202",
+   "rows_direct": "outputs/piano_route_20261202/test/H7_stance_A/PianoPress_A.jsonl",
+   "rows_selfmodel": "outputs/piano_route_20261202/test/H7_stance_RDTX/PianoPress_RDTX.jsonl",
+   "n": 60,
+   "direct": 0,
+   "selfmodel": 60,
+   "selfmodel_only": 60,
+   "direct_only": 0,
+   "p_sign_exact": 1.734723475976807e-18,
+   "by_level": {
+    "keys x1.5": {
+     "direct": 0,
+     "selfmodel": 30,
+     "n": 30
+    },
+    "keys x2": {
+     "direct": 0,
+     "selfmodel": 30,
+     "n": 30
+    }
+   }
+  },
+  {
+   "table": "dex1_tasks",
+   "controller": "ScaleBFM",
+   "setting": "in_place",
+   "task": "ButtonPress",
+   "metric": "success (task rule, within 45 s)",
+   "self_model": "D2x (Dex1 data)",
+   "route": "as designed",
+   "status": "final",
+   "experiment": "targeted_stancepick_20261130 (direct), selfmodel_dex1data_20261201 (self model)",
+   "rows_direct": "outputs/targeted_stancepick_20261130/test/ButtonPress/ButtonPress_A.jsonl",
+   "rows_selfmodel": "outputs/selfmodel_dex1data_20261201/tg/stance/ButtonPress_RDTX.jsonl",
+   "n": 60,
+   "direct": 6,
+   "selfmodel": 58,
+   "selfmodel_only": 52,
+   "direct_only": 0,
+   "p_sign_exact": 4.440892098500626e-16,
+   "by_level": {
+    "button 2 cm": {
+     "direct": 0,
+     "selfmodel": 18,
+     "n": 20
+    },
+    "button 3 cm": {
+     "direct": 1,
+     "selfmodel": 20,
+     "n": 20
+    },
+    "button 5 cm": {
+     "direct": 5,
+     "selfmodel": 20,
+     "n": 20
+    }
+   }
+  },
+  {
+   "table": "dex1_tasks",
+   "controller": "ScaleBFM",
+   "setting": "in_place",
+   "task": "ShelfPick",
+   "metric": "success (task rule, within 45 s)",
+   "self_model": "D2x (Dex1 data)",
+   "route": "as designed",
+   "status": "final",
+   "experiment": "targeted_stancepick_20261130 (direct), selfmodel_dex1data_20261201 (self model)",
+   "rows_direct": "outputs/targeted_stancepick_20261130/test/ShelfPick/ShelfPick_A.jsonl",
+   "rows_selfmodel": "outputs/selfmodel_dex1data_20261201/tg/stance/ShelfPick_RDTX.jsonl",
+   "n": 60,
+   "direct": 31,
+   "selfmodel": 47,
+   "selfmodel_only": 16,
+   "direct_only": 0,
+   "p_sign_exact": 3.0517578125e-05,
+   "by_level": {
+    "bottom row": {
+     "direct": 1,
+     "selfmodel": 14,
+     "n": 20
+    },
+    "middle row": {
+     "direct": 19,
+     "selfmodel": 20,
+     "n": 20
+    },
+    "top row": {
+     "direct": 11,
+     "selfmodel": 13,
+     "n": 20
+    }
+   }
+  },
+  {
+   "table": "dex1_tasks",
+   "controller": "SONIC",
+   "setting": "in_place",
+   "task": "PianoPress",
+   "metric": "success (task rule, within 45 s)",
+   "self_model": "D_S (Dex3 data)",
+   "route": "as designed (piano: tip 5 cm over the key)",
+   "status": "PLACEHOLDER: to be replaced by the Dex1-trained D_Sx (selfmodel_sonicdex1data_20261201)",
+   "experiment": "targeted_stancepick_sonic_20261130",
+   "rows_direct": "outputs/targeted_stancepick_sonic_20261130/test/PianoPress/PianoPress_A.jsonl",
+   "rows_selfmodel": "outputs/targeted_stancepick_sonic_20261130/test/PianoPress/PianoPress_RDT.jsonl",
+   "n": 60,
+   "direct": 14,
+   "selfmodel": 57,
+   "selfmodel_only": 43,
+   "direct_only": 0,
+   "p_sign_exact": 2.2737367544323206e-13,
+   "by_level": {
+    "keys x1.5": {
+     "direct": 3,
+     "selfmodel": 27,
+     "n": 30
+    },
+    "keys x2": {
+     "direct": 11,
+     "selfmodel": 30,
+     "n": 30
+    }
+   }
+  },
+  {
+   "table": "dex1_tasks",
+   "controller": "SONIC",
+   "setting": "in_place",
+   "task": "ButtonPress",
+   "metric": "success (task rule, within 45 s)",
+   "self_model": "D_S (Dex3 data)",
+   "route": "as designed (piano: tip 5 cm over the key)",
+   "status": "PLACEHOLDER: to be replaced by the Dex1-trained D_Sx (selfmodel_sonicdex1data_20261201)",
+   "experiment": "targeted_stancepick_sonic_20261130",
+   "rows_direct": "outputs/targeted_stancepick_sonic_20261130/test/ButtonPress/ButtonPress_A.jsonl",
+   "rows_selfmodel": "outputs/targeted_stancepick_sonic_20261130/test/ButtonPress/ButtonPress_RDT.jsonl",
+   "n": 60,
+   "direct": 5,
+   "selfmodel": 23,
+   "selfmodel_only": 18,
+   "direct_only": 0,
+   "p_sign_exact": 7.62939453125e-06,
+   "by_level": {
+    "button 2 cm": {
+     "direct": 0,
+     "selfmodel": 3,
+     "n": 20
+    },
+    "button 3 cm": {
+     "direct": 0,
+     "selfmodel": 6,
+     "n": 20
+    },
+    "button 5 cm": {
+     "direct": 5,
+     "selfmodel": 14,
+     "n": 20
+    }
+   }
+  },
+  {
+   "table": "dex1_tasks",
+   "controller": "SONIC",
+   "setting": "in_place",
+   "task": "ShelfPick",
+   "metric": "success (task rule, within 45 s)",
+   "self_model": "D_S (Dex3 data)",
+   "route": "as designed (piano: tip 5 cm over the key)",
+   "status": "PLACEHOLDER: to be replaced by the Dex1-trained D_Sx (selfmodel_sonicdex1data_20261201)",
+   "experiment": "targeted_stancepick_sonic_20261130",
+   "rows_direct": "outputs/targeted_stancepick_sonic_20261130/test/ShelfPick/ShelfPick_A.jsonl",
+   "rows_selfmodel": "outputs/targeted_stancepick_sonic_20261130/test/ShelfPick/ShelfPick_RDT.jsonl",
+   "n": 60,
+   "direct": 40,
+   "selfmodel": 39,
+   "selfmodel_only": 7,
+   "direct_only": 8,
+   "p_sign_exact": 1.0,
+   "by_level": {
+    "bottom row": {
+     "direct": 7,
+     "selfmodel": 8,
+     "n": 20
+    },
+    "middle row": {
+     "direct": 18,
+     "selfmodel": 18,
+     "n": 20
+    },
+    "top row": {
+     "direct": 15,
+     "selfmodel": 13,
+     "n": 20
+    }
+   }
+  }
+ ],
+ "pooled": [
+  {
+   "table": "simple",
+   "controller": "ScaleBFM",
+   "group": "success_official",
+   "n": 120,
+   "direct": 80,
+   "selfmodel": 120,
+   "selfmodel_only": 40,
+   "direct_only": 0,
+   "p_sign_exact": 1.8189894035458565e-12
+  },
+  {
+   "table": "simple",
+   "controller": "SONIC",
+   "group": "success_45",
+   "n": 120,
+   "direct": 30,
+   "selfmodel": 41,
+   "selfmodel_only": 26,
+   "direct_only": 15,
+   "p_sign_exact": 0.11727520595741225
+  },
+  {
+   "table": "dex1_tasks",
+   "controller": "ScaleBFM",
+   "group": "walk_in",
+   "n": 180,
+   "direct": 21,
+   "selfmodel": 146,
+   "selfmodel_only": 127,
+   "direct_only": 2,
+   "p_sign_exact": 2.464423906498926e-35
+  },
+  {
+   "table": "dex1_tasks",
+   "controller": "ScaleBFM",
+   "group": "in_place",
+   "n": 180,
+   "direct": 37,
+   "selfmodel": 165,
+   "selfmodel_only": 128,
+   "direct_only": 0,
+   "p_sign_exact": 5.877471754111438e-39
+  },
+  {
+   "table": "dex1_tasks",
+   "controller": "SONIC",
+   "group": "in_place",
+   "n": 180,
+   "direct": 59,
+   "selfmodel": 119,
+   "selfmodel_only": 68,
+   "direct_only": 8,
+   "p_sign_exact": 5.632907524806409e-13
+  }
+ ]
+}

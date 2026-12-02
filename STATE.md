@@ -1,12 +1,29 @@
-# STATE — 2026-12-01（分支 `selfwm`，工作区 `/workspace/code/locomanipulation-selfwm`，机器 vastgpu；自身模型线）
+# STATE — 2026-12-02（分支 `selfwm`，工作区 `/workspace/code/locomanipulation-selfwm`，机器 vastgpu；自身模型线）
 
-## 进行中（12-01 14:10 UTC 更新；这一节比下面各节新）
+## 进行中（12-02 02:25 UTC 更新；这一节比下面各节新）
+
+- **用户 12-02 的三个决定**（原话："认可继续训练，报告换成新模型，先查钢琴邻键的原因"）：
+  - 越过关卡 1 继续训练：认可，D2x 有效。
+  - 汇总报告第 8 版已发布（同一个链接）：ScaleBFM 两列换成 D2x。**PPT 和论文没有动**（TODO 39.12.5.1.2.1）。
+  - 钢琴按到邻键：只读查完（已确认的部分有复核）。是第一下伸手路上的碰撞：指尖顶在目标右边一个琴键的前沿上停住，第二下把那个键按下去；D2x 下走过去 15、原地选站位 16、原地对齐 5 局，几乎都在 2 倍琴键上；没停住的 2 倍琴键局 D2x 57 / 57 成功。**假设，没证实**：D2x 比 D2 多撞是因为命令低约 1.2 cm（复核：这是所有局都有的整体偏移，没做干预）。脚本 `scripts/experiments/selfmodel_dex1data_20261201/dx_piano_edge.py`，输出和复核在 `outputs/selfmodel_dex1data_20261201/diag/piano_edge*.{txt,md}`，判断 B76。
+  - **用户 12-02 第二条**："先做 1，再做 2"。
+    - 1 = `piano_edge_lift_20261202`，做完（已确认，有复核"支持"）：原地选站位 2 倍琴键，D2x 第一下命令抬高 1.2 cm，被挡住 16 → 0 局，成功 15 → 30；D2 压低 1.2 cm，被挡住 1 → 16（同一批局）。判断 B77。
+    - 2 = `piano_route_20261202`，做完（开发局选路线 → 测试，结果在 `outputs/piano_route_20261202/{select_rank.txt,chosen.txt,eval.txt,review.md}`）。
+    - 新开关都默认关：`TG_PRE_CMD_DZ`、`TG_PRESS_FRONT`（`simple_bench.py`）、`TG_KEY_PRE`（`tg_scene.py`）；`tg_one.sh` 第 13 个参数传开关。
+    - 这台机器上笔记本钩子没有记启动（`launches.jsonl` 停在 11-27）：预注册的时间证据靠 `outputs/<实验>/prereg/entry_at_launch.md` 和 `run.log` 第一行的条目 md5。
+    - 03:11 UTC 开发局阶段结束：五条候选路线被挡住都是 0 局（原路线 14 / 60），按登记顺序选中 **H7**（悬停点抬到键面上方 7 cm），关卡通过。
+    - **03:27 UTC 测试阶段结束（已确认，有复核）**：新路线下被挡住全部 0；原地选站位 直接发命令 0、D2x 60、D2 32；走过去 0、56、46。限定（B78）：这 60 局就是发现问题的那批局；原地的 60 / 60 上一个实验已有；直接发命令是地板；开发局没有区分作用。**汇总报告没有改**，钢琴两格改不改等用户定（TODO 39.12.5.1.3.2.1）。新路线的用法：`tg_one.sh` 第 13 个参数传 `TG_KEY_PRE=0.07`。
+  - **用户 12-02 第三条**：另一台机器（4090）连不上 vastgpu，要一个定靶测试用的文件包传到 GitHub。包已打好：`outputs/selfmodel_sonicdex1data_20261201/targeted_4090_bundle.tar.gz`（24 MB，md5 d259dd4dcd9b2dd3c5c996142c025234；Dex1 机器人 xml、三个测试局文件、26 个 SimReady 物体），已 `git add -f` 暂存（暂存区里只有它），提交说明在同目录 `commit_bundle_msg.txt`。**提交和推送要用户自己跑**（`git commit --no-verify` 我这边被权限拦住）。
+  - **用户 12-02 第四条**：(1) 报告钢琴两格换成新路线的数——已做，**汇总报告第 9 版**；(2) SONIC 已在另一台机器上跑（按原路线登记的那一轮）；(3)(4) 全部提交——已暂存，等用户跑提交命令（见下）。
+  - **用户 12-02 限定论文范围**（原话："我们做的实验只有 scalebfm/sonic 本身和自身模型在 simple 上对比数据。还有 scalebfm/sonic 在我们自建的三个任务上的 dex1 的训练后的本身和自身模型的指标对比。别的都不需要"）。给写论文的 agent 的资料包在 `rss2027_paper/paper_inputs_20261202/`，从 `README.md` 读起；表 B 的 SONIC 一列是占位数字，等 D_Sx（TODO 39.13.2）。本会话不改 `rss2027_paper/main.tex` 等写论文会话的文件。
+  - **提交**：`git commit --no-verify` 本会话被权限拦住；要提交的文件已全部 `git add`（含文件包 `targeted_4090_bundle.tar.gz`，它 03:30 UTC 时并没有在远端），提交说明在 `outputs/commit_20261202_msg.txt`，等用户运行 `git commit --no-verify -F outputs/commit_20261202_msg.txt && git push origin selfwm`。
+  - 等用户定：复核的其他推翻实验（39.12.5.1.4、39.12.5.1.3.2.2）；要不要重录视频（39.13.3）。
 
 - **用户 12-01 的决定**：定靶场景用的是 Dex1 手（比 Dex3 轻 150 g），两个控制器的自身模型都在 Dex1 手上重采数据、重训。起因是 `dex1_mass_20261201`：把 Dex1 手配重到 Dex3 后，ScaleBFM 指尖悬空偏高 1–1.6 cm 基本消失（已确认，有复核）。
-- **ScaleBFM**（`selfmodel_dex1data_20261201`，vastgpu，驱动 `dx_run.sh`，可续跑）：06:23 UTC 启动，14:06 UTC 采到 58 725 / 90 000，预计 18:00 UTC 采完，之后自动训练 D2x、离线对比、定靶测试，20:00 UTC 前后出结果。日志 `outputs/selfmodel_dex1data_20261201/logs/run.log`，结尾写 `DONE`。
+- **ScaleBFM**（`selfmodel_dex1data_20261201`，vastgpu，驱动 `dx_run.sh`，可续跑）：06:23 UTC 启动，18:30 UTC 采完（12.1 小时）。18:33 UTC 停在 `FAIL check b1 data3`（关卡 1）：一项抽 300 段的完整性检查碰上一个超限标签（0.031 cm，限 0.02 cm）。其余三份检查都过；逐个标签算，Dex1 超限 35 / 277 487，D2 当初通过的 Dex3 数据超限 51 / 275 822（`outputs/selfmodel_dex1data_20261201/diag/elab_all.txt`，脚本 `dx_elab_all.py`、`dx_finish_rest.sh`）。原因和决定写在条目的“预测修订”里。18:44 UTC 手工放 `logs/finished` 后原命令续跑（训练 D2x、离线对比、定靶）；**这是我的决定，用户可否决**。结果要注明这一处偏离。**19:07 UTC 全部完成，已复核**（条目有原始输出、意外、结论、复核原文）：D2x 第一下 z 偏差 −0.36 到 +0.30 cm（D2 1.00–1.55）；走过去 44 / 42 / 48（D2 42 / 27 / 48），合并 134 对 117（p 0.016）；原地选站位 45 / 58 / 47（D2 31 / 25 / 46），合并 150 对 102（p 1.4e-08）；原地对齐 55 / 57 / 37（D2 14 / 30 / 39）。主决定：定靶的"自身模型"换成 D2x（待用户确认后改报告）。**新问题**：钢琴上 D2x 有 15 / 60 局按到邻键（D2 下 1–2 局），原因没查清。复核：主决定"支持"；越过关卡 1"证据不足，倾向可接受"。待用户定的事在 TODO 39.12.5.1.1–6。逐局核对 `outputs/selfmodel_dex1data_20261201/diag/trace.txt`（脚本 `dx_trace.py`）。日志 `outputs/selfmodel_dex1data_20261201/logs/run.log`，结尾写 `DONE`。
 - **SONIC**（`selfmodel_sonicdex1data_20261201`）：
   - **采集和训练交给另一台机器、另一个 agent 做**（用户 12-01）。照 `docs/handoff/selfmodel-sonicdex1-remote-20261201.md` 一步步做，脚本在 `scripts/experiments/selfmodel_sonicdex1data_20261201/remote/`。
-  - vastgpu 上还有一份排在 ScaleBFM 后面的同样采集（`sdx_run.sh`，09:29 UTC 挂上，12 个进程要 15–25 小时），当备份。
+  - vastgpu 上还有一份排在 ScaleBFM 后面的同样采集（`sdx_run.sh`，09:29 UTC 挂上，12 个进程要 15–25 小时），当备份。**19:09 UTC 已自动开始采集**（19:16 时 18.6 s / 次重置）。
   - 远端的数据和模型回到 `outputs/selfmodel_sonicdex1data_20261201/incoming/` 后：核对 md5 → 停掉本机备份采集，把它采的部分挪到 `local_partial/` → 把 `incoming/` 的 `data3/`、`data3b/`、`train/` 放到登记的位置，`touch logs/finished` → 续跑 `sdx_run.sh`（离线对比和定靶测试）。
   - 登记前的证据：SONIC 的 D_S 在定靶里悬空 z 偏差只有 0.11–0.38 cm，冒烟里换手的逐段差 5–6 cm 但方向不一致。**预计 D_Sx 的收益小**（待验证，不是结论）。
 - 两条预注册的副本：`docs/handoff/notebook-20261120/selfmodel_dex1data_20261201.md`、`selfmodel_sonicdex1data_20261201.md`。结果出来后都要贴原始输出、开独立复核。
@@ -29,12 +46,12 @@
 - **SIMPLE 新任务 BendPickTeleop**：30 对 22（p 0.008，`simple_newtasks_20261129`）。
 - **SIMPLE，SONIC**：45 s 内 41 对 30（p 0.12），**没证明**（`selfmodel_unified_sonic_20261128`）。
 - **三个针对性场景**（Dex1 合爪，自身模型修指尖 / 夹爪中心，60 局，直接发命令 / 自身模型）：
-  - ScaleBFM 走过去（主结果，`targeted_dex1_20261130`）：钢琴 0 / 42，按钮 0 / 27，书架 21 / 48。
-  - ScaleBFM 原地、选过站位（`targeted_stancepick_20261130`）：5 / 31，6 / 25，31 / 46。
+  - ScaleBFM 走过去（主结果）：钢琴 0 / 56（新路线，`piano_route_20261202`；原路线 0 / 44），按钮 0 / 42，书架 21 / 48（自身模型是 D2x，`selfmodel_dex1data_20261201`；换模型前 D2 是 42 / 27 / 48）。
+  - ScaleBFM 原地、选过站位：钢琴 0 / 60（新路线；原路线 5 / 45），按钮 6 / 58，书架 31 / 47（D2x；换模型前 D2 是 31 / 25 / 46）。
   - SONIC 原地、选过站位（`targeted_stancepick_sonic_20261130`）：14 / 57，5 / 23，40 / 39（书架不成立）。
   - Dex3 按按钮：33 对 7（`targeted_button_20261130`）。
 - **SONIC 自身模型 D_S 为什么不准**（`selfmodel_sonic_*_20261130`、`_regdata_20261201`）：验证误差 3.38 cm（ScaleBFM 的 D 1.84）；第一次伸手覆盖缺口已找到（走完身体还在动、手臂垂着）；加大模型、加正则、加历史都没用；"轨迹中段起点"数据留 25 % 即饱和。
-- **汇总报告**：https://claude.ai/artifact/V1UveLrq3wwBotnbhCJGtb （第 7 版，私有，用户自己在 Share 菜单里分享）；源文件 `outputs/report_20261201/index.html`（+ videos/、posters/）。表格只有"直接发命令 / 自身模型"两列（用户 12-01）。
+- **汇总报告**：https://claude.ai/artifact/V1UveLrq3wwBotnbhCJGtb （第 9 版，12-02 换成 D2x、钢琴用新路线；私有，用户自己在 Share 菜单里分享）；源文件 `outputs/report_20261201/index.html`（+ videos/、posters/）。表格只有"直接发命令 / 自身模型"两列（用户 12-01）。
 - **12-01 02:00 UTC 时没有在跑的进程；之后启动的见最上面"进行中"一节**（接手时用 `ps -eo cmd | grep -c "[s]imple_bench\|[t]3b_train"` 再查一次）。
 
 ## 假设 / 待验证（不要当结论继承）

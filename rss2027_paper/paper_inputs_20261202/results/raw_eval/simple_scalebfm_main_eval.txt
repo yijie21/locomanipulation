@@ -1,0 +1,46 @@
+== 1. consistency (this copy's F1 rows against 2026-11-28's)
+  AF1: 120 rows, 0 differ []
+  UF1: 120 rows, 0 differ []
+== 2. success per task (45 s / official)
+  XMovePick     : AF1 28 / 28, UF1 30 / 30, AW12 28 / 28, UW12 30 / 30
+  XMoveBendPick : AF1 27 / 27, UF1 30 / 30, AW12 24 / 24, UW12 30 / 30
+  BendPick      : AF1 10 / 0, UF1 30 / 0, AW12 10 / 10, UW12 30 / 30
+  TabletopGrasp : AF1 18 / 18, UF1 30 / 30, AW12 18 / 18, UW12 30 / 30
+  all four      : AF1 83 / 73, UF1 120 / 90, AW12 80 / 80, UW12 120 / 120
+== 3. paired comparisons
+  MAIN UW12 vs AW12    45 s     all four: 120 / 120 vs 80 / 120 (+33.3 pp [+20.8, +46.7] by layout); layouts + 17 / - 0 of 40, sign test p 1.526e-05; episodes + 40 / - 0, McNemar p 1.819e-12
+                       45 s     XMovePick: 30 / 30 vs 28 / 30 (+6.7 pp [+0.0, +20.0] by layout); layouts + 1 / - 0 of 10, sign test p 1; episodes + 2 / - 0, McNemar p 0.5
+                       45 s     XMoveBendPick: 30 / 30 vs 24 / 30 (+20.0 pp [+6.7, +36.7] by layout); layouts + 4 / - 0 of 10, sign test p 0.125; episodes + 6 / - 0, McNemar p 0.03125
+                       45 s     BendPick: 30 / 30 vs 10 / 30 (+66.7 pp [+40.0, +90.0] by layout); layouts + 8 / - 0 of 10, sign test p 0.007812; episodes + 20 / - 0, McNemar p 1.907e-06
+                       45 s     TabletopGrasp: 30 / 30 vs 18 / 30 (+40.0 pp [+10.0, +70.0] by layout); layouts + 4 / - 0 of 10, sign test p 0.125; episodes + 12 / - 0, McNemar p 0.0004883
+  UW12 vs UF1          45 s     all four: 120 / 120 vs 120 / 120 (+0.0 pp [+0.0, +0.0] by layout); layouts + 0 / - 0 of 40, sign test p 1; episodes + 0 / - 0, McNemar p 1
+  AW12 vs AF1          45 s     all four: 80 / 120 vs 83 / 120 (-2.5 pp [-6.7, +0.0] by layout); layouts + 0 / - 2 of 40, sign test p 0.5; episodes + 0 / - 3, McNemar p 0.25
+  UF1 vs AF1 (current) 45 s     all four: 120 / 120 vs 83 / 120 (+30.8 pp [+18.3, +44.2] by layout); layouts + 15 / - 0 of 40, sign test p 6.104e-05; episodes + 37 / - 0, McNemar p 1.455e-11
+  MAIN UW12 vs AW12    official all four: 120 / 120 vs 80 / 120 (+33.3 pp [+20.8, +46.7] by layout); layouts + 17 / - 0 of 40, sign test p 1.526e-05; episodes + 40 / - 0, McNemar p 1.819e-12
+                       official XMovePick: 30 / 30 vs 28 / 30 (+6.7 pp [+0.0, +20.0] by layout); layouts + 1 / - 0 of 10, sign test p 1; episodes + 2 / - 0, McNemar p 0.5
+                       official XMoveBendPick: 30 / 30 vs 24 / 30 (+20.0 pp [+6.6, +36.7] by layout); layouts + 4 / - 0 of 10, sign test p 0.125; episodes + 6 / - 0, McNemar p 0.03125
+                       official BendPick: 30 / 30 vs 10 / 30 (+66.7 pp [+40.0, +90.0] by layout); layouts + 8 / - 0 of 10, sign test p 0.007812; episodes + 20 / - 0, McNemar p 1.907e-06
+                       official TabletopGrasp: 30 / 30 vs 18 / 30 (+40.0 pp [+10.0, +70.0] by layout); layouts + 4 / - 0 of 10, sign test p 0.125; episodes + 12 / - 0, McNemar p 0.0004883
+  UW12 vs UF1          official all four: 120 / 120 vs 90 / 120 (+25.0 pp [+12.5, +37.5] by layout); layouts + 10 / - 0 of 40, sign test p 0.001953; episodes + 30 / - 0, McNemar p 1.863e-09
+  AW12 vs AF1          official all four: 80 / 120 vs 73 / 120 (+5.8 pp [-2.5, +15.0] by layout); layouts + 5 / - 2 of 40, sign test p 0.4531; episodes + 10 / - 3, McNemar p 0.09229
+  UF1 vs AF1 (current) official all four: 90 / 120 vs 73 / 120 (+14.2 pp [+5.0, +25.0] by layout); layouts + 7 / - 0 of 40, sign test p 0.01562; episodes + 17 / - 0, McNemar p 1.526e-05
+== 4. no-regress at 45 s per task
+  XMovePick     : UW12 30 vs UF1 30, AW12 28 vs AF1 28 -> ok
+  XMoveBendPick : UW12 30 vs UF1 30, AW12 24 vs AF1 27 -> REGRESS
+  BendPick      : UW12 30 vs UF1 30, AW12 10 vs AF1 10 -> ok
+  TabletopGrasp : UW12 30 vs UF1 30, AW12 18 vs AF1 18 -> ok
+== 5. crouch episodes: D's entry error, UW12 - UF1 (cm)
+  XMoveBendPick : n 15, mean -0.090, median -0.088, higher in 1
+  BendPick      : n 22, mean +0.280, median +0.202, higher in 22
+  all crouch    : n 37, mean +0.130, median +0.108, higher in 23;  UF1 median 1.008, UW12 median 1.073
+== 6. success time median (s, successes at 45 s)
+  XMovePick     : AF1 8.40, UF1 8.64, AW12 6.24, UW12 6.44
+  XMoveBendPick : AF1 9.10, UF1 9.37, AW12 6.68, UW12 7.03
+  BendPick      : AF1 8.49, UF1 9.60, AW12 6.27, UW12 7.14
+  TabletopGrasp : AF1 10.16, UF1 12.16, AW12 8.30, UW12 10.26
+== 7. criteria
+  C1 official UW12 - AW12 >= +8 and layout sign test p < 0.05: True (+40, p 1.526e-05)
+  C2 crouch D entry error UW12 - UF1, mean and median <= +0.5 cm: True (+0.130, +0.108)
+  C3 no task loses more than 1 at 45 s (UW12 vs UF1, AW12 vs AF1): False
+  C4 AF1 and UF1 equal 2026-11-28's rows: True
+  -> KEEP F1 in the main table; report W12 as described

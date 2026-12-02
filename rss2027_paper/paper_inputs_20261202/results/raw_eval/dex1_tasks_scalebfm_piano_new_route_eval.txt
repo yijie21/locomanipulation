@@ -1,0 +1,29 @@
+chosen route: H7
+
+== stance: PianoPress, 60 test episodes; old route -> new route
+  direct | old: success  5/60 (2x keys  5/30, 1.5x  0/30), stops 2x 10 1.5x 0, wrong key  5, fell 0, pregrasp tip z - aim median +2.19 cm | new: success  0/60 (2x keys  0/30, 1.5x  0/30), stops 2x  0 1.5x 0, wrong key  0, fell 0, pregrasp tip z - aim median +2.17 cm
+  D2x    | old: success 45/60 (2x keys 15/30, 1.5x 30/30), stops 2x 16 1.5x 0, wrong key 15, fell 0, pregrasp tip z - aim median -0.20 cm | new: success 60/60 (2x keys 30/30, 1.5x 30/30), stops 2x  0 1.5x 0, wrong key  0, fell 0, pregrasp tip z - aim median -0.20 cm
+  D2     | old: success 31/60 (2x keys 19/30, 1.5x 12/30), stops 2x  1 1.5x 0, wrong key  1, fell 0, pregrasp tip z - aim median +1.01 cm | new: success 32/60 (2x keys 18/30, 1.5x 14/30), stops 2x  0 1.5x 0, wrong key  0, fell 0, pregrasp tip z - aim median +1.08 cm
+  D2x new vs direct new: first only : second only = 60:0 (diff +60, p 1.735e-18, n 60)
+  D2x new vs D2 new: first only : second only = 28:0 (diff +28, p 7.451e-09, n 60)
+  D2x new vs D2x old: first only : second only = 15:0 (diff +15, p 6.104e-05, n 60)
+  direct new vs direct old: first only : second only = 0:5 (diff -5, p 0.0625, n 60)
+  D2 new vs D2 old: first only : second only = 2:1 (diff +1, p 1, n 60)
+
+== walk: PianoPress, 60 test episodes; old route -> new route
+  direct | old: success  0/60 (2x keys  0/30, 1.5x  0/30), stops 2x  1 1.5x 0, wrong key  8, fell 0, pregrasp tip z - aim median +2.30 cm | new: success  0/60 (2x keys  0/30, 1.5x  0/30), stops 2x  0 1.5x 0, wrong key  7, fell 0, pregrasp tip z - aim median +2.34 cm
+  D2x    | old: success 44/60 (2x keys 21/30, 1.5x 23/30), stops 2x 12 1.5x 3, wrong key 15, fell 0, pregrasp tip z - aim median +0.26 cm | new: success 56/60 (2x keys 30/30, 1.5x 26/30), stops 2x  0 1.5x 0, wrong key  3, fell 0, pregrasp tip z - aim median +0.17 cm
+  D2     | old: success 42/60 (2x keys 22/30, 1.5x 20/30), stops 2x  5 1.5x 0, wrong key  2, fell 0, pregrasp tip z - aim median +1.57 cm | new: success 46/60 (2x keys 26/30, 1.5x 20/30), stops 2x  0 1.5x 0, wrong key  0, fell 0, pregrasp tip z - aim median +1.57 cm
+  D2x new vs direct new: first only : second only = 56:0 (diff +56, p 2.776e-17, n 60)
+  D2x new vs D2 new: first only : second only = 13:3 (diff +10, p 0.02127, n 60)
+  D2x new vs D2x old: first only : second only = 12:0 (diff +12, p 0.0004883, n 60)
+  direct new vs direct old: first only : second only = 0:0 (diff +0, p 1, n 60)
+  D2 new vs D2 old: first only : second only = 4:0 (diff +4, p 0.125, n 60)
+
+== the registered predictions
+  PT1 stance D2x: stops (2x keys) 0 (predicted <= 2): in; success 60/60 (predicted >= 54): in
+  PT2 walk D2x: stops (2x keys) 0 (predicted <= 3): in; success 56/60 (predicted >= 50): in
+  PT3 direct: stance 0/60 (predicted 0-6): in; walk 0/60 (predicted 0-4): in
+  PT4 D2: stance 32/60 (predicted 25-40): in; walk 46/60 (predicted 36-50): in
+  PT5 D2x vs direct p: stance 1.73e-18, walk 2.78e-17 (predicted both < 0.001): in; D2x - D2: stance +28 (predicted >= +12): in, walk +10 (predicted >= +2): in
+  criterion (D2x: stops <= 3 and success >= 50 in both settings): met

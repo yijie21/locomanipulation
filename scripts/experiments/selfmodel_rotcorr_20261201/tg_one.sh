@@ -5,6 +5,9 @@
 #             <episodes> <out dir> <stand> <side_off> <start: jitter | walk | <rows.jsonl>>
 #             [<first-command rows.jsonl>]   (optional, targeted_latefirst_20261201: TG_FIRST_CMD_FROM; needs a rows start)
 #             [mass]   (optional 12th, dex1_mass_20261201: TG_DEX1_MASS_MATCH=1, the Dex1 hands at the Dex3's mass; give "" as the 11th)
+#             [<switches>]   (optional 13th, piano_edge_lift_20261202 / piano_route_20261202: space-separated NAME=value switches of
+#                             simple_bench.py, only names starting with TG_ or SB_FRONT_, e.g. "TG_PRE_CMD_DZ=0.012" or
+#                             "TG_PRESS_FRONT=1 SB_FRONT_OUT=0.05"; give "" as the 11th and 12th)
 # start: jitter    TG_START_AT_STANCE=1 TG_START_JITTER=0.06,8 (targeted_stance / targeted_stancepick's setting)
 #        walk      no start switch: the robot walks to the stance (targeted_dex1_20261130's walk-in setting)
 #        <rows>    TG_START_AT_STANCE=1 TG_START_POSE_FROM=<rows>: each episode starts at the true pelvis pose where that
@@ -16,7 +19,7 @@
 # One simulation process. Runs simple_bench.py from the given repo copy (cd there); every knob is set here, nothing inherited
 # from the caller (env -i). Rows -> <out>/<task>_<arm>.jsonl ; correction records -> <out>/corr_<task>_<arm> ; scene files -> <out>/bench.
 set -uo pipefail
-R=$1 SPLIT=$2 CTRL=$3 TASK=$4 ARM=$5 EPS=$6 OUT=$7 STAND=$8 SIDE=$9 START=${10} FIRST=${11:-} MASS=${12:-}
+R=$1 SPLIT=$2 CTRL=$3 TASK=$4 ARM=$5 EPS=$6 OUT=$7 STAND=$8 SIDE=$9 START=${10} FIRST=${11:-} MASS=${12:-} XSW=${13:-}
 EPDIR=/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/episodes   # the episode files (md5s in targeted_dex1_20261130)
 MODELS=/workspace/code/locomanipulation-selfwm/outputs
 case $CTRL in
@@ -46,6 +49,7 @@ if [ -n "$FIRST" ]; then   # the first command waits for the frame that run's fi
   STARTS="$STARTS TG_FIRST_CMD_FROM=$FIRST"
 fi
 case $MASS in "") ;; mass) STARTS="$STARTS TG_DEX1_MASS_MATCH=1";; *) echo "12th argument: mass or nothing"; exit 2;; esac
+for x in $XSW; do case $x in TG_*=*|SB_FRONT_*=*) STARTS="$STARTS $x";; *) echo "13th argument: TG_NAME=value or SB_FRONT_NAME=value switches"; exit 2;; esac; done
 cd "$R" || exit 2
 mkdir -p "$OUT/logs"
 EXTRA="--stand $STAND --side-off $SIDE"

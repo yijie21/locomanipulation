@@ -175,6 +175,7 @@ ROOM = dict(condim=6, friction=[2.0, 0.04, 0.0005], priority=10)
 WALL_X = -0.34  # the living room's west wall (inner face), solid x in [-0.40, -0.34], y 0.55..7.15, z 0..4.2 (shell piece p1)
 KEY_PITCH, KEY_W, KEY_LEN, KEY_H, KEY_TRAVEL = 0.04, 0.039, 0.15, 0.03, 0.010
 KEY_TOP, KEY_PRE, KEY_DEEP = 0.75, 0.05, 0.015  # m, key top height; tip 5 cm over the top, then 1.5 cm under it
+KEY_PRE = float(__import__("os").environ.get("TG_KEY_PRE", KEY_PRE))  # piano_route_20261202: the tip's height over the key top before the press (default as before)
 BTN_PITCH, BTN_TRAVEL, BTN_PROUD, BOARD_T, BOARD_W = 0.08, 0.008, 0.012, 0.02, 0.30
 BTN_PRE, BTN_DEEP = 0.05, 0.015
 HAND_TWIST_DEG = float(__import__("os").environ.get("TG_TWIST_DEG", 25.0))  # development knob (A only), fixed before the dev runs

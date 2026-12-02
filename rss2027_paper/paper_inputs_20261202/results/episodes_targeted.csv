@@ -1,0 +1,1081 @@
+controller,setting,task,level,level_meaning,index,arm,self_model,success,t_success_s,fell,wrong_key_or_button,first_reach_tip_miss_cm,press_tip_sideways_cm,press_tip_depth_cm
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,0,direct,,0,,0,0,5.52,4.9,-2.68
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,1,direct,,0,,0,0,6.13,3.27,-2.17
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,2,direct,,0,,0,0,5.8,2.01,-2.76
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,3,direct,,0,,0,0,8.41,6.45,-2.21
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,4,direct,,0,,0,0,4.89,4.36,-1.25
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,5,direct,,0,,0,1,10.4,8.68,-1.42
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,6,direct,,0,,0,1,8.94,7.44,-1.4
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,7,direct,,0,,0,0,6.29,4.16,-1.61
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,8,direct,,0,,0,0,5.53,2.29,-3.82
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,9,direct,,0,,0,0,6.01,3.42,-1.82
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,10,direct,,0,,0,0,5.97,3.85,-1.83
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,11,direct,,0,,0,0,6.05,4.82,-0.05
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,12,direct,,0,,0,0,5.79,3.04,-2.23
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,13,direct,,0,,0,0,5.01,2.32,-2.76
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,14,direct,,0,,0,0,8.86,6.72,-2.08
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,15,direct,,0,,0,0,8.64,5.36,-2.28
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,16,direct,,0,,0,0,6.17,4.75,-2.93
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,17,direct,,0,,0,0,5.16,1.37,-3.62
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,18,direct,,0,,0,0,6.84,3.3,-3.13
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,19,direct,,0,,0,0,6.13,3.74,-3.19
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,20,direct,,0,,0,1,5.27,5.18,-0.82
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,21,direct,,0,,0,0,7.6,5.23,-2.92
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,22,direct,,0,,0,0,6.4,3.5,-1.72
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,23,direct,,0,,0,0,6.2,3.3,-2.15
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,24,direct,,0,,0,0,6.54,5.53,-0.22
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,25,direct,,0,,0,0,8.73,6.98,-2.51
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,26,direct,,0,,0,0,4.95,2.09,-2.43
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,27,direct,,0,,0,0,5.34,3.01,-1.67
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,28,direct,,0,,0,0,9.08,7.07,-2.16
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,29,direct,,0,,0,1,9.48,7.45,-1.91
+ScaleBFM,walk_in,PianoPress,1,keys x2,0,direct,,0,,0,0,7.03,4.61,-2.1
+ScaleBFM,walk_in,PianoPress,1,keys x2,1,direct,,0,,0,0,6.26,3.72,-3.32
+ScaleBFM,walk_in,PianoPress,1,keys x2,2,direct,,0,,0,0,6.11,4.37,-3.74
+ScaleBFM,walk_in,PianoPress,1,keys x2,3,direct,,0,,0,0,5.49,3.32,-2.18
+ScaleBFM,walk_in,PianoPress,1,keys x2,4,direct,,0,,0,0,6.25,4.07,-1.98
+ScaleBFM,walk_in,PianoPress,1,keys x2,5,direct,,0,,0,0,5.88,2.41,-3.1
+ScaleBFM,walk_in,PianoPress,1,keys x2,6,direct,,0,,0,0,5.28,2.36,-2.84
+ScaleBFM,walk_in,PianoPress,1,keys x2,7,direct,,0,,0,0,6.47,3.09,-2.72
+ScaleBFM,walk_in,PianoPress,1,keys x2,8,direct,,0,,0,0,8.58,6.74,-2.88
+ScaleBFM,walk_in,PianoPress,1,keys x2,9,direct,,0,,0,0,5.22,2.92,-2.21
+ScaleBFM,walk_in,PianoPress,1,keys x2,10,direct,,0,,0,1,5.36,4.75,-1.42
+ScaleBFM,walk_in,PianoPress,1,keys x2,11,direct,,0,,0,0,5.63,4.35,-1.76
+ScaleBFM,walk_in,PianoPress,1,keys x2,12,direct,,0,,0,0,5.43,2.04,-3.27
+ScaleBFM,walk_in,PianoPress,1,keys x2,13,direct,,0,,0,0,5.58,3.67,-2.62
+ScaleBFM,walk_in,PianoPress,1,keys x2,14,direct,,0,,0,0,6.71,6.29,0.17
+ScaleBFM,walk_in,PianoPress,1,keys x2,15,direct,,0,,0,0,5.7,2.4,-3.0
+ScaleBFM,walk_in,PianoPress,1,keys x2,16,direct,,0,,0,0,7.9,4.98,-2.52
+ScaleBFM,walk_in,PianoPress,1,keys x2,17,direct,,0,,0,0,6.03,3.31,-2.56
+ScaleBFM,walk_in,PianoPress,1,keys x2,18,direct,,0,11.66,0,1,5.64,5.14,-1.28
+ScaleBFM,walk_in,PianoPress,1,keys x2,19,direct,,0,,0,0,6.53,3.94,-2.62
+ScaleBFM,walk_in,PianoPress,1,keys x2,20,direct,,0,,0,0,5.45,4.31,-1.95
+ScaleBFM,walk_in,PianoPress,1,keys x2,21,direct,,0,,0,0,6.25,3.72,-2.39
+ScaleBFM,walk_in,PianoPress,1,keys x2,22,direct,,0,,0,0,6.09,3.17,-2.37
+ScaleBFM,walk_in,PianoPress,1,keys x2,23,direct,,0,,0,0,6.05,2.75,-2.78
+ScaleBFM,walk_in,PianoPress,1,keys x2,24,direct,,0,,0,0,5.39,1.4,-3.54
+ScaleBFM,walk_in,PianoPress,1,keys x2,25,direct,,0,,0,0,5.04,2.0,-3.73
+ScaleBFM,walk_in,PianoPress,1,keys x2,26,direct,,0,,0,0,5.14,1.87,-3.27
+ScaleBFM,walk_in,PianoPress,1,keys x2,27,direct,,0,,0,0,5.35,3.19,-3.23
+ScaleBFM,walk_in,PianoPress,1,keys x2,28,direct,,0,,0,1,5.57,6.09,-1.13
+ScaleBFM,walk_in,PianoPress,1,keys x2,29,direct,,0,,0,0,6.42,3.14,-2.95
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,0,selfmodel,D2x (Dex1 data),1,10.94,0,0,1.47,0.94,-1.27
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,1,selfmodel,D2x (Dex1 data),1,9.92,0,0,0.51,0.82,-1.2
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,2,selfmodel,D2x (Dex1 data),1,10.3,0,0,1.43,0.56,-1.23
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,3,selfmodel,D2x (Dex1 data),1,10.02,0,0,3.29,1.17,-1.27
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,4,selfmodel,D2x (Dex1 data),0,,0,0,2.14,2.43,-2.68
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,5,selfmodel,D2x (Dex1 data),0,10.46,0,1,3.69,2.43,-1.22
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,6,selfmodel,D2x (Dex1 data),0,10.34,0,1,3.89,2.53,-1.2
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,7,selfmodel,D2x (Dex1 data),1,11.54,0,0,0.7,0.76,-1.08
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,8,selfmodel,D2x (Dex1 data),1,10.66,0,0,1.79,1.7,-1.4
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,9,selfmodel,D2x (Dex1 data),1,11.34,0,0,0.56,0.35,-1.11
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,10,selfmodel,D2x (Dex1 data),0,10.86,0,1,1.31,1.11,-1.1
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,11,selfmodel,D2x (Dex1 data),1,11.42,0,0,1.18,1.29,-1.04
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,12,selfmodel,D2x (Dex1 data),1,10.1,0,0,0.66,0.68,-1.13
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,13,selfmodel,D2x (Dex1 data),1,11.02,0,0,1.22,1.14,-1.16
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,14,selfmodel,D2x (Dex1 data),1,10.0,0,0,2.01,1.46,-1.25
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,15,selfmodel,D2x (Dex1 data),1,10.94,0,0,2.04,1.42,-1.22
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,16,selfmodel,D2x (Dex1 data),1,9.62,0,0,1.57,0.56,-1.29
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,17,selfmodel,D2x (Dex1 data),1,10.56,0,0,1.03,1.3,-1.47
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,18,selfmodel,D2x (Dex1 data),1,11.72,0,0,1.59,0.89,-1.21
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,19,selfmodel,D2x (Dex1 data),1,10.52,0,0,1.23,0.46,-1.29
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,20,selfmodel,D2x (Dex1 data),1,11.32,0,0,2.02,0.53,-1.08
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,21,selfmodel,D2x (Dex1 data),1,10.52,0,0,1.96,0.8,-1.24
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,22,selfmodel,D2x (Dex1 data),1,10.44,0,0,2.67,1.3,-1.22
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,23,selfmodel,D2x (Dex1 data),1,10.02,0,0,0.69,0.84,-1.13
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,24,selfmodel,D2x (Dex1 data),1,12.24,0,0,0.5,0.83,-1.03
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,25,selfmodel,D2x (Dex1 data),1,10.24,0,0,2.86,1.64,-1.37
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,26,selfmodel,D2x (Dex1 data),1,10.78,0,0,0.69,0.3,-1.21
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,27,selfmodel,D2x (Dex1 data),1,10.3,0,0,1.73,1.06,-1.21
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,28,selfmodel,D2x (Dex1 data),1,10.66,0,0,2.85,1.81,-1.37
+ScaleBFM,walk_in,PianoPress,0,keys x1.5,29,selfmodel,D2x (Dex1 data),1,9.94,0,0,3.01,1.29,-1.24
+ScaleBFM,walk_in,PianoPress,1,keys x2,0,selfmodel,D2x (Dex1 data),1,10.98,0,0,1.06,0.63,-1.55
+ScaleBFM,walk_in,PianoPress,1,keys x2,1,selfmodel,D2x (Dex1 data),1,11.18,0,0,2.96,3.22,-1.79
+ScaleBFM,walk_in,PianoPress,1,keys x2,2,selfmodel,D2x (Dex1 data),1,10.58,0,0,2.87,3.03,-1.91
+ScaleBFM,walk_in,PianoPress,1,keys x2,3,selfmodel,D2x (Dex1 data),1,10.56,0,0,0.55,0.42,-1.46
+ScaleBFM,walk_in,PianoPress,1,keys x2,4,selfmodel,D2x (Dex1 data),1,11.48,0,0,1.02,1.13,-1.41
+ScaleBFM,walk_in,PianoPress,1,keys x2,5,selfmodel,D2x (Dex1 data),1,10.46,0,0,1.66,0.7,-1.56
+ScaleBFM,walk_in,PianoPress,1,keys x2,6,selfmodel,D2x (Dex1 data),1,9.68,0,0,0.77,0.94,-1.46
+ScaleBFM,walk_in,PianoPress,1,keys x2,7,selfmodel,D2x (Dex1 data),1,9.66,0,0,0.29,0.93,-1.47
+ScaleBFM,walk_in,PianoPress,1,keys x2,8,selfmodel,D2x (Dex1 data),1,10.56,0,0,3.49,2.09,-1.71
+ScaleBFM,walk_in,PianoPress,1,keys x2,9,selfmodel,D2x (Dex1 data),1,10.28,0,0,1.1,0.69,-1.46
+ScaleBFM,walk_in,PianoPress,1,keys x2,10,selfmodel,D2x (Dex1 data),1,10.82,0,0,1.62,0.17,-1.47
+ScaleBFM,walk_in,PianoPress,1,keys x2,11,selfmodel,D2x (Dex1 data),1,12.06,0,0,1.41,1.23,-1.61
+ScaleBFM,walk_in,PianoPress,1,keys x2,12,selfmodel,D2x (Dex1 data),1,10.84,0,0,0.68,0.43,-1.53
+ScaleBFM,walk_in,PianoPress,1,keys x2,13,selfmodel,D2x (Dex1 data),1,10.2,0,0,0.87,0.72,-1.49
+ScaleBFM,walk_in,PianoPress,1,keys x2,14,selfmodel,D2x (Dex1 data),1,12.74,0,0,0.61,1.23,-1.36
+ScaleBFM,walk_in,PianoPress,1,keys x2,15,selfmodel,D2x (Dex1 data),1,10.24,0,0,0.87,0.86,-1.5
+ScaleBFM,walk_in,PianoPress,1,keys x2,16,selfmodel,D2x (Dex1 data),1,10.4,0,0,2.31,1.32,-1.51
+ScaleBFM,walk_in,PianoPress,1,keys x2,17,selfmodel,D2x (Dex1 data),1,9.76,0,0,1.19,0.28,-1.53
+ScaleBFM,walk_in,PianoPress,1,keys x2,18,selfmodel,D2x (Dex1 data),1,11.26,0,0,1.97,1.73,-1.33
+ScaleBFM,walk_in,PianoPress,1,keys x2,19,selfmodel,D2x (Dex1 data),1,10.02,0,0,0.48,0.88,-1.51
+ScaleBFM,walk_in,PianoPress,1,keys x2,20,selfmodel,D2x (Dex1 data),1,10.42,0,0,1.17,0.49,-1.45
+ScaleBFM,walk_in,PianoPress,1,keys x2,21,selfmodel,D2x (Dex1 data),1,11.3,0,0,0.46,0.93,-1.45
+ScaleBFM,walk_in,PianoPress,1,keys x2,22,selfmodel,D2x (Dex1 data),1,10.04,0,0,1.98,0.48,-1.54
+ScaleBFM,walk_in,PianoPress,1,keys x2,23,selfmodel,D2x (Dex1 data),1,11.28,0,0,0.71,0.86,-1.55
+ScaleBFM,walk_in,PianoPress,1,keys x2,24,selfmodel,D2x (Dex1 data),1,10.22,0,0,1.33,1.37,-1.52
+ScaleBFM,walk_in,PianoPress,1,keys x2,25,selfmodel,D2x (Dex1 data),1,10.9,0,0,1.76,1.45,-2.0
+ScaleBFM,walk_in,PianoPress,1,keys x2,26,selfmodel,D2x (Dex1 data),1,10.42,0,0,1.86,1.77,-1.67
+ScaleBFM,walk_in,PianoPress,1,keys x2,27,selfmodel,D2x (Dex1 data),1,10.36,0,0,1.72,1.5,-1.69
+ScaleBFM,walk_in,PianoPress,1,keys x2,28,selfmodel,D2x (Dex1 data),1,11.58,0,0,1.49,0.53,-1.37
+ScaleBFM,walk_in,PianoPress,1,keys x2,29,selfmodel,D2x (Dex1 data),1,10.86,0,0,0.73,0.64,-1.55
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,0,direct,,0,,0,0,9.01,4.2,-6.82
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,1,direct,,0,,0,0,7.24,3.31,-3.74
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,2,direct,,0,,0,0,5.26,4.98,-3.92
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,3,direct,,0,,0,0,6.94,4.91,-1.08
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,4,direct,,0,,0,0,5.22,2.68,-4.23
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,5,direct,,0,,0,0,4.84,3.82,-0.8
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,6,direct,,0,,0,0,6.52,4.73,-3.38
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,7,direct,,0,,0,0,10.66,3.93,-4.49
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,8,direct,,0,,0,0,9.94,4.92,-8.07
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,9,direct,,0,,0,0,9.03,4.13,-7.89
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,10,direct,,0,,0,0,7.56,3.39,-5.76
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,11,direct,,0,,0,0,10.02,8.94,-0.35
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,12,direct,,0,,0,0,8.84,6.8,-0.69
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,13,direct,,0,,0,0,5.68,3.95,-2.39
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,14,direct,,0,,0,0,5.19,5.15,-0.32
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,15,direct,,0,,0,0,7.58,4.83,-1.76
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,16,direct,,0,,0,0,8.25,4.43,-2.2
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,17,direct,,0,,0,0,7.78,3.71,-6.68
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,18,direct,,0,,0,0,6.63,5.1,-3.77
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,19,direct,,0,,0,0,6.82,5.53,-4.82
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,0,direct,,0,,0,0,11.1,5.01,-7.35
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,1,direct,,0,,0,0,8.25,5.08,-7.22
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,2,direct,,0,,0,0,6.65,4.18,-6.06
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,3,direct,,0,,0,0,8.26,3.68,-6.88
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,4,direct,,0,,0,0,4.37,3.76,-0.35
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,5,direct,,0,,0,0,7.76,6.96,-3.4
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,6,direct,,0,,0,0,7.84,3.8,-7.14
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,7,direct,,0,,0,0,6.92,3.72,-3.35
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,8,direct,,0,,0,0,10.69,4.42,-7.9
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,9,direct,,0,,0,0,6.22,4.81,-3.27
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,10,direct,,0,,0,0,8.56,7.13,-5.55
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,11,direct,,0,,0,0,8.48,5.67,-4.25
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,12,direct,,0,,0,0,8.97,4.53,-6.62
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,13,direct,,0,,0,0,5.8,4.71,-1.27
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,14,direct,,0,,0,0,5.23,5.38,-3.47
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,15,direct,,0,,0,0,7.1,4.36,-4.18
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,16,direct,,0,,0,0,6.59,4.07,-4.38
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,17,direct,,0,,0,0,7.93,1.77,-7.18
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,18,direct,,0,,0,0,6.59,2.93,-6.65
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,19,direct,,0,,0,0,9.09,7.69,-1.57
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,0,direct,,0,,0,0,8.24,5.63,-2.69
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,1,direct,,0,,0,1,7.4,7.11,-0.91
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,2,direct,,0,,0,0,4.86,3.02,-3.58
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,3,direct,,0,,0,0,6.98,6.81,-3.99
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,4,direct,,0,,0,0,7.13,3.54,-6.15
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,5,direct,,0,,0,0,7.23,5.34,-2.82
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,6,direct,,0,,0,0,7.86,3.13,-3.07
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,7,direct,,0,,0,0,3.99,2.63,-2.7
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,8,direct,,0,,0,0,7.33,6.07,-2.58
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,9,direct,,0,,0,0,6.54,7.03,-2.19
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,10,direct,,0,,0,0,6.67,3.08,-5.72
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,11,direct,,0,,0,0,6.43,3.18,-6.21
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,12,direct,,0,,0,0,5.06,5.59,-0.31
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,13,direct,,0,,0,0,6.65,5.84,-0.32
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,14,direct,,0,,0,0,11.48,4.45,-6.53
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,15,direct,,0,,0,0,10.47,2.72,-5.45
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,16,direct,,0,,0,0,8.04,5.14,-4.3
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,17,direct,,0,,0,0,5.34,6.9,-0.69
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,18,direct,,0,,0,0,4.58,2.58,-3.07
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,19,direct,,0,,0,0,8.1,3.11,-7.6
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,0,selfmodel,D2x (Dex1 data),1,14.24,0,0,2.43,0.46,-0.95
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,1,selfmodel,D2x (Dex1 data),1,10.66,0,0,0.96,0.96,-0.85
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,2,selfmodel,D2x (Dex1 data),0,,0,0,0.5,1.68,-0.31
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,3,selfmodel,D2x (Dex1 data),1,10.52,0,0,1.1,0.06,-0.5
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,4,selfmodel,D2x (Dex1 data),0,,0,0,2.15,2.08,-0.3
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,5,selfmodel,D2x (Dex1 data),1,11.34,0,0,1.72,0.37,-0.36
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,6,selfmodel,D2x (Dex1 data),1,10.78,0,0,1.02,0.61,-0.34
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,7,selfmodel,D2x (Dex1 data),1,13.9,0,0,3.7,1.65,-0.32
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,8,selfmodel,D2x (Dex1 data),0,,0,0,4.49,3.22,-1.96
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,9,selfmodel,D2x (Dex1 data),0,,0,0,3.89,2.18,-2.28
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,10,selfmodel,D2x (Dex1 data),1,11.18,0,0,1.63,0.35,-0.8
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,11,selfmodel,D2x (Dex1 data),0,,0,0,2.47,2.18,-0.32
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,12,selfmodel,D2x (Dex1 data),1,11.06,0,0,1.06,1.53,-0.32
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,13,selfmodel,D2x (Dex1 data),0,,0,0,1.35,1.53,-0.32
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,14,selfmodel,D2x (Dex1 data),1,10.58,0,0,1.61,1.13,-0.37
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,15,selfmodel,D2x (Dex1 data),1,10.6,0,0,0.5,0.39,-0.62
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,16,selfmodel,D2x (Dex1 data),1,11.36,0,0,1.76,1.37,-0.34
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,17,selfmodel,D2x (Dex1 data),0,,0,0,2.5,2.18,-0.92
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,18,selfmodel,D2x (Dex1 data),1,11.02,0,0,0.91,1.14,-0.47
+ScaleBFM,walk_in,ButtonPress,0,button 2 cm,19,selfmodel,D2x (Dex1 data),0,,0,0,2.85,2.78,-0.88
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,0,selfmodel,D2x (Dex1 data),0,,0,0,3.93,1.3,-1.24
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,1,selfmodel,D2x (Dex1 data),0,,0,0,2.55,0.76,-2.1
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,2,selfmodel,D2x (Dex1 data),0,,0,0,2.12,1.9,-1.59
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,3,selfmodel,D2x (Dex1 data),0,,0,0,3.94,3.22,-1.07
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,4,selfmodel,D2x (Dex1 data),1,11.26,0,0,1.87,0.4,-0.31
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,5,selfmodel,D2x (Dex1 data),1,10.6,0,0,1.53,1.85,-0.44
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,6,selfmodel,D2x (Dex1 data),0,,0,0,2.4,0.65,-1.92
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,7,selfmodel,D2x (Dex1 data),1,10.04,0,0,0.89,0.68,-0.74
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,8,selfmodel,D2x (Dex1 data),0,,0,0,4.31,1.9,-1.13
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,9,selfmodel,D2x (Dex1 data),1,11.08,0,0,1.07,0.83,-0.57
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,10,selfmodel,D2x (Dex1 data),0,,0,0,2.14,2.27,-0.82
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,11,selfmodel,D2x (Dex1 data),1,11.64,0,0,1.3,0.74,-0.63
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,12,selfmodel,D2x (Dex1 data),1,13.98,0,0,2.44,0.87,-0.88
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,13,selfmodel,D2x (Dex1 data),1,9.76,0,0,1.38,0.65,-0.32
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,14,selfmodel,D2x (Dex1 data),1,9.48,0,0,1.05,1.68,-0.48
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,15,selfmodel,D2x (Dex1 data),1,9.78,0,0,1.33,0.67,-0.59
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,16,selfmodel,D2x (Dex1 data),1,10.06,0,0,0.91,0.65,-0.57
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,17,selfmodel,D2x (Dex1 data),0,,0,0,1.72,1.97,-0.9
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,18,selfmodel,D2x (Dex1 data),1,12.8,0,0,2.39,2.22,-0.62
+ScaleBFM,walk_in,ButtonPress,1,button 3 cm,19,selfmodel,D2x (Dex1 data),0,,0,0,2.05,2.36,-0.33
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,0,selfmodel,D2x (Dex1 data),1,11.9,0,0,1.49,0.93,-0.55
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,1,selfmodel,D2x (Dex1 data),1,10.6,0,0,3.01,2.74,-0.34
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,2,selfmodel,D2x (Dex1 data),1,11.66,0,0,1.54,2.07,-0.54
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,3,selfmodel,D2x (Dex1 data),1,11.32,0,0,2.02,2.34,-0.54
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,4,selfmodel,D2x (Dex1 data),1,12.0,0,0,1.15,0.8,-0.96
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,5,selfmodel,D2x (Dex1 data),1,10.8,0,0,0.96,0.9,-0.51
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,6,selfmodel,D2x (Dex1 data),1,11.54,0,0,2.5,0.82,-0.49
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,7,selfmodel,D2x (Dex1 data),1,9.4,0,0,0.89,0.29,-0.55
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,8,selfmodel,D2x (Dex1 data),1,10.42,0,0,0.83,1.12,-0.54
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,9,selfmodel,D2x (Dex1 data),1,10.62,0,0,1.75,2.16,-0.35
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,10,selfmodel,D2x (Dex1 data),1,10.62,0,0,1.3,0.38,-0.9
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,11,selfmodel,D2x (Dex1 data),1,12.18,0,0,2.5,1.88,-0.54
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,12,selfmodel,D2x (Dex1 data),1,10.8,0,0,2.99,0.84,-0.31
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,13,selfmodel,D2x (Dex1 data),1,11.14,0,0,2.16,1.09,-0.32
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,14,selfmodel,D2x (Dex1 data),1,13.26,0,0,2.91,0.49,-0.6
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,15,selfmodel,D2x (Dex1 data),1,14.52,0,0,2.69,1.7,-0.89
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,16,selfmodel,D2x (Dex1 data),1,11.92,0,0,2.15,2.41,-0.31
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,17,selfmodel,D2x (Dex1 data),1,10.22,0,0,1.16,1.66,-0.33
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,18,selfmodel,D2x (Dex1 data),1,8.7,0,0,0.86,0.74,-0.42
+ScaleBFM,walk_in,ButtonPress,2,button 5 cm,19,selfmodel,D2x (Dex1 data),0,,0,0,3.1,1.45,-2.91
+ScaleBFM,walk_in,ShelfPick,0,bottom row,0,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,1,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,2,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,3,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,4,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,5,direct,,1,21.34,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,6,direct,,1,19.64,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,7,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,8,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,9,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,10,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,11,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,12,direct,,1,20.08,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,13,direct,,1,19.64,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,14,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,15,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,16,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,17,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,18,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,19,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,0,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,1,direct,,1,17.32,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,2,direct,,1,18.3,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,3,direct,,1,16.56,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,4,direct,,1,16.36,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,5,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,6,direct,,1,16.58,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,7,direct,,1,17.16,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,8,direct,,1,17.62,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,9,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,10,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,11,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,12,direct,,1,17.18,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,13,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,14,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,15,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,16,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,17,direct,,1,17.84,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,18,direct,,1,15.3,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,19,direct,,1,17.6,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,0,direct,,1,19.28,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,1,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,2,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,3,direct,,1,19.8,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,4,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,5,direct,,1,18.76,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,6,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,7,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,8,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,9,direct,,1,20.06,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,10,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,11,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,12,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,13,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,14,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,15,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,16,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,17,direct,,0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,18,direct,,1,19.32,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,19,direct,,1,18.92,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,0,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,1,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,2,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,3,selfmodel,D2x (Dex1 data),1,20.3,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,4,selfmodel,D2x (Dex1 data),1,21.7,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,5,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,6,selfmodel,D2x (Dex1 data),1,20.06,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,7,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,8,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,9,selfmodel,D2x (Dex1 data),1,21.0,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,10,selfmodel,D2x (Dex1 data),1,21.3,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,11,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,12,selfmodel,D2x (Dex1 data),1,20.48,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,13,selfmodel,D2x (Dex1 data),1,20.22,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,14,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,15,selfmodel,D2x (Dex1 data),1,21.54,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,16,selfmodel,D2x (Dex1 data),1,19.32,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,17,selfmodel,D2x (Dex1 data),1,20.16,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,18,selfmodel,D2x (Dex1 data),1,20.06,0,,,,
+ScaleBFM,walk_in,ShelfPick,0,bottom row,19,selfmodel,D2x (Dex1 data),1,20.22,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,0,selfmodel,D2x (Dex1 data),1,20.6,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,1,selfmodel,D2x (Dex1 data),1,17.22,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,2,selfmodel,D2x (Dex1 data),1,18.78,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,3,selfmodel,D2x (Dex1 data),1,16.66,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,4,selfmodel,D2x (Dex1 data),1,16.62,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,5,selfmodel,D2x (Dex1 data),1,20.42,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,6,selfmodel,D2x (Dex1 data),1,16.88,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,7,selfmodel,D2x (Dex1 data),1,17.34,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,8,selfmodel,D2x (Dex1 data),1,17.68,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,9,selfmodel,D2x (Dex1 data),1,19.66,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,10,selfmodel,D2x (Dex1 data),1,18.54,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,11,selfmodel,D2x (Dex1 data),1,19.1,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,12,selfmodel,D2x (Dex1 data),1,17.4,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,13,selfmodel,D2x (Dex1 data),1,20.84,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,14,selfmodel,D2x (Dex1 data),1,19.14,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,15,selfmodel,D2x (Dex1 data),1,18.86,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,16,selfmodel,D2x (Dex1 data),1,18.62,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,17,selfmodel,D2x (Dex1 data),1,18.18,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,18,selfmodel,D2x (Dex1 data),1,16.48,0,,,,
+ScaleBFM,walk_in,ShelfPick,1,middle row,19,selfmodel,D2x (Dex1 data),1,17.92,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,0,selfmodel,D2x (Dex1 data),1,19.34,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,1,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,2,selfmodel,D2x (Dex1 data),1,23.44,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,3,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,4,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,5,selfmodel,D2x (Dex1 data),1,18.66,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,6,selfmodel,D2x (Dex1 data),1,22.24,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,7,selfmodel,D2x (Dex1 data),1,18.96,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,8,selfmodel,D2x (Dex1 data),1,19.32,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,9,selfmodel,D2x (Dex1 data),1,20.44,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,10,selfmodel,D2x (Dex1 data),1,19.34,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,11,selfmodel,D2x (Dex1 data),1,19.8,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,12,selfmodel,D2x (Dex1 data),1,22.6,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,13,selfmodel,D2x (Dex1 data),1,22.76,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,14,selfmodel,D2x (Dex1 data),1,22.4,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,15,selfmodel,D2x (Dex1 data),1,20.24,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,16,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,17,selfmodel,D2x (Dex1 data),1,23.1,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,18,selfmodel,D2x (Dex1 data),1,19.88,0,,,,
+ScaleBFM,walk_in,ShelfPick,2,top row,19,selfmodel,D2x (Dex1 data),1,19.0,0,,,,
+ScaleBFM,in_place,PianoPress,0,keys x1.5,0,direct,,0,,0,0,4.72,2.6,-2.27
+ScaleBFM,in_place,PianoPress,0,keys x1.5,1,direct,,0,,0,0,5.31,2.72,-2.38
+ScaleBFM,in_place,PianoPress,0,keys x1.5,2,direct,,0,,0,0,4.5,2.56,-2.04
+ScaleBFM,in_place,PianoPress,0,keys x1.5,3,direct,,0,,0,0,5.55,2.49,-2.49
+ScaleBFM,in_place,PianoPress,0,keys x1.5,4,direct,,0,,0,0,5.46,2.22,-2.41
+ScaleBFM,in_place,PianoPress,0,keys x1.5,5,direct,,0,,0,0,5.02,2.61,-2.33
+ScaleBFM,in_place,PianoPress,0,keys x1.5,6,direct,,0,,0,0,5.55,2.96,-2.5
+ScaleBFM,in_place,PianoPress,0,keys x1.5,7,direct,,0,,0,0,5.63,3.01,-2.5
+ScaleBFM,in_place,PianoPress,0,keys x1.5,8,direct,,0,,0,0,5.15,2.69,-2.39
+ScaleBFM,in_place,PianoPress,0,keys x1.5,9,direct,,0,,0,0,5.75,2.83,-2.63
+ScaleBFM,in_place,PianoPress,0,keys x1.5,10,direct,,0,,0,0,5.01,2.4,-2.34
+ScaleBFM,in_place,PianoPress,0,keys x1.5,11,direct,,0,,0,0,5.12,3.05,-2.02
+ScaleBFM,in_place,PianoPress,0,keys x1.5,12,direct,,0,,0,0,4.89,2.57,-2.36
+ScaleBFM,in_place,PianoPress,0,keys x1.5,13,direct,,0,,0,0,6.36,3.45,-2.63
+ScaleBFM,in_place,PianoPress,0,keys x1.5,14,direct,,0,,0,0,5.53,2.66,-2.5
+ScaleBFM,in_place,PianoPress,0,keys x1.5,15,direct,,0,,0,0,5.82,2.77,-2.5
+ScaleBFM,in_place,PianoPress,0,keys x1.5,16,direct,,0,,0,0,5.51,2.77,-2.51
+ScaleBFM,in_place,PianoPress,0,keys x1.5,17,direct,,0,,0,0,5.94,3.59,-2.38
+ScaleBFM,in_place,PianoPress,0,keys x1.5,18,direct,,0,,0,0,6.31,3.13,-2.52
+ScaleBFM,in_place,PianoPress,0,keys x1.5,19,direct,,0,,0,0,4.96,2.39,-2.32
+ScaleBFM,in_place,PianoPress,0,keys x1.5,20,direct,,0,,0,0,4.63,2.58,-2.12
+ScaleBFM,in_place,PianoPress,0,keys x1.5,21,direct,,0,,0,0,5.05,2.72,-2.31
+ScaleBFM,in_place,PianoPress,0,keys x1.5,22,direct,,0,,0,0,5.78,2.83,-2.65
+ScaleBFM,in_place,PianoPress,0,keys x1.5,23,direct,,0,,0,0,5.16,2.39,-2.42
+ScaleBFM,in_place,PianoPress,0,keys x1.5,24,direct,,0,,0,0,5.07,2.34,-2.36
+ScaleBFM,in_place,PianoPress,0,keys x1.5,25,direct,,0,,0,0,5.57,2.69,-2.5
+ScaleBFM,in_place,PianoPress,0,keys x1.5,26,direct,,0,,0,0,6.23,3.06,-2.52
+ScaleBFM,in_place,PianoPress,0,keys x1.5,27,direct,,0,,0,0,5.32,2.74,-2.49
+ScaleBFM,in_place,PianoPress,0,keys x1.5,28,direct,,0,,0,0,4.86,2.5,-2.37
+ScaleBFM,in_place,PianoPress,0,keys x1.5,29,direct,,0,,0,0,4.87,2.74,-2.29
+ScaleBFM,in_place,PianoPress,1,keys x2,0,direct,,0,,0,0,4.78,2.32,-2.6
+ScaleBFM,in_place,PianoPress,1,keys x2,1,direct,,0,,0,0,4.65,2.68,-2.82
+ScaleBFM,in_place,PianoPress,1,keys x2,2,direct,,0,,0,0,5.36,2.55,-2.82
+ScaleBFM,in_place,PianoPress,1,keys x2,3,direct,,0,,0,0,4.66,2.3,-2.87
+ScaleBFM,in_place,PianoPress,1,keys x2,4,direct,,0,,0,0,4.34,2.44,-2.77
+ScaleBFM,in_place,PianoPress,1,keys x2,5,direct,,0,,0,0,5.09,2.18,-2.91
+ScaleBFM,in_place,PianoPress,1,keys x2,6,direct,,0,,0,0,4.51,2.54,-2.78
+ScaleBFM,in_place,PianoPress,1,keys x2,7,direct,,0,,0,0,5.16,2.74,-2.91
+ScaleBFM,in_place,PianoPress,1,keys x2,8,direct,,0,,0,0,6.08,2.45,-3.13
+ScaleBFM,in_place,PianoPress,1,keys x2,9,direct,,0,,0,0,4.25,2.7,-2.71
+ScaleBFM,in_place,PianoPress,1,keys x2,10,direct,,0,,0,0,5.38,2.05,-2.92
+ScaleBFM,in_place,PianoPress,1,keys x2,11,direct,,0,,0,0,4.96,2.43,-2.7
+ScaleBFM,in_place,PianoPress,1,keys x2,12,direct,,0,,0,0,4.53,2.73,-2.78
+ScaleBFM,in_place,PianoPress,1,keys x2,13,direct,,0,,0,0,5.54,2.54,-3.1
+ScaleBFM,in_place,PianoPress,1,keys x2,14,direct,,0,,0,0,5.53,2.74,-3.01
+ScaleBFM,in_place,PianoPress,1,keys x2,15,direct,,0,,0,0,5.97,2.98,-3.02
+ScaleBFM,in_place,PianoPress,1,keys x2,16,direct,,0,,0,0,4.84,2.31,-2.91
+ScaleBFM,in_place,PianoPress,1,keys x2,17,direct,,0,,0,0,5.06,2.41,-3.04
+ScaleBFM,in_place,PianoPress,1,keys x2,18,direct,,0,,0,0,5.13,3.17,-2.69
+ScaleBFM,in_place,PianoPress,1,keys x2,19,direct,,0,,0,0,4.91,2.69,-2.83
+ScaleBFM,in_place,PianoPress,1,keys x2,20,direct,,0,,0,0,5.82,2.44,-3.2
+ScaleBFM,in_place,PianoPress,1,keys x2,21,direct,,0,,0,0,4.35,2.58,-2.82
+ScaleBFM,in_place,PianoPress,1,keys x2,22,direct,,0,,0,0,5.18,3.14,-2.41
+ScaleBFM,in_place,PianoPress,1,keys x2,23,direct,,0,,0,0,5.57,2.96,-2.91
+ScaleBFM,in_place,PianoPress,1,keys x2,24,direct,,0,,0,0,4.72,2.62,-2.93
+ScaleBFM,in_place,PianoPress,1,keys x2,25,direct,,0,,0,0,6.21,2.95,-3.0
+ScaleBFM,in_place,PianoPress,1,keys x2,26,direct,,0,,0,0,5.47,2.4,-3.0
+ScaleBFM,in_place,PianoPress,1,keys x2,27,direct,,0,,0,0,4.91,2.64,-2.98
+ScaleBFM,in_place,PianoPress,1,keys x2,28,direct,,0,,0,0,5.14,2.99,-2.78
+ScaleBFM,in_place,PianoPress,1,keys x2,29,direct,,0,,0,0,5.6,2.25,-3.13
+ScaleBFM,in_place,PianoPress,0,keys x1.5,0,selfmodel,D2x (Dex1 data),1,5.9,0,0,0.83,0.49,-1.17
+ScaleBFM,in_place,PianoPress,0,keys x1.5,1,selfmodel,D2x (Dex1 data),1,5.88,0,0,0.7,0.27,-1.21
+ScaleBFM,in_place,PianoPress,0,keys x1.5,2,selfmodel,D2x (Dex1 data),1,5.96,0,0,1.16,0.36,-1.18
+ScaleBFM,in_place,PianoPress,0,keys x1.5,3,selfmodel,D2x (Dex1 data),1,6.24,0,0,0.54,1.07,-1.41
+ScaleBFM,in_place,PianoPress,0,keys x1.5,4,selfmodel,D2x (Dex1 data),1,6.04,0,0,0.7,0.82,-1.29
+ScaleBFM,in_place,PianoPress,0,keys x1.5,5,selfmodel,D2x (Dex1 data),1,5.88,0,0,0.58,0.38,-1.19
+ScaleBFM,in_place,PianoPress,0,keys x1.5,6,selfmodel,D2x (Dex1 data),1,6.46,0,0,0.31,1.37,-1.2
+ScaleBFM,in_place,PianoPress,0,keys x1.5,7,selfmodel,D2x (Dex1 data),1,6.48,0,0,0.31,1.41,-1.54
+ScaleBFM,in_place,PianoPress,0,keys x1.5,8,selfmodel,D2x (Dex1 data),1,6.34,0,0,0.33,1.11,-1.5
+ScaleBFM,in_place,PianoPress,0,keys x1.5,9,selfmodel,D2x (Dex1 data),1,6.38,0,0,0.27,1.3,-1.49
+ScaleBFM,in_place,PianoPress,0,keys x1.5,10,selfmodel,D2x (Dex1 data),1,6.18,0,0,0.59,0.88,-1.39
+ScaleBFM,in_place,PianoPress,0,keys x1.5,11,selfmodel,D2x (Dex1 data),1,6.52,0,0,0.47,0.39,-1.18
+ScaleBFM,in_place,PianoPress,0,keys x1.5,12,selfmodel,D2x (Dex1 data),1,5.9,0,0,0.7,0.5,-1.17
+ScaleBFM,in_place,PianoPress,0,keys x1.5,13,selfmodel,D2x (Dex1 data),1,6.02,0,0,1.64,0.29,-1.22
+ScaleBFM,in_place,PianoPress,0,keys x1.5,14,selfmodel,D2x (Dex1 data),1,6.34,0,0,0.31,1.27,-1.49
+ScaleBFM,in_place,PianoPress,0,keys x1.5,15,selfmodel,D2x (Dex1 data),1,6.08,0,0,0.9,0.58,-1.21
+ScaleBFM,in_place,PianoPress,0,keys x1.5,16,selfmodel,D2x (Dex1 data),1,6.36,0,0,0.22,1.3,-1.2
+ScaleBFM,in_place,PianoPress,0,keys x1.5,17,selfmodel,D2x (Dex1 data),1,4.82,0,0,1.46,0.39,-1.23
+ScaleBFM,in_place,PianoPress,0,keys x1.5,18,selfmodel,D2x (Dex1 data),1,6.04,0,0,1.28,0.39,-1.26
+ScaleBFM,in_place,PianoPress,0,keys x1.5,19,selfmodel,D2x (Dex1 data),1,5.98,0,0,0.87,0.57,-1.17
+ScaleBFM,in_place,PianoPress,0,keys x1.5,20,selfmodel,D2x (Dex1 data),1,5.92,0,0,0.99,0.45,-1.18
+ScaleBFM,in_place,PianoPress,0,keys x1.5,21,selfmodel,D2x (Dex1 data),1,6.28,0,0,0.47,0.85,-1.41
+ScaleBFM,in_place,PianoPress,0,keys x1.5,22,selfmodel,D2x (Dex1 data),1,6.38,0,0,0.28,1.29,-1.49
+ScaleBFM,in_place,PianoPress,0,keys x1.5,23,selfmodel,D2x (Dex1 data),1,6.08,0,0,0.74,0.68,-1.16
+ScaleBFM,in_place,PianoPress,0,keys x1.5,24,selfmodel,D2x (Dex1 data),1,6.18,0,0,0.67,0.82,-1.34
+ScaleBFM,in_place,PianoPress,0,keys x1.5,25,selfmodel,D2x (Dex1 data),1,6.28,0,0,0.47,1.07,-1.39
+ScaleBFM,in_place,PianoPress,0,keys x1.5,26,selfmodel,D2x (Dex1 data),1,6.06,0,0,1.29,0.39,-1.24
+ScaleBFM,in_place,PianoPress,0,keys x1.5,27,selfmodel,D2x (Dex1 data),1,6.4,0,0,0.27,1.2,-1.5
+ScaleBFM,in_place,PianoPress,0,keys x1.5,28,selfmodel,D2x (Dex1 data),1,5.94,0,0,0.8,0.54,-1.17
+ScaleBFM,in_place,PianoPress,0,keys x1.5,29,selfmodel,D2x (Dex1 data),1,6.26,0,0,0.58,0.68,-1.21
+ScaleBFM,in_place,PianoPress,1,keys x2,0,selfmodel,D2x (Dex1 data),1,6.16,0,0,0.79,0.64,-1.52
+ScaleBFM,in_place,PianoPress,1,keys x2,1,selfmodel,D2x (Dex1 data),1,5.96,0,0,0.3,0.35,-1.54
+ScaleBFM,in_place,PianoPress,1,keys x2,2,selfmodel,D2x (Dex1 data),1,4.9,0,0,0.5,0.64,-1.56
+ScaleBFM,in_place,PianoPress,1,keys x2,3,selfmodel,D2x (Dex1 data),1,6.16,0,0,0.74,0.66,-1.52
+ScaleBFM,in_place,PianoPress,1,keys x2,4,selfmodel,D2x (Dex1 data),1,6.08,0,0,0.81,0.45,-1.52
+ScaleBFM,in_place,PianoPress,1,keys x2,5,selfmodel,D2x (Dex1 data),1,6.22,0,0,0.59,0.89,-1.68
+ScaleBFM,in_place,PianoPress,1,keys x2,6,selfmodel,D2x (Dex1 data),1,5.98,0,0,0.62,0.53,-1.52
+ScaleBFM,in_place,PianoPress,1,keys x2,7,selfmodel,D2x (Dex1 data),1,6.54,0,0,0.35,0.89,-1.52
+ScaleBFM,in_place,PianoPress,1,keys x2,8,selfmodel,D2x (Dex1 data),1,6.3,0,0,0.54,0.76,-1.56
+ScaleBFM,in_place,PianoPress,1,keys x2,9,selfmodel,D2x (Dex1 data),1,6.02,0,0,0.89,0.4,-1.52
+ScaleBFM,in_place,PianoPress,1,keys x2,10,selfmodel,D2x (Dex1 data),1,6.3,0,0,0.62,1.1,-1.81
+ScaleBFM,in_place,PianoPress,1,keys x2,11,selfmodel,D2x (Dex1 data),1,6.26,0,0,0.63,0.79,-1.55
+ScaleBFM,in_place,PianoPress,1,keys x2,12,selfmodel,D2x (Dex1 data),1,5.9,0,0,0.58,0.27,-1.53
+ScaleBFM,in_place,PianoPress,1,keys x2,13,selfmodel,D2x (Dex1 data),1,6.5,0,0,0.24,1.12,-1.59
+ScaleBFM,in_place,PianoPress,1,keys x2,14,selfmodel,D2x (Dex1 data),1,6.54,0,0,0.34,1.17,-1.79
+ScaleBFM,in_place,PianoPress,1,keys x2,15,selfmodel,D2x (Dex1 data),1,4.94,0,0,0.85,0.3,-1.55
+ScaleBFM,in_place,PianoPress,1,keys x2,16,selfmodel,D2x (Dex1 data),1,6.16,0,0,0.73,0.75,-1.52
+ScaleBFM,in_place,PianoPress,1,keys x2,17,selfmodel,D2x (Dex1 data),1,6.3,0,0,0.52,0.81,-1.57
+ScaleBFM,in_place,PianoPress,1,keys x2,18,selfmodel,D2x (Dex1 data),1,6.6,0,0,0.46,0.38,-1.53
+ScaleBFM,in_place,PianoPress,1,keys x2,19,selfmodel,D2x (Dex1 data),1,4.8,0,0,0.3,0.34,-1.54
+ScaleBFM,in_place,PianoPress,1,keys x2,20,selfmodel,D2x (Dex1 data),1,6.48,0,0,0.21,1.12,-1.77
+ScaleBFM,in_place,PianoPress,1,keys x2,21,selfmodel,D2x (Dex1 data),1,6.02,0,0,0.97,0.49,-1.52
+ScaleBFM,in_place,PianoPress,1,keys x2,22,selfmodel,D2x (Dex1 data),1,6.62,0,0,0.5,0.92,-1.51
+ScaleBFM,in_place,PianoPress,1,keys x2,23,selfmodel,D2x (Dex1 data),1,5.98,0,0,0.96,0.18,-1.55
+ScaleBFM,in_place,PianoPress,1,keys x2,24,selfmodel,D2x (Dex1 data),1,6.26,0,0,0.76,0.57,-1.57
+ScaleBFM,in_place,PianoPress,1,keys x2,25,selfmodel,D2x (Dex1 data),1,6.06,0,0,1.24,0.17,-1.57
+ScaleBFM,in_place,PianoPress,1,keys x2,26,selfmodel,D2x (Dex1 data),1,6.2,0,0,0.72,0.7,-1.51
+ScaleBFM,in_place,PianoPress,1,keys x2,27,selfmodel,D2x (Dex1 data),1,6.36,0,0,0.54,0.64,-1.57
+ScaleBFM,in_place,PianoPress,1,keys x2,28,selfmodel,D2x (Dex1 data),1,6.62,0,0,0.5,0.86,-1.51
+ScaleBFM,in_place,PianoPress,1,keys x2,29,selfmodel,D2x (Dex1 data),1,6.44,0,0,0.25,1.11,-1.81
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,0,direct,,0,,0,0,3.18,2.26,-1.47
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,1,direct,,0,,0,0,1.86,1.82,-0.54
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,2,direct,,0,,0,0,2.94,2.16,-1.17
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,3,direct,,0,,0,0,7.5,5.63,-0.32
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,4,direct,,0,,0,0,2.17,1.96,-1.33
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,5,direct,,0,,0,0,3.03,4.07,-0.45
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,6,direct,,0,,0,0,2.57,2.63,-1.16
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,7,direct,,0,,0,0,2.65,3.5,-0.3
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,8,direct,,0,,0,0,3.69,2.39,-0.31
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,9,direct,,0,,0,0,2.19,2.37,-0.75
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,10,direct,,0,,0,0,3.26,2.39,-1.23
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,11,direct,,0,,0,0,2.57,2.97,-0.3
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,12,direct,,0,,0,0,2.64,3.33,-0.57
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,13,direct,,0,,0,0,2.33,2.51,-0.65
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,14,direct,,0,,0,0,3.47,4.56,-0.77
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,15,direct,,0,,0,0,2.04,2.93,-0.49
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,16,direct,,0,,0,0,2.46,3.25,-0.3
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,17,direct,,0,,0,0,3.1,2.34,-1.12
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,18,direct,,0,,0,0,2.38,2.36,-0.82
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,19,direct,,0,,0,0,2.36,2.59,-0.32
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,0,direct,,0,,0,0,3.58,3.63,-0.31
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,1,direct,,1,6.56,0,0,2.51,2.19,-0.56
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,2,direct,,0,,0,0,2.6,2.16,-1.07
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,3,direct,,0,,0,0,2.84,2.43,-1.34
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,4,direct,,0,,0,0,3.8,4.51,-0.31
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,5,direct,,0,,0,0,1.93,2.6,-0.35
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,6,direct,,0,,0,0,3.47,2.21,-1.44
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,7,direct,,0,,0,0,2.88,2.23,-0.5
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,8,direct,,0,,0,0,2.01,2.62,-0.39
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,9,direct,,0,,0,0,2.81,2.08,-1.39
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,10,direct,,0,,0,0,4.51,3.46,-0.29
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,11,direct,,0,,0,0,2.33,2.35,-0.76
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,12,direct,,0,,0,0,2.81,1.93,-1.18
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,13,direct,,0,,0,0,3.27,2.22,-0.75
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,14,direct,,0,,0,0,3.23,2.59,-0.3
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,15,direct,,0,,0,0,3.06,2.33,-1.35
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,16,direct,,0,,0,0,2.84,2.18,-1.44
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,17,direct,,0,,0,0,2.41,2.17,-0.9
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,18,direct,,0,,0,0,2.24,2.54,-0.4
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,19,direct,,0,,0,0,2.09,2.88,-0.3
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,0,direct,,0,,0,0,5.23,3.82,-0.31
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,1,direct,,0,,0,0,5.84,4.64,-0.29
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,2,direct,,0,,0,1,9.66,11.11,-0.31
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,3,direct,,0,,0,0,2.42,2.61,-1.22
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,4,direct,,0,,0,0,4.24,2.51,-1.81
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,5,direct,,1,6.5,0,0,2.61,2.16,-0.91
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,6,direct,,0,,0,0,2.9,3.54,-0.54
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,7,direct,,0,,0,0,2.19,1.83,-1.43
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,8,direct,,0,,0,0,4.44,3.19,-0.99
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,9,direct,,0,,0,0,6.2,5.17,-0.32
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,10,direct,,0,,0,0,2.7,1.94,-1.45
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,11,direct,,1,5.82,0,0,2.35,2.88,-0.95
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,12,direct,,0,,0,0,4.85,4.78,-0.31
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,13,direct,,0,,0,0,5.14,4.16,-0.31
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,14,direct,,1,5.7,0,0,2.1,2.91,-0.74
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,15,direct,,0,,0,0,4.24,3.97,-0.29
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,16,direct,,1,7.02,0,0,1.94,2.33,-0.95
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,17,direct,,0,,0,0,2.96,2.25,-1.42
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,18,direct,,1,6.1,0,0,2.49,2.18,-0.74
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,19,direct,,0,,0,0,3.67,2.53,-1.39
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,0,selfmodel,D2x (Dex1 data),1,6.1,0,0,0.54,1.09,-0.77
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,1,selfmodel,D2x (Dex1 data),1,6.6,0,0,1.14,1.37,-0.59
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,2,selfmodel,D2x (Dex1 data),1,6.24,0,0,0.72,1.12,-0.66
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,3,selfmodel,D2x (Dex1 data),1,6.98,0,0,1.31,1.33,-0.37
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,4,selfmodel,D2x (Dex1 data),1,5.72,0,0,0.41,1.43,-0.31
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,5,selfmodel,D2x (Dex1 data),0,,0,0,0.87,2.15,-0.3
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,6,selfmodel,D2x (Dex1 data),1,7.06,0,0,0.35,0.17,-1.03
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,7,selfmodel,D2x (Dex1 data),1,7.64,0,0,0.63,1.54,-0.33
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,8,selfmodel,D2x (Dex1 data),1,6.12,0,0,1.07,0.79,-0.58
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,9,selfmodel,D2x (Dex1 data),1,6.74,0,0,0.73,0.74,-0.72
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,10,selfmodel,D2x (Dex1 data),1,5.98,0,0,0.72,1.11,-0.54
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,11,selfmodel,D2x (Dex1 data),1,7.42,0,0,1.79,1.58,-0.76
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,12,selfmodel,D2x (Dex1 data),1,6.08,0,0,1.02,0.68,-0.9
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,13,selfmodel,D2x (Dex1 data),0,,0,0,0.93,1.52,-0.58
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,14,selfmodel,D2x (Dex1 data),1,7.86,0,0,1.62,1.73,-0.38
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,15,selfmodel,D2x (Dex1 data),1,7.1,0,0,1.23,1.42,-0.81
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,16,selfmodel,D2x (Dex1 data),1,7.32,0,0,1.55,1.11,-0.81
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,17,selfmodel,D2x (Dex1 data),1,6.16,0,0,0.78,1.29,-0.58
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,18,selfmodel,D2x (Dex1 data),1,6.44,0,0,0.32,1.47,-0.3
+ScaleBFM,in_place,ButtonPress,0,button 2 cm,19,selfmodel,D2x (Dex1 data),1,5.5,0,0,1.39,1.22,-0.75
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,0,selfmodel,D2x (Dex1 data),1,6.7,0,0,2.06,1.02,-0.6
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,1,selfmodel,D2x (Dex1 data),1,6.34,0,0,1.22,1.19,-0.6
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,2,selfmodel,D2x (Dex1 data),1,6.42,0,0,0.58,0.86,-0.67
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,3,selfmodel,D2x (Dex1 data),1,6.64,0,0,0.31,0.37,-0.93
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,4,selfmodel,D2x (Dex1 data),1,7.24,0,0,2.22,0.28,-0.55
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,5,selfmodel,D2x (Dex1 data),1,6.9,0,0,1.33,1.24,-0.83
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,6,selfmodel,D2x (Dex1 data),1,5.8,0,0,0.77,0.78,-0.61
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,7,selfmodel,D2x (Dex1 data),1,6.16,0,0,0.98,1.05,-0.58
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,8,selfmodel,D2x (Dex1 data),1,6.86,0,0,1.29,1.24,-0.83
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,9,selfmodel,D2x (Dex1 data),1,5.8,0,0,0.56,0.87,-0.64
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,10,selfmodel,D2x (Dex1 data),1,6.72,0,0,1.19,0.76,-0.62
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,11,selfmodel,D2x (Dex1 data),1,6.48,0,0,0.37,1.05,-0.6
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,12,selfmodel,D2x (Dex1 data),1,6.04,0,0,0.96,1.0,-0.63
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,13,selfmodel,D2x (Dex1 data),1,6.06,0,0,1.15,0.96,-0.58
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,14,selfmodel,D2x (Dex1 data),1,6.48,0,0,1.32,0.9,-0.61
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,15,selfmodel,D2x (Dex1 data),1,6.58,0,0,0.5,0.27,-1.02
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,16,selfmodel,D2x (Dex1 data),1,6.18,0,0,0.27,0.66,-0.82
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,17,selfmodel,D2x (Dex1 data),1,5.92,0,0,0.25,1.62,-0.4
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,18,selfmodel,D2x (Dex1 data),1,5.84,0,0,0.28,1.51,-0.42
+ScaleBFM,in_place,ButtonPress,1,button 3 cm,19,selfmodel,D2x (Dex1 data),1,7.1,0,0,1.42,1.04,-0.8
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,0,selfmodel,D2x (Dex1 data),1,6.5,0,0,1.48,0.7,-0.58
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,1,selfmodel,D2x (Dex1 data),1,6.82,0,0,0.89,0.57,-0.66
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,2,selfmodel,D2x (Dex1 data),1,7.58,0,0,2.79,1.3,-0.66
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,3,selfmodel,D2x (Dex1 data),1,7.06,0,0,0.44,0.19,-1.03
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,4,selfmodel,D2x (Dex1 data),1,5.7,0,0,0.39,0.72,-0.58
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,5,selfmodel,D2x (Dex1 data),1,6.34,0,0,1.52,1.34,-0.62
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,6,selfmodel,D2x (Dex1 data),1,7.38,0,0,1.63,1.06,-0.74
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,7,selfmodel,D2x (Dex1 data),1,5.26,0,0,0.32,0.94,-0.64
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,8,selfmodel,D2x (Dex1 data),1,6.02,0,0,1.17,0.89,-0.55
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,9,selfmodel,D2x (Dex1 data),1,6.46,0,0,1.03,0.23,-0.52
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,10,selfmodel,D2x (Dex1 data),1,5.72,0,0,0.62,0.77,-0.65
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,11,selfmodel,D2x (Dex1 data),1,5.52,0,0,0.4,1.43,-0.5
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,12,selfmodel,D2x (Dex1 data),1,7.56,0,0,2.68,1.71,-0.39
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,13,selfmodel,D2x (Dex1 data),1,7.02,0,0,1.0,0.61,-0.55
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,14,selfmodel,D2x (Dex1 data),1,5.54,0,0,1.3,1.08,-0.79
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,15,selfmodel,D2x (Dex1 data),1,7.24,0,0,1.23,0.53,-0.62
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,16,selfmodel,D2x (Dex1 data),1,6.8,0,0,0.89,0.53,-0.74
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,17,selfmodel,D2x (Dex1 data),1,6.26,0,0,0.45,0.56,-0.88
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,18,selfmodel,D2x (Dex1 data),1,5.96,0,0,0.22,1.93,-0.44
+ScaleBFM,in_place,ButtonPress,2,button 5 cm,19,selfmodel,D2x (Dex1 data),1,5.82,0,0,0.76,0.75,-0.61
+ScaleBFM,in_place,ShelfPick,0,bottom row,0,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,1,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,2,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,3,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,4,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,5,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,6,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,7,direct,,1,15.62,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,8,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,9,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,10,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,11,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,12,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,13,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,14,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,15,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,16,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,17,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,18,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,19,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,0,direct,,1,11.94,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,1,direct,,1,11.84,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,2,direct,,1,12.14,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,3,direct,,1,13.0,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,4,direct,,1,12.92,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,5,direct,,1,13.48,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,6,direct,,1,13.36,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,7,direct,,1,13.24,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,8,direct,,1,11.74,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,9,direct,,1,11.72,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,10,direct,,1,12.28,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,11,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,12,direct,,1,11.9,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,13,direct,,1,11.96,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,14,direct,,1,12.04,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,15,direct,,1,12.06,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,16,direct,,1,13.32,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,17,direct,,1,13.52,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,18,direct,,1,11.92,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,19,direct,,1,12.0,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,0,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,1,direct,,1,15.06,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,2,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,3,direct,,1,14.96,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,4,direct,,1,14.78,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,5,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,6,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,7,direct,,1,14.94,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,8,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,9,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,10,direct,,1,14.96,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,11,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,12,direct,,1,15.06,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,13,direct,,1,13.74,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,14,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,15,direct,,1,15.08,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,16,direct,,1,14.64,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,17,direct,,1,15.16,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,18,direct,,0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,19,direct,,1,15.12,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,0,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,1,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,2,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,3,selfmodel,D2x (Dex1 data),1,16.1,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,4,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,5,selfmodel,D2x (Dex1 data),1,15.7,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,6,selfmodel,D2x (Dex1 data),1,15.54,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,7,selfmodel,D2x (Dex1 data),1,15.64,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,8,selfmodel,D2x (Dex1 data),1,15.2,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,9,selfmodel,D2x (Dex1 data),1,15.28,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,10,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,11,selfmodel,D2x (Dex1 data),1,16.36,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,12,selfmodel,D2x (Dex1 data),1,15.72,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,13,selfmodel,D2x (Dex1 data),1,15.54,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,14,selfmodel,D2x (Dex1 data),1,15.6,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,15,selfmodel,D2x (Dex1 data),1,15.06,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,16,selfmodel,D2x (Dex1 data),1,15.74,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,17,selfmodel,D2x (Dex1 data),1,15.4,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,18,selfmodel,D2x (Dex1 data),1,15.3,0,,,,
+ScaleBFM,in_place,ShelfPick,0,bottom row,19,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,0,selfmodel,D2x (Dex1 data),1,12.06,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,1,selfmodel,D2x (Dex1 data),1,11.98,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,2,selfmodel,D2x (Dex1 data),1,12.24,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,3,selfmodel,D2x (Dex1 data),1,13.02,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,4,selfmodel,D2x (Dex1 data),1,11.68,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,5,selfmodel,D2x (Dex1 data),1,12.8,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,6,selfmodel,D2x (Dex1 data),1,13.42,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,7,selfmodel,D2x (Dex1 data),1,13.24,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,8,selfmodel,D2x (Dex1 data),1,13.18,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,9,selfmodel,D2x (Dex1 data),1,11.8,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,10,selfmodel,D2x (Dex1 data),1,13.1,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,11,selfmodel,D2x (Dex1 data),1,13.16,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,12,selfmodel,D2x (Dex1 data),1,12.86,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,13,selfmodel,D2x (Dex1 data),1,12.08,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,14,selfmodel,D2x (Dex1 data),1,12.12,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,15,selfmodel,D2x (Dex1 data),1,12.18,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,16,selfmodel,D2x (Dex1 data),1,12.22,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,17,selfmodel,D2x (Dex1 data),1,13.56,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,18,selfmodel,D2x (Dex1 data),1,11.98,0,,,,
+ScaleBFM,in_place,ShelfPick,1,middle row,19,selfmodel,D2x (Dex1 data),1,12.08,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,0,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,1,selfmodel,D2x (Dex1 data),1,14.96,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,2,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,3,selfmodel,D2x (Dex1 data),1,13.82,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,4,selfmodel,D2x (Dex1 data),1,14.84,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,5,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,6,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,7,selfmodel,D2x (Dex1 data),1,14.94,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,8,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,9,selfmodel,D2x (Dex1 data),1,15.26,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,10,selfmodel,D2x (Dex1 data),1,14.94,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,11,selfmodel,D2x (Dex1 data),1,14.88,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,12,selfmodel,D2x (Dex1 data),1,14.9,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,13,selfmodel,D2x (Dex1 data),1,15.08,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,14,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,15,selfmodel,D2x (Dex1 data),1,14.98,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,16,selfmodel,D2x (Dex1 data),1,14.6,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,17,selfmodel,D2x (Dex1 data),1,15.14,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,18,selfmodel,D2x (Dex1 data),0,,0,,,,
+ScaleBFM,in_place,ShelfPick,2,top row,19,selfmodel,D2x (Dex1 data),1,14.94,0,,,,
+SONIC,in_place,PianoPress,0,keys x1.5,0,direct,,1,8.64,0,0,0.94,0.39,-1.98
+SONIC,in_place,PianoPress,0,keys x1.5,1,direct,,0,,0,0,2.64,0.8,-1.74
+SONIC,in_place,PianoPress,0,keys x1.5,2,direct,,0,,0,0,1.83,1.05,-2.49
+SONIC,in_place,PianoPress,0,keys x1.5,3,direct,,0,,0,0,4.42,1.62,-2.25
+SONIC,in_place,PianoPress,0,keys x1.5,4,direct,,0,,0,0,5.55,1.22,-2.09
+SONIC,in_place,PianoPress,0,keys x1.5,5,direct,,0,,0,0,1.22,1.04,-2.72
+SONIC,in_place,PianoPress,0,keys x1.5,6,direct,,0,,0,0,5.26,3.74,-2.88
+SONIC,in_place,PianoPress,0,keys x1.5,7,direct,,0,,0,0,4.96,3.26,-2.54
+SONIC,in_place,PianoPress,0,keys x1.5,8,direct,,0,,0,0,3.03,1.01,-2.5
+SONIC,in_place,PianoPress,0,keys x1.5,9,direct,,0,,0,0,4.66,2.83,-3.03
+SONIC,in_place,PianoPress,0,keys x1.5,10,direct,,0,,0,0,3.92,1.62,-2.06
+SONIC,in_place,PianoPress,0,keys x1.5,11,direct,,0,,0,0,4.67,1.8,-2.86
+SONIC,in_place,PianoPress,0,keys x1.5,12,direct,,0,,0,0,1.53,1.12,-1.84
+SONIC,in_place,PianoPress,0,keys x1.5,13,direct,,0,,0,0,3.8,0.87,-2.54
+SONIC,in_place,PianoPress,0,keys x1.5,14,direct,,0,,0,0,3.49,2.07,-2.23
+SONIC,in_place,PianoPress,0,keys x1.5,15,direct,,0,,0,0,2.08,2.23,-2.02
+SONIC,in_place,PianoPress,0,keys x1.5,16,direct,,1,8.0,0,0,4.69,1.14,-1.58
+SONIC,in_place,PianoPress,0,keys x1.5,17,direct,,0,,0,0,3.6,1.37,-2.36
+SONIC,in_place,PianoPress,0,keys x1.5,18,direct,,0,,0,0,4.49,1.63,-2.77
+SONIC,in_place,PianoPress,0,keys x1.5,19,direct,,1,5.98,0,0,2.07,0.61,-2.75
+SONIC,in_place,PianoPress,0,keys x1.5,20,direct,,0,,0,0,1.45,0.96,-2.38
+SONIC,in_place,PianoPress,0,keys x1.5,21,direct,,0,,0,0,3.29,0.66,-2.0
+SONIC,in_place,PianoPress,0,keys x1.5,22,direct,,0,,0,0,4.22,2.94,-3.79
+SONIC,in_place,PianoPress,0,keys x1.5,23,direct,,0,,0,0,2.12,0.29,-2.46
+SONIC,in_place,PianoPress,0,keys x1.5,24,direct,,0,,0,0,3.19,1.12,-1.73
+SONIC,in_place,PianoPress,0,keys x1.5,25,direct,,0,,0,0,3.2,1.63,-2.41
+SONIC,in_place,PianoPress,0,keys x1.5,26,direct,,0,,0,0,3.42,1.64,-2.49
+SONIC,in_place,PianoPress,0,keys x1.5,27,direct,,0,,0,0,3.69,1.3,-2.02
+SONIC,in_place,PianoPress,0,keys x1.5,28,direct,,0,,0,0,1.42,0.65,-1.53
+SONIC,in_place,PianoPress,0,keys x1.5,29,direct,,0,,0,0,4.17,2.06,-3.47
+SONIC,in_place,PianoPress,1,keys x2,0,direct,,0,,0,0,3.73,0.7,-2.61
+SONIC,in_place,PianoPress,1,keys x2,1,direct,,1,6.24,0,0,2.61,0.7,-3.03
+SONIC,in_place,PianoPress,1,keys x2,2,direct,,1,8.12,0,0,3.72,1.39,-1.86
+SONIC,in_place,PianoPress,1,keys x2,3,direct,,1,7.44,0,0,3.87,0.63,-2.59
+SONIC,in_place,PianoPress,1,keys x2,4,direct,,1,6.62,0,0,1.95,0.42,-2.35
+SONIC,in_place,PianoPress,1,keys x2,5,direct,,0,,0,0,4.33,0.24,-2.32
+SONIC,in_place,PianoPress,1,keys x2,6,direct,,0,,0,0,2.33,1.38,-2.82
+SONIC,in_place,PianoPress,1,keys x2,7,direct,,0,,0,0,4.68,2.94,-2.93
+SONIC,in_place,PianoPress,1,keys x2,8,direct,,0,,0,0,4.6,1.48,-2.89
+SONIC,in_place,PianoPress,1,keys x2,9,direct,,1,6.04,0,0,1.68,0.63,-2.91
+SONIC,in_place,PianoPress,1,keys x2,10,direct,,0,,0,0,2.59,1.34,-3.29
+SONIC,in_place,PianoPress,1,keys x2,11,direct,,0,,0,0,4.42,1.55,-2.55
+SONIC,in_place,PianoPress,1,keys x2,12,direct,,0,,0,0,3.27,0.7,-2.36
+SONIC,in_place,PianoPress,1,keys x2,13,direct,,1,8.12,0,0,4.86,1.9,-1.81
+SONIC,in_place,PianoPress,1,keys x2,14,direct,,0,,0,0,5.21,1.83,-2.35
+SONIC,in_place,PianoPress,1,keys x2,15,direct,,0,,0,0,4.76,1.77,-2.86
+SONIC,in_place,PianoPress,1,keys x2,16,direct,,0,,0,0,4.17,0.87,-2.88
+SONIC,in_place,PianoPress,1,keys x2,17,direct,,1,7.48,0,0,3.34,1.3,-2.35
+SONIC,in_place,PianoPress,1,keys x2,18,direct,,0,,0,0,4.52,2.04,-4.36
+SONIC,in_place,PianoPress,1,keys x2,19,direct,,0,,0,0,1.63,0.33,-2.61
+SONIC,in_place,PianoPress,1,keys x2,20,direct,,0,,0,0,3.67,2.98,-2.94
+SONIC,in_place,PianoPress,1,keys x2,21,direct,,1,6.0,0,0,2.47,0.48,-3.05
+SONIC,in_place,PianoPress,1,keys x2,22,direct,,0,,0,0,3.62,3.09,-2.94
+SONIC,in_place,PianoPress,1,keys x2,23,direct,,0,,0,0,3.26,1.35,-3.8
+SONIC,in_place,PianoPress,1,keys x2,24,direct,,1,7.5,0,0,2.67,1.36,-1.91
+SONIC,in_place,PianoPress,1,keys x2,25,direct,,0,,0,0,4.01,0.18,-2.5
+SONIC,in_place,PianoPress,1,keys x2,26,direct,,1,7.62,0,0,1.94,0.81,-1.85
+SONIC,in_place,PianoPress,1,keys x2,27,direct,,1,7.36,0,0,2.25,1.25,-2.89
+SONIC,in_place,PianoPress,1,keys x2,28,direct,,0,,0,0,4.07,1.58,-2.21
+SONIC,in_place,PianoPress,1,keys x2,29,direct,,0,,0,0,4.49,1.17,-3.01
+SONIC,in_place,PianoPress,0,keys x1.5,0,selfmodel,D_S (Dex3 data),1,5.7,0,0,0.98,0.68,-1.02
+SONIC,in_place,PianoPress,0,keys x1.5,1,selfmodel,D_S (Dex3 data),0,5.74,0,1,1.21,1.46,-1.17
+SONIC,in_place,PianoPress,0,keys x1.5,2,selfmodel,D_S (Dex3 data),1,5.48,0,0,0.85,0.46,-1.01
+SONIC,in_place,PianoPress,0,keys x1.5,3,selfmodel,D_S (Dex3 data),1,5.94,0,0,1.49,0.24,-1.04
+SONIC,in_place,PianoPress,0,keys x1.5,4,selfmodel,D_S (Dex3 data),1,5.34,0,0,0.92,0.55,-1.18
+SONIC,in_place,PianoPress,0,keys x1.5,5,selfmodel,D_S (Dex3 data),0,5.74,0,1,1.82,1.34,-1.18
+SONIC,in_place,PianoPress,0,keys x1.5,6,selfmodel,D_S (Dex3 data),1,6.14,0,0,1.44,0.46,-1.09
+SONIC,in_place,PianoPress,0,keys x1.5,7,selfmodel,D_S (Dex3 data),1,6.26,0,0,0.33,0.53,-1.1
+SONIC,in_place,PianoPress,0,keys x1.5,8,selfmodel,D_S (Dex3 data),1,6.14,0,0,1.19,1.01,-1.19
+SONIC,in_place,PianoPress,0,keys x1.5,9,selfmodel,D_S (Dex3 data),1,6.14,0,0,1.1,0.08,-1.05
+SONIC,in_place,PianoPress,0,keys x1.5,10,selfmodel,D_S (Dex3 data),1,5.8,0,0,0.72,0.82,-0.98
+SONIC,in_place,PianoPress,0,keys x1.5,11,selfmodel,D_S (Dex3 data),0,6.3,0,1,1.34,1.43,-1.11
+SONIC,in_place,PianoPress,0,keys x1.5,12,selfmodel,D_S (Dex3 data),1,5.74,0,0,1.86,0.88,-0.92
+SONIC,in_place,PianoPress,0,keys x1.5,13,selfmodel,D_S (Dex3 data),1,5.9,0,0,1.62,1.18,-1.05
+SONIC,in_place,PianoPress,0,keys x1.5,14,selfmodel,D_S (Dex3 data),1,6.08,0,0,1.35,0.22,-1.16
+SONIC,in_place,PianoPress,0,keys x1.5,15,selfmodel,D_S (Dex3 data),1,5.92,0,0,1.86,0.6,-1.1
+SONIC,in_place,PianoPress,0,keys x1.5,16,selfmodel,D_S (Dex3 data),1,6.24,0,0,1.46,0.79,-1.17
+SONIC,in_place,PianoPress,0,keys x1.5,17,selfmodel,D_S (Dex3 data),1,5.68,0,0,1.75,2.0,-0.96
+SONIC,in_place,PianoPress,0,keys x1.5,18,selfmodel,D_S (Dex3 data),1,5.96,0,0,2.28,0.71,-1.22
+SONIC,in_place,PianoPress,0,keys x1.5,19,selfmodel,D_S (Dex3 data),1,5.72,0,0,0.8,0.39,-1.22
+SONIC,in_place,PianoPress,0,keys x1.5,20,selfmodel,D_S (Dex3 data),1,5.74,0,0,1.13,1.33,-1.14
+SONIC,in_place,PianoPress,0,keys x1.5,21,selfmodel,D_S (Dex3 data),1,6.04,0,0,1.55,0.64,-1.1
+SONIC,in_place,PianoPress,0,keys x1.5,22,selfmodel,D_S (Dex3 data),1,6.18,0,0,2.22,0.28,-1.12
+SONIC,in_place,PianoPress,0,keys x1.5,23,selfmodel,D_S (Dex3 data),1,4.8,0,0,1.05,0.48,-1.15
+SONIC,in_place,PianoPress,0,keys x1.5,24,selfmodel,D_S (Dex3 data),1,5.62,0,0,1.02,0.83,-0.97
+SONIC,in_place,PianoPress,0,keys x1.5,25,selfmodel,D_S (Dex3 data),1,5.96,0,0,0.81,0.21,-1.06
+SONIC,in_place,PianoPress,0,keys x1.5,26,selfmodel,D_S (Dex3 data),1,5.9,0,0,1.56,0.93,-1.04
+SONIC,in_place,PianoPress,0,keys x1.5,27,selfmodel,D_S (Dex3 data),1,6.24,0,0,1.03,0.2,-1.09
+SONIC,in_place,PianoPress,0,keys x1.5,28,selfmodel,D_S (Dex3 data),1,4.86,0,0,1.92,0.17,-1.11
+SONIC,in_place,PianoPress,0,keys x1.5,29,selfmodel,D_S (Dex3 data),1,5.88,0,0,2.32,1.13,-1.18
+SONIC,in_place,PianoPress,1,keys x2,0,selfmodel,D_S (Dex3 data),1,5.66,0,0,1.84,0.76,-1.38
+SONIC,in_place,PianoPress,1,keys x2,1,selfmodel,D_S (Dex3 data),1,5.82,0,0,1.06,1.23,-1.52
+SONIC,in_place,PianoPress,1,keys x2,2,selfmodel,D_S (Dex3 data),1,6.14,0,0,0.42,0.28,-1.54
+SONIC,in_place,PianoPress,1,keys x2,3,selfmodel,D_S (Dex3 data),1,5.84,0,0,1.9,0.2,-1.42
+SONIC,in_place,PianoPress,1,keys x2,4,selfmodel,D_S (Dex3 data),1,5.76,0,0,1.09,0.8,-1.4
+SONIC,in_place,PianoPress,1,keys x2,5,selfmodel,D_S (Dex3 data),1,5.88,0,0,1.01,0.43,-1.4
+SONIC,in_place,PianoPress,1,keys x2,6,selfmodel,D_S (Dex3 data),1,5.74,0,0,1.62,0.3,-1.49
+SONIC,in_place,PianoPress,1,keys x2,7,selfmodel,D_S (Dex3 data),1,6.24,0,0,0.55,0.86,-1.32
+SONIC,in_place,PianoPress,1,keys x2,8,selfmodel,D_S (Dex3 data),1,6.06,0,0,2.22,0.5,-1.55
+SONIC,in_place,PianoPress,1,keys x2,9,selfmodel,D_S (Dex3 data),1,5.78,0,0,1.21,0.73,-1.4
+SONIC,in_place,PianoPress,1,keys x2,10,selfmodel,D_S (Dex3 data),1,5.96,0,0,1.81,0.09,-1.52
+SONIC,in_place,PianoPress,1,keys x2,11,selfmodel,D_S (Dex3 data),1,6.04,0,0,0.73,0.5,-1.45
+SONIC,in_place,PianoPress,1,keys x2,12,selfmodel,D_S (Dex3 data),1,5.72,0,0,1.45,0.92,-1.48
+SONIC,in_place,PianoPress,1,keys x2,13,selfmodel,D_S (Dex3 data),1,6.26,0,0,0.82,0.19,-1.5
+SONIC,in_place,PianoPress,1,keys x2,14,selfmodel,D_S (Dex3 data),1,6.34,0,0,1.58,0.03,-1.46
+SONIC,in_place,PianoPress,1,keys x2,15,selfmodel,D_S (Dex3 data),1,6.04,0,0,2.4,1.64,-1.4
+SONIC,in_place,PianoPress,1,keys x2,16,selfmodel,D_S (Dex3 data),1,5.96,0,0,1.14,0.6,-1.52
+SONIC,in_place,PianoPress,1,keys x2,17,selfmodel,D_S (Dex3 data),1,6.08,0,0,0.68,0.4,-1.45
+SONIC,in_place,PianoPress,1,keys x2,18,selfmodel,D_S (Dex3 data),1,6.46,0,0,2.2,1.55,-1.49
+SONIC,in_place,PianoPress,1,keys x2,19,selfmodel,D_S (Dex3 data),1,5.84,0,0,1.73,1.81,-1.43
+SONIC,in_place,PianoPress,1,keys x2,20,selfmodel,D_S (Dex3 data),1,6.4,0,0,1.16,0.83,-1.51
+SONIC,in_place,PianoPress,1,keys x2,21,selfmodel,D_S (Dex3 data),1,5.68,0,0,2.21,0.75,-1.42
+SONIC,in_place,PianoPress,1,keys x2,22,selfmodel,D_S (Dex3 data),1,6.48,0,0,2.98,0.78,-1.56
+SONIC,in_place,PianoPress,1,keys x2,23,selfmodel,D_S (Dex3 data),1,5.82,0,0,1.16,1.74,-1.47
+SONIC,in_place,PianoPress,1,keys x2,24,selfmodel,D_S (Dex3 data),1,5.92,0,0,0.55,0.98,-1.42
+SONIC,in_place,PianoPress,1,keys x2,25,selfmodel,D_S (Dex3 data),1,5.92,0,0,0.98,0.38,-1.6
+SONIC,in_place,PianoPress,1,keys x2,26,selfmodel,D_S (Dex3 data),1,5.0,0,0,1.56,0.91,-1.4
+SONIC,in_place,PianoPress,1,keys x2,27,selfmodel,D_S (Dex3 data),1,5.92,0,0,1.59,1.0,-1.45
+SONIC,in_place,PianoPress,1,keys x2,28,selfmodel,D_S (Dex3 data),1,6.58,0,0,3.03,1.41,-1.54
+SONIC,in_place,PianoPress,1,keys x2,29,selfmodel,D_S (Dex3 data),1,5.16,0,0,0.91,0.53,-1.54
+SONIC,in_place,ButtonPress,0,button 2 cm,0,direct,,0,,0,0,0.68,4.09,-0.96
+SONIC,in_place,ButtonPress,0,button 2 cm,1,direct,,0,,0,0,3.79,3.99,-2.62
+SONIC,in_place,ButtonPress,0,button 2 cm,2,direct,,0,,0,0,1.41,3.21,-1.29
+SONIC,in_place,ButtonPress,0,button 2 cm,3,direct,,0,,0,0,5.81,4.64,-1.27
+SONIC,in_place,ButtonPress,0,button 2 cm,4,direct,,0,,0,0,1.97,3.7,-1.22
+SONIC,in_place,ButtonPress,0,button 2 cm,5,direct,,0,,0,0,7.75,6.05,-7.12
+SONIC,in_place,ButtonPress,0,button 2 cm,6,direct,,0,,0,0,0.99,0.89,-2.98
+SONIC,in_place,ButtonPress,0,button 2 cm,7,direct,,0,,0,0,3.64,4.49,-6.63
+SONIC,in_place,ButtonPress,0,button 2 cm,8,direct,,0,,0,0,2.3,3.72,-1.46
+SONIC,in_place,ButtonPress,0,button 2 cm,9,direct,,0,,0,0,0.94,2.52,-1.78
+SONIC,in_place,ButtonPress,0,button 2 cm,10,direct,,0,,0,0,0.75,4.57,-1.6
+SONIC,in_place,ButtonPress,0,button 2 cm,11,direct,,0,,0,0,3.38,4.48,-6.71
+SONIC,in_place,ButtonPress,0,button 2 cm,12,direct,,0,,0,0,0.57,5.91,-3.99
+SONIC,in_place,ButtonPress,0,button 2 cm,13,direct,,0,,0,0,2.49,2.05,-3.25
+SONIC,in_place,ButtonPress,0,button 2 cm,14,direct,,0,,0,0,6.0,2.34,-9.68
+SONIC,in_place,ButtonPress,0,button 2 cm,15,direct,,0,,0,0,3.13,1.13,-4.3
+SONIC,in_place,ButtonPress,0,button 2 cm,16,direct,,0,,0,0,3.66,2.72,-5.04
+SONIC,in_place,ButtonPress,0,button 2 cm,17,direct,,0,,0,0,1.45,3.72,-1.59
+SONIC,in_place,ButtonPress,0,button 2 cm,18,direct,,0,,0,0,3.59,3.24,-2.35
+SONIC,in_place,ButtonPress,0,button 2 cm,19,direct,,0,,0,0,1.93,1.14,-1.27
+SONIC,in_place,ButtonPress,1,button 3 cm,0,direct,,0,,0,0,4.86,3.19,-2.01
+SONIC,in_place,ButtonPress,1,button 3 cm,1,direct,,0,,0,0,1.4,2.83,-2.5
+SONIC,in_place,ButtonPress,1,button 3 cm,2,direct,,0,,0,0,1.73,2.42,-1.58
+SONIC,in_place,ButtonPress,1,button 3 cm,3,direct,,0,,0,0,1.5,3.49,-1.99
+SONIC,in_place,ButtonPress,1,button 3 cm,4,direct,,0,,0,0,5.5,0.24,-3.23
+SONIC,in_place,ButtonPress,1,button 3 cm,5,direct,,0,,0,0,3.9,4.19,-4.34
+SONIC,in_place,ButtonPress,1,button 3 cm,6,direct,,0,,0,0,2.44,2.18,-0.61
+SONIC,in_place,ButtonPress,1,button 3 cm,7,direct,,0,,0,0,2.66,3.08,-2.29
+SONIC,in_place,ButtonPress,1,button 3 cm,8,direct,,0,,0,0,2.67,4.05,-4.66
+SONIC,in_place,ButtonPress,1,button 3 cm,9,direct,,0,,0,0,3.22,3.88,-1.64
+SONIC,in_place,ButtonPress,1,button 3 cm,10,direct,,0,,0,0,2.32,4.01,-2.03
+SONIC,in_place,ButtonPress,1,button 3 cm,11,direct,,0,,0,0,2.12,3.06,-1.85
+SONIC,in_place,ButtonPress,1,button 3 cm,12,direct,,0,,0,0,2.55,4.26,-0.36
+SONIC,in_place,ButtonPress,1,button 3 cm,13,direct,,0,,0,0,3.3,3.35,-0.76
+SONIC,in_place,ButtonPress,1,button 3 cm,14,direct,,0,,0,0,4.17,2.43,-2.25
+SONIC,in_place,ButtonPress,1,button 3 cm,15,direct,,0,,0,0,1.96,2.06,-1.01
+SONIC,in_place,ButtonPress,1,button 3 cm,16,direct,,0,,0,0,2.22,2.8,-1.63
+SONIC,in_place,ButtonPress,1,button 3 cm,17,direct,,0,,0,0,3.9,4.21,-1.83
+SONIC,in_place,ButtonPress,1,button 3 cm,18,direct,,0,,0,0,3.52,3.91,-2.24
+SONIC,in_place,ButtonPress,1,button 3 cm,19,direct,,0,,0,0,2.33,3.98,-3.43
+SONIC,in_place,ButtonPress,2,button 5 cm,0,direct,,0,,0,0,1.62,4.5,-1.94
+SONIC,in_place,ButtonPress,2,button 5 cm,1,direct,,0,,0,0,5.32,3.52,-2.39
+SONIC,in_place,ButtonPress,2,button 5 cm,2,direct,,0,,0,0,4.0,2.62,-5.68
+SONIC,in_place,ButtonPress,2,button 5 cm,3,direct,,0,,0,0,0.67,2.72,-2.19
+SONIC,in_place,ButtonPress,2,button 5 cm,4,direct,,1,5.12,0,0,3.14,3.38,-0.29
+SONIC,in_place,ButtonPress,2,button 5 cm,5,direct,,1,6.94,0,0,2.05,3.94,-0.76
+SONIC,in_place,ButtonPress,2,button 5 cm,6,direct,,0,,0,0,2.75,2.44,-5.14
+SONIC,in_place,ButtonPress,2,button 5 cm,7,direct,,0,,0,0,0.97,5.24,-0.66
+SONIC,in_place,ButtonPress,2,button 5 cm,8,direct,,0,,0,0,1.34,3.8,-0.3
+SONIC,in_place,ButtonPress,2,button 5 cm,9,direct,,0,,0,0,1.99,3.33,-1.03
+SONIC,in_place,ButtonPress,2,button 5 cm,10,direct,,1,5.52,0,0,1.34,3.09,-1.39
+SONIC,in_place,ButtonPress,2,button 5 cm,11,direct,,0,,0,0,3.77,5.38,-1.3
+SONIC,in_place,ButtonPress,2,button 5 cm,12,direct,,0,,0,0,5.18,3.93,-1.46
+SONIC,in_place,ButtonPress,2,button 5 cm,13,direct,,0,,0,0,3.83,3.23,-0.99
+SONIC,in_place,ButtonPress,2,button 5 cm,14,direct,,1,7.32,0,0,1.04,1.35,-1.22
+SONIC,in_place,ButtonPress,2,button 5 cm,15,direct,,0,,0,0,3.98,3.07,-4.56
+SONIC,in_place,ButtonPress,2,button 5 cm,16,direct,,0,,0,0,2.63,3.74,-2.44
+SONIC,in_place,ButtonPress,2,button 5 cm,17,direct,,0,,0,0,1.75,1.94,-1.26
+SONIC,in_place,ButtonPress,2,button 5 cm,18,direct,,0,,0,0,2.94,4.76,-3.85
+SONIC,in_place,ButtonPress,2,button 5 cm,19,direct,,1,6.4,0,0,1.86,3.37,-0.29
+SONIC,in_place,ButtonPress,0,button 2 cm,0,selfmodel,D_S (Dex3 data),1,6.56,0,0,0.52,1.88,-0.29
+SONIC,in_place,ButtonPress,0,button 2 cm,1,selfmodel,D_S (Dex3 data),0,,0,0,1.99,3.15,-0.58
+SONIC,in_place,ButtonPress,0,button 2 cm,2,selfmodel,D_S (Dex3 data),0,,0,0,1.56,4.03,-0.28
+SONIC,in_place,ButtonPress,0,button 2 cm,3,selfmodel,D_S (Dex3 data),0,,0,0,2.29,3.2,-0.27
+SONIC,in_place,ButtonPress,0,button 2 cm,4,selfmodel,D_S (Dex3 data),0,,0,0,1.1,2.55,-0.29
+SONIC,in_place,ButtonPress,0,button 2 cm,5,selfmodel,D_S (Dex3 data),0,,0,0,7.75,4.71,-12.09
+SONIC,in_place,ButtonPress,0,button 2 cm,6,selfmodel,D_S (Dex3 data),0,,0,0,4.8,4.01,-0.3
+SONIC,in_place,ButtonPress,0,button 2 cm,7,selfmodel,D_S (Dex3 data),0,,0,0,3.64,3.89,-10.25
+SONIC,in_place,ButtonPress,0,button 2 cm,8,selfmodel,D_S (Dex3 data),1,6.72,0,0,1.0,1.08,-0.56
+SONIC,in_place,ButtonPress,0,button 2 cm,9,selfmodel,D_S (Dex3 data),0,,0,0,4.27,4.01,-0.31
+SONIC,in_place,ButtonPress,0,button 2 cm,10,selfmodel,D_S (Dex3 data),0,,0,0,2.06,3.74,-0.46
+SONIC,in_place,ButtonPress,0,button 2 cm,11,selfmodel,D_S (Dex3 data),0,,0,0,2.06,3.15,-7.02
+SONIC,in_place,ButtonPress,0,button 2 cm,12,selfmodel,D_S (Dex3 data),0,,0,0,3.9,3.49,-8.47
+SONIC,in_place,ButtonPress,0,button 2 cm,13,selfmodel,D_S (Dex3 data),0,,0,0,0.33,1.94,-0.89
+SONIC,in_place,ButtonPress,0,button 2 cm,14,selfmodel,D_S (Dex3 data),0,,0,0,6.0,2.34,-9.68
+SONIC,in_place,ButtonPress,0,button 2 cm,15,selfmodel,D_S (Dex3 data),0,,0,0,3.62,3.31,-4.76
+SONIC,in_place,ButtonPress,0,button 2 cm,16,selfmodel,D_S (Dex3 data),0,,0,0,1.95,4.49,-4.53
+SONIC,in_place,ButtonPress,0,button 2 cm,17,selfmodel,D_S (Dex3 data),1,6.72,0,0,0.44,3.24,-0.28
+SONIC,in_place,ButtonPress,0,button 2 cm,18,selfmodel,D_S (Dex3 data),0,,0,0,2.64,2.02,-0.59
+SONIC,in_place,ButtonPress,0,button 2 cm,19,selfmodel,D_S (Dex3 data),0,,0,0,2.61,2.34,-0.3
+SONIC,in_place,ButtonPress,1,button 3 cm,0,selfmodel,D_S (Dex3 data),1,7.72,0,0,2.68,2.35,-0.37
+SONIC,in_place,ButtonPress,1,button 3 cm,1,selfmodel,D_S (Dex3 data),0,,0,0,1.02,3.28,-0.3
+SONIC,in_place,ButtonPress,1,button 3 cm,2,selfmodel,D_S (Dex3 data),0,,0,0,1.4,2.63,-0.3
+SONIC,in_place,ButtonPress,1,button 3 cm,3,selfmodel,D_S (Dex3 data),0,,0,0,0.83,3.29,-0.29
+SONIC,in_place,ButtonPress,1,button 3 cm,4,selfmodel,D_S (Dex3 data),0,,0,0,2.31,4.63,-2.8
+SONIC,in_place,ButtonPress,1,button 3 cm,5,selfmodel,D_S (Dex3 data),0,,0,0,2.75,3.44,-3.44
+SONIC,in_place,ButtonPress,1,button 3 cm,6,selfmodel,D_S (Dex3 data),0,,0,0,1.5,2.33,-0.27
+SONIC,in_place,ButtonPress,1,button 3 cm,7,selfmodel,D_S (Dex3 data),0,,0,0,2.9,2.69,-0.33
+SONIC,in_place,ButtonPress,1,button 3 cm,8,selfmodel,D_S (Dex3 data),0,,0,0,1.8,3.35,-1.86
+SONIC,in_place,ButtonPress,1,button 3 cm,9,selfmodel,D_S (Dex3 data),1,6.34,0,0,2.03,3.74,-0.3
+SONIC,in_place,ButtonPress,1,button 3 cm,10,selfmodel,D_S (Dex3 data),1,7.3,0,0,1.04,1.3,-0.8
+SONIC,in_place,ButtonPress,1,button 3 cm,11,selfmodel,D_S (Dex3 data),0,,0,0,2.91,2.76,-0.38
+SONIC,in_place,ButtonPress,1,button 3 cm,12,selfmodel,D_S (Dex3 data),1,6.18,0,0,2.06,2.57,-0.62
+SONIC,in_place,ButtonPress,1,button 3 cm,13,selfmodel,D_S (Dex3 data),1,6.76,0,0,0.98,2.04,-0.35
+SONIC,in_place,ButtonPress,1,button 3 cm,14,selfmodel,D_S (Dex3 data),1,7.16,0,0,2.22,2.01,-0.28
+SONIC,in_place,ButtonPress,1,button 3 cm,15,selfmodel,D_S (Dex3 data),0,,0,0,1.88,2.3,-0.26
+SONIC,in_place,ButtonPress,1,button 3 cm,16,selfmodel,D_S (Dex3 data),0,,0,0,1.84,2.52,-0.28
+SONIC,in_place,ButtonPress,1,button 3 cm,17,selfmodel,D_S (Dex3 data),0,,0,0,2.07,3.28,-0.41
+SONIC,in_place,ButtonPress,1,button 3 cm,18,selfmodel,D_S (Dex3 data),0,,0,0,4.1,2.89,-0.45
+SONIC,in_place,ButtonPress,1,button 3 cm,19,selfmodel,D_S (Dex3 data),0,,0,0,0.73,3.59,-7.07
+SONIC,in_place,ButtonPress,2,button 5 cm,0,selfmodel,D_S (Dex3 data),1,7.12,0,0,0.63,1.3,-0.45
+SONIC,in_place,ButtonPress,2,button 5 cm,1,selfmodel,D_S (Dex3 data),1,7.28,0,0,0.64,0.86,-0.52
+SONIC,in_place,ButtonPress,2,button 5 cm,2,selfmodel,D_S (Dex3 data),0,,0,0,2.45,1.75,-5.37
+SONIC,in_place,ButtonPress,2,button 5 cm,3,selfmodel,D_S (Dex3 data),0,,0,0,3.57,4.16,-0.3
+SONIC,in_place,ButtonPress,2,button 5 cm,4,selfmodel,D_S (Dex3 data),1,4.88,0,0,1.95,0.91,-0.31
+SONIC,in_place,ButtonPress,2,button 5 cm,5,selfmodel,D_S (Dex3 data),1,6.9,0,0,1.47,2.03,-0.55
+SONIC,in_place,ButtonPress,2,button 5 cm,6,selfmodel,D_S (Dex3 data),0,,0,0,2.13,2.07,-4.62
+SONIC,in_place,ButtonPress,2,button 5 cm,7,selfmodel,D_S (Dex3 data),1,5.86,0,0,2.85,2.84,-0.41
+SONIC,in_place,ButtonPress,2,button 5 cm,8,selfmodel,D_S (Dex3 data),1,6.5,0,0,1.13,0.09,-0.28
+SONIC,in_place,ButtonPress,2,button 5 cm,9,selfmodel,D_S (Dex3 data),1,6.94,0,0,2.03,0.13,-0.39
+SONIC,in_place,ButtonPress,2,button 5 cm,10,selfmodel,D_S (Dex3 data),1,5.2,0,0,1.02,1.98,-0.58
+SONIC,in_place,ButtonPress,2,button 5 cm,11,selfmodel,D_S (Dex3 data),1,6.32,0,0,2.13,3.44,-0.3
+SONIC,in_place,ButtonPress,2,button 5 cm,12,selfmodel,D_S (Dex3 data),0,,0,0,4.93,4.49,-4.83
+SONIC,in_place,ButtonPress,2,button 5 cm,13,selfmodel,D_S (Dex3 data),0,,0,0,1.29,3.31,-0.27
+SONIC,in_place,ButtonPress,2,button 5 cm,14,selfmodel,D_S (Dex3 data),1,7.36,0,0,3.16,2.47,-0.5
+SONIC,in_place,ButtonPress,2,button 5 cm,15,selfmodel,D_S (Dex3 data),1,8.04,0,0,2.26,1.36,-0.89
+SONIC,in_place,ButtonPress,2,button 5 cm,16,selfmodel,D_S (Dex3 data),0,,0,0,3.0,3.29,-0.31
+SONIC,in_place,ButtonPress,2,button 5 cm,17,selfmodel,D_S (Dex3 data),1,6.64,0,0,1.12,2.19,-0.64
+SONIC,in_place,ButtonPress,2,button 5 cm,18,selfmodel,D_S (Dex3 data),1,8.04,0,0,1.87,1.79,-2.16
+SONIC,in_place,ButtonPress,2,button 5 cm,19,selfmodel,D_S (Dex3 data),1,6.3,0,0,1.24,1.26,-0.35
+SONIC,in_place,ShelfPick,0,bottom row,0,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,1,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,2,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,3,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,4,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,5,direct,,1,14.94,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,6,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,7,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,8,direct,,1,14.9,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,9,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,10,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,11,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,12,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,13,direct,,1,14.62,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,14,direct,,1,14.4,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,15,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,16,direct,,1,14.66,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,17,direct,,1,14.46,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,18,direct,,1,14.3,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,19,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,0,direct,,1,14.04,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,1,direct,,1,13.22,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,2,direct,,1,13.66,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,3,direct,,1,13.7,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,4,direct,,1,13.46,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,5,direct,,1,13.82,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,6,direct,,1,12.56,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,7,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,8,direct,,1,12.66,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,9,direct,,1,13.42,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,10,direct,,1,13.5,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,11,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,12,direct,,1,13.12,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,13,direct,,1,13.84,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,14,direct,,1,13.64,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,15,direct,,1,13.86,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,16,direct,,1,14.06,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,17,direct,,1,12.8,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,18,direct,,1,13.62,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,19,direct,,1,13.6,0,,,,
+SONIC,in_place,ShelfPick,2,top row,0,direct,,1,14.92,0,,,,
+SONIC,in_place,ShelfPick,2,top row,1,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,2,top row,2,direct,,1,15.18,0,,,,
+SONIC,in_place,ShelfPick,2,top row,3,direct,,1,15.28,0,,,,
+SONIC,in_place,ShelfPick,2,top row,4,direct,,1,15.42,0,,,,
+SONIC,in_place,ShelfPick,2,top row,5,direct,,1,14.34,0,,,,
+SONIC,in_place,ShelfPick,2,top row,6,direct,,1,14.76,0,,,,
+SONIC,in_place,ShelfPick,2,top row,7,direct,,1,14.76,0,,,,
+SONIC,in_place,ShelfPick,2,top row,8,direct,,1,15.44,0,,,,
+SONIC,in_place,ShelfPick,2,top row,9,direct,,1,15.58,0,,,,
+SONIC,in_place,ShelfPick,2,top row,10,direct,,1,15.58,0,,,,
+SONIC,in_place,ShelfPick,2,top row,11,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,2,top row,12,direct,,1,13.96,0,,,,
+SONIC,in_place,ShelfPick,2,top row,13,direct,,1,14.88,0,,,,
+SONIC,in_place,ShelfPick,2,top row,14,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,2,top row,15,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,2,top row,16,direct,,0,,0,,,,
+SONIC,in_place,ShelfPick,2,top row,17,direct,,1,15.48,0,,,,
+SONIC,in_place,ShelfPick,2,top row,18,direct,,1,15.34,0,,,,
+SONIC,in_place,ShelfPick,2,top row,19,direct,,1,14.4,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,0,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,1,selfmodel,D_S (Dex3 data),1,16.58,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,2,selfmodel,D_S (Dex3 data),1,16.64,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,3,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,4,selfmodel,D_S (Dex3 data),1,16.78,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,5,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,6,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,7,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,8,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,9,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,10,selfmodel,D_S (Dex3 data),1,16.72,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,11,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,12,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,13,selfmodel,D_S (Dex3 data),1,16.9,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,14,selfmodel,D_S (Dex3 data),1,16.64,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,15,selfmodel,D_S (Dex3 data),1,16.32,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,16,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,17,selfmodel,D_S (Dex3 data),1,16.44,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,18,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,0,bottom row,19,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,0,selfmodel,D_S (Dex3 data),1,13.96,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,1,selfmodel,D_S (Dex3 data),1,13.74,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,2,selfmodel,D_S (Dex3 data),1,14.72,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,3,selfmodel,D_S (Dex3 data),1,14.2,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,4,selfmodel,D_S (Dex3 data),1,13.84,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,5,selfmodel,D_S (Dex3 data),1,13.96,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,6,selfmodel,D_S (Dex3 data),1,14.12,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,7,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,8,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,9,selfmodel,D_S (Dex3 data),1,13.56,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,10,selfmodel,D_S (Dex3 data),1,13.86,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,11,selfmodel,D_S (Dex3 data),1,13.8,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,12,selfmodel,D_S (Dex3 data),1,13.4,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,13,selfmodel,D_S (Dex3 data),1,14.2,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,14,selfmodel,D_S (Dex3 data),1,14.48,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,15,selfmodel,D_S (Dex3 data),1,14.08,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,16,selfmodel,D_S (Dex3 data),1,15.08,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,17,selfmodel,D_S (Dex3 data),1,13.9,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,18,selfmodel,D_S (Dex3 data),1,14.24,0,,,,
+SONIC,in_place,ShelfPick,1,middle row,19,selfmodel,D_S (Dex3 data),1,14.46,0,,,,
+SONIC,in_place,ShelfPick,2,top row,0,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,2,top row,1,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,2,top row,2,selfmodel,D_S (Dex3 data),1,15.48,0,,,,
+SONIC,in_place,ShelfPick,2,top row,3,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,2,top row,4,selfmodel,D_S (Dex3 data),1,15.34,0,,,,
+SONIC,in_place,ShelfPick,2,top row,5,selfmodel,D_S (Dex3 data),1,15.5,0,,,,
+SONIC,in_place,ShelfPick,2,top row,6,selfmodel,D_S (Dex3 data),1,14.96,0,,,,
+SONIC,in_place,ShelfPick,2,top row,7,selfmodel,D_S (Dex3 data),1,15.48,0,,,,
+SONIC,in_place,ShelfPick,2,top row,8,selfmodel,D_S (Dex3 data),1,15.46,0,,,,
+SONIC,in_place,ShelfPick,2,top row,9,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,2,top row,10,selfmodel,D_S (Dex3 data),1,15.6,0,,,,
+SONIC,in_place,ShelfPick,2,top row,11,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,2,top row,12,selfmodel,D_S (Dex3 data),1,14.12,0,,,,
+SONIC,in_place,ShelfPick,2,top row,13,selfmodel,D_S (Dex3 data),1,15.56,0,,,,
+SONIC,in_place,ShelfPick,2,top row,14,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,2,top row,15,selfmodel,D_S (Dex3 data),1,14.88,0,,,,
+SONIC,in_place,ShelfPick,2,top row,16,selfmodel,D_S (Dex3 data),0,,0,,,,
+SONIC,in_place,ShelfPick,2,top row,17,selfmodel,D_S (Dex3 data),1,16.74,0,,,,
+SONIC,in_place,ShelfPick,2,top row,18,selfmodel,D_S (Dex3 data),1,15.62,0,,,,
+SONIC,in_place,ShelfPick,2,top row,19,selfmodel,D_S (Dex3 data),1,14.6,0,,,,

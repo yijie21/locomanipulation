@@ -169,6 +169,14 @@ def start_pose_of(level, index) -> dict:
 # its first command at without the wait (64: targeted_matchstart_20261201's match rows, all 60), so the command goes out at
 # the given run's frame (to a tick: Motor.hold's clock may take one more). The row gets first_wait (ticks, frames and root pose before and after).
 FIRST_CMD_FROM = os.environ.get("TG_FIRST_CMD_FROM", "")
+# TG_PRE_CMD_DZ=<m> (piano_edge_lift_20261202; default 0 = off): the pregrasp reach's command moved by this much in z (world), after
+# any correction; nothing else changes (the goal, the model's prediction and the entry reach are as without it). The row's stage
+# records it as "pre_cmd_dz".
+PRE_CMD_DZ = float(os.environ.get("TG_PRE_CMD_DZ", 0.0))
+# TG_PRESS_FRONT=1 (piano_route_20261202; default off): the press tasks get SelfBench's front waypoint too (SB_FRONT_OUT, SB_FRONT_UP):
+# the hand first goes in front of the keys' / the panel's front at the pregrasp's height, sent as it is for every method, and the
+# pregrasp is entered from there (the chain's second reach).
+PRESS_FRONT = os.environ.get("TG_PRESS_FRONT") == "1"
 FIRST_CMD_BASE = 64
 _FIRST_CMDS: dict = {}
 
@@ -1063,6 +1071,9 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
             target, s["correct"] = a.corr.command(stage, goal_w, rot_w, pz, kw)
             if getattr(a, "correct_rot", False) and s["correct"].get("rot_cmd_w") is not None:  # --correct-rot (selfmodel_rotcorr_20261201)
                 rot_cmd = np.asarray(s["correct"]["rot_cmd_w"], float)
+        if PRE_CMD_DZ and stage == "pregrasp" and via is None:  # TG_PRE_CMD_DZ (piano_edge_lift_20261202)
+            target = np.asarray(target, float) + np.array([0.0, 0.0, PRE_CMD_DZ])
+            s["pre_cmd_dz"] = PRE_CMD_DZ
         if getattr(a, "record_ref", False) and stage in ("pregrasp", "front") and via is None:  # selfmodel_unified_20261127
             # (2026-11-28: "front" is SelfBench's waypoint reach, which no other task has)
             # the reference Motor.reach plans for the command about to be sent (stopped inside _blend, nothing moves),
@@ -1166,7 +1177,7 @@ def episode(ep: dict, method: str, a, models: dict, rep: int | None = None) -> d
         m.jaw[:] = m.cfg.jaw_close
     if a.clear:
         ok = ok and reach("clear", cw, Tg[:3, :3], 0, False)
-    sb_front = "stand" in info and SB_FRONT_OUT > 0 and not pressing
+    sb_front = "stand" in info and SB_FRONT_OUT > 0 and (not pressing or PRESS_FRONT)
     via = None
     if (
         a.avoid

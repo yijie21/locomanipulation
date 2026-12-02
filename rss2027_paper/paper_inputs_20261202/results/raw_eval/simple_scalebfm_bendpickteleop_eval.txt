@@ -1,0 +1,8 @@
+rows A 30 RD2 30 | same episodes True
+success_official: A 22/30, RD2 30/30, diff +8; RD2 only 8, A only 0, exact McNemar p 0.007812
+success_45: A 22/30, RD2 30/30, diff +8; RD2 only 8, A only 0, exact McNemar p 0.007812
+ level 0 official A 8 RD2 10
+ level 1 official A 8 RD2 10
+ level 2 official A 6 RD2 10
+palm median cm A 2.43 RD2 0.5 | fell A 0 RD2 0 | t_success median A 11.86 RD2 12.030000000000001
+same grasp score per episode: True

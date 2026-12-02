@@ -1,0 +1,244 @@
+# Paper inputs, 2026-12-02: what goes into the paper, with its data and media
+
+**中文摘要。** 用户 2026-12-02 把论文的实验范围限定为两项，都是"直接发命令"对"自身模型"的对比：
+(1) SIMPLE 上的 ScaleBFM 和 SONIC；(2) 我们自建的三个 Dex1 任务（按琴键、按按钮、书架取物）上的 ScaleBFM 和 SONIC，
+自身模型用 Dex1 手上采的数据训练。别的实验都不进论文。这个文件夹放了写论文要用的全部数字、逐局数据、视频和出处；
+从本文件读起即可开始写。SONIC 的 Dex1 版自身模型还在另一台机器上训练，表 B 的 SONIC 一列暂时是占位数字（第 4 节）。
+
+Start here. This folder is self-contained: an agent that reads this file can continue the paper without the experiment machine.
+
+## 0. The scope (decided by the user on 2026-12-02)
+
+The user's words: "我们做的实验只有 scalebfm/sonic 本身和自身模型在 simple 上对比数据。还有 scalebfm/sonic
+在我们自建的三个任务上的 dex1 的训练后的本身和自身模型的指标对比。别的都不需要。"
+
+So the paper reports exactly two comparisons, each **direct command** against **self model**:
+
+1. **SIMPLE** (public benchmark), controllers **ScaleBFM** and **SONIC**.
+2. **Three self-built tasks with the Dex1 gripper** (piano key, wall button, shelf pick), controllers **ScaleBFM** and **SONIC**,
+   with the self model trained on data collected with the Dex1 hands.
+
+Nothing else goes in (the list of what is out is in section 5).
+
+Names to use for the two arms, everywhere:
+
+| name | meaning |
+|---|---|
+| direct command (直接发命令) | the reach command is sent to the controller as it is |
+| self model (自身模型) | the command is first corrected with the learned self model, then sent to the same controller |
+
+Where this folder disagrees with older material in `rss2027_paper/` (`numbers_20261201/`, `pending_updates.md`,
+`handoff/rss_status_snapshot_20261127.md`, numbers already in `main.tex`), **this folder is newer**. The older sheets are still
+good for setup details (scene geometry, timing rules); section 7 lists what changed.
+
+## 1. The results
+
+Machine-readable: `results/results.json` (every cell with counts, paired test and source files),
+`results/episodes_simple.csv`, `results/episodes_targeted.csv` (one line per episode and arm).
+LaTeX: `tables.tex`.
+
+### Table A. SIMPLE: grasps out of 30 test episodes per task
+
+| controller | task (official limit) | direct | self model | self model only : direct only | exact p |
+|---|---|---|---|---|---|
+| ScaleBFM | XMovePick (16 s) | 28 | 30 | 2 : 0 | 0.5 |
+| ScaleBFM | XMoveBendPick (16 s) | 24 | 30 | 6 : 0 | 0.031 |
+| ScaleBFM | BendPick (8 s) | 10 | 30 | 20 : 0 | 1.9e-06 |
+| ScaleBFM | TabletopGrasp (16 s) | 18 | 30 | 12 : 0 | 0.00049 |
+| ScaleBFM | **four tasks** | **80** | **120** | 40 : 0 | 1.8e-12 |
+| ScaleBFM | BendPickTeleop (16 s) | 22 | 30 | 8 : 0 | 0.0078 |
+| SONIC | XMovePick | 8 | 2 | 1 : 7 | 0.070 |
+| SONIC | XMoveBendPick | 3 | 6 | 6 : 3 | 0.51 |
+| SONIC | BendPick | 9 | 17 | 9 : 1 | 0.021 |
+| SONIC | TabletopGrasp | 10 | 16 | 10 : 4 | 0.18 |
+| SONIC | **four tasks** | **30** | **41** | 26 : 15 | 0.117 |
+
+- ScaleBFM: success within the official time limit. Within 45 s the totals are the same (80 and 120).
+  The registered test is a sign test over the 40 layouts: +33.3 points [+20.8, +46.7], p = 1.5e-05.
+- SONIC: success within 45 s. **Not significant** (registered criterion not met). Within the official limits the totals are 21 and 19.
+- BendPickTeleop is a SIMPLE task added later; it is reported beside the four-task total, not inside it.
+
+### Table B. The three Dex1 tasks: successes out of 60 test episodes, direct / self model
+
+| task | ScaleBFM, walk-in | ScaleBFM, in place | SONIC, in place |
+|---|---|---|---|
+| piano key | 0 / **56** | 0 / **60** | pending (placeholder 14 / 57) |
+| wall button | 0 / **42** | 6 / **58** | pending (placeholder 5 / 23) |
+| shelf pick | 21 / **48** | 31 / **47** | pending (placeholder 40 / 39) |
+| three tasks | 21 / 146 | 37 / 165 | pending (placeholder 59 / 119) |
+
+- ScaleBFM: self model = **D2x**, trained on Dex1-hand data. All six cells: exact sign test p < 1e-4
+  (the weakest is in-place shelf, 16 : 0, p = 3.1e-05).
+- SONIC: the Dex1-trained self model is not finished (section 4). The placeholders come from SONIC's earlier self model, trained
+  on Dex3-hand data; they must not be described as Dex1-trained, and the shelf cell shows no gain.
+- By difficulty level (ScaleBFM, self model; from `results.json`, field `by_level`): see that file; e.g. walk-in piano is 26 / 30 on
+  the x1.5 keys and 30 / 30 on the x2 keys.
+- "Walk-in" is the main ScaleBFM setting (the robot walks to the scene, then reaches). "In place" starts the robot at the stance.
+
+## 2. Setup facts for the text
+
+Each fact has its source in `entries/` (copies of the experiment notebook entries; Chinese) or in the raw outputs.
+
+### 2.1 Robot and controllers
+- Unitree G1 in simulation (MuJoCo). Two frozen whole-body controllers, used as they are: **ScaleBFM** and **SONIC**.
+- SIMPLE uses the G1 with Dex3 hands. The three Dex1 tasks use the G1 with Dex1 parallel grippers.
+
+### 2.2 SIMPLE
+- Public humanoid grasping benchmark. The robot looks at the table once with its head camera, walks over and grasps the named
+  object; object pose and grasp come from its own perception (RGB-D). Source: `entries/selfmodel_unified_w12_test_20261130.md`.
+- 30 test episodes per task (10 layouts). Official time limits: 16 s, except BendPick 8 s.
+- Self-model arm: every reach command is corrected by the self model. In episodes where the straight reach would hit the table
+  edge (only in TabletopGrasp: 30 of 30 episodes for ScaleBFM, 19 of 30 for SONIC), a cuRobo route around the edge is planned
+  first and the self model corrects that route. The direct arm reaches straight.
+- Pace: both ScaleBFM arms run at the same pace (the next motion starts once the hand has settled, observed for 0.24 s; closing and
+  lifting are faster than in the data collection). BendPickTeleop was run at the earlier, slower pace in both arms.
+- Both SONIC arms also share one pace.
+
+### 2.3 The three Dex1 tasks
+Scene definitions: `entries/design_targeted_scenes_20261130.md`; verbatim extracts in `../numbers_20261201/targeted.md`, section 1.
+- A living room with the furniture removed, one scene per task. Target positions are given by the simulator (ground truth): the
+  tasks test reaching accuracy only.
+- **Piano key**: RoboPianist's piano (Zakka et al., CoRL 2023), two octaves, scaled x1.5 (30 episodes) or x2 (30 episodes); press
+  one named white key with the tip of the closed gripper. Success: the target key goes down at least 80 % of its travel and no
+  other key passes its threshold.
+- **Wall button**: buttons of diameter 2, 3 or 5 cm (20 episodes each) on a wall panel; press the named one, no other.
+- **Shelf pick**: a three-row shelf (bottom, middle, top row: 20 episodes each); pick the named object (26 object types from
+  NVIDIA SimReady, CC-BY-4.0) out of its cell.
+- 60 test episodes per task; success is counted within 45 s. Dev episodes (30 per task) were used for every design choice.
+- The tool point: with the Dex1 gripper closed, the fingertip is 14 cm in front of the palm. The self model corrects the tool
+  point (fingertip for the two press tasks, gripper centre for the shelf), using its predicted wrist orientation.
+- Two reaches per episode: to a point in front of / above the target, then the press or the grasp.
+- Settings: **walk-in** (the robot walks to its stance, then reaches) and **in place** (the robot starts at a stance with a
+  random offset of up to 6 cm and 8 degrees). The in-place stances were picked on dev episodes from the direct command's error
+  alone, separately per controller.
+- SONIC has the in-place setting only (its self model was trained on in-place reaches only).
+- Piano route: before the press the fingertip waits 7 cm above the key top (section 3 explains why it is not the original 5 cm).
+
+### 2.4 The self models
+A self model is a learned predictor of the robot's own outcome: given the current state and a reach command, it predicts where
+the hand lands (position and wrist orientation). To correct a command, the model is inverted so that the predicted landing of the
+tool point is on the goal. The method section of `../main.tex` has the full description; the facts below are for the experiments.
+
+| model | controller, hands | training data | offline error (median, validation) | used in |
+|---|---|---|---|---|
+| D | ScaleBFM, Dex3 | 45,000 simulated resets (30,000 single reaches, one third after a short walk; 15,000 chained reaches) | 1.85 cm | Table A, ScaleBFM four tasks |
+| D2 | ScaleBFM, Dex3 | D's data doubled (90,000 resets) | see entry | Table A, BendPickTeleop |
+| D_S | SONIC, Dex3 | 45,000 resets, in place only | 3.5 cm | Table A, SONIC; Table B placeholders |
+| **D2x** | ScaleBFM, **Dex1** | D2's recipe recollected with the Dex1 hands (90,000 resets), same training, one seed | 1.50 cm [1.44, 1.56] on Dex1 data (D2 on the same data: 1.86 [1.80, 1.94]) | **Table B, ScaleBFM** |
+| D_Sx | SONIC, **Dex1** | D_S's recipe recollected with the Dex1 hands | pending | **Table B, SONIC (pending)** |
+
+- Why the Dex1 models exist: the Dex3 hand is about 150 g heavier than the Dex1 gripper. A model trained with Dex3 hands, used on
+  the Dex1 robot, lands the fingertip 1.0-1.6 cm too high on the first reach; with D2x this offset is within 0.4 cm.
+  Sources: `entries/selfmodel_dex1data_20261201.md` (and the mass diagnostic it cites).
+- Model type in the code: an ensemble (`E3_ensemble`). Entries: `selfmodel_simpledata_vastgpu_20261127.md` (D),
+  `selfmodel_simpledata2_vastgpu_20261128.md` (D2), `selfmodel_simplesonicdata_vastgpu_20261128.md` (D_S),
+  `selfmodel_dex1data_20261201.md` (D2x), `selfmodel_sonicdex1data_20261201.md` (D_Sx, pre-registration only).
+
+### 2.5 Statistics and process
+- Every comparison is paired: the two arms run the same episodes. Reported test: exact two-sided sign test on the episodes where
+  the arms disagree (equal to exact McNemar). SIMPLE's registered test is the sign test over layouts.
+- Every experiment was pre-registered (hypothesis, predictions, criteria written before the run) and its result was checked by an
+  independent reviewer agent that recomputed the numbers from the raw rows. The entries hold both.
+- ScaleBFM runs are deterministic: re-running an arm reproduces its rows. SONIC results differed between machines and thread
+  settings in earlier rounds, so its two arms always come from one run on one machine.
+
+## 3. What the authors must know about these numbers
+
+Facts, each from a reviewed entry. How much of this the paper states is the authors' decision; none of it may be contradicted.
+
+SIMPLE
+- The main-table pace was chosen on dev episodes after earlier test rounds had been seen; the same test episodes were looked at
+  four times. At this pace the direct command loses 3 episodes in XMoveBendPick (27 -> 24); with those back it is 120 vs 83.
+- TabletopGrasp's gain in episodes comes with the route around the table edge; the self model's share there is the landing error
+  (2.2 -> 1.1 cm).
+- SONIC on SIMPLE is not significant (41 vs 30, p = 0.117). SONIC's self model saw in-place reaches only, while these tasks start
+  with a walk.
+
+The three Dex1 tasks, ScaleBFM
+- D2x was trained with one seed.
+- One sampled integrity check of D2x's training data failed (a self-consistency bound of 0.02 cm, largest value 0.03 cm). A full
+  recount gave 0.013 % of labels over the bound (0.018 % in the older data), so training went on. This deviates from the registered
+  plan; the user accepted it on 2026-12-02.
+- The piano route was changed after test results had been seen. On the original route (fingertip 5 cm above the key before the
+  press) the fingertip was stopped by the front edge of a neighbouring key in 15-16 of 60 episodes with D2x (x2 keys), and the
+  wrong key was pressed. Raising the first command by 1.2 cm removed the stops (16 -> 0 on 30 episodes). The route was then set to
+  7 cm, chosen on dev episodes by a rule written in advance (five candidates, all with zero stops; the smallest change was
+  taken). On the original route the piano cells are 0 / 44 (walk-in) and 5 / 45 (in place).
+  The 60 test episodes are the ones the problem was found on, so the new-route piano numbers confirm the cause; they are not a
+  result on unseen episodes. Sources: `entries/piano_edge_lift_20261202.md`, `entries/piano_route_20261202.md`.
+- The direct command is at the floor on the piano (it presses no key in almost every episode).
+- Design choices made on dev episodes before the tests: correcting the tool point instead of the palm, the in-place setting, the
+  stances.
+- The same test episodes were run earlier with the Dex3-data model D2 (old numbers, superseded: walk-in 42 / 27 / 48, in place
+  31 / 25 / 46).
+
+The three Dex1 tasks, SONIC (placeholders)
+- Shelf: no gain (39 vs 40). SONIC's self model error on the shelf is about 4 cm.
+- The piano stance picked on dev makes the direct command weak there (10 / 30 on dev, 18 / 30 at the neighbouring stance), which
+  may inflate the piano advantage.
+- SONIC's piano runs on the original route (5 cm); ScaleBFM's on the new one (7 cm).
+
+## 4. Pending: SONIC with a Dex1-trained self model
+
+- Experiment `selfmodel_sonicdex1data_20261201` (pre-registration in `entries/`): recollect D_S's data with the Dex1 hands, train
+  D_Sx, run the three tasks in place. Collection, training and test run on another machine; no result yet (2026-12-02).
+- When it reports: replace the SONIC column of Table B, the placeholder rows in `results/`, and the SONIC notes in section 3.
+  The experiment session will update this folder (`tools/build_results.py` holds the file paths; change the three SONIC lines).
+- Until then: keep "pending" in the paper draft, or show the placeholders clearly labelled as the Dex3-data model.
+
+## 5. Out of scope: do not add to the paper
+
+Everything below exists in older notes, in `../numbers_20261201/`, `../pending_updates.md` or earlier drafts. None of it is part
+of the paper unless the user says so.
+
+- Other benchmarks: HumanoidArena, LocoManiLab, BiGym, and the HEFT controller.
+- Ablations and side arms: palm correction vs fingertip correction, pace ablations (the F1 and earlier rounds), route-only arms,
+  the Dex3 button test (33 vs 7), the in-place "matched start" setting.
+- Diagnostics: the Dex1 hand-mass diagnostic, the SONIC self-model diagnostics (coverage gap, regularisation, data fractions),
+  the piano front-edge analysis beyond the one protocol sentence in section 3.
+- The older self model on the Dex1 tasks (D2 numbers), old-route piano numbers, and D2-vs-D2x comparisons as a result of their own.
+- The self-improvement loop, scene discovery and any work outside the self-model line.
+
+## 6. Files in this folder
+
+| path | content |
+|---|---|
+| `README.md` | this guide |
+| `tables.tex` | the two tables in LaTeX (booktabs) |
+| `results/results.json` | every cell: counts, paired counts, exact p, self model, route, status, paths of the raw rows |
+| `results/episodes_simple.csv` | SIMPLE, one line per episode and arm: success within the official limit and within 45 s, time of success |
+| `results/episodes_targeted.csv` | the three Dex1 tasks, one line per episode and arm: success, level, wrong key / button, tip errors |
+| `results/raw_eval/` | the evaluation scripts' original outputs (the numbers above can be checked against them) |
+| `media/videos/`, `media/posters/` | 17 clips with poster frames; `media/MEDIA.md` says what each shows and whether it matches the current numbers |
+| `entries/` | copies of the experiment notebook entries (pre-registration, raw output, conclusions, independent review; Chinese) |
+| `tools/build_results.py` | rebuilds `results/` from the raw rows under `outputs/` (experiment machine only) |
+
+Raw rows (per-episode JSON with full state) are not in git; they stay on the experiment machine under
+`outputs/<experiment>/...` as listed in `results.json`.
+
+## 7. Checklist for bringing `main.tex` in line
+
+1. Experiments section: keep only the two comparisons of section 0. Remove HumanoidArena, LocoManiLab, HEFT, ablation tables and
+   any "planned experiment" text for things outside the scope.
+2. Table A: numbers from section 1 (unchanged from the 2026-12-01 report: 80 -> 120, BendPickTeleop 22 -> 30, SONIC 30 -> 41).
+3. Table B, ScaleBFM: replace the old numbers (42 / 27 / 48 and 31 / 25 / 46, model trained on Dex3-hand data) with
+   56 / 42 / 48 and 60 / 58 / 47. State that the self model is trained on Dex1-hand data.
+4. Table B, SONIC: pending (section 4).
+5. Any sentence that says the self models were trained with Dex3 hands and used on the Dex1 gripper without new data is now wrong
+   for ScaleBFM.
+6. Any sentence built on "in-place piano is worse than walk-in" is obsolete (60 vs 56).
+7. Figures and clips: check `media/MEDIA.md` before captioning a clip as the current method; the Dex1-task clips were recorded
+   with the earlier model.
+8. Every number in the text should carry a `% src:` comment pointing to `paper_inputs_20261202/results/results.json` or an entry.
+
+## 8. Provenance
+
+| result | experiment entry | raw evaluation output |
+|---|---|---|
+| Table A, ScaleBFM four tasks | `selfmodel_unified_w12_test_20261130` | `results/raw_eval/simple_scalebfm_main_eval.txt` (arms AW12 = direct, UW12 = self model) |
+| Table A, BendPickTeleop | `simple_newtasks_20261129` | `simple_scalebfm_bendpickteleop_eval.txt` (A, RD2) |
+| Table A, SONIC | `selfmodel_unified_sonic_20261128` | `simple_sonic_eval.txt` (AF1 = direct, UF1 = self model) |
+| Table B, ScaleBFM button and shelf | `selfmodel_dex1data_20261201` (self model), `targeted_dex1_20261130` and `targeted_stancepick_20261130` (direct, scenes, stances) | `dex1_tasks_scalebfm_eval.txt` (A = direct, RDTX = D2x; RDT = the older D2, out of scope) |
+| Table B, ScaleBFM piano | `piano_route_20261202` (and `piano_edge_lift_20261202` for the cause) | `dex1_tasks_scalebfm_piano_new_route_eval.txt`, `dex1_tasks_scalebfm_piano_route_choice_dev.txt` |
+| Table B, SONIC placeholders | `targeted_stancepick_sonic_20261130` | `dex1_tasks_sonic_placeholder_eval.txt` (A, RDT; RD = palm correction, out of scope) |
+| Table B, SONIC final | `selfmodel_sonicdex1data_20261201` | pending |
