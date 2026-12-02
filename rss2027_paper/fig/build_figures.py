@@ -109,17 +109,18 @@ svg {{ display: block; width: {w_mm}mm; height: {h_mm}mm; }}
 
 def build_fig1_teaser():
     """Full-width Page-1 Teaser (180 mm x 46 mm; viewBox 720 x 184 -> 1 mm = 4 px)."""
-    uri_a = img_data_uri("teaser_piano_direct.jpg")
-    uri_r = img_data_uri("teaser_piano_selfaim.jpg")
+    uri_a = img_data_uri("teaser_piano2x_direct.jpg")
+    uri_r = img_data_uri("teaser_piano2x_selfaim.jpg")
 
-    # ---- Panel (a) Shadow Dex1 Gripper overlay (exact perspective match to 490x385 renders) ----
-    # Both cards are 142x146 with preserveAspectRatio="xMidYMid slice" on 490x385 images.
-    # Mapping image pixel (ix, iy) -> card-local (x_card + ix*s - crop_x, y_card + iy*s).
-    img_s = 146.0 / 385.0
-    crop_x = (490.0 * img_s - 142.0) / 2.0
+    # ---- Panel (a) Single-Key Tint + Shadow Dex1 Gripper overlay (exact 465x458 piano_2x frame) ----
+    # Cards are 142x146 with preserveAspectRatio="xMidYMid slice" on 465x458 images.
+    # s = max(142/465, 146/458) = 146/458; x cropped slightly symmetrically.
+    img_w, img_h = 465.0, 458.0
+    img_s = 146.0 / img_h
+    crop_x = (img_w * img_s - 142.0) / 2.0
 
-    def shadow_gripper_overlay(card_x: float, card_y: float, is_direct: bool = False) -> str:
-        """Luminous translucent emerald shadow Dex1 gripper at the target press pose on the green key."""
+    def piano2x_overlay(card_x: float, card_y: float, is_direct: bool = False) -> str:
+        """Exact single-key emerald highlight + translucent shadow Dex1 gripper on Key 1 (piano_2x ep. 30)."""
 
         def pt(ix: float, iy: float) -> str:
             return f"{card_x + ix * img_s - crop_x:.2f},{card_y + iy * img_s:.2f}"
@@ -127,61 +128,74 @@ def build_fig1_teaser():
         def xy(ix: float, iy: float):
             return (card_x + ix * img_s - crop_x, card_y + iy * img_s)
 
-        # Target pressed pose centered on green key centroid (~274, 219) in the 490x385 camera frame
-        dx, dy = 2.0, 1.0
-
-        def poly(pts_img):
+        def poly(pts_img, dx=0.0, dy=0.0):
             return " ".join(pt(x + dx, y + dy) for x, y in pts_img)
 
-        # Traced directly from the 490x385 grid of teaser_piano_selfaim.jpg (exact Dex1 3D perspective)
-        wrist_cuff = [(225, 160), (242, 169), (222, 200), (203, 190)]
-        upper_rail = [(250, 173), (262, 142), (273, 146), (260, 180)]
-        lower_rail = [(216, 195), (202, 225), (213, 232), (228, 203)]
-        body_block = [(242, 169), (260, 180), (245, 209), (225, 201)]
-        jaw_upper = [(256, 185), (276, 213), (271, 218), (248, 198)]
-        jaw_lower = [(248, 198), (271, 218), (264, 221), (242, 207)]
-
-        tip_x, tip_y = xy(273 + dx, 218 + dy)
-        parts = [
-            '<g filter="url(#ghostGlow)">',
-            # Soft ghosted emerald 3D facets with subtle white-mint highlight & crisp dashed ghost outline
-            f'<polygon points="{poly(upper_rail)}" fill="#34D399" fill-opacity="0.28" stroke="#059669" stroke-width="0.9" stroke-linejoin="round" stroke-dasharray="2.2,1.3"/>',
-            f'<polygon points="{poly(lower_rail)}" fill="#34D399" fill-opacity="0.28" stroke="#059669" stroke-width="0.9" stroke-linejoin="round" stroke-dasharray="2.2,1.3"/>',
-            f'<polygon points="{poly(wrist_cuff)}" fill="#10B981" fill-opacity="0.22" stroke="#059669" stroke-width="0.85" stroke-linejoin="round" stroke-dasharray="2.2,1.3"/>',
-            f'<polygon points="{poly(body_block)}" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.95" stroke-linejoin="round" stroke-dasharray="2.4,1.3"/>',
-            f'<polygon points="{poly(jaw_upper)}" fill="#34D399" fill-opacity="0.42" stroke="#047857" stroke-width="1.05" stroke-linejoin="round"/>',
-            f'<polygon points="{poly(jaw_lower)}" fill="#059669" fill-opacity="0.34" stroke="#047857" stroke-width="1.05" stroke-linejoin="round"/>',
-            # Target tip ring on the green key center
-            f'<circle cx="{tip_x:.2f}" cy="{tip_y:.2f}" r="2.6" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.9"/>',
-            f'<circle cx="{tip_x:.2f}" cy="{tip_y:.2f}" r="1.25" fill="#FFFFFF" stroke="#047857" stroke-width="0.55"/>',
-            "</g>",
-        ]
+        parts = []
+        # 1. Exact emerald highlight on ONLY Key 1 (leftmost white key) — unpressed on left, cleanly depressed on right
         if is_direct:
-            # Mark actual direct fingertip on the adjacent white key to highlight the offset from the shadow
-            ax_tip, ay_tip = xy(266, 200)
+            key_top = [(224, 181), (318, 161), (336, 172), (243, 193)]
+            key_front = [(224, 181), (243, 193), (243, 227), (224, 215)]
+        else:
+            key_top = [(224, 195), (318, 165), (336, 175), (243, 206)]
+            key_front = [(224, 195), (243, 206), (243, 237), (224, 226)]
+        parts.extend(
+            [
+                f'<polygon points="{poly(key_top)}" fill="#10B981" fill-opacity="0.28" stroke="#059669" stroke-width="0.7" stroke-linejoin="round"/>',
+                f'<polygon points="{poly(key_front)}" fill="#059669" fill-opacity="0.38" stroke="#047857" stroke-width="0.7" stroke-linejoin="round"/>',
+            ]
+        )
+
+        # 2. Target shadow Dex1 gripper traced directly from grid2_selfaim.png (pressed pose on Key 1)
+        dx, dy = 3.0, 1.0
+        wrist_cuff = [(216, 128), (234, 138), (215, 172), (194, 162)]
+        upper_rail = [(241, 144), (255, 114), (264, 118), (250, 151)]
+        lower_rail = [(205, 168), (193, 200), (203, 206), (218, 176)]
+        body_block = [(234, 138), (255, 154), (236, 185), (215, 172)]
+        jaw_upper = [(247, 161), (269, 184), (264, 190), (239, 172)]
+        jaw_lower = [(239, 172), (264, 190), (255, 192), (234, 183)]
+
+        tip_x, tip_y = xy(266 + dx, 187 + dy)
+        parts.extend(
+            [
+                '<g filter="url(#ghostGlow)">',
+                f'<polygon points="{poly(upper_rail, dx, dy)}" fill="#34D399" fill-opacity="0.28" stroke="#059669" stroke-width="0.85" stroke-linejoin="round" stroke-dasharray="2.1,1.3"/>',
+                f'<polygon points="{poly(lower_rail, dx, dy)}" fill="#34D399" fill-opacity="0.28" stroke="#059669" stroke-width="0.85" stroke-linejoin="round" stroke-dasharray="2.1,1.3"/>',
+                f'<polygon points="{poly(wrist_cuff, dx, dy)}" fill="#10B981" fill-opacity="0.22" stroke="#059669" stroke-width="0.85" stroke-linejoin="round" stroke-dasharray="2.1,1.3"/>',
+                f'<polygon points="{poly(body_block, dx, dy)}" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.9" stroke-linejoin="round" stroke-dasharray="2.3,1.3"/>',
+                f'<polygon points="{poly(jaw_upper, dx, dy)}" fill="#34D399" fill-opacity="0.42" stroke="#047857" stroke-width="1.0" stroke-linejoin="round"/>',
+                f'<polygon points="{poly(jaw_lower, dx, dy)}" fill="#059669" fill-opacity="0.34" stroke="#047857" stroke-width="1.0" stroke-linejoin="round"/>',
+                f'<circle cx="{tip_x:.2f}" cy="{tip_y:.2f}" r="2.5" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.85"/>',
+                f'<circle cx="{tip_x:.2f}" cy="{tip_y:.2f}" r="1.2" fill="#FFFFFF" stroke="#047857" stroke-width="0.55"/>',
+                "</g>",
+            ]
+        )
+        if is_direct:
+            # Mark actual direct fingertip hovering off Key 1 and dashed offset to shadow tip
+            ax_tip, ay_tip = xy(258, 173)
             parts.append(
-                f'<line x1="{tip_x - 0.8:.2f}" y1="{tip_y - 2.4:.2f}" x2="{ax_tip + 0.8:.2f}" y2="{ay_tip + 2.2:.2f}" '
+                f'<line x1="{tip_x - 1.0:.2f}" y1="{tip_y - 2.2:.2f}" x2="{ax_tip + 0.8:.2f}" y2="{ay_tip + 1.8:.2f}" '
                 f'stroke="{COL_PRIOR}" stroke-width="1.05" stroke-dasharray="1.6,1.1"/>'
                 f'<circle cx="{ax_tip:.2f}" cy="{ay_tip:.2f}" r="2.1" fill="{COL_PRIOR}" stroke="#FFFFFF" stroke-width="0.7"/>'
             )
-            # Clean "target shadow" callout pill placed in open gray background pointing to upper rail tip
-            lx, ly = xy(340, 118)
-            rx_arr, ry_arr = xy(274 + dx, 145 + dy)
+            # Clean "target shadow" callout pill in open top-right gray background
+            lx, ly = xy(352, 82)
+            rx_arr, ry_arr = xy(267 + dx, 118 + dy)
             parts.append(
-                f'<rect x="{lx - 29:.1f}" y="{ly - 7.8:.1f}" width="58" height="12.2" rx="6.1" fill="#FFFFFF" fill-opacity="0.92" stroke="#059669" stroke-width="0.65"/>'
+                f'<rect x="{lx - 29:.1f}" y="{ly - 7.8:.1f}" width="58" height="12.2" rx="6.1" fill="#FFFFFF" fill-opacity="0.93" stroke="#059669" stroke-width="0.65"/>'
                 f'<text x="{lx:.1f}" y="{ly + 0.5:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#047857">target shadow</text>'
-                f'<path d="M {lx - 14:.1f},{ly + 4.6:.1f} Q {lx - 20:.1f},{ry_arr - 2.0:.1f} {rx_arr + 2.0:.1f},{ry_arr:.1f}" '
+                f'<path d="M {lx - 15:.1f},{ly + 4.5:.1f} Q {lx - 22:.1f},{ry_arr - 2.5:.1f} {rx_arr + 2.2:.1f},{ry_arr:.1f}" '
                 f'fill="none" stroke="#059669" stroke-width="0.85" marker-end="url(#arrGreen1)"/>'
             )
         else:
-            # SelfAim actual fingertip dot aligned right inside the emerald shadow tip ring
-            sx_tip, sy_tip = xy(272, 218)
+            # SelfAim actual fingertip aligned inside the emerald shadow target ring
+            sx_tip, sy_tip = xy(266, 187)
             parts.append(
                 f'<circle cx="{sx_tip:.2f}" cy="{sy_tip:.2f}" r="1.9" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.65"/>'
             )
         return "\n".join(parts)
 
-    # ---- Panel (b): Redesigned Clean 2-Gripper Top-Down Schematic (direct vs. SelfAim, true scale) ----
+    # ---- Panel (b): Minimal Clean 2-Gripper Top-Down Schematic (direct vs. SelfAim, true scale) ----
     # Box x=[303..497] (w=194), y=[6..152] (h=146). Isotropic scale: 7.9 px/cm.
     sc = 7.9
     x0, y0 = 399.0, 49.0
@@ -228,8 +242,7 @@ def build_fig1_teaser():
             f'fill="url(#gradBlackKey)" stroke="#0F172A" stroke-width="0.5"/>'
         )
 
-    # Exact PianoPress ep. 1 entry coordinates (cm), ONLY direct vs. SelfAim (aim-palm removed):
-    palm_nom = (0.0, 7.165)
+    # Exact PianoPress ep. 1 entry coordinates (cm): ONLY direct vs. SelfAim
     p_dir, t_dir = (-1.48, 7.165 - 0.11), (-2.52, -1.74)
     p_slf, t_slf = (+1.74, 7.165 + 1.78), (+0.69, +0.18)
 
@@ -245,7 +258,6 @@ def build_fig1_teaser():
         dash = "" if is_hero else ' stroke-dasharray="2.6,1.8"'
         lw_out = "1.15" if is_hero else "1.0"
         sh = ' filter="url(#gripSh)"' if is_hero else ""
-        # Stepped parallel Dex1 jaw contours (left & right symmetrical blades meeting at tip L)
         jaw_top = (
             f"M 4.0,-5.4 L 11.0,-5.0 L 14.5,-3.3 L {L - 10.0:.1f},-2.4 "
             f"L {L - 3.5:.1f},-1.6 L {L:.1f},-0.4 L {L:.1f},-0.2 L 4.0,-0.2 Z"
@@ -256,37 +268,29 @@ def build_fig1_teaser():
         )
         parts = [
             f'<g transform="translate({x1:.1f},{y1:.1f}) rotate({ang:.2f})"{sh}>',
-            # Wrist mounting cuff behind rail
             f'<rect x="-8.4" y="-3.8" width="5.4" height="7.6" rx="1.6" fill="{fill_base}" stroke="{color}" stroke-width="{lw_out}"{dash}/>',
             f'<rect x="-8.4" y="-3.8" width="5.4" height="7.6" rx="1.6" fill="{color}" fill-opacity="{fill_op}"/>',
-            # Iconic Dex1 perpendicular linear actuator rail / crossbar
             f'<rect x="-3.4" y="-7.6" width="7.4" height="15.2" rx="2.0" fill="#FFFFFF" fill-opacity="0.92" stroke="{color}" stroke-width="{lw_out}"{dash}/>',
             f'<rect x="-3.4" y="-7.6" width="7.4" height="15.2" rx="2.0" fill="{color}" fill-opacity="{fill_op}"/>',
-            # Subtle sliding rail carriage tick marks on crossbar
             f'<line x1="-2.2" y1="-5.2" x2="2.8" y2="-5.2" stroke="{color}" stroke-width="0.6" opacity="0.45"/>',
             f'<line x1="-2.2" y1="5.2" x2="2.8" y2="5.2" stroke="{color}" stroke-width="0.6" opacity="0.45"/>',
-            # Symmetrical parallel closed Dex1 finger jaws
             f'<path d="{jaw_top}" fill="#FFFFFF" fill-opacity="0.86" stroke="{color}" stroke-width="{lw_out}" stroke-linejoin="round"{dash}/>',
             f'<path d="{jaw_top}" fill="{color}" fill-opacity="{fill_op}"/>',
             f'<path d="{jaw_bot}" fill="#FFFFFF" fill-opacity="0.86" stroke="{color}" stroke-width="{lw_out}" stroke-linejoin="round"{dash}/>',
             f'<path d="{jaw_bot}" fill="{color}" fill-opacity="{fill_op}"/>',
             "</g>",
-            # Palm center marker
             f'<circle cx="{x1:.1f}" cy="{y1:.1f}" r="2.4" fill="{color}" stroke="#FFFFFF" stroke-width="0.85"/>',
-            # Fingertip contact point
             f'<circle cx="{x2:.1f}" cy="{y2:.1f}" r="{3.9 if is_hero else 3.4}" fill="{color if is_hero else "#FFFFFF"}" stroke="{color}" stroke-width="1.4"/>',
         ]
         if is_hero:
             parts.append(f'<circle cx="{x2:.1f}" cy="{y2:.1f}" r="1.45" fill="#FFFFFF"/>')
         return "\n".join(parts)
 
-    nx1, ny1 = gx(palm_nom[0]), gy(palm_nom[1])
     nx2, ny2 = gx(0.0), gy(0.0)
-    sx_p, sy_p = gx(p_slf[0]), gy(p_slf[1])
     dx_t, dy_t = gx(t_dir[0]), gy(t_dir[1])
     sx_t, sy_t = gx(t_slf[0]), gy(t_slf[1])
 
-    # ---- Panel (c): ScaleBFM Dex1 (D2x) Paired Walk-in & In-place Bar Chart from results.json ----
+    # ---- Panel (c): ScaleBFM Dex1 (D2x) Bar Chart — Piano & Buttons (in-place), Shelf (walk-in) ----
     res = json.load(open(os.path.join(PAPER_INPUTS, "results", "results.json"), encoding="utf-8"))
 
     def get_dex1(setting, task):
@@ -300,15 +304,12 @@ def build_fig1_teaser():
         ][0]
         return int(cell["direct"]), int(cell["selfmodel"])
 
-    w_piano = get_dex1("walk_in", "PianoPress")
-    w_btn = get_dex1("walk_in", "ButtonPress")
-    w_shelf = get_dex1("walk_in", "ShelfPick")
     ip_piano = get_dex1("in_place", "PianoPress")
     ip_btn = get_dex1("in_place", "ButtonPress")
-    ip_shelf = get_dex1("in_place", "ShelfPick")
+    w_shelf = get_dex1("walk_in", "ShelfPick")
 
-    bx0, by_bot, by_top = 534.0, 140.0, 34.0
-    bh_max = by_bot - by_top  # 106 px for 60 eps
+    bx0, by_bot, by_top = 534.0, 134.0, 30.0
+    bh_max = by_bot - by_top  # 104 px for 60 eps
 
     def by(val):
         return by_bot - (val / 60.0) * bh_max
@@ -321,43 +322,40 @@ def build_fig1_teaser():
                 f'<line x1="{bx0}" y1="{yt:.1f}" x2="714" y2="{yt:.1f}" stroke="{COL_GRID}" stroke-width="0.7" stroke-dasharray="2.5,2.5"/>'
             )
         bar_grid.append(
-            f'<text x="{bx0 - 4.5}" y="{yt + 2.6:.1f}" text-anchor="end" font-size="7.3" fill="{COL_MUTED}">{tick}</text>'
+            f'<text x="{bx0 - 4.5}" y="{yt + 2.6:.1f}" text-anchor="end" font-size="7.4" fill="{COL_MUTED}">{tick}</text>'
         )
 
-    # 4 paired bars per task: [walk direct, walk SelfAim, in-place direct, in-place SelfAim]
     groups = [
-        ("Piano keys", w_piano[0], w_piano[1], ip_piano[0], ip_piano[1]),
-        ("Buttons", w_btn[0], w_btn[1], ip_btn[0], ip_btn[1]),
-        ("Shelf", w_shelf[0], w_shelf[1], ip_shelf[0], ip_shelf[1]),
+        ("Piano keys", "(in-place)", ip_piano[0], ip_piano[1]),
+        ("Buttons", "(in-place)", ip_btn[0], ip_btn[1]),
+        ("Shelf", "(walk-in)", w_shelf[0], w_shelf[1]),
     ]
     bars_svg = []
-    bw = 10.6
-    g_in = 1.6
-    g_mid = 3.8
-    centers = [562.0, 624.0, 686.0]
-    col_prior_lt = "#E79986"
-    col_sky_txt = "#2A72A0"
-    for (label, wd, ws, pd, ps), cx in zip(groups, centers):
-        off_out = bw * 1.5 + g_in + g_mid / 2.0
-        off_in = bw * 0.5 + g_mid / 2.0
-        xs = [cx - off_out, cx - off_in, cx + off_in, cx + off_out]
-        vals = [wd, ws, pd, ps]
-        fills = [COL_PRIOR, "url(#gradCobalt)", "url(#gradPriorLt)", "url(#gradSky)"]
-        tcols = [COL_PRIOR, COL_OURS, "#B86653", col_sky_txt]
-        bolds = [False, True, False, True]
+    bw = 18.0
+    gap = 4.0
+    centers = [564.0, 624.0, 684.0]
+    for (label, sublabel, vd, vs), cx in zip(groups, centers):
+        xs = [cx - (bw / 2.0 + gap / 2.0), cx + (bw / 2.0 + gap / 2.0)]
+        vals = [vd, vs]
+        fills = [COL_PRIOR, "url(#gradCobalt)"]
+        tcols = [COL_PRIOR, COL_OURS]
+        bolds = [False, True]
         for x_b, v, fl, tc, is_b in zip(xs, vals, fills, tcols, bolds):
-            h = max((v / 60.0) * bh_max, 1.8 if v == 0 else 0)
+            h = max((v / 60.0) * bh_max, 2.0 if v == 0 else 0)
             y_b = by_bot - h
-            rx = "1.8" if h > 4 else "0.5"
+            rx = "2.2" if h > 4 else "0.6"
             bars_svg.append(
                 f'<rect x="{x_b - bw / 2:.1f}" y="{y_b:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="{rx}" fill="{fl}"/>'
             )
-            fw = "700" if is_b else "500"
+            fw = "700" if is_b else "600"
             bars_svg.append(
-                f'<text x="{x_b:.1f}" y="{y_b - 3.0:.1f}" text-anchor="middle" font-size="6.8" font-weight="{fw}" fill="{tc}">{v}</text>'
+                f'<text x="{x_b:.1f}" y="{y_b - 3.5:.1f}" text-anchor="middle" font-size="7.8" font-weight="{fw}" fill="{tc}">{v}</text>'
             )
         bars_svg.append(
-            f'<text x="{cx:.1f}" y="{by_bot + 12.5:.1f}" text-anchor="middle" font-size="7.7" font-weight="500" fill="{COL_SLATE}">{label}</text>'
+            f'<text x="{cx:.1f}" y="{by_bot + 11.2:.1f}" text-anchor="middle" font-size="7.6" font-weight="600" fill="{COL_SLATE}">{label}</text>'
+        )
+        bars_svg.append(
+            f'<text x="{cx:.1f}" y="{by_bot + 19.6:.1f}" text-anchor="middle" font-size="6.4" fill="{COL_MUTED}">{sublabel}</text>'
         )
 
     svg = f"""<svg viewBox="0 0 720 184" xmlns="http://www.w3.org/2000/svg">
@@ -374,14 +372,6 @@ def build_fig1_teaser():
     <linearGradient id="gradCobalt" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="{COL_OURS_LT}"/>
       <stop offset="100%" stop-color="{COL_OURS}"/>
-    </linearGradient>
-    <linearGradient id="gradSky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#80BCE0"/>
-      <stop offset="100%" stop-color="#589BC7"/>
-    </linearGradient>
-    <linearGradient id="gradPriorLt" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F1AB9A"/>
-      <stop offset="100%" stop-color="{col_prior_lt}"/>
     </linearGradient>
     <linearGradient id="gradWhiteKey" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#FFFFFF"/>
@@ -409,36 +399,36 @@ def build_fig1_teaser():
     </marker>
   </defs>
 
-  <!-- ==================== (a) Isaac Sim PianoPress ep. 1 + Target Shadow Gripper ==================== -->
+  <!-- ==================== (a) Single-Key PianoPress (piano_2x ep. 30) + Target Shadow ==================== -->
   <g filter="url(#cardSh)">
     <rect x="4" y="6" width="142" height="146" rx="5" fill="#FFFFFF"/>
     <image href="{uri_a}" x="4" y="6" width="142" height="146" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipA)"/>
     <g clip-path="url(#clipA)">
-      {shadow_gripper_overlay(4, 6, is_direct=True)}
+      {piano2x_overlay(4, 6, is_direct=True)}
     </g>
     <rect x="4" y="6" width="142" height="146" rx="5" fill="none" stroke="{COL_BORDER}" stroke-width="0.8"/>
 
     <rect x="151" y="6" width="142" height="146" rx="5" fill="#FFFFFF"/>
     <image href="{uri_r}" x="151" y="6" width="142" height="146" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipR)"/>
     <g clip-path="url(#clipR)">
-      {shadow_gripper_overlay(151, 6, is_direct=False)}
+      {piano2x_overlay(151, 6, is_direct=False)}
     </g>
     <rect x="151" y="6" width="142" height="146" rx="5" fill="none" stroke="{COL_OURS}" stroke-width="1.05"/>
   </g>
-  <!-- Top pill badges -->
-  <rect x="10" y="12" width="60" height="14.5" rx="7.2" fill="{COL_PRIOR}"/>
-  <text x="40" y="22" text-anchor="middle" font-size="7.6" font-weight="700" fill="#FFFFFF">direct ({w_piano[0]}/60)</text>
-  <rect x="157" y="12" width="70" height="14.5" rx="7.2" fill="{COL_OURS}"/>
-  <text x="192" y="22" text-anchor="middle" font-size="7.6" font-weight="700" fill="#FFFFFF">SelfAim ({w_piano[1]}/60)</text>
+  <!-- Clean top pill badges -->
+  <rect x="10" y="12" width="44" height="14.5" rx="7.2" fill="{COL_PRIOR}"/>
+  <text x="32" y="22" text-anchor="middle" font-size="7.7" font-weight="700" fill="#FFFFFF">direct</text>
+  <rect x="157" y="12" width="50" height="14.5" rx="7.2" fill="{COL_OURS}"/>
+  <text x="182" y="22" text-anchor="middle" font-size="7.7" font-weight="700" fill="#FFFFFF">SelfAim</text>
   <!-- Bottom translucent status pills -->
-  <rect x="48" y="133.5" width="92" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.92" stroke="{COL_PRIOR}" stroke-width="0.6"/>
-  <text x="94" y="142.8" text-anchor="middle" font-size="7.1" font-weight="600" fill="{COL_PRIOR}">✗ misses target shadow</text>
-  <rect x="193" y="133.5" width="94" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.92" stroke="{COL_OURS}" stroke-width="0.6"/>
-  <text x="240" y="142.8" text-anchor="middle" font-size="7.1" font-weight="700" fill="{COL_OURS}">✓ aligns with shadow</text>
+  <rect x="46" y="133.5" width="94" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.93" stroke="{COL_PRIOR}" stroke-width="0.6"/>
+  <text x="93" y="142.8" text-anchor="middle" font-size="7.0" font-weight="600" fill="{COL_PRIOR}">✗ misses target shadow</text>
+  <rect x="186" y="133.5" width="101" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.93" stroke="{COL_OURS}" stroke-width="0.6"/>
+  <text x="236.5" y="142.8" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_OURS}">✓ presses target key only</text>
 
-  <text x="148.5" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(a) Same piano press, two commands (ScaleBFM + Dex1)</text>
+  <text x="148.5" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(a) Single-key piano press (ScaleBFM + Dex1)</text>
 
-  <!-- ==================== (b) Clean 2-Gripper Top-Down Schematic (direct vs. SelfAim) ==================== -->
+  <!-- ==================== (b) Minimal Clean 2-Gripper Top-Down Schematic (direct vs. SelfAim) ==================== -->
   <g filter="url(#cardSh)">
     <rect x="303" y="6" width="194" height="146" rx="5" fill="{COL_CARD}" stroke="{COL_BORDER}" stroke-width="0.8"/>
   </g>
@@ -454,16 +444,6 @@ def build_fig1_teaser():
     <circle cx="{nx2:.1f}" cy="{ny2:.1f}" r="5.4" fill="#10B981" fill-opacity="0.18" stroke="{COL_GREEN}" stroke-width="0.9" stroke-dasharray="1.8,1.2"/>
     <line x1="{nx2 - 4.0:.1f}" y1="{ny2:.1f}" x2="{nx2 + 4.0:.1f}" y2="{ny2:.1f}" stroke="#047857" stroke-width="1.2"/>
     <line x1="{nx2:.1f}" y1="{ny2 - 4.0:.1f}" x2="{nx2:.1f}" y2="{ny2 + 4.0:.1f}" stroke="#047857" stroke-width="1.2"/>
-
-    <!-- Subtle nominal axis + nominal palm marker -->
-    <line x1="{nx1:.1f}" y1="{ny1:.1f}" x2="{nx2:.1f}" y2="{ny2 + 5.4:.1f}" stroke="#94A3B8" stroke-width="0.85" stroke-dasharray="2.2,2.0"/>
-    <circle cx="{nx1:.1f}" cy="{ny1:.1f}" r="2.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.15"/>
-    <line x1="392.0" y1="122.5" x2="{nx1 - 1.4:.1f}" y2="{ny1 + 2.6:.1f}" stroke="#94A3B8" stroke-width="0.7"/>
-    <text x="390.5" y="125.8" text-anchor="end" font-size="6.2" fill="{COL_MUTED}">nom. palm</text>
-
-    <!-- Compensation shift arrow: nominal palm -> SelfAim shifted palm -->
-    <path d="M {nx1 + 1.5:.1f},{ny1 + 2.8:.1f} Q {nx1 + 2.0:.1f},{sy_p + 1.5:.1f} {sx_p - 8.2:.1f},{sy_p + 1.2:.1f}" fill="none" stroke="{COL_OURS}" stroke-width="1.15" marker-end="url(#arrBlue)"/>
-    <text x="{sx_p + 10.2:.1f}" y="{sy_p + 2.2:.1f}" font-size="6.3" font-weight="600" fill="{COL_OURS}">shifted palm</text>
 
     <!-- Only TWO bespoke Dex1 grippers: direct (dashed terracotta) and SelfAim (hero cobalt) -->
     {sleek_gripper_svg(p_dir, t_dir, COL_PRIOR, is_hero=False)}
@@ -494,24 +474,19 @@ def build_fig1_teaser():
     <text x="{312 + sc:.1f}" y="143.2" text-anchor="middle" font-size="5.8" font-weight="600" fill="{COL_SLATE}">2 cm</text>
     <text x="415" y="146.8" text-anchor="middle" font-size="6.6" font-style="italic" fill="{COL_SLATE}">16.5° wrist tilt × 14.3 cm lever</text>
   </g>
-  <text x="400" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(b) True-scale ep. 1 top view</text>
+  <text x="400" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(b) True-scale top view (ep. 1)</text>
 
-  <!-- ==================== (c) Dex1 Precision Tasks Bar Chart (ScaleBFM walk-in & in-place, D2x) ==================== -->
-  <!-- Balanced 2-row top legend matching Table II & Fig. 5 terminology -->
-  <rect x="541" y="5.5" width="7.5" height="6" rx="1.2" fill="{COL_PRIOR}"/>
-  <text x="551" y="11" font-size="6.4" fill="{COL_SLATE}">direct (walk-in)</text>
-  <rect x="625" y="5.5" width="7.5" height="6" rx="1.2" fill="{COL_OURS}"/>
-  <text x="635" y="11" font-size="6.4" font-weight="700" fill="{COL_OURS}">SelfAim (walk-in)</text>
-
-  <rect x="541" y="15.0" width="7.5" height="6" rx="1.2" fill="{col_prior_lt}"/>
-  <text x="551" y="20.5" font-size="6.4" fill="{COL_MUTED}">direct (in-place)</text>
-  <rect x="625" y="15.0" width="7.5" height="6" rx="1.2" fill="#63A5CE"/>
-  <text x="635" y="20.5" font-size="6.4" font-weight="700" fill="{col_sky_txt}">SelfAim (in-place)</text>
+  <!-- ==================== (c) Dex1 Precision Tasks Bar Chart (in-place / in-place / walk-in) ==================== -->
+  <!-- Clean 1-row centered legend -->
+  <rect x="568" y="5.5" width="8.0" height="6.5" rx="1.4" fill="{COL_PRIOR}"/>
+  <text x="579" y="11.3" font-size="7.1" font-weight="600" fill="{COL_SLATE}">direct</text>
+  <rect x="615" y="5.5" width="8.0" height="6.5" rx="1.4" fill="{COL_OURS}"/>
+  <text x="626" y="11.3" font-size="7.1" font-weight="700" fill="{COL_OURS}">SelfAim (D2x)</text>
 
   {"".join(bar_grid)}
   <line x1="{bx0}" y1="{by_bot}" x2="714" y2="{by_bot}" stroke="#94A3B8" stroke-width="0.85"/>
   <line x1="{bx0}" y1="{by_top}" x2="{bx0}" y2="{by_bot}" stroke="#94A3B8" stroke-width="0.85"/>
-  <text x="513" y="88" text-anchor="middle" font-size="7.5" fill="{COL_MUTED}" transform="rotate(-90 513 88)">successes / 60</text>
+  <text x="513" y="82" text-anchor="middle" font-size="7.5" fill="{COL_MUTED}" transform="rotate(-90 513 82)">successes / 60</text>
   {"".join(bars_svg)}
 
   <text x="624" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(c) Dex1 precision tasks (ScaleBFM, D2x)</text>
