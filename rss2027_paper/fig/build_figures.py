@@ -640,7 +640,6 @@ def build_fig2_overview():
   <!-- (b) TOP-RIGHT: Self-Model & Online Calibration (3 airy visual nodes)                 -->
   <!-- ==================================================================================== -->
   <text x="222" y="14.5" font-size="8.6" font-weight="700" fill="{COL_SLATE}">(b) Self-Model &amp; Online Calibration</text>
-  <text x="712" y="14.5" text-anchor="end" font-size="6.2" fill="{COL_MUTED}">WBC weights stay frozen</text>
 
   <!-- Node 1: Stacked 5-MLP Self-Model f_theta (x=258..370, y=36..104) -->
   <rect x="264" y="32" width="112" height="68" rx="6" fill="#F0FDF4" stroke="#A7F3D0" stroke-width="0.8"/>
