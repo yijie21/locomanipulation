@@ -1013,27 +1013,27 @@ def build_fig5_cdf():
 
 
 def build_fig4_simple():
-    """Unified SIMPLE Qualitative 2x2 Grid (88.5 mm x 50 mm; viewBox 354 x 200)."""
+    """Unified SIMPLE Qualitative 2x2 Grid: BendPick + XMoveBendPick (88.5 mm x 48 mm; viewBox 354 x 192)."""
     u_bd = img_data_uri("simple/bendpick_direct.jpg")
     u_bs = img_data_uri("simple/bendpick_selfaim.jpg")
-    u_td = img_data_uri("simple/tabletop_direct.jpg")
-    u_ts = img_data_uri("simple/tabletop_selfaim.jpg")
+    u_xd = img_data_uri("simple/xmovebend_direct.jpg")
+    u_xs = img_data_uri("simple/xmovebend_selfaim.jpg")
 
     cards = [
         (4, 4, u_bd, "Direct", COL_PRIOR, "BendPick", "✗ box knocked over", False),
         (180, 4, u_bs, "SelfAim", COL_OURS, "BendPick", "✓ box lifted (30/30)", True),
-        (4, 102, u_td, "Direct", COL_PRIOR, "TabletopGrasp", "✗ stopped at edge", False),
-        (180, 102, u_ts, "SelfAim + cuRobo", COL_OURS, "TabletopGrasp", "✓ routed & lifted (30/30)", True),
+        (4, 98, u_xd, "Direct", COL_PRIOR, "XMoveBendPick", "✗ box knocked over", False),
+        (180, 98, u_xs, "SelfAim", COL_OURS, "XMoveBendPick", "✓ box lifted (30/30)", True),
     ]
     clips, items = [], []
-    w, h = 170, 93
+    w, h = 170, 89
     for i, (x, y, uri, arm, col, task, note, hero) in enumerate(cards):
         clips.append(f'<clipPath id="sc{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5"/></clipPath>')
         bcol = COL_OURS if hero else COL_BORDER
         blw = "1.0" if hero else "0.75"
-        bw_arm = 36 if arm == "Direct" else (42 if arm == "SelfAim" else 76)
-        bw_task = 46 if task == "BendPick" else 64
-        bw_note = 84 if not hero else (92 if task == "BendPick" else 108)
+        bw_arm = 36 if arm == "Direct" else 42
+        bw_task = 46 if task == "BendPick" else 68
+        bw_note = 84 if not hero else 92
         items.append(f"""
   <g filter="url(#sSh)">
     <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#FFFFFF"/>
@@ -1042,12 +1042,12 @@ def build_fig4_simple():
   </g>
   <rect x="{x + 5}" y="{y + 5}" width="{bw_arm}" height="13.5" rx="6.7" fill="{col}"/>
   <text x="{x + 5 + bw_arm / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF">{arm}</text>
-  <rect x="{x + w - 5 - bw_task}" y="{y + 5}" width="{bw_task}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.88"/>
-  <text x="{x + w - 5 - bw_task / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="6.9" font-weight="600" fill="{COL_SLATE}">{task}</text>
-  <rect x="{x + 5}" y="{y + h - 18.5}" width="{bw_note}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.90" stroke="{col}" stroke-width="0.55"/>
+  <rect x="{x + w - 5 - bw_task}" y="{y + 5}" width="{bw_task}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.90"/>
+  <text x="{x + w - 5 - bw_task / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="6.8" font-weight="600" fill="{COL_SLATE}">{task}</text>
+  <rect x="{x + 5}" y="{y + h - 18.5}" width="{bw_note}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.92" stroke="{col}" stroke-width="0.55"/>
   <text x="{x + 5 + bw_note / 2:.1f}" y="{y + h - 9.3}" text-anchor="middle" font-size="6.9" font-weight="600" fill="{col}">{note}</text>""")
 
-    svg = f"""<svg viewBox="0 0 354 200" xmlns="http://www.w3.org/2000/svg">
+    svg = f"""<svg viewBox="0 0 354 192" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <filter id="sSh" x="-5%" y="-5%" width="112%" height="114%">
       <feDropShadow dx="0" dy="1.0" stdDeviation="1.4" flood-color="#0F172A" flood-opacity="0.07"/>
@@ -1056,7 +1056,66 @@ def build_fig4_simple():
   </defs>
   {"".join(items)}
 </svg>"""
-    return render_svg_pdf(svg, 88.5, 50.0, "fig4_simple.pdf")
+    return render_svg_pdf(svg, 88.5, 48.0, "fig4_simple.pdf")
+
+
+def build_fig6_dex1_qual():
+    """Dex1 Qualitative 2x2 Grid: Wall Button (5 cm) + Shelf Pick (bottom tier) (88.5 mm x 48 mm; viewBox 354 x 192)."""
+    u_bd = img_data_uri("dex1/button_direct.jpg")
+    u_bs = img_data_uri("dex1/button_selfaim.jpg")
+    u_sd = img_data_uri("dex1/shelf_direct.jpg")
+    u_ss = img_data_uri("dex1/shelf_selfaim.jpg")
+
+    cards = [
+        (4, 4, u_bd, "Direct", COL_PRIOR, "Wall button", "✗ misses button", False),
+        (180, 4, u_bs, "SelfAim", COL_OURS, "Wall button", "✓ button pressed", True),
+        (4, 98, u_sd, "Direct", COL_PRIOR, "Shelf pick", "✗ empty lift", False),
+        (180, 98, u_ss, "SelfAim", COL_OURS, "Shelf pick", "✓ object lifted", True),
+    ]
+    clips, items = [], []
+    w, h = 170, 89
+    for i, (x, y, uri, arm, col, task, note, hero) in enumerate(cards):
+        clips.append(f'<clipPath id="dc{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5"/></clipPath>')
+        bcol = COL_OURS if hero else COL_BORDER
+        blw = "1.0" if hero else "0.75"
+        bw_arm = 36 if arm == "Direct" else 42
+        bw_task = 52 if task == "Wall button" else 48
+        bw_note = 74 if task == "Wall button" and not hero else (78 if task == "Wall button" else (62 if not hero else 72))
+        # Put bottom status pill on bottom-left (for Shelf pick, bottom-right is open too; let's check both cleanly)
+        note_x = x + 5 if task == "Wall button" else x + w - 5 - bw_note
+        # Subtle emerald target ring around middle-right target button (Wall button row)
+        target_ring = ""
+        if task == "Wall button":
+            # Exact middle-right red button center in card coords (verified against 480x262 crop)
+            cx_b = x + 126.8
+            cy_b = y + 44.8
+            target_ring = (
+                f'\n  <circle cx="{cx_b:.1f}" cy="{cy_b:.1f}" r="6.2" fill="none" stroke="{COL_GREEN}" '
+                f'stroke-width="1.35" stroke-dasharray="2.4,1.5"/>'
+            )
+        items.append(f"""
+  <g filter="url(#dSh)">
+    <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#FFFFFF"/>
+    <image href="{uri}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#dc{i})"/>
+    <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="none" stroke="{bcol}" stroke-width="{blw}"/>
+  </g>{target_ring}
+  <rect x="{x + 5}" y="{y + 5}" width="{bw_arm}" height="13.5" rx="6.7" fill="{col}"/>
+  <text x="{x + 5 + bw_arm / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF">{arm}</text>
+  <rect x="{x + w - 5 - bw_task}" y="{y + 5}" width="{bw_task}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.90"/>
+  <text x="{x + w - 5 - bw_task / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="6.8" font-weight="600" fill="{COL_SLATE}">{task}</text>
+  <rect x="{note_x}" y="{y + h - 18.5}" width="{bw_note}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.92" stroke="{col}" stroke-width="0.55"/>
+  <text x="{note_x + bw_note / 2:.1f}" y="{y + h - 9.3}" text-anchor="middle" font-size="6.9" font-weight="600" fill="{col}">{note}</text>""")
+
+    svg = f"""<svg viewBox="0 0 354 192" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="dSh" x="-5%" y="-5%" width="112%" height="114%">
+      <feDropShadow dx="0" dy="1.0" stdDeviation="1.4" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+    {"".join(clips)}
+  </defs>
+  {"".join(items)}
+</svg>"""
+    return render_svg_pdf(svg, 88.5, 48.0, "fig6_dex1_qual.pdf")
 
 
 if __name__ == "__main__":
@@ -1065,3 +1124,4 @@ if __name__ == "__main__":
     build_fig3_h1()
     build_fig4_simple()
     build_fig5_cdf()
+    build_fig6_dex1_qual()
