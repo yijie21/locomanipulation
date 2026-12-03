@@ -23,6 +23,7 @@
 - 用户 11-18：内环有三种模式，单手单独跑、双手单独跑、两个任务族交替并共享知识和代码（第 7 节）。
 - 用户 12-02：加模式 4 作基线，开跑前先选一件物体，只学、只测这一件，技能包从空的种子 `seeds/atomic` 开始（7.7，TODO 57）。
 - 用户 12-02：再加模式 5 作基线，28 件物体（单手 20 件、双手 8 件）一起学、一起测，用一个技能包，从空的种子 `seeds/atomic` 开始，不带知识（7.8，TODO 58）。
+- 用户 12-03：模式 3 的代码同步改成开关，默认关，两族只共享知识库；`alternate.py init` 加 `--sync` 才同步代码（7.3，TODO 60）。
 
 决策记录在 TODO 40.22；11-27 从 main 分支移进内环的四条机制（哨兵漂移作废验收门调用、提示词里的池大小按真实池数、Reviewer / Manager / Composer 越界先重跑一次、停止时自动跑封存集）在 TODO 55，同日下午再移的四条（一个判定函数 + 按任务 Holm 回归只报告、程序三方合并草稿、连续无进展就停、各角色命中率漏斗）在 TODO 56；代码在分支 `henry-dev`。
 
@@ -168,7 +169,7 @@ $PY scripts/gso_pack_check.py --family gso_bimanual_lift      # 第一个任务�
 |---|---|---|---|
 | 1 | 单手 `gso_single_grasp` 单独跑 | 开跑前不带任何知识；跑完建库 | 各自的沙盒 |
 | 2 | 双手 `gso_bimanual_lift` 单独跑 | 同上 | 同上 |
-| 3 | 两个任务族交替，一个迭代 = 单手一轮加双手一轮 | 一个共享文件，两边都写、都整个读 | 一个技能包，每半轮合并给对方 |
+| 3 | 两个任务族交替，一个迭代 = 单手一轮加双手一轮 | 一个共享文件，两边都写、都整个读 | 各自的沙盒（12-03 起默认）；`init --sync` 时一个技能包，每半轮合并给对方 |
 | 4 | 先选一件物体，只有这一个任务的任务族 `gso_one_<键>` 单独跑（7.7） | 开跑前不带任何知识；跑完不建库 | 自己的沙盒，技能包从空的 `seeds/atomic` 开始 |
 | 5 | 28 件一起跑：任务族 `gso_joint` 由单手、双手两部分组成，每批先跑单手 20 件、再跑双手 8 件，合成一份诊断（7.8） | 同模式 4 | 一个沙盒、一个技能包，从空的 `seeds/atomic` 开始 |
 
@@ -232,7 +233,7 @@ $PY scripts/rsi/alternate.py status $R0      # blocked: no；最后一条事件 
 rm -rf $R0
 ```
 
-做什么：用桩跑一个完整的迭代，角色和建库都不调用模型；诊断池、Prober 和同步验收仍是真实仿真，约 5–10 分钟。桩的候选不过验收门，两边现任不变，所以两次同步都是 `the merge changes nothing`，只查整条链走不走得通。冒烟目录用完就删。桩的验收门行是 `void`，不算进展，所以 `--iters` 给 2 以上时两族都会在第 3 个迭代开头以 `no progress: iterations 0, 1 had no candidate past stage 1 (2 in a row)` 停下（7.1 的 `stop_no_progress`），运行随之结束，封存集按 `--stub` 跳过（`alternate.json` 事件 `sealed` `skipped: stub`，`end` 的 `why` 是 `both families have stopped: …`）。11-27 从 e98dd148 这样跑过（`--iters 3`）：13 分钟，两个迭代走完、第 3 个迭代两族各一行 `stop`，5 次同步都是 `the merge changes nothing`；桩草稿没有正翻转，`compose` 行都是 `mode: none_positive` 交给（桩）Composer；`status` 每族一行 `hit rate:`（Reviewer 2 探过、Engineer 6 份、Composer adopt 2、验收门 0/0）；日志无报错。
+做什么：用桩跑一个完整的迭代，角色和建库都不调用模型；诊断池和 Prober 仍是真实仿真，约 5–10 分钟，只查整条链走不走得通。上面的 `init` 没加 `--sync`，没有同步这一步（12-03 起的默认）；要冒烟同步，`init` 加 `--sync`：同步验收也是真实仿真，桩的候选不过验收门，两边现任不变，所以两次同步都是 `the merge changes nothing`。冒烟目录用完就删。桩的验收门行是 `void`，不算进展，所以 `--iters` 给 2 以上时两族都会在第 3 个迭代开头以 `no progress: iterations 0, 1 had no candidate past stage 1 (2 in a row)` 停下（7.1 的 `stop_no_progress`），运行随之结束，封存集按 `--stub` 跳过（`alternate.json` 事件 `sealed` `skipped: stub`，`end` 的 `why` 是 `both families have stopped: …`）。11-27 从 e98dd148 这样跑过（`--iters 3`，那时还没有开关，都同步）：13 分钟，两个迭代走完、第 3 个迭代两族各一行 `stop`，5 次同步都是 `the merge changes nothing`；桩草稿没有正翻转，`compose` 行都是 `mode: none_positive` 交给（桩）Composer；`status` 每族一行 `hit rate:`（Reviewer 2 探过、Engineer 6 份、Composer adopt 2、验收门 0/0）；日志无报错。
 
 正式运行：
 
@@ -242,6 +243,8 @@ python3 scripts/rsi/alternate.py init $R gso_single_grasp gso_bimanual_lift
 CUDA_VISIBLE_DEVICES=0 nohup setsid $PY scripts/rsi/alternate.py run $R --iters 5 --max-hours 20 > $R/run.log 2>&1 &
 $PY scripts/rsi/alternate.py status $R                                  # 看进度
 ```
+
+代码同步（用户 12-03，TODO 60）：默认不同步，两族只共享知识库，两个技能包各写各的；要同步就在 `init` 加 `--sync`（下面第 3 步）。选择记在 `alternate.json` 的 `sync`，之后的 `run` 续跑不用再给，`status` 第一行写 `code sync on` 或 `off`。12-03 以前建的运行没有这一项，照旧同步。为什么默认关：gso-alt-seed 和 gso-alt-atomic-20261202 两次运行共 20 次同步，只接受 2 次，都没有改变任何一局（0 → 0 / 80、164 → 164 / 200），每次同步验收约 6–7 分钟；跨族的收益都来自知识条目（gso-alt-seed 双手 74 → 78 引用了单手的条目）；gso-alt-atomic-20261202 里两边各写了一份同样的截面几何，第 3–5 轮的 6 次同步都在 `grasp_common.py` 冲突（DECISIONS 2026-12-03）。
 
 从种子重新开始（用户 11-24，“从零开始重新跑 RSI，不用之前 RSI 学到的技能”）：`init` 加 `--seed scripts/rsi/seeds/gso_picked_start`，其余命令不变。这个目录就是 gso-alt-a 开跑时的技能包（11-19 的主库，提交 04f5b4c6，写回之前；封存集上种子 0/200 的前身 0/100、双手 0/40），两个沙盒的技能包都换成它，沙盒里任务族文件的 `sandbox.seed` 记下来源，`alternate.json` 的 `seed` 也记着；共享知识库本来就是空的。种子包里没有 `grasp_common.py`，提示词里关于它的那句会自动省去（`loop.py` 的 `shared_skills_note`）。模式 1 / 2 对应的是 `sandbox.py $S <任务族> --fresh --seed scripts/rsi/seeds/gso_picked_start`。不加 `--seed` 就从主库现状开始（下一条）。11-24 晚从种子冒烟一个桩迭代（1d0a65a5）：两个沙盒和合并底本都等于种子目录，种子包自己的 29 个测试在沙盒里通过，诊断池单手 60 局、双手 24 局全跑，种子全失败（0/60、0/24，和 gso-alt-a 封存集上的种子 0/100、0/40 一致），链路走完，提示词里没有 grasp_common。
 
@@ -253,11 +256,11 @@ CUDA_VISIBLE_DEVICES=0 nohup setsid $PY scripts/rsi/alternate.py run $R --iters 
 
 做什么：
 - **先看停止线**：11-24 起主库的技能包就是上次的最终现任（7.5），两边在验收池上都赢 87.5 %，所以默认 `--stop-rate` 从 0.8 提到 0.95（用户 11-24）；还用 0.8 的话第一次验收门之后两边都会停，一个迭代就结束。
-- `init` 建两个 `--fresh` 沙盒 `$R/a`（单手）和 `$R/b`（双手）、一个空的共享知识目录 `$R/knowledge`，以及合并用的共同祖先 `$R/sync/base`。两个沙盒的任务族文件里写上 `shares_skills_with`，Reviewer 和 Engineer 的提示会说明技能包和另一个任务族共用：`pick.py` 归单手，`bimanual.py` 归双手，共用的模块改了会影响对方。
+- `init` 建两个 `--fresh` 沙盒 `$R/a`（单手）和 `$R/b`（双手）和一个空的共享知识目录 `$R/knowledge`。加 `--sync` 时还建合并用的共同祖先 `$R/sync/base`，并在两个沙盒的任务族文件里写上 `shares_skills_with`，Reviewer 和 Engineer 的提示会说明技能包和另一个任务族共用：`pick.py` 归单手，`bimanual.py` 归双手，共用的模块改了会影响对方。不加时两样都没有，提示词不说技能包共用。
 - `run` 先单手、后双手，轮流各做半轮，两个半轮算一个迭代。每个半轮：
   1. 把共享知识复制进这一方的沙盒并提交，跑一轮内环（`loop.py run --max-iters 1`）。
   2. 用这一方到目前为止的整本账本重建它的条目。
-  3. 把这一方的现任技能包（参数覆盖值写进常数）三方合并进另一方的现任。两边改了同一处时这次同步失败（规则第 28 版，11-23）：什么都不合并，共同祖先不动，冲突的文件和位置写进 `sync.jsonl`，两边的 `KNOWLEDGE.md` 都能看到，下个半轮再试；11-23 以前是静默保留接收方的版本，发送方在那一处的工作就丢了。合并结果和接收方现有代码完全一样时，按“合并没有改动”跳过，不调用验收门。合并出候选后先在接收方沙盒里跑合并后技能包自己的测试（`skills/test_*.py`，约 4 秒），失败也算同步失败，记进 `sync.jsonl`，不调用验收门；包里还没有测试时算通过（从 `seeds/atomic` 起跑、Engineer 还没写测试时，pytest 什么都没收集到，退出码 5；12-02 修，TODO 59.3）。测试时合并包临时装进接收方沙盒的技能包目录，测完放回原样，所以测试里用绝对导入（`locomani.tasks.scene.skills`）读到的也是合并后的代码（12-02 修，TODO 59；之前是从候选目录跑，绝对导入读到的是接收方自己的代码，gso-alt-seed 的 8 次同步失败就是这样来的）。然后合并结果在另一方的验收池上过“不变差”验收门（`loop.py sync`，`gate.py --non-inferior`）：少赢不超过多赢就成为另一方的新现任，否则作废。这次验收在另一方的账本里记一行 `gate`，计入它的验收门调用次数；结果也写进共享的 `sync.jsonl`，两边的 `KNOWLEDGE.md` 末尾都能看到。
+  3. 只在 `init --sync` 的运行里：把这一方的现任技能包（参数覆盖值写进常数）三方合并进另一方的现任。两边改了同一处时这次同步失败（规则第 28 版，11-23）：什么都不合并，共同祖先不动，冲突的文件和位置写进 `sync.jsonl`，两边的 `KNOWLEDGE.md` 都能看到，下个半轮再试；11-23 以前是静默保留接收方的版本，发送方在那一处的工作就丢了。合并结果和接收方现有代码完全一样时，按“合并没有改动”跳过，不调用验收门。合并出候选后先在接收方沙盒里跑合并后技能包自己的测试（`skills/test_*.py`，约 4 秒），失败也算同步失败，记进 `sync.jsonl`，不调用验收门；包里还没有测试时算通过（从 `seeds/atomic` 起跑、Engineer 还没写测试时，pytest 什么都没收集到，退出码 5；12-02 修，TODO 59.3）。测试时合并包临时装进接收方沙盒的技能包目录，测完放回原样，所以测试里用绝对导入（`locomani.tasks.scene.skills`）读到的也是合并后的代码（12-02 修，TODO 59；之前是从候选目录跑，绝对导入读到的是接收方自己的代码，gso-alt-seed 的 8 次同步失败就是这样来的）。然后合并结果在另一方的验收池上过“不变差”验收门（`loop.py sync`，`gate.py --non-inferior`）：少赢不超过多赢就成为另一方的新现任，否则作废。这次验收在另一方的账本里记一行 `gate`，计入它的验收门调用次数；结果也写进共享的 `sync.jsonl`，两边的 `KNOWLEDGE.md` 末尾都能看到。
 - 终止条件（用户 11-18），满足任一条就停：
   1. 跑完 `--iters` 个迭代（5：单手 5 轮、双手 5 轮）。
   2. 整个运行跑满 `--max-hours` 小时（默认 20，用户 11-24 晚；之前是 15，再之前 10），算两边合计的时间：驱动实际在跑的时间累加，驱动停着的时间不算。每个阶段开始前检查，正在跑的阶段会跑完。
@@ -266,7 +269,7 @@ CUDA_VISIBLE_DEVICES=0 nohup setsid $PY scripts/rsi/alternate.py run $R --iters 
 - 一方的内环出错（角色调用失败、审计连续两轮作废、连续两次哨兵漂移作废验收门调用、崩溃）或同步验收出错，不算跑完，整个运行停下，`run.log` 最后一行写着原因；查完再跑同一条 `run` 命令，从停下的那一步接着跑。建库得到 0 条或失败只记录，不停。
 - 每个阶段做完都存一次状态（`$R/alternate.json`），中途停了再跑 `run` 会接着跑。同一个运行目录同时只能有一个驱动。跑完 `--iters` 个迭代后想多跑几个，就用更大的 `--iters` 再跑同一条 `run` 命令，从下一个迭代接着跑。要给每一次 `loop.py run` 加参数，用 `--loop-args`，例如 `--loop-args "--candidates 3"`。
 
-得到什么：`$R/knowledge/knowledge.jsonl`（两边的条目）、`sync.jsonl`（每次合并的文件、冲突、多赢 / 少赢、接受与否）、`$R/logs/`（每个半轮的内环和同步验收日志，结束后两族的封存集日志 `sealed_<a|b>_<族>.log`）；结束后 `alternate.json` 的 `sealed` 记两族封存集的结果（7.4）；每个沙盒的 `loop/hit_rate.json` 和 `alternate.py status` 里每族一行 `hit rate:` 是各角色提案的命中率漏斗（7.1，11-27）。一个迭代约 2 小时：两轮内环各约 45 分钟，两次建库各 10–15 分钟，两次同步验收各 10–20 分钟。
+得到什么：`$R/knowledge/knowledge.jsonl`（两边的条目）、`sync.jsonl`（只在 `--sync` 的运行里有：每次合并的文件、冲突、多赢 / 少赢、接受与否）、`$R/logs/`（每个半轮的内环和同步验收日志，结束后两族的封存集日志 `sealed_<a|b>_<族>.log`）；结束后 `alternate.json` 的 `sealed` 记两族封存集的结果（7.4）；每个沙盒的 `loop/hit_rate.json` 和 `alternate.py status` 里每族一行 `hit rate:` 是各角色提案的命中率漏斗（7.1，11-27）。一个迭代约 2 小时：两轮内环各约 45 分钟，两次建库各 10–15 分钟，加 `--sync` 时两次同步验收各 10–20 分钟。
 
 跑完把知识发布到主仓库；封存集已在结束时自动跑过，再按第 7.4 节出视频：
 
@@ -439,6 +442,8 @@ xdg-open $R/rsi_knowledge_sharing.html
 - **Table 3**：库里的每个条目，包括 standing、引用次数（其中几次是另一方引用的）、涉及的物体数、带它的改动在自己任务族的验收门上过没过，以及 reads as 的前几句。
 - **Table 4 和 cases**：Table 4 列出另一方 Reviewer 的每一次跨族引用。之后每个引用了对方条目的假设各占一段，依次是：条目的机制和修复，假设的 claim 和提议，正文里点名这个条目的那句话，Prober 的结论，Manager 选了哪些假设，草稿和 Composer 的处理，最后是这一轮的验收门。
 - **Table 5**：每一次代码同步合并和复制了哪些文件、结论是什么；测试失败时给出日志里的第一条错误。
+
+不加 `--sync` 的运行（12-03 起的默认，TODO 60）没有代码同步：摘要里写 `Code sync: off in this run`，Table 2 代码同步一行写 Off，Table 5 只有一句 Off；`rsi_report.html` 表头的 Mode 是 `alternating (mode 3), code sync off`。
 
 2026-11-25 对 gso-alt-seed 出的页面：库里 9 个条目，25 次引用中有 4 次跨族。按用户给的内容写的英文短版（一句话结论、结果表、9 个条目、同一任务类别内怎样共享）在 [knowledge-sharing-gso-alt-seed-20261125.html](handoff/knowledge-sharing-gso-alt-seed-20261125.html)。
 - 单手 → 双手 3 次。第 4 轮双手的 H12 引用了单手的 `i01_walk_arm_sweep_tall_objects`，这个改动在单手自己的验收门上没过；它被合并进 c66b2a5bb0a4，验收 74 → 78/80。

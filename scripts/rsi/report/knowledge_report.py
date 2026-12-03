@@ -9,6 +9,8 @@ from the run's own records. Next to rsi_report.html, which has the per-object, t
 * One case per citing hypothesis: the entry's mechanism and repair, what the hypothesis proposed, the sentence that
   names the entry, the Prober's verdict, the Manager's picks, the drafts and the Composer, and that iteration's gate.
 * Table 5: every code sync -- the files merged and copied, the verdict, and the first error of a failed test log.
+  A run made without `alternate.py init --sync` (the default since 2026-12-03, TODO 60) has none, and the page
+  says the sync was off in the summary and in Tables 2 and 5.
 
     python3 scripts/rsi/report/knowledge_report.py <run dir> [--out FILE]
 
@@ -223,7 +225,13 @@ def results_table(data: dict) -> str:
     return table(head, rows, left=left)
 
 
-def channels_table() -> str:
+def synced(alt: dict) -> bool:
+    """The run synced code: alternate.json's `sync` (TODO 60); a run from before the switch has none and synced."""
+    return bool(alt.get("sync", True))
+
+
+def channels_table(sync: bool = True) -> str:
+    off = "Off in this run (made without alternate.py init --sync): the two skills packages were never merged."
     return table(
         ["Channel", "What is shared", "Where it is stored", "How it reaches the other family"],
         [
@@ -240,9 +248,10 @@ def channels_table() -> str:
             ["Code sync",
              "The skills package: one family's incumbent merged three-way into the other's.",
              f"{c('sync/NN_<from>_to_<to>/cand/skills/')} (each merge), {c('sync/base/skills/')} (the merge base), "
-             f"{c('knowledge/sync.jsonl')} (the verdicts), {c('logs/NN_<side>_<from>_sync_tests.log')}",
+             f"{c('knowledge/sync.jsonl')} (the verdicts), {c('logs/NN_<side>_<from>_sync_tests.log')}"
+             if sync else "&mdash;",
              "After each half. The merged package's own tests must pass; then the receiving family's gate judges it "
-             "as non-inferior (no more starts lost than won)."],
+             "as non-inferior (no more starts lost than won)." if sync else off],
         ],
         left={0, 1, 2, 3}, text={1, 2, 3},
     )  # fmt: skip
@@ -359,9 +368,15 @@ def summary(data: dict) -> list[str]:
     acc = [s for s in syncs if s.get("accepted")]
     fails = sum("fails its tests" in (s.get("skipped") or "") for s in syncs)
     nothing = sum("changes nothing" in (s.get("skipped") or "") for s in syncs)
-    out.append(f"<b>Code sync:</b> {len(syncs)} attempts; {len(acc)} accepted, {fails} skipped because the merged "
-               f"package failed its tests, {nothing} with nothing to merge, {len(syncs) - len(acc) - fails - nothing} "
-               "rejected otherwise.")  # fmt: skip
+    if not synced(data["alt"]):
+        out.append(
+            "<b>Code sync:</b> off in this run (alternate.py init without --sync): the two skills packages were "
+            "never merged; only the knowledge library was shared."
+        )
+    else:
+        out.append(f"<b>Code sync:</b> {len(syncs)} attempts; {len(acc)} accepted, {fails} skipped because the merged "
+                   f"package failed its tests, {nothing} with nothing to merge, "
+                   f"{len(syncs) - len(acc) - fails - nothing} rejected otherwise.")  # fmt: skip
     for r in data["report"]["families"]:
         col = r["cols"][-1]
         out.append(f"<b>Final, {c(r['family'])}:</b> {c(col['name'] or 'seed')}, {e(col['rate'])}.")
@@ -387,7 +402,7 @@ def render(data: dict) -> str:
                 results_table(data)),
         section("Table 2: what is shared and where",
                 muted(f"Paths are relative to the run directory. {c('alternate.py publish')} copies the run's "
-                      f"library into the repository's {c('scripts/rsi/knowledge/')}."), channels_table()),
+                      f"library into the repository's {c('scripts/rsi/knowledge/')}."), channels_table(synced(data["alt"]))),
         section(f"Table 3: the library at the end of the run ({len(data['entries'])} entries)",
                 muted("Standing from every citation (knowledge.py: tested -- helped at least once and at least as "
                       "often as not; doubtful; else candidate). By the other family: citations by the family that "
@@ -405,7 +420,9 @@ def render(data: dict) -> str:
         section("Table 5: every code sync",
                 muted("The files the three-way merge combined and the files only the source had (copied); the "
                       "verdict from knowledge/sync.jsonl; for a failed test run, the first error line of "
-                      "logs/NN_&lt;side&gt;_&lt;from&gt;_sync_tests.log."), sync_table(data)),
+                      "logs/NN_&lt;side&gt;_&lt;from&gt;_sync_tests.log."),
+                sync_table(data) if synced(data["alt"]) else muted("Off in this run (alternate.py init without "
+                                                                   "--sync): nothing was merged.")),
         section("Sources", muted(
             f"All under {c(run)}: {c('alternate.json')}; {c('knowledge/')} (knowledge.jsonl, usage.jsonl, sync.jsonl); "
             f"{c('logs/*_sync_tests.log')}; per sandbox {c(str(RR.OUT_REL) + '/<family>/loop/')} (ledger.jsonl, "

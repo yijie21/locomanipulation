@@ -195,6 +195,17 @@ class KnowledgeSharing(unittest.TestCase):
             "3 attempts; 1 accepted, 1 skipped because the merged package failed its tests, 1 with nothing", s
         )
 
+    def test_a_run_without_the_code_sync_says_so(self):
+        """TODO 60 (user 2026-12-03): alternate.py init without --sync, the default; no syncs to list."""
+        data = dict(self.data, alt=dict(self.data["alt"], sync=False), syncs=[])
+        s = "\n".join(KR.summary(data))
+        self.assertIn("<b>Code sync:</b> off in this run (alternate.py init without --sync)", s)
+        self.assertNotIn("attempts", s)
+        page = KR.render(data)
+        self.assertIn("Off in this run (made without alternate.py init --sync)", page)  # Table 2
+        self.assertIn("Off in this run (alternate.py init without --sync): nothing was merged.", page)  # Table 5
+        self.assertNotIn("From &rarr; to", page)
+
     def test_results_table_marks_the_synced_version(self):
         table = KR.results_table(self.data)
         self.assertIn('<span class="tag synced">synced</span> <code>02_hsync</code>', table)

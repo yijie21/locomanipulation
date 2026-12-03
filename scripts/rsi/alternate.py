@@ -1,17 +1,24 @@
 """Mode 3 of the scene RSI inner loop (user 2026-11-18): two families take turns, one inner-loop iteration each, and
-share one knowledge library and one skills package. Modes 1 and 2 are the loop as it is (`sandbox.py --fresh`, then
-`loop.py run`, then `knowledge.py build`).
+share one knowledge library; with `init --sync` they share one skills package too (the code sync, step 3 below). Modes
+1 and 2 are the loop as it is (`sandbox.py --fresh`, then `loop.py run`, then `knowledge.py build`).
 
-    python3 scripts/rsi/alternate.py init <run dir> <family A> <family B> [--ref HEAD] [--seed DIR]
+    python3 scripts/rsi/alternate.py init <run dir> <family A> <family B> [--ref HEAD] [--seed DIR] [--sync]
     python3 scripts/rsi/alternate.py run <run dir> [--iters 5] [--max-hours 20] [--stop-rate 0.95] [--loop-args "..."]
     python3 scripts/rsi/alternate.py status <run dir>
     python3 scripts/rsi/alternate.py publish <run dir> [--out scripts/rsi/knowledge]
 
 `init` builds two sandboxes, `<run>/a` and `<run>/b` (sandbox.py --fresh: no earlier knowledge, no experience
 library; both start from the repository's skills package at `--ref`, or from the committed skills package directory
-`--seed`, e.g. scripts/rsi/seeds/gso_picked_start, the package gso-alt-a started from), the shared library `<run>/knowledge` (empty) and
-the merge base `<run>/sync/base/skills`. Each sandbox's family file gets `shares_skills_with` (the other family, its
-kind and skill file), which loop.py turns into a line of the Reviewer's and the Engineer's prompts.
+`--seed`, e.g. scripts/rsi/seeds/gso_picked_start, the package gso-alt-a started from) and the shared library
+`<run>/knowledge` (empty).
+
+The code sync is off unless `init` is given `--sync` (user 2026-12-03, TODO 60: two mode 3 runs, gso-alt-seed and
+gso-alt-atomic-20261202, accepted 2 of their 20 syncs and neither changed the receiver's wins, while the knowledge
+text was what crossed over). `alternate.json` keeps the choice as `sync`, so `run` and a resumed run follow it; a state
+written before it has no `sync` and keeps the sync it ran with. With the sync, `init` also makes the merge base
+`<run>/sync/base/skills`, and each sandbox's family file gets `shares_skills_with` (the other family, its kind and
+skill file), which loop.py turns into a line of the Reviewer's and the Engineer's prompts; without it neither exists,
+the two packages never meet, and a half is steps 1 and 2 only.
 
 `run` does `--iters` iterations; one iteration is a half of each family, A first. One half of family F:
 1. loop: the shared library (knowledge.jsonl, sync.jsonl, INDEX.md) is copied into F's sandbox and committed there,
@@ -21,10 +28,11 @@ kind and skill file), which loop.py turns into a line of the Reviewer's and the 
 2. build: `knowledge.build` on F's whole ledger so far: F's entries in the shared library are replaced, tagged by
    F's kind of task (knowledge.tag_of: single / bimanual), and F's citations of entries are recounted into
    usage.jsonl (knowledge.usage_rows), which sets each entry's standing (tested, candidate, doubtful).
-3. sync: F's incumbent (its parameter overrides folded into the constants, writeback.fold) is merged three-way into
-   the other family G's incumbent (`git merge-file`; the base is the version of the last accepted sync, at first the
-   common start). Where both changed the same lines the sync fails (rules.md 40, version 28, user 2026-11-23: until
-   then G's side was kept silently and F's work there lost): nothing is merged, the conflict is recorded in
+3. sync, only in a run made with `init --sync`: F's incumbent (its parameter overrides folded into the constants,
+   writeback.fold) is merged three-way into the other family G's incumbent (`git merge-file`; the base is the
+   version of the last accepted sync, at first the common start). Where both changed the same lines the sync fails
+   (rules.md 40, version 28, user 2026-11-23: until then G's side was kept silently and F's work there lost):
+   nothing is merged, the conflict is recorded in
    `sync.jsonl` for both families' Engineers to see, the base stays and the next sync tries again. Otherwise the
    merged package's own tests (skills/test_*.py, rules.md 41) run in G's sandbox; a failure is a failed sync too (a
    package with no tests passes: the empty seed scripts/rsi/seeds/atomic has none).
@@ -405,9 +413,15 @@ def share_note(fam_file: Path, other: str, own_tag: str, other_tag: str) -> None
     fam_file.write_text(json.dumps(fam, indent=1, ensure_ascii=False) + "\n")
 
 
-def init(run: Path, fam_a: str, fam_b: str, ref: str = "HEAD", seed: str | None = None) -> dict:
+def sync_on(st: dict) -> bool:
+    """The run syncs code (module docstring). A state from before the switch (2026-12-03) has no `sync`: those runs
+    synced, and a resumed one goes on doing so."""
+    return bool(st.get("sync", True))
+
+
+def init(run: Path, fam_a: str, fam_b: str, ref: str = "HEAD", seed: str | None = None, sync: bool = False) -> dict:
     """The run directory: two fresh sandboxes (their skills package the one at `ref`, or `seed`, sandbox.seed_skills),
-    the empty shared library, the merge base, the state."""
+    the empty shared library, the state; with `sync`, the merge base and the family files' `shares_skills_with`."""
     if run.exists():
         raise SystemExit(f"{run} exists")
     if fam_a == fam_b:
@@ -423,14 +437,15 @@ def init(run: Path, fam_a: str, fam_b: str, ref: str = "HEAD", seed: str | None 
     if merge_trees(a_skills, a_skills, b_skills)["texts"]:
         raise SystemExit(f"{fam_a} and {fam_b} start from different skills packages (a family `sandbox.seed`?)")
     tags = [KN.tag_of(run / s, f) for s, f in zip(SIDES, (fam_a, fam_b), strict=True)]
-    for i, (side, fam) in enumerate(zip(SIDES, (fam_a, fam_b), strict=True)):
-        fam_file = run / side / "scripts" / "rsi" / "families" / f"{fam}.json"
-        share_note(fam_file, (fam_a, fam_b)[1 - i], tags[i], tags[1 - i])
-        commit(run / side, [str(fam_file.relative_to(run / side))], "alternate.py: shares_skills_with")
+    if sync:  # without the sync the prompts must not say the package is shared (loop.py SHARED_SKILLS_NOTE)
+        for i, (side, fam) in enumerate(zip(SIDES, (fam_a, fam_b), strict=True)):
+            fam_file = run / side / "scripts" / "rsi" / "families" / f"{fam}.json"
+            share_note(fam_file, (fam_a, fam_b)[1 - i], tags[i], tags[1 - i])
+            commit(run / side, [str(fam_file.relative_to(run / side))], "alternate.py: shares_skills_with")
+        copy_skills(a_skills, run / "sync" / "base" / "skills")
     (run / "knowledge").mkdir()
-    copy_skills(a_skills, run / "sync" / "base" / "skills")
-    st = dict(families=[fam_a, fam_b], tags=tags, ref=sha, seed=seed, created=now(), iter=0, turn=0, phase="loop",
-              loop_mark=None, stopped={}, blocked=None, events=[])  # fmt: skip
+    st = dict(families=[fam_a, fam_b], tags=tags, ref=sha, seed=seed, sync=sync, created=now(), iter=0, turn=0,
+              phase="loop", loop_mark=None, stopped={}, blocked=None, events=[])  # fmt: skip
     jdump(run / STATE_FILE, st)
     return st
 
@@ -473,7 +488,7 @@ def step(run: Path, st: dict, runner) -> None:
                   tag=res.get("tag"))  # fmt: skip
         except (Exception, SystemExit) as e:  # a build that fails is recorded; the run goes on
             event(st, family=fam, step="build", error=f"{type(e).__name__}: {e}"[:300])
-        st["phase"] = "sync"
+        st["phase"] = "sync" if sync_on(st) else "next"
     elif st["phase"] == "sync":
         if other in st["stopped"]:
             event(st, family=fam, step="sync", skipped=f"{other} stopped")
@@ -622,7 +637,7 @@ def status(run: Path) -> str:
     lines = [f"families {st['families']} (tags {st['tags']}); iteration {st['iter'] + 1}, "
              f"{st['families'][st['turn']]}'s half, phase {st['phase']}",
              f"stopped: {st['stopped'] or 'none'}; blocked: {st['blocked'] or 'no'}; "
-             f"run {st.get('active_s', 0.0) / 3600:.1f} h",
+             f"run {st.get('active_s', 0.0) / 3600:.1f} h; code sync {'on' if sync_on(st) else 'off'}",
              f"library: {len(KN.entries(run / 'knowledge'))} entries; syncs: {len(KN.jl(run / 'knowledge' / KN.SYNCS))}"]  # fmt: skip
     if st.get("sealed"):  # TODO 55.4
         lines.append("sealed: " + "; ".join(
@@ -660,6 +675,8 @@ def main(argv=None) -> int:
     i.add_argument("--ref", default="HEAD", help="the commit both sandboxes are exported from")
     i.add_argument("--seed", default=None, metavar="DIR", help="a committed skills package directory both sandboxes "
                    "start from instead of the main library (e.g. scripts/rsi/seeds/gso_picked_start, gso-alt-a's start)")  # fmt: skip
+    i.add_argument("--sync", action="store_true", help="merge each family's incumbent into the other's after its "
+                   "half (the code sync); off by default since 2026-12-03: the families share the knowledge only")  # fmt: skip
     r = sub.add_parser("run")
     r.add_argument("run", type=Path)
     r.add_argument("--iters", type=int, default=5, help="iterations, each a half of both families")
@@ -678,8 +695,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(glue_loop_args(sys.argv[1:] if argv is None else list(argv)))
     run = a.run.resolve()
     if a.cmd == "init":
-        st = init(run, a.family_a, a.family_b, a.ref, a.seed)
-        print(json.dumps({k: st[k] for k in ("families", "tags", "ref", "seed")}))
+        st = init(run, a.family_a, a.family_b, a.ref, a.seed, a.sync)
+        print(json.dumps({k: st[k] for k in ("families", "tags", "ref", "seed", "sync")}))
         return 0
     if not (run / STATE_FILE).exists():
         raise SystemExit(f"no {STATE_FILE} in {run}: alternate.py init first")

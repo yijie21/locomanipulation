@@ -369,7 +369,7 @@ def collect(target: Path, families: list[str] | None) -> dict:
         pairs = list(zip(("a", "b"), alt["families"]))
         fams = [(target / side, f) for side, f in pairs if not families or f in families]
         builds, syncs = transcript_usage(target), jl(target / "knowledge" / "sync.jsonl")
-        mode = "alternating (mode 3)"
+        mode = "alternating (mode 3)" + ("" if alt.get("sync", True) else ", code sync off")  # TODO 60
     else:
         alt, builds, syncs, mode = None, [], [], "single family (modes 1 and 2)"
         found = sorted(p.parent.parent.name for p in (target / OUT_REL).glob("*/loop/ledger.jsonl"))

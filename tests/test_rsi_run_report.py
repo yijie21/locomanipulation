@@ -327,6 +327,14 @@ class Alternating(unittest.TestCase):
         self.assertEqual([it["label"] for it in self.fa["its"]], [1, 2])
         self.assertEqual([it["label"] for it in self.fb["its"]], [1, 2])
 
+    def test_a_run_without_the_code_sync_says_so_in_its_mode(self):
+        """TODO 60 (user 2026-12-03): alternate.json's `sync` false (init without --sync, the default)."""
+        run = self.fa["sandbox"].parent
+        alt = json.loads((run / "alternate.json").read_text())
+        (run / "alternate.json").write_text(json.dumps(dict(alt, sync=False)))
+        with mock.patch.object(RR, "PROJECTS", self.projects):
+            self.assertEqual(RR.collect(run, None)["mode"], "alternating (mode 3), code sync off")
+
     def test_sync_into_the_second_family_belongs_to_its_iteration(self):
         self.assertEqual([(c["label"], c["name"], c["how"]) for c in self.fb["cols"]],
                          [("Seed", "", "start"), ("Iteration 1", "01_hb1", "accepted"),

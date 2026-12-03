@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "rsi"))
@@ -102,9 +103,10 @@ def git_init(root: Path) -> None:
         subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
 
 
-def fake_run(root: Path, fams=("fa", "fb")) -> Path:
+def fake_run(root: Path, fams=("fa", "fb"), sync: bool | None = None) -> Path:
     """A run directory as init leaves it, without building real sandboxes: two git sandboxes with the skills package,
-    the empty library, the merge base and the state."""
+    the empty library, the merge base and the state. `sync` None writes a state from before the switch (TODO 60): no
+    `sync` key, so the run syncs, as those runs did; False leaves out the merge base, as init does without --sync."""
     run = root / "run"
     for side in AL.SIDES:
         sb = run / side
@@ -112,9 +114,13 @@ def fake_run(root: Path, fams=("fa", "fb")) -> Path:
         (sb / ".gitignore").write_text("scripts/rsi/knowledge/KNOWLEDGE.md\noutputs/\n")
         git_init(sb)
     (run / "knowledge").mkdir()
-    AL.copy_skills(run / "a" / AL.SKILLS_REL, run / "sync" / "base" / "skills")
-    AL.jdump(run / AL.STATE_FILE, dict(families=list(fams), tags=["single", "bimanual"], ref="x", created="t", iter=0,
-                                       turn=0, phase="loop", loop_mark=None, stopped={}, blocked=None, events=[]))  # fmt: skip
+    if sync is not False:
+        AL.copy_skills(run / "a" / AL.SKILLS_REL, run / "sync" / "base" / "skills")
+    st = dict(families=list(fams), tags=["single", "bimanual"], ref="x", created="t", iter=0, turn=0, phase="loop",
+              loop_mark=None, stopped={}, blocked=None, events=[])  # fmt: skip
+    if sync is not None:
+        st["sync"] = sync
+    AL.jdump(run / AL.STATE_FILE, st)
     return run
 
 
@@ -259,6 +265,30 @@ class Driver(unittest.TestCase):
         self.assertEqual(base, "A = 100\nB = 2\nC = 3\n")  # the accepted merge is the next base
         self.assertIn("fa/m", in_b)  # fb's loop read fa's entries
         self.assertEqual(git_clean.strip(), "")  # the installed library is committed: no stray for the loop
+
+    def test_without_the_code_sync_a_half_is_its_loop_and_build_and_the_knowledge_still_crosses(self):
+        """TODO 60 (user 2026-12-03: a switch for the code sync, off by default): no merge, no tests, no sync gate,
+        no sync.jsonl line, and the other family's package is never touched; fb's loop still reads fa's entries."""
+        with tempfile.TemporaryDirectory() as d:
+            run = fake_run(Path(d), sync=False)
+            r = FakeRunner(run)
+            why = AL.run_all(run, 2, r)
+            st = json.loads((run / AL.STATE_FILE).read_text())
+            in_b = (run / "b/scripts/rsi/knowledge/knowledge.jsonl").read_text()
+            synced = (run / "knowledge" / KN.SYNCS).exists() or (run / "sync").exists()
+            b_incumbent = (run / "b" / AL.HIDDEN / "fb" / "gate" / "incumbent.json").exists()
+        self.assertEqual(why, "2 iterations done")
+        self.assertEqual(r.calls, [("loop", "fa"), ("build", "fa"), ("loop", "fb"), ("build", "fb")] * 2
+                         + [("sealed", "fa"), ("sealed", "fb")])  # fmt: skip
+        self.assertNotIn("sync", [e.get("step") for e in st["events"]])
+        self.assertFalse(synced)
+        self.assertFalse(b_incumbent)  # fa's pick.py never reached fb
+        self.assertIn("fa/m", in_b)
+
+    def test_a_state_from_before_the_switch_keeps_the_sync_it_ran_with(self):
+        self.assertTrue(AL.sync_on({}))
+        self.assertTrue(AL.sync_on({"sync": True}))
+        self.assertFalse(AL.sync_on({"sync": False}))
 
     def test_a_rejected_sync_leaves_the_base_and_is_recorded(self):
         with tempfile.TemporaryDirectory() as d:
@@ -558,6 +588,45 @@ class SyncTests(unittest.TestCase):
         ok, last = AL.Runner(self.run).tests(self.sb, "fb", self.cand, "t")
         self.assertTrue(ok, last)
         self.own_package_back()
+
+
+class Init(unittest.TestCase):
+    """TODO 60 (user 2026-12-03): the code sync is a switch of `init`, off by default. It decides what the family
+    files tell the Reviewer and the Engineer (shares_skills_with), so it is fixed when the sandboxes are made and kept
+    in alternate.json for every later `run`."""
+
+    def init(self, *flags: str) -> Path:
+        def build(sb: Path, fam: str, sha: str, fresh: bool = True, seed=None) -> None:
+            write(sb / AL.SKILLS_REL, BASE)
+            write(sb, {"scripts/rsi/knowledge.py": "", f"scripts/rsi/families/{fam}.json": json.dumps({"name": fam})})
+            git_init(sb)
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        run = Path(tmp.name) / "run"
+        tags = {"fa": "single", "fb": "bimanual"}
+        with (mock.patch.object(AL.SB, "build", build), mock.patch.object(AL.KN, "tag_of", lambda sb, f: tags[f]),
+              mock.patch("builtins.print")):  # fmt: skip
+            self.assertEqual(AL.main(["init", str(run), "fa", "fb", *flags]), 0)
+        return run
+
+    @staticmethod
+    def note(run: Path, side: str, fam: str):
+        return json.loads((run / side / f"scripts/rsi/families/{fam}.json").read_text()).get("shares_skills_with")
+
+    def test_by_default_there_is_no_sync_no_merge_base_and_no_shared_package_in_the_prompts(self):
+        run = self.init()
+        self.assertIs(json.loads((run / AL.STATE_FILE).read_text())["sync"], False)
+        self.assertEqual((self.note(run, "a", "fa"), self.note(run, "b", "fb")), (None, None))
+        self.assertFalse((run / "sync").exists())
+        self.assertIn("code sync off", AL.status(run))
+
+    def test_with_sync_the_family_files_name_each_other_and_the_base_is_the_common_start(self):
+        run = self.init("--sync")
+        self.assertIs(json.loads((run / AL.STATE_FILE).read_text())["sync"], True)
+        self.assertEqual((self.note(run, "a", "fa")["other"], self.note(run, "b", "fb")["other"]), ("fb", "fa"))
+        self.assertEqual((run / "sync/base/skills/pick.py").read_text(), BASE["pick.py"])
+        self.assertIn("code sync on", AL.status(run))
 
 
 class Cli(unittest.TestCase):
