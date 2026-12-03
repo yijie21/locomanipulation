@@ -19,7 +19,9 @@
 - 只用训练划分里的物体，不要求放得进纸箱。
 - 双手场景选 5–9 件，尽量多。
 - 单手场景不放纸箱，所以能放 20 件。
-- 我们做到冒烟为止；什么时候跑 RSI 内环由用户决定。内环有四种模式（第 7 节）：用户 11-18 定的单手单独跑、双手单独跑、两个任务族交替并共享知识和代码，加 12-02 的模式 4，只选一件物体、从空的种子 `seeds/atomic` 开始的基线（7.7，TODO 57）。
+- 我们做到冒烟为止；什么时候跑 RSI 内环由用户决定。
+- 用户 11-18：内环有三种模式，单手单独跑、双手单独跑、两个任务族交替并共享知识和代码（第 7 节）。
+- 用户 12-02：加模式 4 作基线，开跑前先选一件物体，只学、只测这一件，技能包从空的种子 `seeds/atomic` 开始（7.7，TODO 57）。
 
 决策记录在 TODO 40.22；11-27 从 main 分支移进内环的四条机制（哨兵漂移作废验收门调用、提示词里的池大小按真实池数、Reviewer / Manager / Composer 越界先重跑一次、停止时自动跑封存集）在 TODO 55，同日下午再移的四条（一个判定函数 + 按任务 Holm 回归只报告、程序三方合并草稿、连续无进展就停、各角色命中率漏斗）在 TODO 56；代码在分支 `henry-dev`。
 
@@ -156,7 +158,9 @@ $PY scripts/gso_pack_check.py --family gso_bimanual_lift      # 第一个任务�
 
 得到什么：`outputs/gso_pack_check/<族>/<任务>_s<seed>.json` 和 `.npz`。11-17 的结果见本页开头：链能跑通，抬高不够。
 
-## 7. 跑内环：四种模式（用户 11-18 定前三种，12-02 加模式 4）
+## 7. 跑内环：四种模式
+
+用户 11-18 定的三种模式，加 12-02 的模式 4（基线）：
 
 | 模式 | 做什么 | 知识 | 代码 |
 |---|---|---|---|
@@ -440,7 +444,84 @@ xdg-open $R/rsi_knowledge_sharing.html
 
 测试在 `tests/test_rsi_knowledge_report.py`。
 
-**7.7 模式 4：只选一件物体的基线（`scripts/rsi/gso_one.py`，12-02，TODO 57）**：先用 `gso_one.py list` 选一件物体、`gso_one.py make` 写出只有这一个任务的任务族 `gso_one_<键>`（诊断 15、验收 80、封存 100 局，技能包从空的 `seeds/atomic` 开始），再按 7.1 建 `--fresh` 沙盒跑内环，跑完不建库，封存集（7.4）和报告（7.6）照旧。步骤、命令和冒烟结果在[模式 4 runbook](rsi_logistic_room_1030_one_object.md)；`gso_0016` 马克杯和 `nor_cal_box` 纸箱两个例子已在仓库里。
+**7.7 模式 4：只选一件物体的基线（`scripts/rsi/gso_one.py`，12-02，TODO 57）**
+
+先选一件物体，再对它跑标准内环（诊断池、Reviewer、Prober、Manager、三个 Engineer、compose、验收门），只学这一件，也只测这一件。技能包从空的种子 `scripts/rsi/seeds/atomic` 开始，里面只有动作层的原子技能，没有单手抓取，也没有双手抱取；开跑前不带知识库和经验库，跑完不建库。它是基线：拿来和模式 1 / 2 里这件物体的成绩比。
+
+物体只能从本页的两个场景里选（单手 20 件；双手 7 件加纸箱）。场景不变，其余物体照样留在平台上、每局重摆（`shuffle_others`），只当邻居和障碍。选的物体决定用单手还是双手：单手场景的物体按 `gso_single_grasp` 的判法，双手场景的物体和纸箱按 `gso_bimanual_lift` 的判法。为什么这样定，见 DECISIONS 2026-12-02。命令都在主仓库根目录下跑，新终端先执行第 0 节。
+
+第 1 步，看候选：
+
+```bash
+python3 scripts/rsi/gso_one.py list
+W=$LOCOMANI_WORKSPACE/code/rsi-scene H=outputs/scene_rsi_20261016_hidden
+python3 scripts/rsi/gso_one.py list --sealed $W/gso-single-seed-20261130/$H/gso_single_grasp/sealed/summary.json $W/gso-bimanual-atomic-20261130/$H/gso_bimanual_lift/sealed/summary.json
+```
+
+做什么：每个候选一行，依次是物体键、任务族、任务、尺寸（cm，碰撞盒的全长）、质量（kg）和物体名。`--sealed` 每给一个 `sealed.py` 的 `summary.json` 就加一列，写那次运行最终版本在这件物体上的封存成绩，没有这件物体的写 `-`；表下写明每一列是哪个文件。
+
+上面两个文件是 11-30 的两次运行。比较时注意：
+- 单手那次从 `gso_picked_start` 起跑，起点里已经有单手抓取，最终 180/200，最弱的是 `gso_0016` 马克杯 6/10。
+- 双手那次和模式 4 一样从空种子起跑，最终 67/80，最弱的是 `gso_0261` 午餐保温箱 5/10。
+- 那两次每件物体只有 10 个封存起点，8/10 的 95 % 置信区间是 49–94 %。模式 4 的封存集是另外 100 个起点（种子不同、分布相同），所以只比成功率，不逐局比。
+
+第 2 步，写这件物体的任务族并提交。`gso_0016` 马克杯（单手）和 `nor_cal_box` 纸箱（双手）已在仓库里，选这两件就跳过这一步。
+
+```bash
+K=gso_0016                                     # 换成第 1 步选的物体键
+python3 scripts/rsi/gso_one.py make $K
+git -C scripts/rsi/families add gso_one_$K.json gso_one_${K}_tasks.jsonl
+git commit -m "rsi: one-object family gso_one_$K (mode 4)"
+```
+
+做什么：`make` 从父任务族（`gso_single_grasp` 或 `gso_bimanual_lift`）推出任务族 `gso_one_$K`，写进 `scripts/rsi/families/` 下的两个文件。同一件物体每次写出来都一样：
+- 唯一的任务就是父任务族里这件物体的那一行，目标、摆放和判定时间（`hold_s` 2、`judge_s` 5）原样不变；场景、出生范围和 `compose: program` 也不变。
+- 池：诊断 15 局、验收 80 局、封存 100 局，都是这件物体的起点。不能沿用 7.1 的每任务 3 / 10 / 10：只有一个任务时验收池只有 10 局，而验收门第一阶段要 30 局、池至少 31 局；诊断 3 局最多 2 局失败，Reviewer 没东西可看。只有一个任务时，诊断池补抽不受每任务 6 局的上限，最多留 14 局失败、1 局通过。
+- 池种子：9800000、9900000、10000000 各加 1000 乘以候选序号（`list` 的行号，从 0 数），和别的任务族不重叠。`gso_0016` 是 9802000 / 9902000 / 10002000，`nor_cal_box` 是 9820000 / 9920000 / 10020000。
+- 终止条件：验收池上赢到 95 %（76/80）、做满 5 轮、跑满 10 小时、验收门调用满 12 次，或连续 2 轮没有候选过验收门第一阶段，先满足哪条就停。都写在族文件里，不用加命令行参数，也不用设 `RSI_MAX_WALL_H`。
+- 起点技能：`sandbox.seed` 是 `scripts/rsi/seeds/atomic`；`about` 和 `skills_note` 写明技能包是空的、要写的新技能是单手抓起或双手抱起（规则第 24 条）。11-30 的 gso-bimanual-atomic 那次是在沙盒里手改族文件补上的，这里不用。
+- 方案文件：两种物体共用 `scripts/rsi/plans/gso_one_object.md`，只写和基础方案不同的地方；基础方案单手是 `scripts/rsi/plans/gso_grasp.md`，双手是 `scripts/rsi/plans/gso_bimanual.md`。沙盒只保留这两份，不带父任务族自己的方案（那份写的是 20 件物体、从主库起跑）。
+- `one_object`：记下父任务族、任务、物体键、物体名和种类，报告读它。
+
+沙盒只导出已提交的代码，所以要先提交再建沙盒。
+
+第 3 步，建沙盒、跑内环：
+
+```bash
+S4=$LOCOMANI_WORKSPACE/code/rsi-scene/gso-one-$K
+python3 scripts/rsi/sandbox.py $S4 gso_one_$K --fresh
+cd $S4 && CUDA_VISIBLE_DEVICES=0 nohup setsid $PY scripts/rsi/loop.py run gso_one_$K > loop.log 2>&1 &
+cd -
+cd $S4 && $PY scripts/rsi/loop.py status gso_one_$K; cd -      # 看进度
+```
+
+做什么：和 7.1 一样，只是任务族换成 `gso_one_$K`。`--fresh` 让沙盒不带知识库和经验库。建沙盒时打印 `sandbox spec: seed scripts/rsi/seeds/atomic`，不用加 `--seed`。第 0 节的 `RSI_GPUS=0` 要设好，原因见 7.1。空种子在诊断池上全失败，失败局已经够多，开跑时不会补抽。只想先试一轮，加 `--max-iters 1`。
+
+得到什么：账本 `$S4/outputs/scene_rsi_20261016/gso_one_$K/loop/ledger.jsonl`，各行的意思同 7.1，`stop` 行写着停下的原因；`loop/hit_rate.json` 和 `status` 最后一行是各角色的命中率漏斗。
+
+第 4 步，跑完之后：
+- 封存集：内环正常停下时自动跑（7.4），在 100 个封存起点上跑种子和每一版现任（`--all`）。结果在 `$S4/outputs/scene_rsi_20261016_hidden/gso_one_$K/sealed/summary.json`，账本最后一行 `sealed` 记着退出码和 `missing`。没有这一行或 `missing` 非空时补跑 `(cd $S4 && $PY scripts/rsi/sealed.py gso_one_$K --all)`。
+- 不建库：不跑 7.1 的 `knowledge.py build`。
+- 报告：按 7.6 的第 2–5 步做，沙盒换成 `$S4`：
+
+```bash
+python3 scripts/rsi/report/run_report.py $S4
+xdg-open $S4/rsi_report.html
+```
+
+得到什么：`$S4/rsi_report.html`，和 7.6 的页面一样。表头的 Mode 是 `one object (mode 4)`，另有一行 `Object, gso_one_$K`，写物体、它是哪个父任务族的哪个任务、技能包从哪里来。Table 1 / 2 只有这件物体一行和 Total 一行。
+
+12-02 从 b7b3096a 冒烟：两个例子各建一个 `--fresh` 沙盒，各跑一个桩迭代（第 3 步的命令加 `--stub --max-iters 1`，角色不调用模型），两个同时跑，各约 15 秒，退出码 0。结果：
+- 沙盒里的技能包和 `seeds/atomic` 逐字相同，只有自己的两个族文件和两份方案，没有知识库。
+- 诊断池 15 局、验收池 80 局。纸箱的起点常被挡住，为凑够局数跳过了 42 和 197 个种子；马克杯一个都没跳。
+- 空种子在 15 局上都以 `no skill covers this goal` 失败，所以没有补抽。
+- 账本依次是 knowledge、review、probe、manager、三个 engineer、compose、gate（桩的验收门只做静态检查，记 void）、pause。
+- `meta.json` 记着 95 %、10 小时、5 轮、2 轮无进展和 `compose: program`。
+- 报告的表头有 Mode 和 `Object, gso_one_…` 两行。
+
+冒烟目录用完已删。空种子的局不进仿真就失败，所以冒烟没测到这件物体在仿真里的一局；同样的任务行在父任务族的冒烟和 11-30 的两次运行里跑过。
+
+测试在 `tests/test_gso_one.py`（候选和 `make` 写出的内容；仓库里的两个例子要和 `make` 写出来的逐字相同；种子区间不和别的任务族重叠）、`tests/test_rsi_diag_pool.py`（一个任务时补抽不受上限）和 `tests/test_rsi_run_report.py`（表头那一行）。
 
 ## 8. Unreal 关卡与预览图
 
