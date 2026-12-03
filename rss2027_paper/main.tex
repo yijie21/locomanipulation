@@ -23,13 +23,13 @@
 \DeclareMathOperator*{\argmin}{arg\,min}
 \DeclareMathOperator{\tr}{tr}
 
-% SONIC Dex1 cells (uniform Dex1-trained D_Sx with pos+rot inversion & goal lift, 7 cm piano route):
-\newcommand{\sonicPianoIP}{13 / \textbf{50}}
-\newcommand{\sonicButtonIP}{5 / \textbf{33}}
-\newcommand{\sonicShelfIP}{41 / \textbf{44}}
-\newcommand{\sonicPianoW}{8 / \textbf{25}}
-\newcommand{\sonicButtonW}{1 / \textbf{11}}
-\newcommand{\sonicShelfW}{20 / \textbf{26}}
+% SONIC Dex1 cells (success rate %, n=60 per task; uniform Dex1-trained D_Sx with pos+rot inversion & goal lift, 7 cm piano route):
+\newcommand{\sonicPianoIP}{21.7\,/\,\textbf{83.3}}
+\newcommand{\sonicButtonIP}{8.3\,/\,\textbf{55.0}}
+\newcommand{\sonicShelfIP}{68.3\,/\,\textbf{73.3}}
+\newcommand{\sonicPianoW}{13.3\,/\,\textbf{41.7}}
+\newcommand{\sonicButtonW}{1.7\,/\,\textbf{18.3}}
+\newcommand{\sonicShelfW}{33.3\,/\,\textbf{43.3}}
 
 \begin{document}
 
@@ -162,26 +162,24 @@ We first test H1 via same-state repeatability and offline prediction error (dist
 
 \begin{table}[t]
 \centering
-\caption{\textbf{SIMPLE benchmark:} successes out of 30 within official simulated limits (45\,s in parentheses; bold = higher per controller; physics paused during CPU-IK). Shared pacing per controller. $^\dagger$TabletopGrasp adds cuRobo routing on ScaleBFM SelfAim (not isolated on Direct) and shared table-clear routing on SONIC; $^\ddagger$slower pace on ScaleBFM (SONIC uses one unified settle pace across all five tasks). SONIC wins at 45\,s ($69\to 93/120$, $p=3.9\times10^{-4}$; five-task official $72\to 90/150$, $p=0.0051$).}
+\caption{\textbf{SIMPLE benchmark:} success rate (\%) over 30 test episodes per task (120 for the four official tasks; bold = higher per controller; physics paused during CPU-IK). ScaleBFM reaches identical rates within official limits and 45\,s; SONIC is reported at 45\,s under its unified settle pace (five-task official-limit completion: 48.0\,\%$\to$60.0\,\%, $p=0.0051$). Shared pacing per controller. $^\dagger$TabletopGrasp adds cuRobo routing on ScaleBFM SelfAim (not isolated on Direct) and shared table-clear routing on SONIC; $^\ddagger$slower pace on ScaleBFM.}
 \label{tab:simple}
 \footnotesize
-\setlength{\tabcolsep}{4.0pt}
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{lcccc}
 \toprule
- & \multicolumn{2}{c}{ScaleBFM} & \multicolumn{2}{c}{SONIC} \\
+ & \multicolumn{2}{c}{ScaleBFM (\%)} & \multicolumn{2}{c}{SONIC (\%)} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Task (official limit) & Direct & SelfAim & Direct & SelfAim \\
+Task & Direct & SelfAim & Direct & SelfAim \\
 \midrule
-XMovePick (16\,s)            & 28 & \textbf{30} & 30 & 30 \\
-XMoveBendPick (16\,s)        & 24 & \textbf{30} & 18 & \textbf{22} (\textbf{24}) \\
-BendPick (8\,s)              & 10 & \textbf{30} & 0 (11) & 0 (\textbf{23}) \\
+XMovePick                 & 93.3 & \textbf{100.0} & 100.0 & 100.0 \\
+XMoveBendPick             & 80.0 & \textbf{100.0} &  60.0 & \textbf{80.0} \\
+BendPick                  & 33.3 & \textbf{100.0} &  36.7 & \textbf{76.7} \\
+TabletopGrasp$^\dagger$   & 60.0 & \textbf{100.0} &  33.3 & \textbf{53.3} \\
 \midrule
-Straight-IK subtotal (/90)   & 62 & \textbf{90} & 48 (59) & \textbf{52} (\textbf{77}) \\
-TabletopGrasp$^\dagger$ (16\,s) & 18 & \textbf{30} & 10 & \textbf{15} (\textbf{16}) \\
+Overall (4 official)      & 66.7 & \textbf{100.0} &  57.5 & \textbf{77.5} \\
 \midrule
-Total (4 official, /120)     & 80 & \textbf{120} & 58 (69) & \textbf{67} (\textbf{93}) \\
-\midrule
-BendPickTeleop$^\ddagger$ (16\,s) & 22 & \textbf{30} & 14 & \textbf{23} (\textbf{24}) \\
+BendPickTeleop$^\ddagger$ & 73.3 & \textbf{100.0} &  46.7 & \textbf{80.0} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -215,21 +213,21 @@ On ScaleBFM's three obstacle-free official SIMPLE tasks (identical straight-line
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Three Dex1 precision tasks:} test successes out of 60 (Direct / SelfAim, 45\,s, ground-truth targets, Dex1 self-models, 7\,cm piano route; SONIC uses uniform position-orientation inversion with shared walk-frame alignment and goal-relative lifting). SelfAim wins all 12 cells (all four totals $p < 4\times10^{-6}$, zero falls).}
+\caption{\textbf{Three Dex1 precision tasks:} test success rate (\%) over 60 episodes per task (180 per setting; Direct / SelfAim, 45\,s, ground-truth targets, Dex1 self-models, 7\,cm piano route; SONIC uses uniform position-orientation inversion with shared walk-frame alignment and goal-relative lifting). SelfAim wins all 12 cells (all four overall totals $p < 4\times10^{-6}$, zero falls).}
 \label{tab:precision}
 \footnotesize
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabular}{lcccc}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
- & \multicolumn{2}{c}{ScaleBFM} & \multicolumn{2}{c}{SONIC} \\
+ & \multicolumn{2}{c}{ScaleBFM (\%)} & \multicolumn{2}{c}{SONIC (\%)} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Task & Walk-in & In-place & Walk-in & In-place \\
 \midrule
-Piano key   &  0 / \textbf{56} &  0 / \textbf{60} & \sonicPianoW  & \sonicPianoIP \\
-Wall button &  0 / \textbf{42} &  6 / \textbf{58} & \sonicButtonW & \sonicButtonIP \\
-Shelf pick  & 21 / \textbf{48} & 31 / \textbf{47} & \sonicShelfW  & \sonicShelfIP \\
+Piano key   &  0.0\,/\,\textbf{93.3} &  0.0\,/\,\textbf{100.0} & \sonicPianoW  & \sonicPianoIP \\
+Wall button &  0.0\,/\,\textbf{70.0} & 10.0\,/\,\textbf{96.7}  & \sonicButtonW & \sonicButtonIP \\
+Shelf pick  & 35.0\,/\,\textbf{80.0} & 51.7\,/\,\textbf{78.3}  & \sonicShelfW  & \sonicShelfIP \\
 \midrule
-Total (/180)& 21 / \textbf{146} & 37 / \textbf{165} & 29 / \textbf{62} & 59 / \textbf{127} \\
+Overall     & 11.7\,/\,\textbf{81.1} & 20.6\,/\,\textbf{91.7}  & 16.1\,/\,\textbf{34.4} & 32.8\,/\,\textbf{70.6} \\
 \bottomrule
 \end{tabular}
 \end{table}
