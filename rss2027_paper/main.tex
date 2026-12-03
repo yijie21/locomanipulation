@@ -142,7 +142,7 @@ We evaluate in MuJoCo on a 29-DoF Unitree G1 across two distinct frozen WBCs: \e
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.94\linewidth]{fig/h1_systematic.pdf}
+\includegraphics[width=0.96\linewidth]{fig/h1_systematic.pdf}
 \caption{\textbf{Offline forward-model prediction error.} (a)~Held-out in-place first-reach median position and wrist orientation errors drop 90\,\% / 94\,\% on ScaleBFM (90k model: 6.52$\to$0.65\,cm, 29.8$^\circ\!\to\!1.8^\circ$) and 76\,\% / 76\,\% on SONIC (45k model: 11.29$\to$2.76\,cm, 29.1$^\circ\!\to\!6.9^\circ$). (b)~Across i.i.d.\ \texttt{test} and five withheld regions, median position error drops 83--89\,\% (ScaleBFM) and 68--79\,\% (SONIC).}
 \label{fig:h1}
 \end{figure}
@@ -178,7 +178,7 @@ Overall       & 66.7 & \textbf{100.0} &  57.5 & \textbf{77.5} \\
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.95\textwidth]{fig/fig4_simple.pdf}
+\includegraphics[width=0.985\textwidth]{fig/fig4_simple.pdf}
 \caption{\textbf{End-to-end execution comparison on SIMPLE BendPick (ScaleBFM, episode~1, straight-line IK).} Both methods start from the identical look-once target pose $(p^\star, R_{\text{goal}})$ extracted via Head RGB-D, SAM~3 and GraspGen-X (Column~1). Green wireframes show the exact 3D-projected target Dex3 hand pose; dots mark actual settled palms. At entry (Column~3), Direct stops 6.3\,cm short of the target pose, clips the box edge when closing (Column~4) and knocks it over (Column~5). SelfAim shifts its command by $+5.9$\,cm to cancel controller bias, lands within 1.3\,cm of the target hand pose, wraps the box cleanly and lifts within the 8\,s limit (7.1\,s).}
 \label{fig:simple}
 \end{figure*}
@@ -191,7 +191,7 @@ On ScaleBFM, SelfAim completes all 120 SIMPLE episodes within official limits (6
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\linewidth]{fig/tip_cdf.pdf}
+\includegraphics[width=0.96\linewidth]{fig/tip_cdf.pdf}
 \caption{\textbf{Closed-loop lateral fingertip error on pressing tasks (ScaleBFM).} Empirical CDFs across 60 test episodes per task (shaded bands: key half-widths and button radii). SelfAim cuts median error 2.65$\to$0.67\,cm on piano (100\,\% vs.\ 0\,\% $\le 2$\,cm) and 2.54$\to$1.05\,cm on buttons (98\,\% vs.\ 8\,\%); button x-axis omits 2 Direct outliers.}
 \label{fig:cdf}
 \end{figure}
@@ -221,7 +221,7 @@ Overall     & 15.0 & \textbf{92.2}  & 21.1 & \textbf{60.6} \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\linewidth]{fig/fig6_dex1_qual.pdf}
+\includegraphics[width=0.96\linewidth]{fig/fig6_dex1_qual.pdf}
 \caption{\textbf{Qualitative comparisons on precision tasks (ScaleBFM).} Translucent green overlays show target hand poses. Top (5\,cm wall button, target tinted green): Direct stops off-center; SelfAim aligns and depresses it. Middle (bottom-tier shelf pick): Direct misses while SelfAim lifts open-loop. Bottom: head-camera views from afar (visible) vs.\ close (occluded by the upper shelf board), showing why visual servoing is blind at contact.}
 \label{fig:dex1_qual}
 \end{figure}
@@ -230,28 +230,10 @@ Overall     & 15.0 & \textbf{92.2}  & 21.1 & \textbf{60.6} \\
 With closed gripper fingertips 14.3\,cm ahead of the palm, predicting $SE(3)$ wrist landings is decisive (Fig.~\ref{fig:teaser}b, Table~\ref{tab:precision}). On ScaleBFM, SelfAim outperforms Direct on every task with zero falls, raising overall precision success over sixfold from 15.0\,\% to 92.2\,\% (hitting all 60 piano keys, 58/60 wall buttons, and 48/60 walk-in shelf picks, including occluded lower tiers where visual servoing is blind; Fig.~\ref{fig:dex1_qual}). Empirical CDFs confirm the mechanism (Fig.~\ref{fig:cdf}): median lateral fingertip error drops from 2.65 to 0.67\,cm on piano keys (100\,\% vs.\ 0\,\% within 2\,cm) and from 2.54 to 1.05\,cm on wall buttons (98\,\% vs.\ 8\,\% within 2\,cm). On SONIC, joint position-orientation calibration likewise wins every task with zero falls, nearly tripling overall success from 21.1\,\% to 60.6\,\%.
 % src: paper_inputs_20261202/results/{results.json,episodes_targeted.csv}; raw_eval/{sonic_missing_all_20261203_eval.txt,dex1_tasks_sonic_vastgpu_piano_h7_eval.txt}.
 
-\subsection{Ablations and compute cost}\label{sec:diag}
+\subsection{Ablations and analysis}\label{sec:diag}
 
-\begin{table}[t]
-\centering
-\caption{\textbf{Compute cost of precision.} Pretraining: SONIC from scratch (128 GPUs $\times$ 168\,h)~\cite{sonic,supermimic}. Test-time simulation: TTCO~\cite{ttco}. SelfAim: 12 CPUs (6--25.5\,h) plus 5\,min on 1 GPU ($^*$two reaches per episode, calibration only).}
-\label{tab:cost}
-\footnotesize
-\setlength{\tabcolsep}{2.6pt}
-\begin{tabular}{@{}lcc@{}}
-\toprule
-Approach & Offline (once) & Online (per use) \\
-\midrule
-Pretrain controller~\cite{sonic,supermimic} & 21{,}504 GPU-h & none \\
-Test-time simulation~\cite{ttco} & none & $\ge$58 GPU-s / motion \\
-\textbf{SelfAim} & \begin{tabular}[c]{@{}c@{}}\textbf{72--306 CPU-h}\\[-1pt]\textbf{0.08--0.09 GPU-h}\end{tabular} & \textbf{0.4--3.3 CPU-s / episode$^*$} \\
-\bottomrule
-\end{tabular}
-\end{table}
-% src (Table III): SONIC 128 GPUs x 168 h = 21,504 GPU-h (supermimic Fig. 1); TTCO >=58 GPU-s (ttco); SelfAim 12 CPUs x 6/12/25.5 h = 72/144/306 CPU-h, GPU 286-320 s = 0.079-0.089 GPU-h.
-
-Cross-controller evaluation reveals two main design takeaways. First, \textbf{joint orientation calibration} matters when a sparse command interface couples wrist tilt: on SONIC, holding $R_{\text{cmd}}$ fixed amplifies wrist tilt ($8.0^\circ\to 13.2^\circ$) and limits SIMPLE completion to 66.7\,\%, whereas joint $(p_{\text{cmd}}, R_{\text{cmd}})$ calibration raises completion to 77.5\,\% ($+10.8$\,pp) and improves shelf picking and button pressing. Second, \textbf{training support bounds walk-in transfer}: ScaleBFM's walk-inclusive data transfer strongly to walk-in shelf picking (35.0\,\%$\to$80.0\,\%), whereas SONIC's in-place-only training and higher repeat spread (0.43 vs.\ 0.011\,cm) yield larger gains on in-place pressing (83.3\,\% piano, 55.0\,\% buttons) than on walk-in shelf picking (33.3\,\%$\to$43.3\,\%). Finally, Table~\ref{tab:cost} compares compute costs: SelfAim shifts precision from cluster pretraining or per-motion GPU rollouts to hours of CPU rollouts, 5\,min of single-GPU training, and seconds of CPU calibration per episode.
-% src: paper_inputs_20261202/README.md §2.4, §3; entries/selfmodel_unified_sonic_20261128.md; raw_eval/{simple_sonic_20261202_eval.txt,sonic_missing_all_20261203_eval.txt}.
+Cross-controller evaluation reveals three main takeaways. First, \textbf{joint orientation calibration} matters when a sparse command interface couples wrist tilt: on SONIC, holding $R_{\text{cmd}}$ fixed amplifies wrist tilt ($8.0^\circ\to 13.2^\circ$) and limits SIMPLE completion to 66.7\,\%, whereas joint $(p_{\text{cmd}}, R_{\text{cmd}})$ calibration raises completion to 77.5\,\% ($+10.8$\,pp) and improves shelf picking and button pressing. Second, \textbf{training support bounds walk-in transfer}: ScaleBFM's walk-inclusive data transfer strongly to walk-in shelf picking (35.0\,\%$\to$80.0\,\%), whereas SONIC's in-place-only training and higher repeat spread (0.43 vs.\ 0.011\,cm) yield larger gains on in-place pressing (83.3\,\% piano, 55.0\,\% buttons) than on walk-in shelf picking (33.3\,\%$\to$43.3\,\%). Third, \textbf{offline calibration is sample-efficient}: on ScaleBFM, just 10\,\% of the free-space data (4.5k resets, $\sim$0.6\,h on 12 CPUs) already removes 71\,\% of held-out reach bias (6.52$\to$1.86\,cm), and 30\,\% removes 81\,\% (1.24\,cm), with single-GPU training taking 5\,min; GPU-parallel simulation can further compress collection to minutes.
+% src: paper_inputs_20261202/README.md §2.4, §3; entries/selfmodel_simpledata_vastgpu_20261127.md:121 (D_f0.1 1.86 cm, D_f0.3 1.24 cm vs 6.52 cm direct); entries/selfmodel_unified_sonic_20261128.md; raw_eval/{simple_sonic_20261202_eval.txt,sonic_missing_all_20261203_eval.txt}.
 
 % ===========================================================================
 \section{Conclusion}\label{sec:conclusion}
