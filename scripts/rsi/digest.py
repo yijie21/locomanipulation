@@ -323,7 +323,6 @@ def build(diag: Path, family: str) -> str:
     import family as F
 
     fam = F.load(family)
-    meta = fam["meta"]
     rounds = sorted((json.loads(p.read_text()) for p in diag.glob("*.json") if not p.name.startswith("_")),
                     key=lambda r: r["label"])  # fmt: skip
     by_task = collections.defaultdict(list)
@@ -339,6 +338,8 @@ def build(diag: Path, family: str) -> str:
     for task, rows in sorted(by_task.items()):
         goal = fam["rows"][task]["goal"] if task in fam["rows"] else []
         movables = list(F.task(fam, task).objects) if task in fam["rows"] else []
+        # the task's scene file: a joint family's part's (TODO 58), else the family's one scene
+        meta = F.owner(fam, task)["meta"] if task in fam["rows"] else fam.get("meta") or {"objects": {}, "surfaces": {}}
         n_ok = sum(r["ok"] for r in rows)
         out += [f"## {task}: {n_ok}/{len(rows)}", "", f"Goal: {' and '.join(goal)}", ""]
         out += stage_line(rows) + facts(meta, goal) + [""]

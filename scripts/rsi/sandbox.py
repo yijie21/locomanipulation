@@ -33,7 +33,9 @@ library scripts/rsi/library was deleted then; both are still stripped from a san
 The acceptance and sealed pools' seeds are not in the sandbox's copy of the family file: build writes them to
 outputs/scene_rsi_20261016_hidden/<family>/seeds.json and blanks them in the file before the sandbox's git commit, so no
 role can regenerate the hidden starts from family.py draw (family.load reads them back from the hidden file). The
-diagnostic seed stays. TODO 36 (review 2026-10-22).
+diagnostic seed stays. TODO 36 (review 2026-10-22). A joint family (`parts`, TODO 58, mode 5) has its parts' family files
+in the sandbox: their acceptance and sealed seeds are blanked there and kept in the joint family's hidden seeds.json as
+{part: {pool: seed}}, and every part's scene is linked.
 """
 
 from __future__ import annotations
@@ -149,20 +151,41 @@ def default_strip(dest: Path) -> None:
             t.unlink()
 
 
-def hide_seeds(dest: Path, family: str) -> dict:
-    """The acceptance and sealed seeds out of the sandbox's family file into the hidden seeds.json (module docstring);
-    returns what was written. Run before the sandbox's git commit. TODO 36 (review 2026-10-22)."""
-    f = dest / "scripts" / "rsi" / "families" / f"{family}.json"
+def blank_seeds(f: Path) -> dict:
+    """The acceptance and sealed seeds of the family file `f`, blanked in it; returns them ({pool: seed})."""
     fam = json.loads(f.read_text())
     hidden = {k: v["seed"] for k, v in fam.get("pools", {}).items() if k != "diag" and v.get("seed") is not None}
     if hidden:
-        out = dest / HIDDEN / family / "seeds.json"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(hidden, indent=1))
         for k in hidden:
             fam["pools"][k]["seed"] = None
         f.write_text(json.dumps(fam, indent=1, ensure_ascii=False) + "\n")
     return hidden
+
+
+def hide_seeds(dest: Path, family: str) -> dict:
+    """The acceptance and sealed seeds out of the sandbox's family file into the hidden seeds.json (module docstring);
+    returns what was written. A joint family's are its parts' ({part: {pool: seed}}, family.load_joint reads them
+    back; TODO 58): the parts' hidden directories are not locked while a role runs, the joint family's is. Run before
+    the sandbox's git commit. TODO 36 (review 2026-10-22)."""
+    families = dest / "scripts" / "rsi" / "families"
+    parts = json.loads((families / f"{family}.json").read_text()).get("parts")
+    if parts:
+        hidden = {p: h for p in parts if (h := blank_seeds(families / f"{p}.json"))}
+    else:
+        hidden = blank_seeds(families / f"{family}.json")
+    if hidden:
+        out = dest / HIDDEN / family / "seeds.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(hidden, indent=1))
+    return hidden
+
+
+def scenes_of(dest: Path, family: str) -> list[str]:
+    """The family's scene directories (repository-relative): its `scene`, or a joint family's parts' (TODO 58)."""
+    families = dest / "scripts" / "rsi" / "families"
+    spec = json.loads((families / f"{family}.json").read_text())
+    names = spec.get("parts") or [family]
+    return list(dict.fromkeys(json.loads((families / f"{n}.json").read_text())["scene"] for n in names))
 
 
 def library_without(dest: Path, family: str) -> None:
@@ -249,12 +272,14 @@ def build(dest: Path, family: str, ref: str = "HEAD", fresh: bool = False, seed:
     hide_seeds(dest, family)
     links = [(rel, REPO / rel) for rel in LINKS]
     if spec.get("scene_exclude") is not None:
-        scene = json.loads((dest / "scripts" / "rsi" / "families" / f"{family}.json").read_text())["scene"]
         links = [x for x in links if x[0] != "outputs/scene_discovery"]
-        links += [
-            (f"{scene}/{e.name}", e) for e in sorted((REPO / scene).iterdir()) if e.name not in spec["scene_exclude"]
-        ]
-        links.append((f"{scene}_physics", physics_target(REPO, scene)))
+        for scene in scenes_of(dest, family):
+            links += [
+                (f"{scene}/{e.name}", e)
+                for e in sorted((REPO / scene).iterdir())
+                if e.name not in spec["scene_exclude"]
+            ]
+            links.append((f"{scene}_physics", physics_target(REPO, scene)))
     for rel, target in links:
         (dest / rel).parent.mkdir(parents=True, exist_ok=True)
         (dest / rel).symlink_to(target)

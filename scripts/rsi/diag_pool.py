@@ -54,17 +54,30 @@ def outcomes(d: Path) -> dict:
     return {p.stem: json.loads(p.read_text()) for p in sorted(d.glob("*.json")) if not p.name.startswith("_")}
 
 
-def next_seed(pool: Path) -> int:
+def _at(v, part: str | None, default: int) -> int:
+    """A seed record's value: an int, or a joint family's {part: seed} read at `part` (TODO 58)."""
+    if isinstance(v, dict):
+        return int(v.get(part, default)) if part is not None else max([int(x) for x in v.values()] or [default])
+    return int(default if v is None else v)
+
+
+def next_seed(pool: Path, tasks: set | None = None, part: str | None = None) -> int:
     """One past the largest seed the pool has used: its starts, its retired starts, the seeds its draws skipped and the
-    end of every earlier redraw."""
+    end of every earlier redraw. A joint family's part (TODO 58) passes its `tasks` and its name: only that part's
+    starts and skipped seeds count, and the records' {part: seed} are read at `part`, so each part's redraw continues
+    in its own seed range."""
     meta = json.loads((pool / "_pool.json").read_text()) if (pool / "_pool.json").exists() else {}
-    seeds = [seed_of(x) for x in labels(pool)]
+
+    def mine(xs: list[str]) -> list[str]:
+        return [x for x in xs if tasks is None or task_of(x) in tasks]
+
+    seeds = [seed_of(x) for x in mine(labels(pool))]
     retired = pool.parent / RETIRED_DIR
     if retired.exists():
-        seeds += [seed_of(x) for x in labels(retired)]
-    seeds += [int(s) for _, s, _ in meta.get("skipped") or []]
-    seeds += [int(r.get("seed_to", -1)) for r in meta.get("redraws") or []]
-    seeds += [int(meta.get("next_seed", 0)) - 1]
+        seeds += [seed_of(x) for x in mine(labels(retired))]
+    seeds += [int(s) for t, s, _ in meta.get("skipped") or [] if tasks is None or t in tasks]
+    seeds += [_at(r.get("seed_to"), part, -1) for r in meta.get("redraws") or []]
+    seeds += [_at(meta.get("next_seed"), part, 0) - 1]
     return max(seeds) + 1
 
 
@@ -140,7 +153,8 @@ def record(pool: Path, entry: dict) -> None:
     meta = json.loads(p.read_text()) if p.exists() else {}
     meta.setdefault("redraws", []).append(entry)
     meta["written"] = len(labels(pool))
-    meta["next_seed"] = int(entry["seed_to"]) + 1
+    to = entry["seed_to"]
+    meta["next_seed"] = {k: int(v) + 1 for k, v in to.items()} if isinstance(to, dict) else int(to) + 1
     p.write_text(json.dumps(meta, indent=1))
 
 
@@ -165,12 +179,18 @@ def refresh(fam: dict, pool: Path, inc_dir: Path, run, scratch: Path, parked_tas
     # the cap would stop its redraw at 6 of them (TODO 57, mode 4: 15 diagnostic starts on one object). plan() counts
     # the task's starts before the swap, so the one-task cap is one more than the pool holds.
     cap = PER_TASK_MAX if len(fam["tasks"]) > 1 else max(PER_TASK_MAX, len(labels(pool)) + 1)
-    seed = seed_from = next_seed(pool)
+    # a joint family (TODO 58): one seed per part, each continuing in that part's own range ({part: seed})
+    by_part: dict[str, set] = {}
+    for t, p in (fam.get("part_of") or {}).items():
+        by_part.setdefault(p, set()).add(t)
+    seed = {p: next_seed(pool, ts, p) for p, ts in by_part.items()} if by_part else next_seed(pool)
+    seed_from = seed
     drawn, added, retired, batches = 0, [], [], 0
     while sum(not v for v in ok_by.values()) < target and drawn < draw_max:
         d = scratch / f"draw_{batches:02d}"
         s = draw(fam, "diag", d, seed=seed, n=min(batch, draw_max - drawn), tasks=live, start_i=drawn)
-        seed, batches = int(s["next_seed"]), batches + 1
+        seed = {**seed, **s["next_seed"]} if by_part else int(s["next_seed"])
+        batches += 1
         drawn += int(s["written"])
         if not s["written"]:
             break
@@ -189,7 +209,7 @@ def refresh(fam: dict, pool: Path, inc_dir: Path, run, scratch: Path, parked_tas
             break  # nothing can be retired any more
     entry = dict(step="diag_pool", fails_before=before, fails_after=sum(not v for v in ok_by.values()),
                  n=len(labels(pool)), drawn=drawn, added=added, retired=retired, seed_from=seed_from,
-                 seed_to=seed - 1)  # fmt: skip
+                 seed_to={k: v - 1 for k, v in seed.items()} if by_part else seed - 1)  # fmt: skip
     record(pool, {k: entry[k] for k in ("fails_before", "fails_after", "drawn", "added", "retired", "seed_from",
                                         "seed_to")})  # fmt: skip
     return entry

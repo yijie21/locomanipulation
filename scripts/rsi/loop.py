@@ -442,8 +442,21 @@ def configure(family: str) -> None:
 
 
 def family_spec() -> dict:
-    p = HERE / "families" / f"{FAMILY}.json"
+    return family_file(FAMILY)
+
+
+def family_file(name: str) -> dict:
+    p = HERE / "families" / f"{name}.json"
     return json.loads(p.read_text()) if p.exists() else {}
+
+
+def scene_file() -> str | Path:
+    """The scene file the Reviewer's prompt names: the family's, or a joint family's parts' one by one (TODO 58)."""
+    spec = family_spec()
+    if spec.get("parts"):
+        files = [(p, family_file(p)) for p in spec["parts"]]
+        return "; ".join(f"{REPO / f['scene'] / 'scene_meta.json'} for the tasks of {p}" for p, f in files)
+    return REPO / spec["scene"] / "scene_meta.json" if spec.get("scene") else SCENE_FILE
 
 
 SCENE_FILE = REPO / "outputs" / "scene_discovery" / "adt_apartment_mars" / "scene_meta.json"  # a family without `scene`
@@ -477,7 +490,7 @@ def prompt_vars() -> dict:
         PLAN=PLAN,
         SKILLS_NOTE=spec.get("skills_note") or SKILLS_NOTE,
         SCENE_NOTE=spec.get("scene_note") or SCENE_NOTE,
-        SCENE_FILE=REPO / spec["scene"] / "scene_meta.json" if spec.get("scene") else SCENE_FILE,
+        SCENE_FILE=scene_file(),
         N_DIAG=len(diag),
         N_DIAG_TASK=per_task(diag),
         N_ACCEPT=len(accept),
@@ -544,7 +557,7 @@ def redraw_accept() -> None:
     fam = F.load(FAMILY)
     fam["tasks"], fam["rows"] = live, {t: fam["rows"][t] for t in live}
     spec = fam["pools"]["accept"]
-    fam["pools"]["accept"] = dict(spec, seed=int(spec["seed"]) + REDRAW_SEED)
+    fam["pools"]["accept"] = dict(spec, seed=F.seed_plus(fam, "accept", REDRAW_SEED))  # a joint family: {part: seed}
     res = F.draw(fam, "accept", pool)
     ledger(
         dict(step="redraw_accept", tasks=live, parked_tasks=parked, n=res["written"], unavailable=res["unavailable"])
@@ -744,7 +757,7 @@ def verify_claims(claims: list[dict], inc: dict, it_dir: Path) -> list[dict]:
     the driver on the family's diagnostic starts of that task) and none of its attempts -- the incumbent plus the
     attempt's overrides, closed loop on the claimed starts -- succeeds."""
     diag = B.pool_labels(LOOP / "pool_diag")
-    meta = REPO / F.load(FAMILY)["scene"] / "scene_meta.json"
+    fam = F.load(FAMILY)
     res, jobs, owner = [], [], []
     for c in claims:
         r = dict(id=claim_id(c), task=c.get("task"), kind=c.get("kind"), problems=claim_problems(c, diag))
@@ -755,6 +768,9 @@ def verify_claims(claims: list[dict], inc: dict, it_dir: Path) -> list[dict]:
         d.mkdir(parents=True, exist_ok=True)
         shutil.copy(c["bound"]["check"], d / "check.py")  # the version that was judged
         task_starts = [x for x in diag if task_of(x) == c["task"]]
+        # the claimed task's scene file: a joint family's part's (TODO 58), else the family's one scene
+        own = F.owner(fam, c["task"]) if c.get("task") in fam["rows"] else F.parts(fam)[0]
+        meta = own["scene_dir"] / "scene_meta.json"
         cmd = [str(SIM_PY), str(HERE / "claim_check.py"), str(d / "check.py"), str(meta),
                *[str(LOOP / "pool_diag" / f"{x}.json") for x in task_starts]]  # fmt: skip
         try:
@@ -2569,11 +2585,15 @@ def object_names() -> set[str]:
     instance name, and the key's stem (Mug_2 -> Mug) unless the stem is also a semantic name (prototype, category:
     Orange_A -> Orange stays allowed) or a field of the object records (gso_0050 -> gso, the record's `gso` block).
     Semantic fields (category, prototype) are features a flow may use."""
-    scene = family_spec().get("scene")
-    if scene not in _NAMES:
-        objs = (jload(REPO / scene / "scene_meta.json", {}) or {}).get("objects") or {} if scene else {}
-        _NAMES[scene] = RC.object_names_from(objs)
-    return _NAMES[scene]
+    spec = family_spec()
+    # a joint family (TODO 58): every part's scene, since one package runs on all of them
+    scenes = tuple(family_file(p).get("scene") for p in spec["parts"]) if spec.get("parts") else (spec.get("scene"),)
+    if scenes not in _NAMES:
+        objs = {}
+        for scene in scenes:
+            objs.update((jload(REPO / scene / "scene_meta.json", {}) or {}).get("objects") or {} if scene else {})
+        _NAMES[scenes] = RC.object_names_from(objs)
+    return _NAMES[scenes]
 
 
 def named_objects(skills: Path, names: set[str] | None = None) -> list[str]:

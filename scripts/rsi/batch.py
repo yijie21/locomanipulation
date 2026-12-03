@@ -154,7 +154,7 @@ def run_jobs(
     stop: threading.Event | None = None,
 ) -> dict:
     """Run the jobs' missing rounds; returns {job index: labels still missing}. Setting `stop` kills the running
-    shards and drops the rest."""
+    shards and drops the rest. A joint family's rounds run one part after the other (by_scene)."""
     devices = gpus.split(",")
     env = dict(os.environ, PYTHONPATH="src", OMP_NUM_THREADS="2", NUMPY_MADVISE_HUGEPAGE="0")
     env.setdefault("TMPDIR", paths.TMP)
@@ -171,11 +171,50 @@ def run_jobs(
                   f"({old[0][1]}...) -> not done, run again", flush=True)  # fmt: skip
         for x in todo[k]:
             retire(job.out / f"{x}.json")
+    log.parent.mkdir(parents=True, exist_ok=True)
+    for group in by_scene(family, pool, todo):
+        if stop is not None and stop.is_set():
+            break
+        drain(jobs, group, family, pool, procs, log, devices, env, stop)
+    return {k: [x for x in todo[k] if not done(jobs[k].out / f"{x}.json", motor[k])] for k in todo}
+
+
+def part_of(family: str) -> dict | None:
+    """A joint family's {task: part} (family.load_joint, TODO 58) read from the family files, without family.py's
+    imports; None for a family of one scene."""
+    f = HERE / "families" / f"{family}.json"
+    spec = json.loads(f.read_text()) if f.is_file() else {}
+    if not spec.get("parts"):
+        return None
+    return {t: p for p in spec["parts"] for t in json.loads((HERE / "families" / f"{p}.json").read_text())["tasks"]}
+
+
+def by_scene(family: str, pool: Path, todo: dict) -> list[dict]:
+    """`todo` ({job: labels}) split into one such dict per scene, in part order: a joint family runs its first part's
+    rounds, then the next part's (TODO 58, Q12; a worker builds its scene once, and two scenes in one worker would
+    double its memory). [todo] for a family of one scene. A start's part is its start file's task, not its label:
+    design.py's starts carry a level suffix."""
+    owners = part_of(family)
+    if not owners:
+        return [todo]
+    tasks: dict[str, str] = {}
+
+    def part(x: str) -> str:
+        if x not in tasks:
+            tasks[x] = json.loads((pool / f"{x}.json").read_text())["task"]
+        return owners[tasks[x]]
+
+    groups = [{k: [x for x in xs if part(x) == p] for k, xs in todo.items()} for p in dict.fromkeys(owners.values())]
+    return [g for g in groups if any(g.values())]
+
+
+def drain(jobs: list[Job], todo: dict, family: str, pool: Path, procs: int, log: Path, devices: list[str], env: dict,
+          stop: threading.Event | None) -> None:  # fmt: skip
+    """One queue of `todo`'s rounds and up to `procs` workers over `devices` until it is empty (or `stop` is set)."""
     q = make_queue(jobs, todo, Path(env["TMPDIR"]))
     cmd = [str(SIM_PY), str(HERE / "scene_round.py"), family, "--pool", str(pool), "--queue", str(q)]
     running: list[tuple[subprocess.Popen, str, object]] = []  # (worker, GPU, its slot)
     failed = 0  # workers that died: a worker that cannot start would otherwise be relaunched for ever
-    log.parent.mkdir(parents=True, exist_ok=True)
     try:
         with log.open("a") as fh:
             while True:
@@ -206,7 +245,6 @@ def run_jobs(
                 running = [(p, d, slot) for p, d, slot in running if p.poll() is None]
     finally:
         shutil.rmtree(q, ignore_errors=True)
-    return {k: [x for x in todo[k] if not done(jobs[k].out / f"{x}.json", motor[k])] for k in todo}
 
 
 def make_queue(jobs: list[Job], todo: dict, tmp: Path) -> Path:

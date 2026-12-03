@@ -27,8 +27,21 @@ sys.path[:0] = [str(REPO / "src")]
 from locomani.tasks.scene import graspability as G  # noqa: E402
 
 
-def task_objects(family: str, task: str, meta: dict) -> list[str]:
+def family_of(family: str, task: str) -> dict:
+    """The family file holding `task`'s scene and tasks file: a joint family's part that has the task (TODO 58), else
+    the family's own."""
     fam = json.loads((HERE / "families" / f"{family}.json").read_text())
+    for part in fam.get("parts") or []:
+        pf = json.loads((HERE / "families" / f"{part}.json").read_text())
+        if task in pf.get("tasks", []):
+            return pf
+    if fam.get("parts"):
+        raise SystemExit(f"{task}: not a task of any part of {family} ({', '.join(fam['parts'])})")
+    return fam
+
+
+def task_objects(family: str, task: str, meta: dict) -> list[str]:
+    fam = family_of(family, task)
     rows = [json.loads(x) for x in (REPO / fam["tasks_file"]).read_text().splitlines() if x.strip()]
     row = next((r for r in rows if r["id"] == task), None)
     if row is None:
@@ -49,8 +62,7 @@ def main(argv=None) -> int:
     ap.add_argument("--object", help="the object (default: the task goal's first object)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    fam = json.loads((HERE / "families" / f"{a.family}.json").read_text())
-    scene = G.StaticScene(REPO / fam["scene"])
+    scene = G.StaticScene(REPO / family_of(a.family, a.task)["scene"])
     key = a.object or task_objects(a.family, a.task, scene.meta)[0]
     if a.start:
         row = json.loads(a.start.read_text())

@@ -12,8 +12,9 @@
     python3 scripts/rsi/report/run_report.py <run dir | sandbox> [--family F ...] [--out FILE]
 
 A run directory is an alternate.py run (mode 3: alternate.json, sandboxes a/ and b/); a sandbox is one loop.py run's
-checkout (modes 1, 2 and 4; a mode 4 family file's `one_object` adds a header line with the object, its parent family
-and the start package, TODO 57). The page goes to <dir>/rsi_report.html unless --out says otherwise. Nothing is simulated
+checkout (modes 1, 2, 4 and 5; a mode 4 family file's `one_object` adds a header line with the object, its parent family
+and the start package, TODO 57; a mode 5 joint family's `parts` adds one with the parts and the start package, and
+Tables 1 and 2 a subtotal row per part, TODO 58). The page goes to <dir>/rsi_report.html unless --out says otherwise. Nothing is simulated
 and no model is called. Sources: each family's loop ledger and its roles' *_raw.json (modelUsage; the ledger's own
 `usage` when a raw file is missing), the hidden gate tree (its ledger, the seed's and every passed gate's acceptance
 rounds), the hidden sealed rounds, alternate.json (the halves' knowledge build and sync), and the knowledge builds'
@@ -127,8 +128,20 @@ def transcript_usage(run: Path) -> list[tuple[float, dict]]:
 # -- a family's run -----------------------------------------------------------------------------------------------------
 
 
+def family_parts(sandbox: Path, fam: dict) -> list[tuple[str, dict]]:
+    """[(part, its family file)] of a joint family (`parts`, TODO 58, mode 5), in order; [] for any other family."""
+    out = []
+    for name in fam.get("parts") or []:
+        f = sandbox / "scripts" / "rsi" / "families" / f"{name}.json"
+        out.append((name, json.loads(f.read_text()) if f.exists() else {"tasks": []}))
+    return out
+
+
 def task_objects(sandbox: Path, fam: dict) -> dict:
-    """{task: "object name, ..."}: the free objects its goal names, by the scene's catalog name."""
+    """{task: "object name, ..."}: the free objects its goal names, by the scene's catalog name (a joint family: each
+    part's tasks on that part's scene)."""
+    if fam.get("parts"):
+        return {t: n for _, pf in family_parts(sandbox, fam) for t, n in task_objects(sandbox, pf).items()}
     meta_p = sandbox / fam["scene"] / "scene_meta.json"
     meta = json.loads(meta_p.read_text()) if meta_p.exists() else {"objects": {}}
     rows = {r["id"]: r for r in jl(sandbox / fam["tasks_file"])} if fam.get("tasks_file") else {}
@@ -340,7 +353,9 @@ def family_report(sandbox: Path, family: str, alt: dict | None, syncs: list[dict
     stop = [r.get("reason") for r in rows if r.get("step") == "stop"]
     meta = json.loads((loop / "meta.json").read_text()) if (loop / "meta.json").exists() else {}
     raw = raw_usage(loop)
-    return dict(family=family, sandbox=sandbox, objects=task_objects(sandbox, fam), tasks=sorted(fam.get("tasks", [])),
+    parts = [dict(name=n, tasks=list(pf.get("tasks", []))) for n, pf in family_parts(sandbox, fam)]
+    tasks = [t for x in parts for t in sorted(x["tasks"])] if parts else sorted(fam.get("tasks", []))
+    return dict(family=family, sandbox=sandbox, objects=task_objects(sandbox, fam), tasks=tasks, parts=parts,
                 one_object=fam.get("one_object"), seed_package=(fam.get("sandbox") or {}).get("seed"),
                 cols=cols, its=[dict(it, steps=steps(it, raw, builds), rate=c["rate"]) for it, c in zip(its, cols[1:])],
                 stop=stop, meta=meta,
@@ -364,6 +379,9 @@ def collect(target: Path, families: list[str] | None) -> dict:
     reps = [family_report(sb, f, alt, syncs, builds) for sb, f in fams]
     if not alt and any(r["one_object"] for r in reps):
         mode = "one object (mode 4)"
+    if not alt and any(r["parts"] for r in reps):  # TODO 58: e.g. "28 objects, one package (mode 5)"
+        n = max(len(r["tasks"]) for r in reps if r["parts"])
+        mode = f"{n} objects, one package (mode 5)"
     return dict(target=target, mode=mode, alt=alt, families=reps)
 
 
@@ -441,6 +459,11 @@ def pool_table(rep: dict, key: str) -> str:
         cells = "".join(rate_cells(*(c[key].get(t) or (0, 0)), c["how"] == "kept") for c in cols)
         body.append(f'<tr><td class="l"><code>{e(t)}</code></td><td class="l name">{e(rep["objects"].get(t, ""))}</td>'
                     f"{cells}</tr>")  # fmt: skip
+    for part in rep.get("parts") or []:  # a joint family (TODO 58, Q8): one subtotal row per part
+        mine = set(part["tasks"])
+        sub = "".join(rate_cells(*pool_sum({t: v for t, v in c[key].items() if t in mine}), False) for c in cols)
+        body.append(f'<tr class="sub"><td class="l"><code>{e(part["name"])}</code></td>'
+                    f'<td class="l name">{len(mine)} objects</td>{sub}</tr>')  # fmt: skip
     tot = "".join(rate_cells(*pool_sum(c[key]), False) for c in cols)
     body.append(f'<tr class="total"><td class="l">Total</td><td class="l name"></td>{tot}</tr>')
     return (f'<div class="scroll"><table><thead><tr><th class="l" rowspan="2">Task</th>'
@@ -541,6 +564,11 @@ def render(data: dict) -> str:
                          f"<code>{e(o.get('object'))}</code> ({e(o.get('phrase'))}), task <code>{e(o.get('task'))}"
                          f"</code> of <code>{e(o.get('parent'))}</code>; skills from "
                          f"<code>{e(r['seed_package'] or 'the main library')}</code>"))  # fmt: skip
+    for r in data["families"]:
+        if r["parts"]:  # mode 5 (TODO 58): the parts, their task counts and the start package
+            info.append((f"Parts, {e(r['family'])}",
+                         " then ".join(f"<code>{e(x['name'])}</code> ({len(x['tasks'])} objects)" for x in r["parts"])
+                         + f"; one skills package from <code>{e(r['seed_package'] or 'the main library')}</code>"))  # fmt: skip
     for r in data["families"]:
         if r["stop"]:
             info.append((f"Stop, {e(r['family'])}", e("; ".join(r["stop"]))))

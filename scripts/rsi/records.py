@@ -109,12 +109,19 @@ def object_names_from(objs: dict) -> set[str]:
 
 
 def scene_meta(root: Path, family: str) -> dict | None:
-    """The family's scene file (`scene` in scripts/rsi/families/<family>.json) under `root`, or None."""
+    """The family's scene file (`scene` in scripts/rsi/families/<family>.json) under `root`, or None. A joint family
+    (`parts`, TODO 58) gets its parts' objects and surfaces in one dict: affordance_columns looks a round's target up
+    by its key, and the parts' scenes hold different objects."""
     fam = root / "scripts" / "rsi" / "families" / f"{family}.json"
     if not fam.exists():
         return None
     try:
         spec = json.loads(fam.read_text())
+        if isinstance(spec, dict) and isinstance(spec.get("parts"), list):
+            metas = [m for m in (scene_meta(root, p) for p in spec["parts"]) if m]
+            if not metas:
+                return None
+            return {k: {n: v for m in metas for n, v in (m.get(k) or {}).items()} for k in ("objects", "surfaces")}
         scene = spec.get("scene") if isinstance(spec, dict) else None
         if not isinstance(scene, str) or not scene:
             return None

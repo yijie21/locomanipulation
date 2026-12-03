@@ -201,6 +201,31 @@ class SingleFamily(unittest.TestCase):
                       "<code>gso_single_grasp</code>; skills from <code>scripts/rsi/seeds/atomic</code></dd>", page)  # fmt: skip
         self.assertIn("one object (mode 4)", page)
 
+    def test_a_joint_family_names_its_parts_and_adds_a_subtotal_per_part(self):
+        """TODO 58 (user 2026-12-02, mode 5, Q8): the family file's `parts` give the header a line, the tasks follow
+        the part order, and Tables 1 and 2 get one subtotal row per part above the total."""
+        fams = self.sb / "scripts" / "rsi" / "families"
+        base = json.loads((fams / "fam.json").read_text())
+        write(fams / "pa.json", dict(base, tasks=["pick_b"]))
+        write(fams / "pb.json", dict(base, tasks=["pick_a"]))
+        write(fams / "fam.json", dict(parts=["pa", "pb"], sandbox=dict(seed="scripts/rsi/seeds/atomic")))
+        data = RR.collect(self.sb, None)
+        rep = data["families"][0]
+        self.assertEqual(data["mode"], "2 objects, one package (mode 5)")
+        self.assertEqual(rep["tasks"], ["pick_b", "pick_a"])
+        self.assertEqual(rep["objects"], self.rep["objects"])  # each part's tasks on its scene, as before
+        page = RR.render(data)
+        self.assertIn("<dt>Parts, fam</dt><dd><code>pa</code> (1 objects) then <code>pb</code> (1 objects); one skills "
+                      "package from <code>scripts/rsi/seeds/atomic</code></dd>", page)  # fmt: skip
+        table = RR.pool_table(rep, "seal")
+        # the seed and the final version on the sealed pool: pick_b 1/3 then 2/3, pick_a 0/3 then 3/3
+        self.assertIn('<tr class="sub"><td class="l"><code>pa</code></td><td class="l name">1 objects</td>'
+                      '<td>1/3</td>', table)  # fmt: skip
+        self.assertIn('<tr class="sub"><td class="l"><code>pb</code></td><td class="l name">1 objects</td>'
+                      '<td>0/3</td>', table)  # fmt: skip
+        self.assertLess(table.index('class="sub"'), table.index('class="total"'))
+        self.assertNotIn('class="sub"', RR.pool_table(self.rep, "seal"))  # a one-scene family: no subtotal
+
 
 class Alternating(unittest.TestCase):
     """Mode 3: families fa (sandbox a) and fb (sandbox b), two iterations; in iteration 2 fa's change reaches fb by

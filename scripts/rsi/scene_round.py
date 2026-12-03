@@ -73,7 +73,9 @@ def parse_set(text: str | None) -> dict:
     return json.loads(Path(text).read_text())
 
 
-def make_world(fam: dict, controller: str) -> SceneWorld:
+def make_world(fam: dict, controller: str, task_id: str | None = None) -> SceneWorld:
+    """The world of `task_id`'s scene (family.owner: a joint family's part, TODO 58), or of the family's one scene."""
+    scene = F.owner(fam, task_id)["scene_dir"] if task_id is not None else fam["scene_dir"]
     if controller == "amo":  # TODO 28
         from locomani.backends.amo.runtime import AmoPolicy
 
@@ -84,7 +86,7 @@ def make_world(fam: dict, controller: str) -> SceneWorld:
         policy = Gr00tPolicy()
     else:
         policy = R.Policy("cuda", ScaleBfmBackendConfig())
-    return SceneWorld(fam["scene_dir"], policy, controller=controller, motor_config=B.family_motor(fam["name"]))
+    return SceneWorld(scene, policy, controller=controller, motor_config=B.family_motor(fam["name"]))
 
 
 def world_signature(world: SceneWorld, controller: str) -> str:
@@ -180,10 +182,23 @@ def run(
     skills = load_skills(skills_dir)
     skills.apply_set(skills, overrides)
     h = skills_hash(skills_dir)
-    world = make_world(fam, controller)
+    worlds: dict = {}
     out.mkdir(parents=True, exist_ok=True)
     for label in labels:
+        world = world_for(worlds, fam, pool, label, controller)
         run_round(fam, world, skills, h, pool, out, label, overrides, npz, controller)
+
+
+def world_for(worlds: dict, fam: dict, pool: Path, label: str, controller: str) -> SceneWorld:
+    """The world for the round `label`, built once per (scene, controller) into `worlds`: one scene for most families;
+    a joint family's rounds run on their task's part's scene (TODO 58; batch.by_scene queues one part at a time, so a
+    batch worker still builds one)."""
+    task_id = json.loads((pool / f"{label}.json").read_text())["task"] if fam.get("part_fams") else None
+    scene = F.owner(fam, task_id)["scene_dir"] if task_id is not None else fam["scene_dir"]
+    key = (str(scene), controller)
+    if key not in worlds:
+        worlds[key] = make_world(fam, controller, task_id)
+    return worlds[key]
 
 
 def work(fam_name: str, pool: Path, q: Path) -> None:
@@ -192,15 +207,16 @@ def work(fam_name: str, pool: Path, q: Path) -> None:
     did), its overrides applied."""
     fam = F.load(fam_name)
     jobs = json.loads((q / "jobs.json").read_text())
-    world, cur, skills, h = None, None, None, ""
+    worlds, cur, skills, h = {}, None, None, ""
     while (t := B.claim_round(q)) is not None:
         job = jobs[t["job"]]
         if t["job"] != cur:
             skills = load_skills(Path(job["skills"]))
             skills.apply_set(skills, job["overrides"])
             h, cur = skills_hash(Path(job["skills"])), t["job"]
-        if world is None or world.controller != job["controller"]:
-            world = make_world(fam, job["controller"])
+        if fam.get("part_fams") is None and any(k[1] != job["controller"] for k in worlds):
+            worlds = {}  # one scene: a worker holds one world, rebuilt when the controller changes (as before)
+        world = world_for(worlds, fam, pool, t["label"], job["controller"])
         out = Path(job["out"])
         out.mkdir(parents=True, exist_ok=True)
         run_round(fam, world, skills, h, pool, out, t["label"], job["overrides"], job["npz"], job["controller"])

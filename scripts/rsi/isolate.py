@@ -27,7 +27,7 @@ sys.path[:0] = [str(HERE), str(REPO / "src")]
 
 import batch as B  # noqa: E402
 import family as F  # noqa: E402
-from scene_round import make_world  # noqa: E402
+from scene_round import world_for  # noqa: E402
 
 from locomani.tasks.scene.episode import run_episode  # noqa: E402
 from locomani.tasks.scene.start import Start  # noqa: E402
@@ -100,8 +100,9 @@ def main(argv=None) -> int:
         while B.SIM_SLOTS and (slot := B.take_slot()) is None:
             time.sleep(5)
         try:
-            world = make_world(fam, a.controller)
+            worlds: dict = {}  # one per scene: a joint family's rounds run on their part's scene (TODO 58)
             for r in todo:
+                world = world_for(worlds, fam, a.pool, r["label"], a.controller)
                 row = json.loads((a.pool / f"{r['label']}.json").read_text())
                 (a.out / f"{r['label']}.json").write_text(json.dumps(isolate_one(world, fam, row, r), default=float))
         finally:

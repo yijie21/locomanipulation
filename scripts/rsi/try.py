@@ -118,7 +118,7 @@ def table(out: Path, ref: Path | None, steps: bool, fam: dict | None = None) -> 
             if fam is not None and (out / f"{k}.npz").exists() and r["task"] in fam["rows"]:
                 import family as F
 
-                tr = D.trace(out / f"{k}.npz", r, list(F.task(fam, r["task"]).objects), fam["meta"])
+                tr = D.trace(out / f"{k}.npz", r, list(F.task(fam, r["task"]).objects), F.owner(fam, r["task"])["meta"])
             lines.append(D.round_line(r, tr))
             continue
         cls = f" [{r['failure_class']}]" if not r["ok"] and r.get("failure_class") else ""

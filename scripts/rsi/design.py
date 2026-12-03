@@ -131,12 +131,17 @@ def run(spec: dict, family: str, pool: Path, skills: Path, overrides: dict, out:
     starts = base_starts(pool, tasks, max(1, int(spec.get("starts") or 1)))
     levels = [float(x) for x in spec["levels"]]
     factor = spec["factor"]
-    nav = None
-    if factor == "spawn_distance":
-        from locomani.primitives.navigator import build as build_navigation
-        from locomani.tasks.scene.world import BODY_RADIUS_M
+    navs: dict = {}  # one navigation map per scene (a joint family's parts, TODO 58), built when first needed
 
-        nav = build_navigation(fam["meta"], body_radius=BODY_RADIUS_M)
+    def scene(task_id: str) -> tuple[dict, object]:
+        own = F.owner(fam, task_id)
+        if factor == "spawn_distance" and own["name"] not in navs:
+            from locomani.primitives.navigator import build as build_navigation
+            from locomani.tasks.scene.world import BODY_RADIUS_M
+
+            navs[own["name"]] = build_navigation(own["meta"], body_radius=BODY_RADIUS_M)
+        return own["meta"], navs.get(own["name"])
+
     dpool = out / "pool"
     dpool.mkdir(parents=True, exist_ok=True)
     jobs, skipped = [], collections.Counter()
@@ -144,7 +149,9 @@ def run(spec: dict, family: str, pool: Path, skills: Path, overrides: dict, out:
         labels = []
         for label, row in starts:
             new = (
-                row if factor == "param" else transform(factor, lv, row, _object_of(fam, row["task"]), fam["meta"], nav)
+                row
+                if factor == "param"
+                else transform(factor, lv, row, _object_of(fam, row["task"]), *scene(row["task"]))
             )
             if new is None:
                 skipped[i] += 1
