@@ -109,7 +109,7 @@ where $\mathcal{C}(s_t)$ restricts $c$ to the kinematically reachable training d
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.985\textwidth]{fig/fig2_overview.pdf}
-\caption{\textbf{End-to-end SelfAim pipeline.} (1)~Task-free self-collection samples free-space reaches $c = (p_{\text{cmd}}, R_{\text{cmd}}, h_{\text{pel}})$ on frozen $\pi$ in an empty simulator room (no objects), logging wrist bias $(\Delta p_w, \Delta R_w)$ and 0.2\,s relabeled states. (2a--b)~A 5-MLP ensemble $f_\theta$ trains in 5\,min on 1 GPU for $SE(3)$ wrist prediction; online, seven reachability-constrained fixed-point steps compose $f_\theta$ with rigid offset $o$ and select $c^\star$ via Eq.~\eqref{eq:inv} with $\pi$ frozen. (3)~At deployment, one head RGB-D frame runs SAM~3~\cite{sam3}, depth back-projection and GraspGen-X~\cite{graspgenx} (or GT targets on Dex1), followed by approach/routing, calibration and occlusion-safe open-loop execution.}
+\caption{\textbf{End-to-end SelfAim pipeline.} (a)~Task-free offline self-collection samples random free-space reaches $c$ on frozen $\pi$ in an empty room (no task objects), logging the systematic pose bias $(\Delta p, \Delta R)$ between the actual settled hand (solid) and the commanded target pose (green ghost). (b)~A 5-MLP self-model $f_\theta$ trains in 5\,min on 1 GPU; online, SelfAim iteratively inverts $f_\theta$ with rigid working-point offset $o$ via Eq.~\eqref{eq:inv} to issue calibrated command $c^\star$ while $\pi$ remains frozen. (c)~At deployment, one look-once head RGB-D frame runs SAM~3~\cite{sam3} and GraspGen-X~\cite{graspgenx} for target pose $(p^\star, R_{\text{goal}})$ (or ground-truth targets on Dex1), feeding calibration and open-loop execution.}
 \label{fig:overview}
 \end{figure*}
 

@@ -529,337 +529,216 @@ def build_fig1_teaser():
 
 
 def build_fig2_overview():
-    """Full-width Double-Column SelfAim End-to-End Pipeline Figure (180 mm x 70 mm; viewBox 720 x 280).
-    Follows paper-pipeline-figure invariants: zero CSS/SVG drop shadows, crisp hairline borders,
-    strict orthogonal rounded Q connectors, grounded G1 studio render + real Isaac Sim RGB-D frames.
+    """SuperMimic-style clean full-width SelfAim pipeline figure (180 mm x 63 mm; viewBox 720 x 252).
+    Left (a): Real Dex1 Unitree G1 (settled solid) + translucent emerald target ghost ('幻影') in empty space.
+    Top-Right (b): Minimal 3-node flow (Self-Model f_theta -> Calibrate c* -> Frozen pi).
+    Bottom-Right (c): Clean look-once perception filmstrip (Head RGB-D -> SAM 3 -> GraspGen-X -> Open-loop execution).
     """
     pipe_dir = os.path.join(HERE, "pipeline")
-    uri_g1 = img_data_uri(os.path.join(pipe_dir, "g1_freespace_studio_wide.jpg"))
+    uri_g1 = img_data_uri(os.path.join(pipe_dir, "g1_dex1_ghost.jpg"))
     uri_rgb = img_data_uri(os.path.join(pipe_dir, "head_rgb_t0.jpg"))
     uri_depth = img_data_uri(os.path.join(pipe_dir, "head_depth_t0.jpg"))
     uri_sam3 = img_data_uri(os.path.join(pipe_dir, "head_sam3_mask.jpg"))
     uri_exec = img_data_uri(os.path.join(pipe_dir, "exec_tabletop_selfaim.jpg"))
 
-    # Subtle sampled free-space workspace target dots inside Stage 1 open area (viewport x=10..248, y=23..153)
-    # G1 palm sits at abs (94.6, 49.6); commanded target pose sits at abs (182, 74)
-    sample_dots = [
-        (114, 38), (128, 32), (144, 42), (160, 35), (202, 46), (222, 58),
-        (120, 62), (138, 72), (156, 86), (196, 88), (218, 82), (232, 72),
-        (114, 88), (130, 98), (150, 108), (176, 104), (204, 108), (226, 98),
-        (118, 114), (140, 122), (166, 120), (190, 124), (214, 118),
-    ]
-    sample_dots_svg = "\n".join(
-        f'<circle cx="{sx}" cy="{sy}" r="1.45" fill="{COL_OURS}" fill-opacity="0.22"/>'
-        for sx, sy in sample_dots
-    )
-
-    # Stylized 3D back-projected tabletop + segmented object point cloud inside Stage 3 box 3 (x=252..374, y=202..250)
-    # Perspective table trapezoid + sparse gray table points + dense emerald/red cylinder points + 6-DoF grasp gripper
-    table_pts = []
+    # Clean 3D back-projected tabletop + segmented object point cloud inside GraspGen-X viewport (x=460..558, y=160..228)
+    tbl_pts = []
     for row in range(5):
-        fy = 211.0 + row * 7.8
-        x_l = 278.0 - row * 4.8
-        x_r = 348.0 + row * 4.8
-        for col in range(9):
-            fx = x_l + (x_r - x_l) * (col / 8.0)
-            # Leave slight room around center can
-            if 297 < fx < 332 and 223 < fy < 236:
-                continue
-            table_pts.append(f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r="0.95" fill="#94A3B8" fill-opacity="0.68"/>')
-    can_pts = []
-    for row in range(3):
-        fy = 225.5 + row * 3.1
+        fy = 179.0 + row * 9.5
+        x_l = 480.0 - row * 3.8
+        x_r = 538.0 + row * 3.8
         for col in range(8):
-            fx = 300.5 + col * 3.8 + (row % 2) * 1.1
+            fx = x_l + (x_r - x_l) * (col / 7.0)
+            if 494 < fx < 524 and 193 < fy < 211:
+                continue
+            tbl_pts.append(f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r="1.0" fill="#94A3B8" fill-opacity="0.65"/>')
+    obj_pts = []
+    for row in range(3):
+        fy = 197.0 + row * 4.2
+        for col in range(7):
+            fx = 497.5 + col * 3.8 + (row % 2) * 1.0
             c_col = "#10B981" if (col + row) % 2 == 0 else "#34D399"
-            can_pts.append(f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r="1.25" fill="{c_col}"/>')
+            obj_pts.append(f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r="1.35" fill="{c_col}"/>')
 
-    svg = f"""<svg viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg">
+    # Clean 3-column tiny MLP node-and-edge glyph inside Self-Model f_theta (x=271..302, y=52..88)
+    mlp_cols = [(273, [56, 65, 74, 83]), (286, [53, 61.5, 70, 78.5, 87]), (299, [61, 70, 79])]
+    mlp_edges = []
+    for ci in range(len(mlp_cols) - 1):
+        x1, ys1 = mlp_cols[ci]
+        x2, ys2 = mlp_cols[ci + 1]
+        for y1 in ys1:
+            for y2 in ys2:
+                mlp_edges.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#10B981" stroke-width="0.55" opacity="0.48"/>')
+    mlp_nodes = []
+    for x, ys in mlp_cols:
+        for y in ys:
+            mlp_nodes.append(f'<circle cx="{x}" cy="{y}" r="2.2" fill="#FFFFFF" stroke="#059669" stroke-width="0.95"/>')
+
+    svg = f"""<svg viewBox="0 0 720 252" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="252" fill="#FFFFFF"/>
   <defs>
-    <linearGradient id="oursGrad2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#EBF4FC"/>
-      <stop offset="100%" stop-color="#D7E9FA"/>
+    <linearGradient id="calGrad2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F0F7FF"/>
+      <stop offset="100%" stop-color="#DFEEFC"/>
     </linearGradient>
-    <linearGradient id="mintGrad2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ECFDF5"/>
-      <stop offset="100%" stop-color="#D6F7E8"/>
+    <linearGradient id="smGrad2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F2FCF7"/>
+      <stop offset="100%" stop-color="#E1F7EC"/>
     </linearGradient>
-    <linearGradient id="frozenGrad2" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F8FAFC"/>
-      <stop offset="100%" stop-color="#E9EFF5"/>
-    </linearGradient>
-    <clipPath id="clipG1"><rect x="10" y="23" width="238" height="130" rx="4.5"/></clipPath>
-    <clipPath id="clipRgb"><rect x="12" y="201" width="104" height="50" rx="3.5"/></clipPath>
-    <clipPath id="clipDepth"><rect x="81" y="229" width="32" height="19" rx="2"/></clipPath>
-    <clipPath id="clipSam"><rect x="132" y="201" width="104" height="50" rx="3.5"/></clipPath>
-    <clipPath id="clipExec"><rect x="537" y="203.5" width="101" height="63" rx="3"/></clipPath>
-    <marker id="arrDark2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.8" markerHeight="4.8" orient="auto">
+    <clipPath id="clipRgb2"><rect x="222" y="160" width="102" height="68" rx="4"/></clipPath>
+    <clipPath id="clipDepth2"><rect x="288" y="201" width="33" height="24" rx="2.5"/></clipPath>
+    <clipPath id="clipSam2"><rect x="342" y="160" width="102" height="68" rx="4"/></clipPath>
+    <clipPath id="clipExec2"><rect x="606" y="160" width="108" height="68" rx="4"/></clipPath>
+    <marker id="arrDark2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.0" markerHeight="5.0" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="#475569"/>
     </marker>
-    <marker id="arrBlue2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.0" markerHeight="5.0" orient="auto">
+    <marker id="arrBlue2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.2" markerHeight="5.2" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="{COL_OURS}"/>
     </marker>
-    <marker id="arrGreen2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.8" markerHeight="4.8" orient="auto">
+    <marker id="arrGreen2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.0" markerHeight="5.0" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="#059669"/>
     </marker>
-    <marker id="arrPrior2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.8" markerHeight="4.8" orient="auto">
+    <marker id="arrPrior2" viewBox="0 0 8 8" refX="6.4" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="{COL_PRIOR}"/>
     </marker>
-    <marker id="arrPrior2Start" viewBox="0 0 8 8" refX="1.5" refY="4" markerWidth="4.8" markerHeight="4.8" orient="auto">
+    <marker id="arrPrior2S" viewBox="0 0 8 8" refX="1.6" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
       <path d="M8,1 L1,4 L8,7 z" fill="{COL_PRIOR}"/>
     </marker>
   </defs>
 
-  <!-- ======================================================================================== -->
-  <!-- STAGE 1 (TOP-LEFT): Task-Free Offline Self-Collection in Simulation (x=4..254, y=4..174) -->
-  <!-- ======================================================================================== -->
-  <rect x="4" y="4" width="250" height="170" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.9"/>
-  <text x="11" y="16.5" font-size="7.9" font-weight="700" fill="{COL_SLATE}">1. Task-Free Offline Self-Collection</text>
-  <rect x="163" y="7.5" width="85" height="12" rx="6" fill="#ECFDF5" stroke="#8BC8B1" stroke-width="0.65"/>
-  <text x="205.5" y="15.6" text-anchor="middle" font-size="5.5" font-weight="700" fill="#047857">FREE-SPACE · NO OBJECTS</text>
+  <!-- Minimal open hairline dividers (zero heavy nested container boxes, cleanly broken around every arrow & label!) -->
+  <line x1="204" y1="8" x2="204" y2="50" stroke="{COL_GRID}" stroke-width="0.9"/>
+  <line x1="204" y1="88" x2="204" y2="244" stroke="{COL_GRID}" stroke-width="0.9"/>
+  <line x1="222" y1="129" x2="496" y2="129" stroke="{COL_GRID}" stroke-width="0.9"/>
+  <line x1="598" y1="129" x2="646" y2="129" stroke="{COL_GRID}" stroke-width="0.9"/>
 
-  <!-- Studio-rendered Unitree G1 in empty simulation grid room -->
-  <g clip-path="url(#clipG1)">
-    <image href="{uri_g1}" x="10" y="23" width="238" height="130" preserveAspectRatio="xMinYMid slice"/>
+  <!-- ==================================================================================== -->
+  <!-- (a) LEFT: Offline Free-Space Self-Collection (Real Dex1 Unitree G1 + Target Ghost)   -->
+  <!-- ==================================================================================== -->
+  <!-- Seamless real Dex1 G1 render placed behind titles so descenders are never clipped -->
+  <image href="{uri_g1}" x="6" y="26.5" width="156.2" height="221.0" preserveAspectRatio="xMidYMid meet"/>
 
-    <!-- Sampled random free-space reach workspace cloud -->
-    {sample_dots_svg}
+  <text x="6" y="14.0" font-size="8.6" font-weight="700" fill="{COL_SLATE}">(a) Offline Self-Collection</text>
+  <text x="6" y="23.4" font-size="6.2" fill="{COL_MUTED}">Empty room · random reaches, no objects</text>
 
-    <!-- Top-right sampled command card inside clean studio background -->
-    <rect x="118" y="27" width="124" height="23" rx="3.5" fill="#FFFFFF" fill-opacity="0.94" stroke="#94A3B8" stroke-width="0.75"/>
-    <text x="180" y="36.2" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_SLATE}">sample <tspan font-family="{FONT_SERIF}" font-style="italic">c</tspan> = (<tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan><tspan dy="1.0" font-size="4.4">cmd</tspan><tspan dy="-1.0">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="1.0" font-size="4.4">cmd</tspan><tspan dy="-1.0">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">h</tspan><tspan dy="1.0" font-size="4.4">pel</tspan><tspan dy="-1.0">)</tspan></text>
-    <text x="180" y="45.8" text-anchor="middle" font-size="6.0" fill="{COL_MUTED}">whole-body IK → frozen <tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_SLATE}">π</tspan></text>
+  <!-- Minimal surgical annotations anchored to exact FK-projected gripper coordinates (y shifted +2.5, scale 221/223.5) -->
+  <!-- Solid black Dex1 gripper (settled actual pose: tip_set=114.7, 58.3) -->
+  <circle cx="114.5" cy="58.2" r="2.2" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.7"/>
+  <path d="M 116.5 56.2 L 125.5 46.5 L 131.0 46.5" fill="none" stroke="{COL_SLATE}" stroke-width="0.85"/>
+  <text x="133.5" y="45.5" font-size="6.8" font-weight="700" fill="{COL_SLATE}">Actual pose</text>
+  <text x="133.5" y="53.8" font-size="6.2" font-family="{FONT_SERIF}" font-style="italic" fill="{COL_OURS}">(p<tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.4">w</tspan><tspan dy="-1.0">, R</tspan><tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.4">w</tspan><tspan dy="-1.0">)</tspan></text>
 
-    <!-- Orthogonal downward arrow from sampled command to commanded target frame -->
-    <path d="M 182 50 L 182 62.5" fill="none" stroke="{COL_PRIOR}" stroke-width="1.05" marker-end="url(#arrPrior2)"/>
+  <!-- Double-headed curved coral arrow directly between actual settled gripper and emerald target ghost -->
+  <path d="M 112.2 61.8 Q 105.0 71.5 91.5 75.0" fill="none" stroke="{COL_PRIOR}" stroke-width="1.25" marker-start="url(#arrPrior2S)" marker-end="url(#arrPrior2)"/>
+  <line x1="105.5" y1="70.5" x2="126.5" y2="75.0" stroke="{COL_PRIOR}" stroke-width="0.75" stroke-dasharray="1.6,1.2"/>
+  <text x="129.0" y="74.5" font-size="6.8" font-weight="700" fill="{COL_PRIOR}">bias (Δ<tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan>, Δ<tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan>)</text>
+  <text x="129.0" y="82.3" font-size="5.7" fill="{COL_MUTED}">repeatable miss</text>
 
-    <!-- Settled actual wrist frame W = (p_w, R_w) anchored to exact G1 palm pixel (94.6, 49.6) -->
-    <circle cx="94.6" cy="49.6" r="4.6" fill="{COL_OURS}" fill-opacity="0.18" stroke="{COL_OURS}" stroke-width="1.15"/>
-    <circle cx="94.6" cy="49.6" r="1.8" fill="{COL_OURS}"/>
-    <!-- Tilted 3D triad at settled wrist -->
-    <line x1="94.6" y1="49.6" x2="105.5" y2="45.2" stroke="#DC2626" stroke-width="1.15"/>
-    <line x1="94.6" y1="49.6" x2="91.0" y2="38.2" stroke="#16A34A" stroke-width="1.15"/>
-    <line x1="94.6" y1="49.6" x2="102.2" y2="56.8" stroke="#2563EB" stroke-width="1.15"/>
-    <!-- Settled label pill directly below wrist (clear of head & arm) -->
-    <rect x="65" y="64" width="60" height="19.5" rx="3" fill="#FFFFFF" fill-opacity="0.95" stroke="{COL_OURS}" stroke-width="0.75"/>
-    <text x="95" y="72.2" text-anchor="middle" font-size="6.0" font-weight="700" fill="{COL_OURS}">settled pose</text>
-    <text x="95" y="80.2" text-anchor="middle" font-size="6.1" font-family="{FONT_SERIF}" font-style="italic" fill="{COL_SLATE}">W = (p<tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.3">w</tspan><tspan dy="-1.0">, R</tspan><tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.3">w</tspan><tspan dy="-1.0">)</tspan></text>
-    <path d="M 95 64 L 95 55.8" fill="none" stroke="{COL_OURS}" stroke-width="0.8"/>
+  <!-- Translucent emerald ghost Dex1 gripper (commanded target pose: tip_ref=87.4, 76.0) -->
+  <circle cx="87.4" cy="76.0" r="2.2" fill="#059669" stroke="#FFFFFF" stroke-width="0.7"/>
+  <path d="M 88.0 78.5 L 95.8 99.0 L 105.5 99.0" fill="none" stroke="#059669" stroke-width="0.85"/>
+  <text x="108.0" y="98.0" font-size="6.8" font-weight="700" fill="#047857">Target ghost</text>
+  <text x="108.0" y="106.1" font-size="6.0" fill="{COL_MUTED}">command <tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="600" fill="#047857">c</tspan></text>
 
-    <!-- Commanded target frame (p_cmd, R_cmd) in clear open space at (182, 74) -->
-    <circle cx="182" cy="74" r="7.2" fill="{COL_PRIOR_BG}" fill-opacity="0.75" stroke="{COL_PRIOR}" stroke-width="1.05" stroke-dasharray="2.2,1.5"/>
-    <line x1="178.5" y1="74" x2="185.5" y2="74" stroke="{COL_PRIOR}" stroke-width="1.0"/>
-    <line x1="182" y1="70.5" x2="182" y2="77.5" stroke="{COL_PRIOR}" stroke-width="1.0"/>
-    <!-- Nominal upright 3D triad at commanded target -->
-    <line x1="182" y1="74" x2="194" y2="74" stroke="#DC2626" stroke-width="1.05" stroke-dasharray="1.8,1.0"/>
-    <line x1="182" y1="74" x2="182" y2="62.5" stroke="#16A34A" stroke-width="1.05" stroke-dasharray="1.8,1.0"/>
-    <line x1="182" y1="74" x2="188.5" y2="82.5" stroke="#2563EB" stroke-width="1.05" stroke-dasharray="1.8,1.0"/>
-    <!-- Target pose label right of target -->
-    <rect x="195" y="64" width="49" height="19.5" rx="3" fill="#FFFFFF" fill-opacity="0.94" stroke="{COL_PRIOR}" stroke-width="0.75"/>
-    <text x="219.5" y="72.2" text-anchor="middle" font-size="6.0" font-weight="700" fill="{COL_PRIOR}">commanded</text>
-    <text x="219.5" y="80.2" text-anchor="middle" font-size="6.0" font-family="{FONT_SERIF}" font-style="italic" fill="{COL_SLATE}">(p<tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.2">cmd</tspan><tspan dy="-1.0">, R</tspan><tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.2">cmd</tspan><tspan dy="-1.0">)</tspan></text>
+  <!-- Clean straight horizontal arrow from (a) -> (b) Self-Model -->
+  <line x1="186" y1="70" x2="255" y2="70" stroke="#059669" stroke-width="1.35" marker-end="url(#arrGreen2)"/>
+  <text x="220" y="62.2" text-anchor="middle" font-size="6.3" font-weight="700" fill="#047857">(<tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="0.9" font-size="4.4">t</tspan><tspan dy="-0.9">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">c</tspan>) → (Δ<tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan>, Δ<tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan>)</text>
+  <text x="220" y="79.5" text-anchor="middle" font-size="5.7" fill="{COL_MUTED}">logged pairs</text>
 
-    <!-- Orthogonal stepped measurement callout for systematic residual (Δp_w, ΔR_w) -->
-    <path d="M 101 49.6 L 138 49.6 Q 141 49.6 141 52.6 L 141 71 Q 141 74 144 74 L 173 74" fill="none" stroke="{COL_PRIOR}" stroke-width="1.15" marker-start="url(#arrPrior2Start)" marker-end="url(#arrPrior2)"/>
-    <rect x="115" y="88" width="88" height="22" rx="4" fill="#FFF7F5" stroke="{COL_PRIOR}" stroke-width="0.85"/>
-    <text x="159" y="97.2" text-anchor="middle" font-size="6.3" font-weight="700" fill="{COL_PRIOR}">measured bias (Δ<tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan><tspan dy="1.0" font-size="4.4">w</tspan><tspan dy="-1.0">, Δ</tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="1.0" font-size="4.4">w</tspan><tspan dy="-1.0">)</tspan></text>
-    <text x="159" y="106.2" text-anchor="middle" font-size="5.6" fill="{COL_MUTED}">cm drift + deg wrist tilt</text>
-    <!-- Crisp vertical stem connecting residual pill up to stepped measurement rail -->
-    <path d="M 159 88 L 159 74" fill="none" stroke="{COL_PRIOR}" stroke-width="0.85" stroke-dasharray="1.8,1.2"/>
+  <!-- ==================================================================================== -->
+  <!-- (b) TOP-RIGHT: Self-Model & Online Calibration (3 airy visual nodes)                 -->
+  <!-- ==================================================================================== -->
+  <text x="222" y="14.5" font-size="8.6" font-weight="700" fill="{COL_SLATE}">(b) Self-Model &amp; Online Calibration</text>
+  <text x="712" y="14.5" text-anchor="end" font-size="6.2" fill="{COL_MUTED}">controller <tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_SLATE}">π</tspan> weights stay frozen</text>
 
-    <!-- Bottom-right logged tuple pill (feeds Stage 2a orthogonally!) -->
-    <rect x="115" y="122" width="127" height="24" rx="3.5" fill="#ECFDF5" stroke="#059669" stroke-width="0.85"/>
-    <text x="178.5" y="132.0" text-anchor="middle" font-size="6.1" font-weight="700" fill="#047857">log tuple: (<tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.0" font-size="4.3">t</tspan><tspan dy="-1.0">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">c</tspan>) → (Δ<tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan><tspan dy="1.0" font-size="4.3">w</tspan><tspan dy="-1.0">, Δ</tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="1.0" font-size="4.3">w</tspan><tspan dy="-1.0">)</tspan></text>
-    <text x="178.5" y="141.5" text-anchor="middle" font-size="5.5" fill="#147D5D">0.2 s intermediate states relabeled</text>
-  </g>
-  <rect x="10" y="23" width="238" height="130" rx="4.5" fill="none" stroke="#CBD5E1" stroke-width="0.8"/>
+  <!-- Node 1: Stacked 5-MLP Self-Model f_theta (x=258..370, y=36..104) -->
+  <rect x="264" y="32" width="112" height="68" rx="6" fill="#F0FDF4" stroke="#A7F3D0" stroke-width="0.8"/>
+  <rect x="261" y="34" width="112" height="68" rx="6" fill="#E6FAF0" stroke="#6EE7B7" stroke-width="0.85"/>
+  <rect x="258" y="36" width="112" height="68" rx="6" fill="url(#smGrad2)" stroke="#059669" stroke-width="1.2"/>
+  {"".join(mlp_edges)}
+  {"".join(mlp_nodes)}
+  <text x="336" y="61.5" text-anchor="middle" font-size="7.6" font-weight="700" fill="#047857">Self-Model <tspan font-family="{FONT_SERIF}" font-style="italic">f</tspan><tspan dy="1.1" font-size="5.0">θ</tspan></text>
+  <text x="336" y="73.2" text-anchor="middle" font-size="6.0" fill="{COL_SLATE}">5-MLP ensemble</text>
+  <text x="336" y="83.8" text-anchor="middle" font-size="5.6" fill="{COL_MUTED}">trains in 5 min</text>
 
-  <!-- Stage 1 Footer Metadata Strip -->
-  <text x="129" y="166.2" text-anchor="middle" font-size="6.2" font-weight="600" fill="{COL_MUTED}">45k–90k resets (0.05–1.5 m) · ScaleBFM &amp; SONIC · 6–25.5 h CPU</text>
+  <!-- Arrow 1 -> 2 -->
+  <line x1="376" y1="70" x2="436" y2="70" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
+  <text x="406" y="62.2" text-anchor="middle" font-size="6.9" font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_OURS}">(p̂<tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.6">w</tspan><tspan dy="-1.0">, R̂</tspan><tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.6">w</tspan><tspan dy="-1.0">)</tspan></text>
+  <text x="406" y="79.5" text-anchor="middle" font-size="5.7" fill="{COL_MUTED}">predicted</text>
 
-  <!-- ======================================================================================== -->
-  <!-- STAGE 2a (TOP-RIGHT): Offline Self-Model Training (x=268..716, y=4..76)                  -->
-  <!-- ======================================================================================== -->
-  <rect x="268" y="4" width="448" height="72" rx="6" fill="#F3FBF7" stroke="#9AD3BD" stroke-width="0.9"/>
-  <text x="276" y="16.2" font-size="8.0" font-weight="700" fill="#047857">2a. Offline Self-Model Training</text>
-  <rect x="598" y="7.5" width="111" height="12" rx="6" fill="#FFFFFF" stroke="#8BC8B1" stroke-width="0.65"/>
-  <text x="653.5" y="15.7" text-anchor="middle" font-size="5.8" font-weight="700" fill="#047857">5 MIN · 1 GPU · WEIGHTS FIXED</text>
+  <!-- Node 2: Online Calibration / Invert f_theta (x=438..580, y=34..106, center=509) -->
+  <rect x="438" y="34" width="142" height="72" rx="6.5" fill="url(#calGrad2)" stroke="{COL_OURS}" stroke-width="1.25"/>
+  <!-- Crisp circular iterate arrow icon (top-left of card) -->
+  <path d="M 453 47 A 5.2 5.2 0 1 1 452.2 51.8" fill="none" stroke="{COL_OURS}" stroke-width="1.15" stroke-linecap="round"/>
+  <path d="M 450.2 50.8 L 452.6 52.8 L 454.2 50.2" fill="none" stroke="{COL_OURS}" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="515" y="51.2" text-anchor="middle" font-size="7.8" font-weight="700" fill="{COL_OURS}">Calibrate Command <tspan font-family="{FONT_SERIF}" font-style="italic">c*</tspan></text>
+  <!-- Central working-point equation inset -->
+  <rect x="451" y="58.5" width="116" height="21" rx="4" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="0.8"/>
+  <text x="509" y="71.8" text-anchor="middle" font-size="7.6" fill="{COL_SLATE}"><tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_OURS}">p̂</tspan><tspan dy="1.1" font-size="4.9" fill="{COL_OURS}">w</tspan><tspan dy="-1.1"> + </tspan><tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_OURS}">R̂</tspan><tspan dy="1.1" font-size="4.9" fill="{COL_OURS}">w</tspan><tspan dy="-1.1" font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="#047857"> o</tspan><tspan>  →  </tspan><tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="#047857">p*</tspan></text>
+  <text x="509" y="94.5" text-anchor="middle" font-size="5.9" fill="{COL_MUTED}">iterate <tspan font-family="{FONT_SERIF}" font-style="italic" fill="{COL_SLATE}">c</tspan> to invert <tspan font-family="{FONT_SERIF}" font-style="italic" fill="{COL_SLATE}">f</tspan><tspan dy="0.9" font-size="4.2" fill="{COL_SLATE}">θ</tspan><tspan dy="-0.9"> · Eq. (1)</tspan></text>
 
-  <!-- Orthogonal rounded connector from Stage 1 log-tuple (x=242, y=134) -> corridor x=261 -> Stage 2a Dataset D (x=275, y=46) -->
-  <path d="M 242 134 L 258 134 Q 261 134 261 131 L 261 49 Q 261 46 264 46 L 273.5 46" fill="none" stroke="#059669" stroke-width="1.2" marker-end="url(#arrGreen2)"/>
+  <!-- Arrow 2 -> 3 -->
+  <line x1="580" y1="70" x2="614" y2="70" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
+  <text x="597" y="62.2" text-anchor="middle" font-size="7.6" font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_OURS}">c*</text>
 
-  <!-- Box 1: Dataset D -->
-  <rect x="275" y="25" width="83" height="42" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="0.85"/>
-  <text x="316.5" y="38.2" text-anchor="middle" font-size="7.1" font-weight="700" fill="#047857">Dataset <tspan font-family="{FONT_SERIF}" font-style="italic">D</tspan></text>
-  <text x="316.5" y="49.0" text-anchor="middle" font-size="6.0" fill="{COL_SLATE}">(<tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.0" font-size="4.3">t</tspan><tspan dy="-1.0">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">c</tspan>) → (Δ<tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan><tspan dy="1.0" font-size="4.3">w</tspan><tspan dy="-1.0">, Δ</tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="1.0" font-size="4.3">w</tspan><tspan dy="-1.0">)</tspan></text>
-  <text x="316.5" y="59.0" text-anchor="middle" font-size="5.6" fill="{COL_MUTED}">per controller &amp; hand</text>
+  <!-- Node 3: Frozen Controller pi (x=616..704, y=40..100, center=660) -->
+  <rect x="616" y="40" width="88" height="60" rx="6.5" fill="#F1F5F9" stroke="#64748B" stroke-width="1.15"/>
+  <!-- Crisp padlock icon -->
+  <rect x="655.5" y="52.5" width="9.0" height="7.0" rx="1.3" fill="#475569"/>
+  <path d="M 657.4 52.5 V 49.8 a 2.6 2.6 0 0 1 5.2 0 V 52.5" fill="none" stroke="#475569" stroke-width="1.3"/>
+  <text x="660" y="74.5" text-anchor="middle" font-size="8.2" font-weight="700" fill="{COL_SLATE}">Frozen <tspan font-family="{FONT_SERIF}" font-style="italic">π</tspan></text>
+  <text x="660" y="86.5" text-anchor="middle" font-size="5.8" fill="{COL_MUTED}">ScaleBFM / SONIC</text>
 
-  <line x1="358" y1="46" x2="370" y2="46" stroke="#059669" stroke-width="1.1" marker-end="url(#arrGreen2)"/>
+  <!-- ==================================================================================== -->
+  <!-- (c) BOTTOM-RIGHT: Look-Once Perception & Open-Loop Execution (4 crisp visual frames) -->
+  <!-- ==================================================================================== -->
+  <text x="222" y="148.5" font-size="8.6" font-weight="700" fill="{COL_SLATE}">(c) Look-Once Perception &amp; Open-Loop Execution</text>
 
-  <!-- Box 2: Pelvis-Frame Features -->
-  <rect x="372" y="25" width="89" height="42" rx="4" fill="#FFFFFF" stroke="#94A3B8" stroke-width="0.85"/>
-  <text x="416.5" y="38.2" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_SLATE}">State + IK Ref</text>
-  <text x="416.5" y="49.0" text-anchor="middle" font-size="5.9" fill="{COL_MUTED}">3 proprio snaps, wrist</text>
-  <text x="416.5" y="59.0" text-anchor="middle" font-size="5.9" fill="{COL_MUTED}"><tspan font-family="{FONT_SERIF}" font-style="italic">q</tspan><tspan dy="1.0" font-size="4.3">ref</tspan><tspan dy="-1.0">, Δ</tspan><tspan font-family="{FONT_SERIF}" font-style="italic">q</tspan><tspan>, pelvis, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">T</tspan></text>
+  <!-- Straight vertical upward arrow: GraspGen-X (center 509) -> Calibrate c* (center 509) -->
+  <line x1="509" y1="160" x2="509" y2="108" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
+  <text x="515" y="124.5" font-size="6.4" font-weight="700" fill="{COL_OURS}">target (<tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan>, <tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="0.9" font-size="4.4">goal</tspan><tspan dy="-0.9">)</tspan></text>
+  <text x="515" y="134.5" font-size="5.6" fill="{COL_MUTED}">or GT targets (Dex1)</text>
 
-  <line x1="461" y1="46" x2="473" y2="46" stroke="{COL_OURS}" stroke-width="1.1" marker-end="url(#arrBlue2)"/>
+  <!-- Straight vertical downward arrow: Frozen pi (center 660) -> Open-Loop Execution (center 660) -->
+  <line x1="660" y1="100" x2="660" y2="158" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
+  <text x="666" y="129.0" font-size="6.4" font-weight="700" fill="{COL_OURS}">execute <tspan font-family="{FONT_SERIF}" font-style="italic">c*</tspan></text>
 
-  <!-- Box 3: 5-MLP Residual Ensemble (crisp stacked hairline cards, zero blur shadows) -->
-  <rect x="481" y="21" width="108" height="42" rx="4" fill="#EFF6FF" stroke="#93C5FD" stroke-width="0.75"/>
-  <rect x="478" y="23" width="108" height="42" rx="4" fill="#E3F0FC" stroke="#60A5FA" stroke-width="0.8"/>
-  <rect x="475" y="25" width="108" height="42" rx="4" fill="url(#oursGrad2)" stroke="{COL_OURS}" stroke-width="1.15"/>
-  <text x="529" y="38.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_OURS}">5-MLP Ensemble <tspan font-family="{FONT_SERIF}" font-style="italic">f</tspan><tspan dy="1.2" font-size="4.8">θ</tspan></text>
-  <text x="529" y="49.0" text-anchor="middle" font-size="6.0" fill="{COL_SLATE}">5 × ResMLP (4×512, SiLU)</text>
-  <text x="529" y="59.0" text-anchor="middle" font-size="5.7" fill="{COL_MUTED}">zero-init heads · Huber + 6D</text>
+  <!-- Frame 1: Head RGB-D (t=0) -->
+  <image href="{uri_rgb}" x="222" y="160" width="102" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipRgb2)"/>
+  <image href="{uri_depth}" x="288" y="201" width="33" height="24" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipDepth2)"/>
+  <rect x="288" y="201" width="33" height="24" rx="2.5" fill="none" stroke="#FFFFFF" stroke-width="0.9"/>
+  <text x="304.5" y="222.2" text-anchor="middle" font-size="5.0" font-weight="700" fill="#FFFFFF">Depth</text>
+  <rect x="222" y="160" width="102" height="68" rx="4" fill="none" stroke="{COL_BORDER}" stroke-width="0.85"/>
+  <text x="273" y="241.5" text-anchor="middle" font-size="6.7" font-weight="700" fill="{COL_SLATE}">Head RGB-D (<tspan font-family="{FONT_SERIF}" font-style="italic">t</tspan> = 0)</text>
 
-  <line x1="589" y1="46" x2="601" y2="46" stroke="{COL_OURS}" stroke-width="1.1" marker-end="url(#arrBlue2)"/>
+  <line x1="324" y1="194" x2="340" y2="194" stroke="#475569" stroke-width="1.2" marker-end="url(#arrDark2)"/>
 
-  <!-- Box 4: SE(3) Output -->
-  <rect x="603" y="25" width="105" height="42" rx="4" fill="#FFFFFF" stroke="{COL_OURS}" stroke-width="0.9"/>
-  <text x="655.5" y="38.2" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_OURS}"><tspan font-family="{FONT_SERIF}" font-style="italic">SE</tspan>(3) Wrist Model</text>
-  <text x="655.5" y="49.2" text-anchor="middle" font-size="6.5" fill="{COL_SLATE}">(<tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.0" font-size="4.6">w</tspan><tspan dy="-1.0">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="1.0" font-size="4.6">w</tspan><tspan dy="-1.0">, Σ</tspan><tspan dy="1.0" font-size="4.6">θ</tspan><tspan dy="-1.0">)</tspan></text>
-  <text x="655.5" y="59.2" text-anchor="middle" font-size="5.6" fill="{COL_MUTED}">mean pose + ep. variance</text>
+  <!-- Frame 2: SAM 3 Segmentation -->
+  <image href="{uri_sam3}" x="342" y="160" width="102" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipSam2)"/>
+  <rect x="342" y="160" width="102" height="68" rx="4" fill="none" stroke="#059669" stroke-width="0.95"/>
+  <text x="393" y="241.5" text-anchor="middle" font-size="6.7" font-weight="700" fill="#047857">SAM 3 Mask</text>
 
-  <!-- ======================================================================================== -->
-  <!-- STAGE 2b (MID-RIGHT): Online Calibration Inference (x=268..716, y=82..174)               -->
-  <!-- ======================================================================================== -->
-  <rect x="268" y="82" width="448" height="92" rx="6" fill="#F4F9FF" stroke="#A9CBEB" stroke-width="0.95"/>
-  <text x="276" y="94.2" font-size="8.0" font-weight="700" fill="{COL_OURS}">2b. Online Command Calibration</text>
-  <rect x="596" y="85.5" width="113" height="12" rx="6" fill="#FFFFFF" stroke="#93C5FD" stroke-width="0.65"/>
-  <text x="652.5" y="93.7" text-anchor="middle" font-size="5.8" font-weight="700" fill="{COL_OURS}">7 FIXED-POINT STEPS · OPEN-LOOP</text>
+  <line x1="444" y1="194" x2="458" y2="194" stroke="#059669" stroke-width="1.2" marker-end="url(#arrGreen2)"/>
 
-  <!-- Orthogonal downward feed of trained f_theta from Stage 2a (x=529) into Stage 2b Working Point (x=507) -->
-  <path d="M 529 67 L 529 76 Q 529 79 526 79 L 510 79 Q 507 79 507 82 L 507 104" fill="none" stroke="{COL_OURS}" stroke-width="1.15" marker-end="url(#arrBlue2)"/>
-  <rect x="515" y="72.5" width="26" height="10" rx="2.5" fill="#FFFFFF" stroke="#93C5FD" stroke-width="0.6"/>
-  <text x="528" y="79.5" text-anchor="middle" font-size="5.8" font-weight="700" fill="{COL_OURS}">use <tspan font-family="{FONT_SERIF}" font-style="italic">f</tspan><tspan dy="0.9" font-size="4.1">θ</tspan></text>
+  <!-- Frame 3: GraspGen-X 6-DoF Grasp Pose (x=460..558, center=509) -->
+  <rect x="460" y="160" width="98" height="68" rx="4" fill="#0F172A" stroke="#059669" stroke-width="0.95"/>
+  <polygon points="476,174 544,174 554,222 464,222" fill="#1E293B" stroke="#475569" stroke-width="0.65" stroke-dasharray="2,1.5"/>
+  {"".join(tbl_pts)}
+  {"".join(obj_pts)}
+  <!-- 6-DoF grasp gripper + coordinate triad -->
+  <path d="M 509 172 L 509 182 M 501 182 L 517 182 M 501 182 L 501 193 M 517 182 L 517 193" fill="none" stroke="#34D399" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="509" cy="189" r="2.6" fill="#FDE047"/>
+  <line x1="509" y1="189" x2="520" y2="189" stroke="#F87171" stroke-width="1.1"/>
+  <line x1="509" y1="189" x2="509" y2="178" stroke="#4ADE80" stroke-width="1.1"/>
+  <text x="537" y="182" text-anchor="middle" font-size="6.0" font-weight="700" fill="#A7F3D0">(<tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan>, <tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="0.9" font-size="4.2">goal</tspan><tspan dy="-0.9">)</tspan></text>
+  <text x="509" y="241.5" text-anchor="middle" font-size="6.7" font-weight="700" fill="#047857">GraspGen-X (6-DoF)</text>
 
-  <!-- Box 1: Fixed-Point Update c^(k) -->
-  <rect x="275" y="106" width="92" height="42" rx="4" fill="#FFFFFF" stroke="{COL_OURS}" stroke-width="0.9"/>
-  <text x="321" y="118.8" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_SLATE}">Update <tspan font-family="{FONT_SERIF}" font-style="italic">c</tspan><tspan dy="-2.2" font-size="4.6">(k)</tspan></text>
-  <text x="321" y="129.6" text-anchor="middle" font-size="5.9" fill="{COL_SLATE}"><tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan><tspan dy="1.0" font-size="4.2">cmd</tspan><tspan dy="-1.0"> clip step · Eq. (2)</tspan></text>
-  <text x="321" y="139.6" text-anchor="middle" font-size="5.8" fill="{COL_OURS}">+ 30° <tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="1.0" font-size="4.2">cmd</tspan><tspan dy="-1.0"> (SONIC)</tspan></text>
-
-  <line x1="367" y1="127" x2="378" y2="127" stroke="{COL_OURS}" stroke-width="1.1" marker-end="url(#arrBlue2)"/>
-
-  <!-- Box 2: IK & Reachability Bisection -->
-  <rect x="380" y="106" width="70" height="42" rx="4" fill="#FFFFFF" stroke="#94A3B8" stroke-width="0.85"/>
-  <text x="415" y="118.8" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_SLATE}">IK &amp; Bisect</text>
-  <text x="415" y="129.6" text-anchor="middle" font-size="5.9" fill="{COL_MUTED}">IK error ≤ 2 cm</text>
-  <text x="415" y="139.6" text-anchor="middle" font-size="5.9" fill="{COL_SLATE}"><tspan font-family="{FONT_SERIF}" font-style="italic">c</tspan> ∈ C(<tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.0" font-size="4.2">t</tspan><tspan dy="-1.0">)</tspan></text>
-
-  <line x1="450" y1="127" x2="461" y2="127" stroke="{COL_OURS}" stroke-width="1.1" marker-end="url(#arrBlue2)"/>
-
-  <!-- Box 3: Working-Point Composition (f_theta + rigid offset o) -->
-  <rect x="463" y="106" width="88" height="42" rx="4" fill="url(#oursGrad2)" stroke="{COL_OURS}" stroke-width="1.15"/>
-  <text x="507" y="118.8" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_OURS}">Working Point</text>
-  <text x="507" y="129.8" text-anchor="middle" font-size="6.4" fill="{COL_SLATE}"><tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.0" font-size="4.4">tool</tspan><tspan dy="-1.0"> = </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.0" font-size="4.4">w</tspan><tspan dy="-1.0"> + </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="1.0" font-size="4.4">w</tspan><tspan dy="-1.0" font-family="{FONT_SERIF}" font-style="italic"> o</tspan></text>
-  <text x="507" y="139.8" text-anchor="middle" font-size="5.6" fill="#047857">rigid offset <tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700">o</tspan> (Dex1/3)</text>
-
-  <!-- Crisp orthogonal loop-back bus for k = 0..6 -->
-  <path d="M 507 148 L 507 159 Q 507 162 504 162 L 324 162 Q 321 162 321 159 L 321 149.8" fill="none" stroke="{COL_OURS}" stroke-width="1.0" stroke-dasharray="2.6,1.6" marker-end="url(#arrBlue2)"/>
-  <rect x="382" y="156.5" width="66" height="11" rx="3" fill="#F4F9FF"/>
-  <text x="415" y="164.2" text-anchor="middle" font-size="5.8" font-weight="600" fill="{COL_OURS}">iterate <tspan font-family="{FONT_SERIF}" font-style="italic">k</tspan> = 0…6</text>
-
-  <line x1="551" y1="127" x2="562" y2="127" stroke="{COL_OURS}" stroke-width="1.1" marker-end="url(#arrBlue2)"/>
-
-  <!-- Box 4: Eq. (1) Candidate Selection -->
-  <rect x="564" y="106" width="80" height="42" rx="4" fill="#FFFFFF" stroke="{COL_OURS}" stroke-width="0.95"/>
-  <text x="604" y="118.8" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_OURS}">Select <tspan font-family="{FONT_SERIF}" font-style="italic">c*</tspan> · Eq. (1)</text>
-  <text x="604" y="129.8" text-anchor="middle" font-size="5.8" fill="{COL_SLATE}">min ‖<tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="0.9" font-size="4.1">tool</tspan><tspan dy="-0.9">−</tspan><tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan>‖²</text>
-  <text x="604" y="139.8" text-anchor="middle" font-size="5.6" fill="{COL_MUTED}">+ λ tr(Σ<tspan dy="0.9" font-size="4.1">θ</tspan><tspan dy="-0.9">) + </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">w</tspan><tspan dy="0.9" font-size="4.1">rot</tspan><tspan dy="-0.9"> </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">d</tspan><tspan>²</tspan></text>
-
-  <line x1="644" y1="127" x2="655" y2="127" stroke="{COL_OURS}" stroke-width="1.15" marker-end="url(#arrBlue2)"/>
-
-  <!-- Box 5: Frozen Controller pi -->
-  <rect x="657" y="106" width="51" height="42" rx="4" fill="url(#frozenGrad2)" stroke="#64748B" stroke-width="1.0"/>
-  <rect x="679.5" y="113" width="6.0" height="4.8" rx="0.9" fill="#475569"/>
-  <path d="M680.8,113 V111.3 a1.7,1.7 0 0,1 3.4,0 V113" fill="none" stroke="#475569" stroke-width="0.95"/>
-  <text x="682.5" y="128.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="{COL_SLATE}">Frozen <tspan font-family="{FONT_SERIF}" font-style="italic">π</tspan></text>
-  <text x="682.5" y="139.2" text-anchor="middle" font-size="5.6" fill="{COL_MUTED}">weights fixed</text>
-
-  <!-- ======================================================================================== -->
-  <!-- STAGE 3 (BOTTOM FULL-WIDTH): Look-Once Perception & Open-Loop Execution (x=4..716)       -->
-  <!-- ======================================================================================== -->
-  <rect x="4" y="182" width="712" height="94" rx="6" fill="#FAFBFD" stroke="#CBD5E1" stroke-width="0.9"/>
-  <text x="12" y="194.2" font-size="8.0" font-weight="700" fill="{COL_SLATE}">3. Downstream Deployment: Look-Once Perception &amp; Open-Loop Execution</text>
-  <!-- Positioned cleanly left of x=682.5 downward arrow so zero arrow/badge collision! -->
-  <rect x="498" y="185.5" width="140" height="12" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.65"/>
-  <text x="568" y="193.7" text-anchor="middle" font-size="5.7" font-weight="600" fill="{COL_SLATE}">SIMPLE (RGB-D) · DEX1 (GT TARGETS)</text>
-
-  <!-- Step 3.1: Head RGB-D (t=0) -->
-  <rect x="12" y="201" width="104" height="68" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.85"/>
-  <image href="{uri_rgb}" x="12" y="201" width="104" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipRgb)"/>
-  <!-- Tiny Depth map PiP inside RGB-D card -->
-  <image href="{uri_depth}" x="81" y="229" width="32" height="19" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipDepth)"/>
-  <rect x="81" y="229" width="32" height="19" rx="2" fill="none" stroke="#FFFFFF" stroke-width="0.8"/>
-  <text x="97" y="246.2" text-anchor="middle" font-size="4.8" font-weight="700" fill="#FFFFFF">Depth</text>
-  <text x="64" y="261.8" text-anchor="middle" font-size="6.4" font-weight="700" fill="{COL_SLATE}">Head RGB-D (<tspan font-family="{FONT_SERIF}" font-style="italic">t</tspan> = 0)</text>
-
-  <line x1="116" y1="234" x2="130" y2="234" stroke="#475569" stroke-width="1.1" marker-end="url(#arrDark2)"/>
-
-  <!-- Step 3.2: SAM 3 Segmentation -->
-  <rect x="132" y="201" width="104" height="68" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="0.85"/>
-  <image href="{uri_sam3}" x="132" y="201" width="104" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipSam)"/>
-  <rect x="136" y="204.5" width="38" height="10" rx="2.5" fill="#059669" fill-opacity="0.90"/>
-  <text x="155" y="211.5" text-anchor="middle" font-size="5.3" font-weight="700" fill="#FFFFFF">SAM 3 mask</text>
-  <text x="184" y="261.8" text-anchor="middle" font-size="6.4" font-weight="700" fill="#047857">SAM 3 Segmentation</text>
-
-  <line x1="236" y1="234" x2="250" y2="234" stroke="#059669" stroke-width="1.1" marker-end="url(#arrGreen2)"/>
-
-  <!-- Step 3.3: Depth Back-Projection + GraspGen-X 6-DoF Grasp -->
-  <rect x="252" y="201" width="122" height="68" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="0.9"/>
-  <!-- Crisp dark-slate 3D point-cloud viewport -->
-  <rect x="255" y="204" width="116" height="45" rx="3" fill="#0F172A"/>
-  <!-- Perspective table wireframe -->
-  <polygon points="274,209 352,209 370,245 258,245" fill="#1E293B" stroke="#475569" stroke-width="0.6" stroke-dasharray="2,1.5"/>
-  {"".join(table_pts)}
-  {"".join(can_pts)}
-  <!-- Crisp 6-DoF grasp gripper icon hovering over target cylinder -->
-  <path d="M 314 209 L 314 217 M 307 217 L 321 217 M 307 217 L 307 225 M 321 217 L 321 225" fill="none" stroke="#34D399" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="314" cy="222" r="2.2" fill="#FDE047"/>
-  <!-- Small 6-DoF RGB triad on grasp -->
-  <line x1="314" y1="222" x2="323" y2="222" stroke="#F87171" stroke-width="0.95"/>
-  <line x1="314" y1="222" x2="314" y2="213.5" stroke="#4ADE80" stroke-width="0.95"/>
-  <text x="348" y="216.5" text-anchor="middle" font-size="5.6" font-weight="700" fill="#A7F3D0">(<tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan>, <tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="0.9" font-size="4.0">goal</tspan><tspan dy="-0.9">)</tspan></text>
-  <rect x="258" y="206" width="33" height="8.5" rx="2" fill="#0F172A" fill-opacity="0.88"/>
-  <text x="274.5" y="212.0" text-anchor="middle" font-size="4.8" fill="#CBD5E1">table cloud</text>
-  <text x="313" y="261.8" text-anchor="middle" font-size="6.4" font-weight="700" fill="#047857">3D Cloud + GraspGen-X</text>
-
-  <line x1="374" y1="234" x2="388" y2="234" stroke="#059669" stroke-width="1.1" marker-end="url(#arrGreen2)"/>
-
-  <!-- Step 3.4: Approach & Routing (connects orthogonally UP into Stage 2b!) -->
-  <rect x="390" y="201" width="126" height="68" rx="4" fill="#FFFFFF" stroke="{COL_OURS}" stroke-width="0.95"/>
-  <text x="453" y="215.0" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_SLATE}">Approach &amp; Route</text>
-  <text x="453" y="226.5" text-anchor="middle" font-size="6.0" fill="{COL_MUTED}">1. Leg-odometry walk to target</text>
-  <text x="453" y="237.0" text-anchor="middle" font-size="6.0" fill="{COL_MUTED}">2. Straight IK / cuRobo detour</text>
-  <rect x="401" y="244" width="104" height="19" rx="3" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="0.65"/>
-  <text x="453" y="252.2" text-anchor="middle" font-size="5.8" font-weight="700" fill="{COL_OURS}">send (<tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan>, <tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="0.9" font-size="4.0">goal</tspan><tspan dy="-0.9">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="0.9" font-size="4.0">t</tspan><tspan dy="-0.9">, route)</tspan></text>
-  <text x="453" y="260.4" text-anchor="middle" font-size="5.2" fill="{COL_MUTED}">(or GT targets on Dex1)</text>
-
-  <!-- Orthogonal upward bus from Step 3.4 (x=453, y=201) -> up to inter-row channel y=178 -> left to x=298 -> up into Stage 2b Update c^(k) (y=148) -->
-  <path d="M 453 201 L 453 181 Q 453 178 450 178 L 298 178 Q 295 178 295 175 L 295 149.8" fill="none" stroke="{COL_OURS}" stroke-width="1.2" marker-end="url(#arrBlue2)"/>
-  <rect x="333" y="172.5" width="90" height="10.5" rx="3" fill="#FFFFFF" stroke="#93C5FD" stroke-width="0.65"/>
-  <text x="378" y="179.8" text-anchor="middle" font-size="5.7" font-weight="700" fill="{COL_OURS}">target + state → calibrate</text>
-
-  <!-- Orthogonal downward bus from Stage 2b Frozen pi (x=682.5, y=148) straight down into Step 3.5 Execution (y=201), completely clear of Stage 3 header pill! -->
-  <path d="M 682.5 148 L 682.5 199.5" fill="none" stroke="{COL_OURS}" stroke-width="1.25" marker-end="url(#arrBlue2)"/>
-  <rect x="652" y="172.5" width="60" height="10.5" rx="3" fill="#FFFFFF" stroke="#93C5FD" stroke-width="0.65"/>
-  <text x="682" y="179.8" text-anchor="middle" font-size="5.7" font-weight="700" fill="{COL_OURS}">execute <tspan font-family="{FONT_SERIF}" font-style="italic">c*</tspan></text>
-
-  <!-- Step 3.5: Open-Loop Execution (Real Isaac Sim SelfAim Grasp + Callouts) -->
-  <rect x="534" y="201" width="176" height="68" rx="4" fill="#FFFFFF" stroke="{COL_OURS}" stroke-width="1.05"/>
-  <image href="{uri_exec}" x="537" y="203.5" width="101" height="63" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipExec)"/>
-  <rect x="540" y="206.5" width="44" height="10" rx="2.5" fill="{COL_OURS}" fill-opacity="0.92"/>
-  <text x="562" y="213.5" text-anchor="middle" font-size="5.3" font-weight="700" fill="#FFFFFF">SelfAim grasp</text>
-  <!-- Right summary column inside Step 3.5 -->
-  <text x="673.5" y="216.0" text-anchor="middle" font-size="6.8" font-weight="700" fill="{COL_OURS}">Open-Loop</text>
-  <text x="673.5" y="224.8" text-anchor="middle" font-size="6.8" font-weight="700" fill="{COL_OURS}">Execution</text>
-  <line x1="644" y1="230.0" x2="703" y2="230.0" stroke="#E2E8F0" stroke-width="0.8"/>
-  <text x="673.5" y="239.5" text-anchor="middle" font-size="5.8" font-weight="600" fill="#047857">✓ look-once target</text>
-  <text x="673.5" y="249.3" text-anchor="middle" font-size="5.8" font-weight="600" fill="#047857">✓ occlusion-safe</text>
-  <text x="673.5" y="259.1" text-anchor="middle" font-size="5.7" fill="{COL_MUTED}">no hand sensing</text>
+  <!-- Frame 4: Open-Loop Execution (Real Isaac Sim SelfAim Grasp, x=606..714, center=660) -->
+  <image href="{uri_exec}" x="606" y="160" width="108" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipExec2)"/>
+  <rect x="606" y="160" width="108" height="68" rx="4" fill="none" stroke="{COL_OURS}" stroke-width="1.15"/>
+  <text x="660" y="241.5" text-anchor="middle" font-size="6.7" font-weight="700" fill="{COL_OURS}">Open-Loop Execution</text>
 </svg>"""
-    return render_svg_pdf(svg, 180.0, 70.0, "fig2_overview.pdf")
+    return render_svg_pdf(svg, 180.0, 63.0, "fig2_overview.pdf")
 
 
 def build_fig3_h1():
