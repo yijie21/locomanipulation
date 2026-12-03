@@ -552,9 +552,10 @@ def build_fig2_overview():
 
   <!-- Target box -->
   <g filter="url(#sh)">
-    <rect x="12" y="22" width="60" height="25" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.9"/>
+    <rect x="12" y="21" width="60" height="27" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.9"/>
   </g>
-  <text x="42" y="37.2" text-anchor="middle" font-size="8" font-weight="600" fill="{COL_SLATE}">target <tspan font-family="{FONT_SERIF}" font-style="italic" font-size="8.8">p*</tspan></text>
+  <text x="42" y="33.2" text-anchor="middle" font-size="7.9" font-weight="600" fill="{COL_SLATE}">target <tspan font-family="{FONT_SERIF}" font-style="italic" font-size="8.6">p*</tspan></text>
+  <text x="42" y="43.0" text-anchor="middle" font-size="5.5" fill="{COL_MUTED}">look-once RGB-D</text>
 
   <!-- Arrow nominal p_cmd via IK -->
   <line x1="72" y1="34.5" x2="174" y2="34.5" stroke="#64748B" stroke-width="1.15" marker-end="url(#arrDark)"/>
@@ -582,15 +583,15 @@ def build_fig2_overview():
   <rect x="4" y="61" width="346" height="84" rx="7" fill="#F8FBFF" stroke="#B7D3EE" stroke-width="0.95"/>
   <text x="12" y="73.5" font-size="7.8" font-weight="700" fill="{COL_OURS}">(b) SelfAim · online command calibration</text>
 
-  <!-- Target (+ route) & live state s_t -->
+  <!-- Target (look-once RGB-D / route) & live state s_t -->
   <g filter="url(#sh)">
-    <rect x="12" y="81" width="58" height="42" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.95"/>
+    <rect x="10" y="81" width="62" height="42" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.95"/>
   </g>
-  <text x="41" y="95.5" text-anchor="middle" font-size="7.9" font-weight="600" fill="{COL_SLATE}">target <tspan font-family="{FONT_SERIF}" font-style="italic" font-size="8.6">p*</tspan></text>
-  <text x="41" y="106.5" text-anchor="middle" font-size="6.7" fill="{COL_MUTED}">state <tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.3" font-size="4.9">t</tspan></text>
-  <text x="41" y="117.5" text-anchor="middle" font-size="6.3" fill="{COL_MUTED}">(+ route)</text>
+  <text x="41" y="94.5" text-anchor="middle" font-size="7.8" font-weight="600" fill="{COL_SLATE}">target <tspan font-family="{FONT_SERIF}" font-style="italic" font-size="8.5">p*</tspan></text>
+  <text x="41" y="105.0" text-anchor="middle" font-size="5.4" fill="#147D5D">look-once RGB-D</text>
+  <text x="41" y="116.0" text-anchor="middle" font-size="6.0" fill="{COL_MUTED}">state <tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.2" font-size="4.6">t</tspan><tspan dy="-1.2"> (+ route)</tspan></text>
 
-  <line x1="70" y1="102" x2="86" y2="102" stroke="{COL_OURS}" stroke-width="1.2" marker-end="url(#arrBlue)"/>
+  <line x1="72" y1="102" x2="86" y2="102" stroke="{COL_OURS}" stroke-width="1.2" marker-end="url(#arrBlue)"/>
 
   <!-- Hero Calibration Card -->
   <g filter="url(#sh)">
@@ -1060,11 +1061,13 @@ def build_fig4_simple():
 
 
 def build_fig6_dex1_qual():
-    """Dex1 Qualitative 2x2 Grid: Wall Button (5 cm, green target) + Shelf Pick (t=20.2 s) with translucent emerald target shadow grippers (88.5 mm x 48 mm; viewBox 354 x 192)."""
+    """Dex1 Qualitative 2x2 Grid: Wall Button (5 cm, green target) + Shelf Pick (t=20.2 s) with shadow grippers & head-cam PiP insets (88.5 mm x 48 mm; viewBox 354 x 192)."""
     u_bd = img_data_uri("dex1/button_direct.jpg")
     u_bs = img_data_uri("dex1/button_selfaim.jpg")
     u_sd = img_data_uri("dex1/shelf_direct.jpg")
     u_ss = img_data_uri("dex1/shelf_selfaim.jpg")
+    u_h_afar = img_data_uri("dex1/shelf_head_afar.jpg")
+    u_h_occ = img_data_uri("dex1/shelf_head_occluded.jpg")
 
     def shadow_overlay(task: str, card_x: float, card_y: float, cw: float, ch: float, is_direct: bool) -> str:
         """Overlay translucent emerald target shadow Dex1 gripper (matching Fig. 1a style) in exact image coordinates."""
@@ -1164,6 +1167,42 @@ def build_fig6_dex1_qual():
         bw_note = 74 if task == "Wall button" and not hero else (78 if task == "Wall button" else (62 if not hero else 72))
         note_x = x + 5 if task == "Wall button" else x + w - 5 - bw_note
         overlay = shadow_overlay(task, x, y, w, h, is_direct=(not hero))
+        pip_svg = ""
+        if task == "Shelf pick":
+            # Crisp head-camera PiP inset in bottom-left open knee/floor region (zero overlap with arm/carton/status pill!)
+            px, py, pw, ph = x + 4.5, y + 45.5, 60.0, 39.0
+            clips.append(f'<clipPath id="pip{i}"><rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2"/></clipPath>')
+            if not hero:
+                # Left card: head camera from afar (t=0.5 s) where carton is clearly visible on bottom shelf
+                # Carton bbox in 420x294 source: x=[194..220], y=[182..220]; image placed in (px, py+8.8, pw, ph-8.8)
+                ih = ph - 8.8
+                s_p = max(pw / 420.0, ih / 294.0)
+                ox_p = px + (pw - 420.0 * s_p) / 2.0
+                oy_p = (py + 8.8) + (ih - 294.0 * s_p) / 2.0
+                bx0, by0 = ox_p + 190.0 * s_p, oy_p + 178.0 * s_p
+                bw_c, bh_c = 34.0 * s_p, 44.0 * s_p
+                pip_svg = f"""
+  <g filter="url(#dSh)">
+    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="#0F172A"/>
+    <image href="{u_h_afar}" x="{px:.1f}" y="{py + 8.8:.1f}" width="{pw:.1f}" height="{ih:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pip{i})"/>
+    <rect x="{bx0:.1f}" y="{by0:.1f}" width="{bw_c:.1f}" height="{bh_c:.1f}" rx="1.0" fill="none" stroke="#10B981" stroke-width="1.15" clip-path="url(#pip{i})"/>
+    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="9.0" fill="#065F46" fill-opacity="0.94" clip-path="url(#pip{i})"/>
+    <text x="{px + pw / 2:.1f}" y="{py + 6.4:.1f}" text-anchor="middle" font-size="4.4" font-weight="700" fill="#ECFDF5">Head cam (afar): visible</text>
+    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="none" stroke="#059669" stroke-width="0.55"/>
+  </g>"""
+            else:
+                # Right card: head camera during grasp (t=20.2 s) — 100% occluded by upper shelf board!
+                ih = ph - 8.8
+                pip_svg = f"""
+  <g filter="url(#dSh)">
+    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="#0F172A"/>
+    <image href="{u_h_occ}" x="{px:.1f}" y="{py + 8.8:.1f}" width="{pw:.1f}" height="{ih:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pip{i})"/>
+    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="9.0" fill="#9A3412" fill-opacity="0.94" clip-path="url(#pip{i})"/>
+    <text x="{px + pw / 2:.1f}" y="{py + 6.4:.1f}" text-anchor="middle" font-size="4.3" font-weight="700" fill="#FFF7ED">Head cam (close): occluded</text>
+    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="none" stroke="{COL_PRIOR}" stroke-width="0.55"/>
+  </g>"""
         items.append(f"""
   <g filter="url(#dSh)">
     <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#FFFFFF"/>
@@ -1172,7 +1211,7 @@ def build_fig6_dex1_qual():
       {overlay}
     </g>
     <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="none" stroke="{bcol}" stroke-width="{blw}"/>
-  </g>
+  </g>{pip_svg}
   <rect x="{x + 5}" y="{y + 5}" width="{bw_arm}" height="13.5" rx="6.7" fill="{col}"/>
   <text x="{x + 5 + bw_arm / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF">{arm}</text>
   <rect x="{x + w - 5 - bw_task}" y="{y + 5}" width="{bw_task}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.90"/>
