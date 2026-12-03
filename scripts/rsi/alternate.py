@@ -26,7 +26,8 @@ kind and skill file), which loop.py turns into a line of the Reviewer's and the 
    common start). Where both changed the same lines the sync fails (rules.md 40, version 28, user 2026-11-23: until
    then G's side was kept silently and F's work there lost): nothing is merged, the conflict is recorded in
    `sync.jsonl` for both families' Engineers to see, the base stays and the next sync tries again. Otherwise the
-   merged package's own tests (skills/test_*.py, rules.md 41) run in G's sandbox; a failure is a failed sync too.
+   merged package's own tests (skills/test_*.py, rules.md 41) run in G's sandbox; a failure is a failed sync too (a
+   package with no tests passes: the empty seed scripts/rsi/seeds/atomic has none).
    Then the merge goes to G's gate as a candidate under the non-inferior rule (`loop.py sync G`, gate.py
    --non-inferior: kept iff it loses no more of G's acceptance starts than it wins); the verdict is a gate row of G's
    ledger (it counts as a gate call) and a line of the shared `sync.jsonl`, which KNOWLEDGE.md shows both families.
@@ -342,7 +343,8 @@ class Runner:
         run, and the sandbox's own package is put back afterwards, so relative and absolute imports
         (`locomani.tasks.scene.skills`) both read the merged code. gso-alt-seed (2026-11-25) ran the tests from the
         candidate directory: its tests import the package absolutely, which read the receiver's own code, and 8 of its
-        9 syncs failed on that."""
+        9 syncs failed on that. A package with no tests passes (pytest exits 5 when it collects none): a run from the
+        empty seed scripts/rsi/seeds/atomic has none until an Engineer writes one (TODO 59.3)."""
         skills = sb / SKILLS_REL
         aside = skills.with_name(skills.name + SYNC_ASIDE)
         if aside.exists():  # an earlier call stopped between the swap and the restore: the sandbox's package is aside
@@ -361,7 +363,7 @@ class Runner:
             aside.rename(skills)
         (self.run / "logs" / f"{tag}_sync_tests.log").write_text(r.stdout + r.stderr)
         lines = [x for x in r.stdout.splitlines() if x.strip()]
-        return r.returncode == 0, (lines[-1] if lines else f"pytest exited {r.returncode}")[:200]
+        return r.returncode in (0, 5), (lines[-1] if lines else f"pytest exited {r.returncode}")[:200]
 
     def sync_gate(self, sb: Path, family: str, cand: Path, source: dict, tag: str) -> tuple[int, dict]:
         """`loop.py sync` in the receiving sandbox: (exit code, its verdict line)."""

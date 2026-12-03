@@ -543,6 +543,15 @@ class SyncTests(unittest.TestCase):
         self.assertIn("1 failed", last)
         self.own_package_back()
 
+    def test_a_package_with_no_tests_passes(self):
+        """A run from the empty seed scripts/rsi/seeds/atomic (TODO 59.3, user 2026-12-02): the package has no
+        skills/test_*.py until an Engineer writes one, and pytest exits 5 when it collects nothing."""
+        (self.cand / "skills" / "test_new.py").unlink()
+        ok, last = AL.Runner(self.run).tests(self.sb, "fb", self.cand, "t")
+        self.assertTrue(ok, last)
+        self.assertIn("no tests ran", last)
+        self.own_package_back()
+
     def test_a_package_an_interrupted_call_left_aside_is_put_back_first(self):
         self.skills.rename(self.skills.with_name(self.skills.name + AL.SYNC_ASIDE))
         write(self.skills, {"__init__.py": "LEFT_INSTALLED = 1\n"})  # the merged copy that call had installed
