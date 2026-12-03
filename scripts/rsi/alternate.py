@@ -82,6 +82,7 @@ import writeback as WB  # noqa: E402
 VISIBLE = "outputs/scene_rsi_20261016"
 HIDDEN = "outputs/scene_rsi_20261016_hidden"
 SKILLS_REL = Path("src/locomani/tasks/scene/skills")
+SYNC_ASIDE = ".sync_aside"  # Runner.tests: the sandbox's own package, set aside while the merged one is tested
 STATE_FILE = "alternate.json"
 SIDES = ("a", "b")
 SKILL_FILE = {"single": "pick.py", "bimanual": "bimanual.py"}  # user 2026-11-18: each family's own skill
@@ -337,22 +338,27 @@ class Runner:
 
     def tests(self, sb: Path, family: str, cand: Path, tag: str) -> tuple[bool, str]:
         """The merged package's own tests (its skills/test_*.py, rules.md 41) run in the receiving sandbox before its
-        gate: (passed, pytest's last line). The candidate directory is a package of its own (skills/__init__.py), so
-        the tests' relative imports read the merged copy, not the sandbox's."""
+        gate: (passed, pytest's last line). The merged package is installed as the sandbox's skills package while they
+        run, and the sandbox's own package is put back afterwards, so relative and absolute imports
+        (`locomani.tasks.scene.skills`) both read the merged code. gso-alt-seed (2026-11-25) ran the tests from the
+        candidate directory: its tests import the package absolutely, which read the receiver's own code, and 8 of its
+        9 syncs failed on that."""
+        skills = sb / SKILLS_REL
+        aside = skills.with_name(skills.name + SYNC_ASIDE)
+        if aside.exists():  # an earlier call stopped between the swap and the restore: the sandbox's package is aside
+            if skills.exists():
+                shutil.rmtree(skills)
+            aside.rename(skills)
         env = {**os.environ, "PYTHONPATH": str(sb / "src") + os.pathsep + os.environ.get("PYTHONPATH", "")}
-        cmd = [
-            str(SIM_PY),
-            "-m",
-            "pytest",
-            "-q",
-            "-x",
-            "-p",
-            "no:cacheprovider",
-            "-p",
-            "no:warnings",
-            str(cand / "skills"),
-        ]
-        r = subprocess.run(cmd, cwd=sb, env=env, capture_output=True, text=True)
+        cmd = [str(SIM_PY), "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "-p", "no:warnings", str(skills)]
+        skills.rename(aside)
+        try:
+            shutil.copytree(cand / "skills", skills, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            r = subprocess.run(cmd, cwd=sb, env=env, capture_output=True, text=True)
+        finally:
+            if skills.exists():
+                shutil.rmtree(skills)
+            aside.rename(skills)
         (self.run / "logs" / f"{tag}_sync_tests.log").write_text(r.stdout + r.stderr)
         lines = [x for x in r.stdout.splitlines() if x.strip()]
         return r.returncode == 0, (lines[-1] if lines else f"pytest exited {r.returncode}")[:200]

@@ -505,6 +505,52 @@ class Limits(unittest.TestCase):
         self.assertTrue(logged)
 
 
+class SyncTests(unittest.TestCase):
+    """Runner.tests with a real pytest. gso-alt-seed (2026-11-25) lost 8 of its 9 syncs: the merged package's tests
+    import `locomani.tasks.scene.skills` absolutely, and run from the candidate directory that read the receiving
+    sandbox's own package."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.run = root / "run"
+        self.sb = write(root / "sb", {f"src/locomani/{p}__init__.py": "" for p in ("", "tasks/", "tasks/scene/")})
+        self.skills = write(self.sb / AL.SKILLS_REL, {"__init__.py": "OLD = 1\n"})
+        self.cand = write(root / "cand", {
+            "skills/__init__.py": "OLD = 1\nNEW = 2\n",
+            "skills/test_new.py": "import locomani.tasks.scene.skills as skills\n\nfrom . import NEW\n\n\n"
+                                  "def test_the_merged_code():\n    assert skills.NEW == NEW == 2\n",
+        })  # fmt: skip
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def own_package_back(self):
+        self.assertEqual((self.skills / "__init__.py").read_text(), "OLD = 1\n")
+        self.assertEqual(sorted(p.name for p in self.skills.iterdir() if p.name != "__pycache__"), ["__init__.py"])
+        self.assertFalse([p for p in self.skills.parent.iterdir() if p.name.endswith(AL.SYNC_ASIDE)])
+
+    def test_an_absolute_import_reads_the_merged_code_and_the_sandbox_gets_its_own_package_back(self):
+        ok, last = AL.Runner(self.run).tests(self.sb, "fb", self.cand, "t")
+        self.assertTrue(ok, last)
+        self.assertIn("1 passed", last)
+        self.own_package_back()
+
+    def test_a_failing_test_fails_the_sync_and_the_sandbox_still_gets_its_own_package_back(self):
+        write(self.cand, {"skills/test_new.py": "def test_broken():\n    assert False\n"})
+        ok, last = AL.Runner(self.run).tests(self.sb, "fb", self.cand, "t")
+        self.assertFalse(ok)
+        self.assertIn("1 failed", last)
+        self.own_package_back()
+
+    def test_a_package_an_interrupted_call_left_aside_is_put_back_first(self):
+        self.skills.rename(self.skills.with_name(self.skills.name + AL.SYNC_ASIDE))
+        write(self.skills, {"__init__.py": "LEFT_INSTALLED = 1\n"})  # the merged copy that call had installed
+        ok, last = AL.Runner(self.run).tests(self.sb, "fb", self.cand, "t")
+        self.assertTrue(ok, last)
+        self.own_package_back()
+
+
 class Cli(unittest.TestCase):
     def test_loop_args_that_start_with_a_dash_reach_the_loop(self):
         """2026-11-19 smoke run: `--loop-args "--stub"` stopped argparse (a value starting with `-` read as an
