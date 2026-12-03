@@ -391,7 +391,7 @@ def build_fig1_teaser():
   <rect x="186" y="133.5" width="101" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.93" stroke="{COL_OURS}" stroke-width="0.6"/>
   <text x="236.5" y="142.8" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_OURS}">✓ presses center key only</text>
 
-  <text x="148.5" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(a) Center-key piano press (ScaleBFM + Dex1)</text>
+  <text x="148.5" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(a) Center-key piano press (ScaleBFM)</text>
 
   <!-- ==================== (b) Minimal Clean 2-Gripper Top-Down Schematic (direct vs. SelfAim) ==================== -->
   <g filter="url(#cardSh)">
@@ -417,10 +417,10 @@ def build_fig1_teaser():
     <!-- Direct miss vector indicator from target p* to direct tip -->
     <line x1="{nx2 - 4.2:.1f}" y1="{ny2 + 0.5:.1f}" x2="{dx_t + 4.8:.1f}" y2="{dy_t + 0.2:.1f}" stroke="{COL_PRIOR}" stroke-width="1.05" stroke-dasharray="1.8,1.2" marker-end="url(#arrPrior)"/>
 
-    <!-- Subtle vertical reference line + wrist-tilt arc ΔR_w cleanly in open space -->
+    <!-- Subtle vertical reference line + wrist-tilt arc cleanly in open space -->
     <line x1="{gx(p_dir[0]):.1f}" y1="{gy(p_dir[1]):.1f}" x2="{gx(p_dir[0]):.1f}" y2="{gy(p_dir[1] - 4.2):.1f}" stroke="#94A3B8" stroke-width="0.7" stroke-dasharray="1.6,1.4"/>
     <path d="M {gx(p_dir[0]):.1f},{gy(p_dir[1] - 3.3):.1f} A 22.5,22.5 0 0,0 {gx(p_dir[0]) - 5.5:.1f},{gy(p_dir[1] - 3.2):.1f}" fill="none" stroke="{COL_PRIOR}" stroke-width="0.9"/>
-    <text x="{gx(p_dir[0]) - 15.5:.1f}" y="{gy(p_dir[1] - 3.6):.1f}" text-anchor="middle" font-size="6.1" font-style="italic" font-weight="600" fill="{COL_PRIOR}">ΔR<tspan dy="1.3" font-size="4.4">w</tspan></text>
+    <text x="{gx(p_dir[0]) - 25.0:.1f}" y="{gy(p_dir[1] - 3.6):.1f}" text-anchor="middle" font-size="5.9" font-weight="600" fill="{COL_PRIOR}">wrist tilt</text>
 
     <!-- Clean left callout card (Direct) -->
     <rect x="307" y="42" width="54" height="29" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="{COL_PRIOR}" stroke-width="0.65"/>
@@ -442,88 +442,95 @@ def build_fig1_teaser():
     <line x1="312" y1="143.3" x2="312" y2="147.5" stroke="{COL_SLATE}" stroke-width="0.9"/>
     <line x1="{312 + 2.0 * sc:.1f}" y1="143.3" x2="{312 + 2.0 * sc:.1f}" y2="147.5" stroke="{COL_SLATE}" stroke-width="0.9"/>
     <text x="{312 + sc:.1f}" y="143.2" text-anchor="middle" font-size="5.8" font-weight="600" fill="{COL_SLATE}">2 cm</text>
-    <text x="415" y="146.8" text-anchor="middle" font-size="6.4" font-style="italic" fill="{COL_SLATE}">wrist tilt ΔR<tspan dy="1.1" font-size="4.6">w</tspan><tspan dy="-1.1"> × 14.3 cm palm-to-tip lever</tspan></text>
+    <text x="415" y="146.8" text-anchor="middle" font-size="6.4" font-style="italic" fill="{COL_SLATE}">wrist tilt × 14.3 cm palm-to-tip lever</text>
   </g>
-  <text x="400" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(b) Working-point lever (ep. 45)</text>
+  <text x="400" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(b) Working-point lever (episode 45)</text>
 
-  <!-- ==================== (c) Compact SelfAim Calibration Paradigm (x=506..716, y=6..152) ==================== -->
-  <!-- Top Strip: Direct Execution -->
-  <rect x="506" y="6" width="210" height="44" rx="5" fill="{COL_PRIOR_BG}" stroke="#F3C7BC" stroke-width="0.8"/>
-  <text x="513" y="16.2" font-size="7.2" font-weight="700" fill="{COL_PRIOR}">Direct execution</text>
+  <!-- ==================== (c) Intuitive Formula-Free Direct vs. SelfAim Paradigm (x=506..716, y=6..152) ==================== -->
+  <!-- Top Strip: Direct execution (y=6..53, h=47) -->
+  <rect x="506" y="6" width="210" height="47" rx="5" fill="{COL_PRIOR_BG}" stroke="#F3C7BC" stroke-width="0.8"/>
+  <text x="513" y="16.4" font-size="7.3" font-weight="700" fill="{COL_PRIOR}">Direct execution</text>
 
-  <rect x="512" y="21.5" width="44" height="23" rx="3.5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.8"/>
-  <text x="534" y="31.2" text-anchor="middle" font-size="6.8" font-weight="600" fill="{COL_SLATE}">target</text>
-  <text x="534" y="40.2" text-anchor="middle" font-size="6.8" font-family="{FONT_SERIF}" font-style="italic" fill="{COL_SLATE}">p*, R<tspan dy="1.1" font-family="{FONT_SANS}" font-style="normal" font-size="4.6">goal</tspan></text>
+  <!-- Target card (aligned x=512..546) -->
+  <rect x="512" y="22" width="35" height="25" rx="3.5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.85"/>
+  <circle cx="529.5" cy="30.6" r="4.0" fill="#10B981" fill-opacity="0.16" stroke="{COL_GREEN}" stroke-width="0.8"/>
+  <circle cx="529.5" cy="30.6" r="1.3" fill="{COL_GREEN}"/>
+  <text x="529.5" y="42.8" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_SLATE}">Target</text>
 
-  <line x1="556" y1="33" x2="583" y2="33" stroke="#64748B" stroke-width="1.05" marker-end="url(#arrDark1)"/>
-  <text x="569.5" y="29.5" text-anchor="middle" font-size="6.0" fill="{COL_MUTED}"><tspan font-family="{FONT_SERIF}" font-style="italic">c</tspan> → IK</text>
+  <!-- Straight arrow straight into Frozen WBC -->
+  <line x1="547" y1="34.5" x2="626" y2="34.5" stroke="#64748B" stroke-width="1.05" marker-end="url(#arrDark1)"/>
+  <text x="586.5" y="30.6" text-anchor="middle" font-size="6.0" fill="{COL_MUTED}">direct command</text>
 
-  <rect x="585" y="21.5" width="59" height="23" rx="3.5" fill="url(#frozenGrad1)" stroke="#94A3B8" stroke-width="0.85"/>
-  <rect x="590" y="31.5" width="4.8" height="4.2" rx="0.8" fill="#64748B"/>
-  <path d="M591,31.5 V30.1 a1.4,1.4 0 0,1 2.8,0 V31.5" fill="none" stroke="#64748B" stroke-width="0.85"/>
-  <text x="619.5" y="35.4" text-anchor="middle" font-size="7.1" font-weight="600" fill="{COL_SLATE}">frozen <tspan font-family="{FONT_SERIF}" font-style="italic">π</tspan></text>
+  <!-- Frozen WBC card (aligned x=628..677) -->
+  <rect x="628" y="22" width="49" height="25" rx="3.5" fill="url(#frozenGrad1)" stroke="#94A3B8" stroke-width="0.85"/>
+  <rect x="633" y="32.4" width="4.6" height="4.0" rx="0.8" fill="#64748B"/>
+  <path d="M633.9,32.4 V31.1 a1.4,1.4 0 0,1 2.8,0 V32.4" fill="none" stroke="#64748B" stroke-width="0.8"/>
+  <text x="656.5" y="32.6" text-anchor="middle" font-size="6.9" font-weight="700" fill="{COL_SLATE}">Frozen</text>
+  <text x="656.5" y="41.4" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_MUTED}">WBC</text>
 
-  <line x1="644" y1="33" x2="657" y2="33" stroke="#64748B" stroke-width="1.05" marker-end="url(#arrDark1)"/>
+  <!-- Arrow to outcome -->
+  <line x1="677" y1="34.5" x2="684.5" y2="34.5" stroke="#64748B" stroke-width="1.05" marker-end="url(#arrDark1)"/>
 
-  <!-- Miss badge -->
-  <circle cx="670" cy="30" r="7.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="0.75" stroke-dasharray="1.8,1.4"/>
-  <circle cx="670" cy="30" r="1.6" fill="#CBD5E1"/>
-  <path d="M679.2,21.5 L684.2,26.5 M684.2,21.5 L679.2,26.5" stroke="{COL_PRIOR}" stroke-width="1.6" stroke-linecap="round"/>
-  <text x="698" y="32.2" text-anchor="middle" font-size="6.5" font-weight="700" fill="{COL_PRIOR}">misses</text>
-  <text x="698" y="40.5" text-anchor="middle" font-size="5.8" fill="{COL_MUTED}">(cm bias)</text>
+  <!-- Off-center miss bullseye icon (aligned cx=699.5) -->
+  <circle cx="699.5" cy="30.5" r="7.5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.8" stroke-dasharray="1.8,1.3"/>
+  <circle cx="699.5" cy="30.5" r="1.4" fill="{COL_GREEN}" opacity="0.55"/>
+  <path d="M705.2,22.2 L709.8,26.8 M709.8,22.2 L705.2,26.8" stroke="{COL_PRIOR}" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="699.5" y="46.6" text-anchor="middle" font-size="6.2" font-weight="700" fill="{COL_PRIOR}">Misses</text>
 
-  <!-- Bottom Strip: SelfAim Calibration Layer -->
-  <rect x="506" y="55" width="210" height="97" rx="5" fill="#F4F9FF" stroke="#B7D3EE" stroke-width="0.9"/>
-  <text x="513" y="65.5" font-size="7.2" font-weight="700" fill="{COL_OURS}">SelfAim · calibration layer</text>
+  <!-- Bottom Strip: SelfAim (ours) (y=58..152, h=94) -->
+  <rect x="506" y="58" width="210" height="94" rx="5" fill="#F4F9FF" stroke="#B7D3EE" stroke-width="0.9"/>
+  <text x="513" y="68.5" font-size="7.3" font-weight="700" fill="{COL_OURS}">SelfAim (ours)</text>
 
-  <!-- Target + state -->
-  <rect x="512" y="71" width="38" height="32" rx="3.5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.8"/>
-  <text x="531" y="81.5" text-anchor="middle" font-size="6.8" font-family="{FONT_SERIF}" font-style="italic" font-weight="600" fill="{COL_SLATE}">p*, R<tspan dy="1.1" font-family="{FONT_SANS}" font-style="normal" font-size="4.4">goal</tspan></text>
-  <text x="531" y="91.5" text-anchor="middle" font-size="6.0" fill="{COL_MUTED}">state <tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.0" font-size="4.4">t</tspan></text>
-  <text x="531" y="99.5" text-anchor="middle" font-size="5.5" fill="#147D5D">(+ route)</text>
+  <!-- Target card (aligned x=512..546) -->
+  <rect x="512" y="74.5" width="35" height="27" rx="3.5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.85"/>
+  <circle cx="529.5" cy="84.0" r="4.0" fill="#10B981" fill-opacity="0.16" stroke="{COL_GREEN}" stroke-width="0.8"/>
+  <circle cx="529.5" cy="84.0" r="1.3" fill="{COL_GREEN}"/>
+  <text x="529.5" y="96.8" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_SLATE}">Target</text>
 
-  <line x1="550" y1="87" x2="559" y2="87" stroke="{COL_OURS}" stroke-width="1.05" marker-end="url(#arrBlue)"/>
+  <line x1="547" y1="88" x2="554.5" y2="88" stroke="{COL_OURS}" stroke-width="1.05" marker-end="url(#arrBlue)"/>
 
-  <!-- Hero Calibrate Box -->
-  <rect x="559" y="70" width="69" height="34" rx="4.5" fill="url(#oursGrad1)" stroke="{COL_OURS}" stroke-width="1.15"/>
-  <text x="593.5" y="81.0" text-anchor="middle" font-size="7.0" font-weight="700" fill="{COL_OURS}">Calibrate <tspan font-family="{FONT_SERIF}" font-style="italic">c*</tspan></text>
-  <text x="593.5" y="91.2" text-anchor="middle" font-size="6.3" fill="{COL_SLATE}"><tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.1" font-size="4.5">w</tspan><tspan dy="-1.1"> + </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="1.1" font-size="4.5">w</tspan><tspan dy="-1.1" font-family="{FONT_SERIF}" font-style="italic">o</tspan><tspan> → </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan></text>
-  <text x="593.5" y="100.0" text-anchor="middle" font-size="5.7" fill="{COL_MUTED}">Eq. (1), reachable</text>
+  <!-- Hero Shift Command Card (x=556..617, w=61) -->
+  <rect x="556" y="73.5" width="61" height="29" rx="4.2" fill="url(#oursGrad1)" stroke="{COL_OURS}" stroke-width="1.15"/>
+  <text x="586.5" y="85.2" text-anchor="middle" font-size="7.1" font-weight="700" fill="{COL_OURS}">Shift Command</text>
+  <text x="586.5" y="95.4" text-anchor="middle" font-size="5.8" fill="{COL_SLATE}">cancel bias</text>
 
-  <!-- Arrow c* -> IK -->
-  <line x1="628" y1="87" x2="643" y2="87" stroke="{COL_OURS}" stroke-width="1.1" marker-end="url(#arrBlue)"/>
-  <text x="635.5" y="83.0" text-anchor="middle" font-size="6.8" font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_OURS}">c*</text>
-  <text x="635.5" y="95.0" text-anchor="middle" font-size="5.4" fill="{COL_MUTED}">IK</text>
+  <line x1="617" y1="88" x2="626" y2="88" stroke="{COL_OURS}" stroke-width="1.1" marker-end="url(#arrBlue)"/>
 
-  <!-- Frozen pi -->
-  <rect x="645" y="73" width="38" height="28" rx="3.5" fill="url(#frozenGrad1)" stroke="#94A3B8" stroke-width="0.85"/>
-  <rect x="649" y="80.5" width="4.4" height="3.8" rx="0.7" fill="#64748B"/>
-  <path d="M649.9,80.5 V79.3 a1.3,1.3 0 0,1 2.6,0 V80.5" fill="none" stroke="#64748B" stroke-width="0.8"/>
-  <text x="668" y="85.2" text-anchor="middle" font-size="6.8" font-weight="600" fill="{COL_SLATE}">frozen</text>
-  <text x="664" y="95.0" text-anchor="middle" font-size="6.6" fill="{COL_SLATE}"><tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700">π</tspan><tspan font-size="5.3" fill="{COL_MUTED}"> (fixed)</tspan></text>
+  <!-- Frozen WBC card (EXACTLY aligned with top strip x=628..677) -->
+  <rect x="628" y="75.5" width="49" height="25" rx="3.5" fill="url(#frozenGrad1)" stroke="#94A3B8" stroke-width="0.85"/>
+  <rect x="633" y="85.9" width="4.6" height="4.0" rx="0.8" fill="#64748B"/>
+  <path d="M633.9,85.9 V84.6 a1.4,1.4 0 0,1 2.8,0 V85.9" fill="none" stroke="#64748B" stroke-width="0.8"/>
+  <text x="656.5" y="86.1" text-anchor="middle" font-size="6.9" font-weight="700" fill="{COL_SLATE}">Frozen</text>
+  <text x="656.5" y="94.9" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_MUTED}">WBC</text>
 
-  <line x1="683" y1="87" x2="691" y2="87" stroke="{COL_OURS}" stroke-width="1.05" marker-end="url(#arrBlue)"/>
+  <line x1="677" y1="88" x2="684.5" y2="88" stroke="{COL_OURS}" stroke-width="1.05" marker-end="url(#arrBlue)"/>
 
-  <!-- Hit bullseye -->
-  <circle cx="702" cy="83.5" r="7.5" fill="{COL_OURS_BG}" stroke="{COL_OURS}" stroke-width="0.95" stroke-dasharray="2.0,1.4"/>
-  <path d="M699.2,83.6 L701.2,85.7 L705.2,81.3" fill="none" stroke="{COL_OURS}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="702" y="99.5" text-anchor="middle" font-size="6.2" font-weight="700" fill="{COL_OURS}">hits</text>
+  <!-- Dead-center Hit bullseye icon (aligned cx=699.5) -->
+  <circle cx="699.5" cy="84.5" r="7.5" fill="{COL_OURS_BG}" stroke="{COL_OURS}" stroke-width="0.95" stroke-dasharray="1.8,1.3"/>
+  <path d="M696.4,84.7 L698.6,87.0 L703.0,82.1" fill="none" stroke="{COL_OURS}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="699.5" y="100.6" text-anchor="middle" font-size="6.2" font-weight="700" fill="{COL_OURS}">Hits</text>
 
-  <!-- Offline dashed capsule feeding Calibration orthogonally -->
-  <rect x="512" y="117" width="198" height="29.5" rx="4" fill="#F2FBF7" stroke="#8BC8B1" stroke-width="0.8" stroke-dasharray="2.8,2.0"/>
-  <rect x="516" y="121" width="106" height="21.5" rx="3" fill="#FFFFFF" stroke="{COL_OURS}" stroke-width="0.8"/>
-  <text x="569" y="130.2" text-anchor="middle" font-size="6.8" font-weight="700" fill="{COL_OURS}">Self-model <tspan font-family="{FONT_SERIF}" font-style="italic">f</tspan><tspan dy="1.1" font-size="4.6">θ</tspan><tspan dy="-1.1" font-weight="500"> (5-MLP)</tspan></text>
-  <text x="569" y="139.2" text-anchor="middle" font-size="5.7" fill="{COL_MUTED}">offline free-space reaches</text>
+  <!-- Supporting Offline Capsule feeding straight up into Shift Command -->
+  <rect x="512" y="116.5" width="198" height="30" rx="4" fill="#F2FBF7" stroke="#8BC8B1" stroke-width="0.8" stroke-dasharray="2.8,2.0"/>
 
-  <rect x="627" y="121" width="79" height="21.5" rx="3" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.8"/>
-  <text x="666.5" y="130.2" text-anchor="middle" font-size="6.7" font-weight="600" fill="{COL_SLATE}">Rigid offset <tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_GREEN}">o</tspan></text>
-  <text x="666.5" y="139.2" text-anchor="middle" font-size="5.7" fill="{COL_MUTED}">working-point geom.</text>
+  <!-- Left pill: Learned Self-Model -->
+  <rect x="516.5" y="120.5" width="102" height="22" rx="3" fill="#FFFFFF" stroke="{COL_OURS}" stroke-width="0.8"/>
+  <text x="567.5" y="129.8" text-anchor="middle" font-size="6.8" font-weight="700" fill="{COL_OURS}">Learned Self-Model</text>
+  <text x="567.5" y="138.8" text-anchor="middle" font-size="5.6" fill="{COL_MUTED}">free-space reaches (offline)</text>
 
-  <!-- Orthogonal rounded connectors from Offline pills up into Calibrate c* -->
-  <path d="M 581 121 L 581 105.5" fill="none" stroke="{COL_OURS}" stroke-width="1.05" marker-end="url(#arrBlue)"/>
-  <path d="M 666.5 121 L 666.5 114 Q 666.5 111 663.5 111 L 610 111 Q 607 111 607 108 L 607 105.5" fill="none" stroke="{COL_GREEN}" stroke-width="1.0" stroke-dasharray="2.4,1.6" marker-end="url(#arrGreen1)"/>
+  <!-- Plus connector badge -->
+  <circle cx="626" cy="131.5" r="4.8" fill="#FFFFFF" stroke="#8BC8B1" stroke-width="0.8"/>
+  <text x="626" y="133.9" text-anchor="middle" font-size="7.4" font-weight="700" fill="#059669">+</text>
 
-  <text x="611" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(c) SelfAim calibration paradigm</text>
+  <!-- Right pill: Tool Geometry -->
+  <rect x="633.5" y="120.5" width="72" height="22" rx="3" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.8"/>
+  <text x="669.5" y="129.8" text-anchor="middle" font-size="6.8" font-weight="700" fill="#047857">Tool Geometry</text>
+  <text x="669.5" y="138.8" text-anchor="middle" font-size="5.6" fill="{COL_MUTED}">palm-to-tip offset</text>
+
+  <!-- Single clean orthogonal arrow up into Shift Command -->
+  <line x1="586.5" y1="116.5" x2="586.5" y2="104.2" stroke="{COL_OURS}" stroke-width="1.15" marker-end="url(#arrBlue)"/>
+
+  <text x="611" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(c) Calibrate commands instead of retraining</text>
 </svg>"""
     return render_svg_pdf(svg, 180.0, 46.0, "fig1_teaser.pdf")
 
@@ -685,7 +692,7 @@ def build_fig2_overview():
   <!-- Straight vertical upward arrow: GraspGen-X (center 509) -> Calibrate c* (center 509) -->
   <line x1="509" y1="160" x2="509" y2="108" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
   <text x="515" y="124.5" font-size="6.4" font-weight="700" fill="{COL_OURS}">target (<tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan>, <tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="0.9" font-size="4.4">goal</tspan><tspan dy="-0.9">)</tspan></text>
-  <text x="515" y="134.5" font-size="5.6" fill="{COL_MUTED}">or GT targets (Dex1)</text>
+  <text x="515" y="134.5" font-size="5.6" fill="{COL_MUTED}">or GT targets (precision)</text>
 
   <!-- Straight vertical downward arrow: Frozen pi (center 660) -> Open-Loop Execution (center 660) -->
   <line x1="660" y1="98" x2="660" y2="158" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
@@ -957,8 +964,8 @@ def build_fig5_cdf():
 
     y_top, y_bot = 30.0, 130.0
     panels = [
-        ("Piano keys (in-place)", "PianoPress", 30.0, 178.0, (1.69, 2.25), "1.7–2.25", (102, 108)),
-        ("Wall buttons (in-place)", "ButtonPress", 198.0, 346.0, (1.0, 2.5), "1.0–2.5", (270, 108)),
+        ("Piano keys", "PianoPress", 30.0, 178.0, (1.69, 2.25), "1.7–2.25", (102, 108)),
+        ("Wall buttons", "ButtonPress", 198.0, 346.0, (1.0, 2.5), "1.0–2.5", (270, 108)),
     ]
     body = []
     # Shared y-axis ticks on left panel
