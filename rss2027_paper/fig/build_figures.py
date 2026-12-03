@@ -725,10 +725,12 @@ def build_fig2_overview():
 
 
 def build_fig3_h1():
-    """Redesigned H1 Figure: (a) Waterfall Repeatability vs Bias (log) + (b) Dual-Track Unseen-Region Bars (88.5 mm x 46 mm; viewBox 354 x 184)."""
-    # Verified held-out median errors (cm), direct -> SelfAim:
-    # ScaleBFM: paper_inputs_20261202/entries/selfmodel_simpledata2_vastgpu_20261128.md (data3 first | all: all)
-    # SONIC: eval1.json (verified in prior h1_systematic.pdf; test val first: selfmodel_simplesonicdata_vastgpu_20261128.md:86)
+    """Clean Dual-Track Offline Accuracy Figure: (a) Held-out SE(3) Position & Orientation Error (linear) + (b) Unseen-Region Generalization (88.5 mm x 44.5 mm; viewBox 354 x 178)."""
+    # Verified held-out median errors (direct -> SelfAim):
+    # Panel (a): first | start: in place
+    #   ScaleBFM (90k, n=1125, selfmodel_simpledata2_vastgpu_20261128.md:92-95): pos 6.52->0.65 cm (-90%), att 29.83->1.80 deg (-94%)
+    #   SONIC    (45k, n=1276, selfmodel_simplesonicdata_vastgpu_20261128.md:85-91): pos 11.29->2.76 cm (-76%), att 29.08->6.89 deg (-76%)
+    # Panel (b): data3 test_iid and 5 withheld regions (first | all: all)
     R = {
         "ScaleBFM": [
             ("test", 6.53, 0.75),
@@ -747,7 +749,6 @@ def build_fig3_h1():
             ("edge", 15.99, 4.48),
         ],
     }
-    # If local vastgpu eval JSONs exist, read directly from them
     json_files = {
         "ScaleBFM": "selfmodel_simpledata2_vastgpu_20261128/train/eval_old.json",
         "SONIC": "selfmodel_simplesonicdata_vastgpu_20261128/train/eval1.json",
@@ -769,63 +770,56 @@ def build_fig3_h1():
             }
             R[ctrl] = [(lab, cells[t]["point"]["direct"], cells[t]["point"]["D"]) for t, lab in names]
 
-    # ---- Panel (a): Waterfall Log Bar Chart (x=[30..148], y=[34..158]) ----
-    ax0, ax1, ay_top, ay_bot = 30.0, 148.0, 34.0, 158.0
-    log_min, log_max = math.log10(0.0025), math.log10(260.0)
-
-    def ly(v):
-        frac = (math.log10(v) - log_min) / (log_max - log_min)
-        return ay_bot - frac * (ay_bot - ay_top)
-
-    a_grid = []
-    for exp in (-2, -1, 0, 1, 2):
-        yv = ly(10**exp)
-        a_grid.append(
-            f'<line x1="{ax0}" y1="{yv:.1f}" x2="{ax1}" y2="{yv:.1f}" stroke="{COL_GRID}" stroke-width="0.65" stroke-dasharray="2,2"/>'
-        )
-        a_grid.append(
-            f'<text x="{ax0 - 4}" y="{yv + 2.4:.1f}" text-anchor="end" font-size="6.7" fill="{COL_MUTED}">10<tspan dy="-2.5" font-size="4.6">{exp}</tspan></text>'
-        )
-
-    a_bars = []
-    # Waterfall order left->right: Direct (coral) -> SelfAim (cobalt) | repeat* (slate, SIMPLE dev)
-    a_data = [
-        ("ScaleBFM", 61.0, (6.52, 0.65, 0.011), "−90%"),
-        ("SONIC", 119.5, (11.29, 2.76, 0.43), "−76%"),
+    # ---- Panel (a): Dual-Track Linear SE(3) Bars (Position top, Wrist Orientation bottom; x=[28..146]) ----
+    ax0, ax1 = 28.0, 146.0
+    xs_ctrl = [60.0, 114.0]
+    a_tracks = [
+        # (y_label, ty_top, ty_bot, ymax, ticks, data[(vd, vm, drop, fmt)])
+        ("pos. (cm)", 34.0, 89.0, 14.5, (0, 5, 10), [(6.52, 0.65, "−90%", "{:.2f}"), (11.29, 2.76, "−76%", "{:.2f}")]),
+        ("rot. (°)", 103.0, 158.0, 39.5, (0, 15, 30), [(29.8, 1.8, "−94%", "{:.1f}°"), (29.1, 6.9, "−76%", "{:.1f}°")]),
     ]
-    bw = 13.0
-    for ctrl, cx, (vd, vm, vs), drop in a_data:
-        xs = [cx - bw - 1.5, cx, cx + bw + 3.4]
-        x_div = (xs[1] + xs[2]) / 2.0
-        # Subtle divider separating held-out free-space bars from SIMPLE-dev repeat spread*
-        a_bars.append(
-            f'<line x1="{x_div:.1f}" y1="{ay_top + 28:.1f}" x2="{x_div:.1f}" y2="{ay_bot:.1f}" stroke="#CBD5E1" stroke-width="0.7" stroke-dasharray="2,2"/>'
-        )
-        fills = [COL_PRIOR, "url(#gradCob3)", "#94A3B8"]
-        tcols = [COL_PRIOR, COL_OURS, "#64748B"]
-        for xb, v, fl, tc, bold in zip(xs, (vd, vm, vs), fills, tcols, [False, True, False]):
-            yt = ly(v)
-            h = ay_bot - yt
-            a_bars.append(
-                f'<rect x="{xb - bw / 2:.1f}" y="{yt:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="2.0" fill="{fl}"/>'
+    a_elems = []
+    bw_a = 13.5
+    gap_a = 5.0
+    for ylab, ty_top, ty_bot, ymax, ticks, items in a_tracks:
+        def ay(v, _top=ty_top, _bot=ty_bot, _ym=ymax):
+            return _bot - (v / _ym) * (_bot - _top)
+
+        for tk in ticks:
+            yt = ay(tk)
+            if tk > 0:
+                a_elems.append(
+                    f'<line x1="{ax0}" y1="{yt:.1f}" x2="{ax1}" y2="{yt:.1f}" stroke="{COL_GRID}" stroke-width="0.6" stroke-dasharray="2,2"/>'
+                )
+            a_elems.append(
+                f'<text x="{ax0 - 3.8}" y="{yt + 2.2:.1f}" text-anchor="end" font-size="6.4" fill="{COL_MUTED}">{tk}</text>'
             )
-            lbl = f"{v:.3f}" if v < 0.05 else f"{v:.2f}"
-            fw = "700" if bold else "600"
-            a_bars.append(
-                f'<text x="{xb:.1f}" y="{yt - 2.6:.1f}" text-anchor="middle" font-size="5.8" font-weight="{fw}" fill="{tc}">{lbl}</text>'
+        for cx, (vd, vm, drop, fmt) in zip(xs_ctrl, items):
+            xd = cx - (bw_a / 2.0 + gap_a / 2.0)
+            xm = cx + (bw_a / 2.0 + gap_a / 2.0)
+            ytd, ytm = ay(vd), ay(vm)
+            a_elems.append(
+                f'<rect x="{xd - bw_a / 2:.1f}" y="{ytd:.1f}" width="{bw_a:.1f}" height="{ty_bot - ytd:.1f}" rx="1.8" fill="{COL_PRIOR}"/>'
+                f'<rect x="{xm - bw_a / 2:.1f}" y="{ytm:.1f}" width="{bw_a:.1f}" height="{ty_bot - ytm:.1f}" rx="1.8" fill="url(#gradCob3)"/>'
+                f'<text x="{xd:.1f}" y="{ytd - 2.5:.1f}" text-anchor="middle" font-size="5.8" font-weight="600" fill="{COL_PRIOR}">{fmt.format(vd)}</text>'
+                f'<text x="{xm:.1f}" y="{ytm - 2.5:.1f}" text-anchor="middle" font-size="5.8" font-weight="700" fill="{COL_OURS}">{fmt.format(vm)}</text>'
             )
-        # Clean drop pill well above direct number + sleek bracket connecting direct -> SelfAim
-        y_top_lbl = ly(vd) - 10.5
-        y_pill = y_top_lbl - 13.5
-        x_mid = (xs[0] + xs[1]) / 2.0
-        a_bars.append(
-            f'<path d="M {xs[0]:.1f},{y_top_lbl:.1f} L {xs[0]:.1f},{y_pill + 5.2:.1f} L {xs[1]:.1f},{y_pill + 5.2:.1f} L {xs[1]:.1f},{ly(vm) - 11.0:.1f}" '
-            f'fill="none" stroke="{COL_OURS}" stroke-width="0.75" stroke-opacity="0.7" marker-end="url(#arrDropB)"/>'
-            f'<rect x="{x_mid - 12.5:.1f}" y="{y_pill:.1f}" width="25" height="10.4" rx="5.2" fill="{COL_OURS_BG}" stroke="{COL_OURS}" stroke-width="0.65"/>'
-            f'<text x="{x_mid:.1f}" y="{y_pill + 7.4:.1f}" text-anchor="middle" font-size="6.2" font-weight="700" fill="{COL_OURS}">{drop}</text>'
+            # Crisp reduction pill with clean clearance from the red Direct bar
+            yp = max(ty_top + 1.5, ytm - 21.0)
+            xp = xm + 1.2
+            a_elems.append(
+                f'<rect x="{xp - 10.6:.1f}" y="{yp:.1f}" width="21.2" height="9.6" rx="4.8" fill="{COL_OURS_BG}" stroke="{COL_OURS}" stroke-width="0.65"/>'
+                f'<text x="{xp:.1f}" y="{yp + 6.9:.1f}" text-anchor="middle" font-size="5.8" font-weight="700" fill="{COL_OURS}">{drop}</text>'
+            )
+        a_elems.append(f'<line x1="{ax0}" y1="{ty_bot}" x2="{ax1}" y2="{ty_bot}" stroke="#94A3B8" stroke-width="0.8"/>')
+        a_elems.append(f'<line x1="{ax0}" y1="{ty_top}" x2="{ax0}" y2="{ty_bot}" stroke="#94A3B8" stroke-width="0.8"/>')
+        yc_lbl = (ty_top + ty_bot) / 2.0
+        a_elems.append(
+            f'<text x="8.5" y="{yc_lbl:.1f}" text-anchor="middle" font-size="6.8" fill="{COL_MUTED}" transform="rotate(-90 8.5 {yc_lbl:.1f})">{ylab}</text>'
         )
-        a_bars.append(
-            f'<text x="{cx + 0.8:.1f}" y="{ay_bot + 12.5:.1f}" text-anchor="middle" font-size="7.4" font-weight="700" fill="{COL_SLATE}">{ctrl}</text>'
+    for cx, ctrl in zip(xs_ctrl, ("ScaleBFM", "SONIC")):
+        a_elems.append(
+            f'<text x="{cx:.1f}" y="170.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="{COL_SLATE}">{ctrl}</text>'
         )
 
     # ---- Panel (b): Clean Dual-Track Paired Bars (ScaleBFM top, SONIC bottom) ----
@@ -838,7 +832,6 @@ def build_fig3_h1():
         ("SONIC", "−68 to −79%", 103.0, 158.0, 21.5, (0, 10, 20)),
     ]
     b_elems = []
-    # Shared subtle shading + crisp vertical dashed divider separating test (i.i.d.) from 5 withheld regions
     b_elems.append(
         f'<rect x="{unseen_x:.1f}" y="34.0" width="{bx1 - unseen_x:.1f}" height="124.0" rx="2.5" fill="#F1F5F9"/>'
     )
@@ -858,7 +851,6 @@ def build_fig3_h1():
         def ty(v, _top=ty_top, _bot=ty_bot, _ym=ymax):
             return _bot - (v / _ym) * (_bot - _top)
 
-        # Horizontal gridlines + y-ticks
         for tk in ticks:
             yt = ty(tk)
             if tk > 0:
@@ -868,7 +860,6 @@ def build_fig3_h1():
             b_elems.append(
                 f'<text x="{bx0 - 3.8}" y="{yt + 2.2:.1f}" text-anchor="end" font-size="6.4" fill="{COL_MUTED}">{tk}</text>'
             )
-        # Paired bars for each of the 6 regions
         for i, (lab, vd, vm) in enumerate(R[ctrl]):
             xc = xs_cat[i]
             xd = xc - (bw_b / 2.0 + gap_b / 2.0)
@@ -881,16 +872,13 @@ def build_fig3_h1():
             b_elems.append(
                 f'<rect x="{xm - bw_b / 2:.1f}" y="{ty(vm):.1f}" width="{bw_b:.1f}" height="{hm:.1f}" rx="1.4" fill="url(#gradCob3)"/>'
             )
-        # Clean track axes
         b_elems.append(f'<line x1="{bx0}" y1="{ty_bot}" x2="{bx1}" y2="{ty_bot}" stroke="#94A3B8" stroke-width="0.8"/>')
         b_elems.append(f'<line x1="{bx0}" y1="{ty_top}" x2="{bx0}" y2="{ty_bot}" stroke="#94A3B8" stroke-width="0.8"/>')
-        # Track title cleanly inside shaded unseen region + reduction badge top-right (zero divider overlap!)
         b_elems.append(
             f'<text x="{unseen_x + 4.0:.1f}" y="{ty_top + 7.5:.1f}" font-size="6.7" font-weight="700" fill="{COL_SLATE}">{ctrl}</text>'
             f'<text x="{bx1 - 3.5:.1f}" y="{ty_top + 7.5:.1f}" text-anchor="end" font-size="6.1" font-weight="700" fill="{COL_OURS}">unseen {drop_rng}</text>'
         )
 
-    # Shared x-axis region labels under bottom track
     for i, (lab, _, _) in enumerate(R["ScaleBFM"]):
         b_elems.append(
             f'<text x="{xs_cat[i]:.1f}" y="170.5" text-anchor="middle" font-size="6.8" font-weight="500" fill="{COL_SLATE}">{lab}</text>'
@@ -902,29 +890,20 @@ def build_fig3_h1():
       <stop offset="0%" stop-color="{COL_OURS_LT}"/>
       <stop offset="100%" stop-color="{COL_OURS}"/>
     </linearGradient>
-    <marker id="arrDropB" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="4.2" markerHeight="4.2" orient="auto">
-      <path d="M0,1 L7,4 L0,7 z" fill="{COL_OURS}"/>
-    </marker>
   </defs>
 
-  <!-- Unified 3-item top legend for both panels (centered) -->
-  <rect x="86" y="4.5" width="8.0" height="6.2" rx="1.3" fill="{COL_PRIOR}"/>
-  <text x="97" y="10.0" font-size="6.8" font-weight="600" fill="{COL_SLATE}">Direct</text>
-  <rect x="134" y="4.5" width="8.0" height="6.2" rx="1.3" fill="{COL_OURS}"/>
-  <text x="145" y="10.0" font-size="6.8" font-weight="700" fill="{COL_OURS}">SelfAim (pred.)</text>
-  <rect x="210" y="4.5" width="8.0" height="6.2" rx="1.3" fill="#94A3B8"/>
-  <text x="221" y="10.0" font-size="6.8" fill="{COL_MUTED}">repeat spread* (dev)</text>
+  <!-- Clean 2-item centered top legend for both panels -->
+  <rect x="117" y="4.5" width="8.5" height="6.2" rx="1.3" fill="{COL_PRIOR}"/>
+  <text x="128.5" y="10.0" font-size="6.9" font-weight="600" fill="{COL_SLATE}">Direct</text>
+  <rect x="168" y="4.5" width="8.5" height="6.2" rx="1.3" fill="{COL_OURS}"/>
+  <text x="179.5" y="10.0" font-size="6.9" font-weight="700" fill="{COL_OURS}">SelfAim (pred.)</text>
 
   <!-- Panel titles -->
-  <text x="89" y="25.5" text-anchor="middle" font-size="7.9" font-weight="700" fill="{COL_SLATE}">(a) Repeatability vs. prediction</text>
+  <text x="87" y="25.5" text-anchor="middle" font-size="7.9" font-weight="700" fill="{COL_SLATE}">(a) Held-out <tspan font-family="{FONT_SERIF}" font-style="italic">SE</tspan>(3) prediction</text>
   <text x="267" y="25.5" text-anchor="middle" font-size="7.9" font-weight="700" fill="{COL_SLATE}">(b) i.i.d. vs. withheld regions</text>
 
   <!-- Panel (a) -->
-  {"".join(a_grid)}
-  <line x1="{ax0}" y1="{ay_bot}" x2="{ax1}" y2="{ay_bot}" stroke="#94A3B8" stroke-width="0.8"/>
-  <line x1="{ax0}" y1="{ay_top}" x2="{ax0}" y2="{ay_bot}" stroke="#94A3B8" stroke-width="0.8"/>
-  <text x="9.5" y="96" text-anchor="middle" font-size="7.1" fill="{COL_MUTED}" transform="rotate(-90 9.5 96)">cm (median, log)</text>
-  {"".join(a_bars)}
+  {"".join(a_elems)}
 
   <!-- Panel (b) -->
   {"".join(b_elems)}
@@ -1223,11 +1202,11 @@ def build_fig6_dex1_qual():
     cards = [
         (4, 4, u_bd, "Direct", COL_PRIOR, "Wall button", "✗ misses button", False),
         (180, 4, u_bs, "SelfAim", COL_OURS, "Wall button", "✓ button pressed", True),
-        (4, 98, u_sd, "Direct", COL_PRIOR, "Shelf pick", "✗ empty lift", False),
-        (180, 98, u_ss, "SelfAim", COL_OURS, "Shelf pick", "✓ object lifted", True),
+        (4, 91, u_sd, "Direct", COL_PRIOR, "Shelf pick", "✗ empty lift", False),
+        (180, 91, u_ss, "SelfAim", COL_OURS, "Shelf pick", "✓ object lifted", True),
     ]
     clips, items = [], []
-    w, h = 170, 89
+    w, h = 170, 82
     for i, (x, y, uri, arm, col, task, note, hero) in enumerate(cards):
         clips.append(f'<clipPath id="dc{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5"/></clipPath>')
         bcol = COL_OURS if hero else COL_BORDER
@@ -1235,43 +1214,8 @@ def build_fig6_dex1_qual():
         bw_arm = 36 if arm == "Direct" else 42
         bw_task = 52 if task == "Wall button" else 48
         bw_note = 74 if task == "Wall button" and not hero else (78 if task == "Wall button" else (62 if not hero else 72))
-        note_x = x + 5 if task == "Wall button" else x + w - 5 - bw_note
+        note_x = x + 5
         overlay = shadow_overlay(task, x, y, w, h, is_direct=(not hero))
-        pip_svg = ""
-        if task == "Shelf pick":
-            # Crisp head-camera PiP inset in bottom-left open knee/floor region (enlarged legible 5.6 pt header!)
-            px, py, pw, ph = x + 4.5, y + 44.5, 62.0, 40.0
-            clips.append(f'<clipPath id="pip{i}"><rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2"/></clipPath>')
-            if not hero:
-                # Left card: head camera from afar (t=0.5 s) where carton is clearly visible on bottom shelf
-                ih = ph - 10.2
-                s_p = max(pw / 420.0, ih / 294.0)
-                ox_p = px + (pw - 420.0 * s_p) / 2.0
-                oy_p = (py + 10.2) + (ih - 294.0 * s_p) / 2.0
-                bx0, by0 = ox_p + 190.0 * s_p, oy_p + 178.0 * s_p
-                bw_c, bh_c = 34.0 * s_p, 44.0 * s_p
-                pip_svg = f"""
-  <g filter="url(#dSh)">
-    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="#0F172A"/>
-    <image href="{u_h_afar}" x="{px:.1f}" y="{py + 10.2:.1f}" width="{pw:.1f}" height="{ih:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pip{i})"/>
-    <rect x="{bx0:.1f}" y="{by0:.1f}" width="{bw_c:.1f}" height="{bh_c:.1f}" rx="1.0" fill="none" stroke="#10B981" stroke-width="1.2" clip-path="url(#pip{i})"/>
-    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="10.4" fill="#065F46" fill-opacity="0.95" clip-path="url(#pip{i})"/>
-    <text x="{px + pw / 2:.1f}" y="{py + 7.4:.1f}" text-anchor="middle" font-size="5.5" font-weight="700" fill="#ECFDF5">Head: afar (visible)</text>
-    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
-    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="none" stroke="#059669" stroke-width="0.55"/>
-  </g>"""
-            else:
-                # Right card: head camera during grasp (t=20.2 s) — 100% occluded by upper shelf board!
-                ih = ph - 10.2
-                pip_svg = f"""
-  <g filter="url(#dSh)">
-    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="#0F172A"/>
-    <image href="{u_h_occ}" x="{px:.1f}" y="{py + 10.2:.1f}" width="{pw:.1f}" height="{ih:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pip{i})"/>
-    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="10.4" fill="#9A3412" fill-opacity="0.95" clip-path="url(#pip{i})"/>
-    <text x="{px + pw / 2:.1f}" y="{py + 7.4:.1f}" text-anchor="middle" font-size="5.3" font-weight="700" fill="#FFF7ED">Head: close (occluded)</text>
-    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
-    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="none" stroke="{COL_PRIOR}" stroke-width="0.55"/>
-  </g>"""
         items.append(f"""
   <g filter="url(#dSh)">
     <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#FFFFFF"/>
@@ -1280,7 +1224,7 @@ def build_fig6_dex1_qual():
       {overlay}
     </g>
     <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="none" stroke="{bcol}" stroke-width="{blw}"/>
-  </g>{pip_svg}
+  </g>
   <rect x="{x + 5}" y="{y + 5}" width="{bw_arm}" height="13.5" rx="6.7" fill="{col}"/>
   <text x="{x + 5 + bw_arm / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF">{arm}</text>
   <rect x="{x + w - 5 - bw_task}" y="{y + 5}" width="{bw_task}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.90"/>
@@ -1288,7 +1232,43 @@ def build_fig6_dex1_qual():
   <rect x="{note_x}" y="{y + h - 18.5}" width="{bw_note}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.92" stroke="{col}" stroke-width="0.55"/>
   <text x="{note_x + bw_note / 2:.1f}" y="{y + h - 9.3}" text-anchor="middle" font-size="6.9" font-weight="600" fill="{col}">{note}</text>""")
 
-    svg = f"""<svg viewBox="0 0 354 192" xmlns="http://www.w3.org/2000/svg">
+    # Dedicated shared ego-view strip below Shelf pick (explicitly identical for BOTH Direct & SelfAim)
+    ex1, ex2, ey, ew, eh = 12.0, 246.0, 195.0, 96.0, 48.0
+    clips.append(f'<clipPath id="egoAfar"><rect x="{ex1:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" rx="3.5"/></clipPath>')
+    clips.append(f'<clipPath id="egoOcc"><rect x="{ex2:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" rx="3.5"/></clipPath>')
+    # Exact green bounding box on target carton in shelf_head_afar.jpg (420x294)
+    s_p = max(ew / 420.0, eh / 294.0)
+    ox_p = ex1 + (ew - 420.0 * s_p) / 2.0
+    oy_p = ey + (eh - 294.0 * s_p) / 2.0
+    bx0, by0 = ox_p + 190.0 * s_p, oy_p + 178.0 * s_p
+    bw_c, bh_c = 34.0 * s_p, 44.0 * s_p
+
+    shared_strip = f"""
+  <g filter="url(#dSh)">
+    <rect x="4" y="179" width="346" height="69" rx="5" fill="#F8FAFC" stroke="{COL_BORDER}" stroke-width="0.8"/>
+  </g>
+  <text x="177" y="189.8" text-anchor="middle" font-size="6.5" font-weight="700" fill="{COL_SLATE}">Shared head-camera view in Shelf pick <tspan font-weight="500" fill="{COL_MUTED}">(identical for Direct &amp; SelfAim)</tspan></text>
+
+  <!-- Ego frame 1: afar (walk-start, visible) -->
+  <image href="{u_h_afar}" x="{ex1:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#egoAfar)"/>
+  <rect x="{bx0:.1f}" y="{by0:.1f}" width="{bw_c:.1f}" height="{bh_c:.1f}" rx="1.2" fill="none" stroke="#10B981" stroke-width="1.3" clip-path="url(#egoAfar)"/>
+  <rect x="{ex1 + 3:.1f}" y="{ey + 3:.1f}" width="58" height="11.2" rx="5.6" fill="#065F46" fill-opacity="0.93"/>
+  <text x="{ex1 + 32:.1f}" y="{ey + 10.6:.1f}" text-anchor="middle" font-size="5.6" font-weight="700" fill="#ECFDF5">1. Afar (visible)</text>
+  <rect x="{ex1:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" rx="3.5" fill="none" stroke="#059669" stroke-width="0.9"/>
+
+  <!-- Transition arrow & occlusion callout -->
+  <text x="177" y="211.0" text-anchor="middle" font-size="6.3" font-weight="700" fill="{COL_SLATE}">walk &amp; squat to shelf</text>
+  <line x1="118" y1="218.5" x2="234" y2="218.5" stroke="#475569" stroke-width="1.25" marker-end="url(#arrDark6)"/>
+  <text x="177" y="228.5" text-anchor="middle" font-size="6.0" font-weight="700" fill="{COL_PRIOR}">upper board hides target</text>
+  <text x="177" y="237.5" text-anchor="middle" font-size="5.5" fill="{COL_MUTED}">(visual servoing blind at grasp)</text>
+
+  <!-- Ego frame 2: close (at grasp, occluded) -->
+  <image href="{u_h_occ}" x="{ex2:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#egoOcc)"/>
+  <rect x="{ex2 + 3:.1f}" y="{ey + 3:.1f}" width="66" height="11.2" rx="5.6" fill="#9A3412" fill-opacity="0.93"/>
+  <text x="{ex2 + 36:.1f}" y="{ey + 10.6:.1f}" text-anchor="middle" font-size="5.6" font-weight="700" fill="#FFF7ED">2. Close (occluded)</text>
+  <rect x="{ex2:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" rx="3.5" fill="none" stroke="{COL_PRIOR}" stroke-width="0.9"/>"""
+
+    svg = f"""<svg viewBox="0 0 354 252" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <filter id="dSh" x="-5%" y="-5%" width="112%" height="114%">
       <feDropShadow dx="0" dy="1.0" stdDeviation="1.4" flood-color="#0F172A" flood-opacity="0.07"/>
@@ -1296,11 +1276,15 @@ def build_fig6_dex1_qual():
     <filter id="dGhostGlow" x="-15%" y="-15%" width="130%" height="130%">
       <feDropShadow dx="0" dy="0" stdDeviation="0.9" flood-color="#10B981" flood-opacity="0.35"/>
     </filter>
+    <marker id="arrDark6" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.0" markerHeight="5.0" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="#475569"/>
+    </marker>
     {"".join(clips)}
   </defs>
   {"".join(items)}
+  {shared_strip}
 </svg>"""
-    return render_svg_pdf(svg, 88.5, 48.0, "fig6_dex1_qual.pdf")
+    return render_svg_pdf(svg, 88.5, 63.0, "fig6_dex1_qual.pdf")
 
 
 if __name__ == "__main__":
