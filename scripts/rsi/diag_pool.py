@@ -9,8 +9,9 @@ when the incumbent fails fewer than `min_fails` starts, it draws fresh starts fr
 (family.draw from the seed after the last one the pool used, over the unparked tasks, so the hidden pools' seed ranges
 are never touched), runs the incumbent on them, and swaps the failing ones in for passing starts until `target` starts
 fail or `draw_max` fresh starts have been drawn. The pool keeps its size; every task keeps PER_TASK_MIN starts and one
-passing start (a pool of failures only could not measure "broken"), no task grows past PER_TASK_MAX, and parked starts
-and parked tasks are left alone (rule 26). Retired starts are not deleted: their start files move to
+passing start (a pool of failures only could not measure "broken"), no task grows past PER_TASK_MAX (on a family of
+one task, the pool's size: TODO 57, user 2026-12-02, mode 4's one-object families), and parked starts and parked tasks
+are left alone (rule 26). Retired starts are not deleted: their start files move to
 `pool_diag_retired/` and their round files in every diag/* directory become `_retired_<label>.*` (batch.outcomes,
 batch.pool_labels and digest skip names starting with "_"); the added starts come in with the incumbent's rounds on
 them, so nothing is run twice. `_pool.json` records every redraw and the ledger gets a `diag_pool` row. This is the one
@@ -160,6 +161,10 @@ def refresh(fam: dict, pool: Path, inc_dir: Path, run, scratch: Path, parked_tas
     frozen = set(frozen) | {x for x in ok_by if task_of(x) in parked_tasks}  # a parked task's starts stay too
     if before >= min_fails or not live or draw_max <= 0:
         return None
+    # PER_TASK_MAX keeps a many-task pool representative; a one-task family's pool is all that task's starts, and
+    # the cap would stop its redraw at 6 of them (TODO 57, mode 4: 15 diagnostic starts on one object). plan() counts
+    # the task's starts before the swap, so the one-task cap is one more than the pool holds.
+    cap = PER_TASK_MAX if len(fam["tasks"]) > 1 else max(PER_TASK_MAX, len(labels(pool)) + 1)
     seed = seed_from = next_seed(pool)
     drawn, added, retired, batches = 0, [], [], 0
     while sum(not v for v in ok_by.values()) < target and drawn < draw_max:
@@ -173,7 +178,7 @@ def refresh(fam: dict, pool: Path, inc_dir: Path, run, scratch: Path, parked_tas
         run(d, rounds)
         res = outcomes(rounds)
         new_fails = sorted(x for x in labels(d) if x in res and not res[x]["ok"])
-        a, r = plan(ok_by, new_fails, frozen, target)
+        a, r = plan(ok_by, new_fails, frozen, target, per_task_max=cap)
         apply(pool, inc_dir, d, rounds, a, r)
         for x, y in zip(a, r):
             ok_by[x] = False

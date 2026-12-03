@@ -198,6 +198,28 @@ class Refresh(unittest.TestCase):
             self.assertEqual(calls, [])
             self.assertEqual(len(DP.labels(pool)), 9)
 
+    def test_a_one_task_pool_is_not_capped_per_task(self):
+        """TODO 57 (user 2026-12-02, mode 4): a one-object family's 15 diagnostic starts are all one task's; with the
+        per-task cap of 6 its redraw could add nothing, without it every start but one passing start may fail."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            pool, inc = root / "pool_diag", root / "diag" / "incumbent_one"
+            for s in range(410000, 410015):
+                _start(pool, f"pick_A_s{s}")
+                _round(inc, f"pick_A_s{s}", ok=True)
+            (pool / "_pool.json").write_text(json.dumps(dict(written=15, skipped=[])))
+            fam = dict(tasks=["pick_A"], pools={"diag": {"seed": 410000, "n": 15}})
+            fails_at = lambda s: True  # noqa: E731 -- every fresh start fails
+            row = DP.refresh(fam, pool, inc, _fake_run(fails_at), root / "scratch", set(), set(), min_fails=10,
+                             target=15, draw_max=90, draw=_fake_draw(fails_at), batch=30)  # fmt: skip
+            self.assertEqual((row["fails_before"], row["fails_after"], row["n"]), (0, 14, 15))
+            self.assertEqual(len(row["added"]), 14)
+            out = DP.outcomes(inc)
+            self.assertEqual(sum(out[x]["ok"] for x in DP.labels(pool)), 1)  # one passing start stays
+            # the same pool split over three tasks keeps the cap: no task grows past PER_TASK_MAX
+            self.assertEqual(DP.plan({f"pick_A_s{i}": True for i in range(6)} | {"pick_B_s9": True}, ["pick_A_s99"],
+                                     set(), target=15), ([], []))  # fmt: skip
+
 
 class LoopSettings(unittest.TestCase):
     def test_the_driver_exposes_the_three_switches_and_the_ledger_line(self):

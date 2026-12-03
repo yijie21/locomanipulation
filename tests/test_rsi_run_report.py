@@ -183,6 +183,24 @@ class SingleFamily(unittest.TestCase):
         self.assertIn("No sealed rounds yet", page)
         self.assertIn("scripts/rsi/sealed.py fam --all", page)
 
+    def test_a_one_object_family_names_its_object_parent_and_start_package(self):
+        """TODO 57 (user 2026-12-02, mode 4): the family file's `one_object` gives the header a line; modes 1 and 2
+        have none."""
+        self.assertEqual(self.data["mode"], "single family (modes 1 and 2)")
+        self.assertNotIn("Object, fam", RR.render(self.data))
+        p = self.sb / "scripts" / "rsi" / "families" / "fam.json"
+        fam = json.loads(p.read_text())
+        fam["one_object"] = dict(parent="gso_single_grasp", task="pick_a", object="obj_a", phrase="red mug",
+                                 kind="single")  # fmt: skip
+        fam["sandbox"] = dict(seed="scripts/rsi/seeds/atomic")
+        p.write_text(json.dumps(fam))
+        data = RR.collect(self.sb, None)
+        self.assertEqual(data["mode"], "one object (mode 4)")
+        page = RR.render(data)
+        self.assertIn("<dt>Object, fam</dt><dd><code>obj_a</code> (red mug), task <code>pick_a</code> of "
+                      "<code>gso_single_grasp</code>; skills from <code>scripts/rsi/seeds/atomic</code></dd>", page)  # fmt: skip
+        self.assertIn("one object (mode 4)", page)
+
 
 class Alternating(unittest.TestCase):
     """Mode 3: families fa (sandbox a) and fb (sandbox b), two iterations; in iteration 2 fa's change reaches fb by

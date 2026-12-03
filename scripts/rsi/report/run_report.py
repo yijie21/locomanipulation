@@ -12,7 +12,8 @@
     python3 scripts/rsi/report/run_report.py <run dir | sandbox> [--family F ...] [--out FILE]
 
 A run directory is an alternate.py run (mode 3: alternate.json, sandboxes a/ and b/); a sandbox is one loop.py run's
-checkout (modes 1 and 2). The page goes to <dir>/rsi_report.html unless --out says otherwise. Nothing is simulated
+checkout (modes 1, 2 and 4; a mode 4 family file's `one_object` adds a header line with the object, its parent family
+and the start package, TODO 57). The page goes to <dir>/rsi_report.html unless --out says otherwise. Nothing is simulated
 and no model is called. Sources: each family's loop ledger and its roles' *_raw.json (modelUsage; the ledger's own
 `usage` when a raw file is missing), the hidden gate tree (its ledger, the seed's and every passed gate's acceptance
 rounds), the hidden sealed rounds, alternate.json (the halves' knowledge build and sync), and the knowledge builds'
@@ -340,6 +341,7 @@ def family_report(sandbox: Path, family: str, alt: dict | None, syncs: list[dict
     meta = json.loads((loop / "meta.json").read_text()) if (loop / "meta.json").exists() else {}
     raw = raw_usage(loop)
     return dict(family=family, sandbox=sandbox, objects=task_objects(sandbox, fam), tasks=sorted(fam.get("tasks", [])),
+                one_object=fam.get("one_object"), seed_package=(fam.get("sandbox") or {}).get("seed"),
                 cols=cols, its=[dict(it, steps=steps(it, raw, builds), rate=c["rate"]) for it, c in zip(its, cols[1:])],
                 stop=stop, meta=meta,
                 sealed_run=(hidden / "sealed").is_dir())  # fmt: skip
@@ -360,6 +362,8 @@ def collect(target: Path, families: list[str] | None) -> dict:
     if not fams:
         raise SystemExit(f"{target}: no family's loop ledger under {OUT_REL}/*/loop and no alternate.json")
     reps = [family_report(sb, f, alt, syncs, builds) for sb, f in fams]
+    if not alt and any(r["one_object"] for r in reps):
+        mode = "one object (mode 4)"
     return dict(target=target, mode=mode, alt=alt, families=reps)
 
 
@@ -531,6 +535,12 @@ def render(data: dict) -> str:
     if alt:
         info += [("Code ref", f"<code>{e(alt.get('ref', ''))}</code>"), ("Seed package", e(alt.get("seed") or "main library")),
                  ("End", e(next((x.get("why") for x in alt.get("events", [])[::-1] if x.get("step") == "end"), "not ended")))]  # fmt: skip
+    for r in data["families"]:
+        if o := r["one_object"]:  # mode 4 (TODO 57): the one object, its parent family and the start package
+            info.append((f"Object, {e(r['family'])}",
+                         f"<code>{e(o.get('object'))}</code> ({e(o.get('phrase'))}), task <code>{e(o.get('task'))}"
+                         f"</code> of <code>{e(o.get('parent'))}</code>; skills from "
+                         f"<code>{e(r['seed_package'] or 'the main library')}</code>"))  # fmt: skip
     for r in data["families"]:
         if r["stop"]:
             info.append((f"Stop, {e(r['family'])}", e("; ".join(r["stop"]))))
