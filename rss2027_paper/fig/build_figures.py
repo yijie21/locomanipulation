@@ -552,15 +552,15 @@ def build_fig2_overview():
 
   <!-- Target box -->
   <g filter="url(#sh)">
-    <rect x="12" y="21" width="60" height="27" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.9"/>
+    <rect x="10" y="21" width="64" height="27" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.9"/>
   </g>
-  <text x="42" y="33.2" text-anchor="middle" font-size="7.9" font-weight="600" fill="{COL_SLATE}">target <tspan font-family="{FONT_SERIF}" font-style="italic" font-size="8.6">p*</tspan></text>
-  <text x="42" y="43.0" text-anchor="middle" font-size="5.5" fill="{COL_MUTED}">look-once RGB-D</text>
+  <text x="42" y="33.0" text-anchor="middle" font-size="7.8" font-weight="600" fill="{COL_SLATE}">target <tspan font-family="{FONT_SERIF}" font-style="italic" font-size="8.5">p*</tspan><tspan font-size="6.4">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic" font-size="7.6">R</tspan><tspan dy="1.3" font-size="4.8">goal</tspan></text>
+  <text x="42" y="43.0" text-anchor="middle" font-size="6.1" fill="#147D5D">RGB-D / GT</text>
 
   <!-- Arrow nominal p_cmd via IK -->
-  <line x1="72" y1="34.5" x2="174" y2="34.5" stroke="#64748B" stroke-width="1.15" marker-end="url(#arrDark)"/>
+  <line x1="74" y1="34.5" x2="174" y2="34.5" stroke="#64748B" stroke-width="1.15" marker-end="url(#arrDark)"/>
   <rect x="85" y="23.5" width="76" height="11.5" rx="3" fill="{COL_PRIOR_BG}"/>
-  <text x="123" y="31.5" text-anchor="middle" font-size="7.1" fill="{COL_MUTED}">nominal <tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan><tspan dy="1.6" font-size="5.3">cmd</tspan><tspan dy="-1.6"> → IK</tspan></text>
+  <text x="123" y="31.5" text-anchor="middle" font-size="7.1" fill="{COL_MUTED}">nominal <tspan font-family="{FONT_SERIF}" font-style="italic">c</tspan><tspan> → IK</tspan></text>
 
   <!-- Frozen controller (a) -->
   <g filter="url(#sh)">
@@ -583,37 +583,37 @@ def build_fig2_overview():
   <rect x="4" y="61" width="346" height="84" rx="7" fill="#F8FBFF" stroke="#B7D3EE" stroke-width="0.95"/>
   <text x="12" y="73.5" font-size="7.8" font-weight="700" fill="{COL_OURS}">(b) SelfAim · online command calibration</text>
 
-  <!-- Target (look-once RGB-D / route) & live state s_t -->
+  <!-- Target (RGB-D / GT) & live state s_t -->
   <g filter="url(#sh)">
-    <rect x="10" y="81" width="62" height="42" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.95"/>
+    <rect x="10" y="81" width="64" height="42" rx="5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.95"/>
   </g>
-  <text x="41" y="94.5" text-anchor="middle" font-size="7.8" font-weight="600" fill="{COL_SLATE}">target <tspan font-family="{FONT_SERIF}" font-style="italic" font-size="8.5">p*</tspan></text>
-  <text x="41" y="105.0" text-anchor="middle" font-size="5.4" fill="#147D5D">look-once RGB-D</text>
-  <text x="41" y="116.0" text-anchor="middle" font-size="6.0" fill="{COL_MUTED}">state <tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.2" font-size="4.6">t</tspan><tspan dy="-1.2"> (+ route)</tspan></text>
+  <text x="42" y="94.2" text-anchor="middle" font-size="7.8" font-weight="600" fill="{COL_SLATE}">target <tspan font-family="{FONT_SERIF}" font-style="italic" font-size="8.5">p*</tspan><tspan font-size="6.4">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic" font-size="7.6">R</tspan><tspan dy="1.3" font-size="4.8">goal</tspan></text>
+  <text x="42" y="105.2" text-anchor="middle" font-size="6.1" fill="#147D5D">RGB-D / GT</text>
+  <text x="42" y="116.2" text-anchor="middle" font-size="6.1" fill="{COL_MUTED}">state <tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.2" font-size="4.6">t</tspan><tspan dy="-1.2"> (+ route)</tspan></text>
 
-  <line x1="72" y1="102" x2="86" y2="102" stroke="{COL_OURS}" stroke-width="1.2" marker-end="url(#arrBlue)"/>
+  <line x1="74" y1="102" x2="87" y2="102" stroke="{COL_OURS}" stroke-width="1.2" marker-end="url(#arrBlue)"/>
 
-  <!-- Hero Calibration Card -->
+  <!-- Hero Calibration Card (compact width so arrow c* clears box border cleanly) -->
   <g filter="url(#sh)">
-    <rect x="88" y="80" width="106" height="44" rx="6" fill="url(#oursGrad)" stroke="{COL_OURS}" stroke-width="1.25"/>
+    <rect x="89" y="80" width="99" height="44" rx="6" fill="url(#oursGrad)" stroke="{COL_OURS}" stroke-width="1.25"/>
   </g>
-  <text x="141" y="93.5" text-anchor="middle" font-size="7.7" font-weight="700" fill="{COL_OURS}">Command Calibration</text>
-  <text x="141" y="105.5" text-anchor="middle" font-size="7.4" fill="{COL_SLATE}">aim <tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.6" font-size="5.3">w</tspan><tspan dy="-1.6"> + </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="1.6" font-size="5.3">w</tspan><tspan dy="-1.6" font-family="{FONT_SERIF}" font-style="italic"> o</tspan><tspan> → </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan></text>
-  <text x="141" y="117" text-anchor="middle" font-size="6.4" fill="{COL_MUTED}"><tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan><tspan dy="1.2" font-size="4.8">cmd</tspan><tspan dy="-1.2"> ∈ C(</tspan><tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.2" font-size="4.8">t</tspan><tspan dy="-1.2">), min tr(Σ</tspan><tspan dy="1.2" font-size="4.8">θ</tspan><tspan dy="-1.2">)</tspan></text>
+  <text x="138.5" y="93.5" text-anchor="middle" font-size="7.7" font-weight="700" fill="{COL_OURS}">Command Calibration</text>
+  <text x="138.5" y="105.5" text-anchor="middle" font-size="7.3" fill="{COL_SLATE}">aim <tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="1.6" font-size="5.2">w</tspan><tspan dy="-1.6"> + </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="1.6" font-size="5.2">w</tspan><tspan dy="-1.6" font-family="{FONT_SERIF}" font-style="italic"> o</tspan><tspan> → </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan></text>
+  <text x="138.5" y="117" text-anchor="middle" font-size="6.5" fill="{COL_MUTED}"><tspan font-family="{FONT_SERIF}" font-style="italic">c</tspan><tspan> ∈ C(</tspan><tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="1.2" font-size="4.8">t</tspan><tspan dy="-1.2">), Eq. (1)</tspan></text>
 
-  <!-- Arrow p*_cmd -> IK -->
-  <line x1="194" y1="102" x2="215" y2="102" stroke="{COL_OURS}" stroke-width="1.25" marker-end="url(#arrBlue)"/>
-  <text x="204.5" y="96.5" text-anchor="middle" font-size="7.4" font-weight="700" fill="{COL_OURS}"><tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan><tspan dy="2" font-size="5.1">cmd</tspan></text>
-  <text x="204.5" y="112" text-anchor="middle" font-size="6.2" fill="{COL_MUTED}">→ IK</text>
+  <!-- Arrow c* -> IK (generous 31 px gap, zero border collision!) -->
+  <line x1="188" y1="102" x2="217" y2="102" stroke="{COL_OURS}" stroke-width="1.25" marker-end="url(#arrBlue)"/>
+  <text x="202.5" y="96.5" text-anchor="middle" font-size="7.9" font-weight="700" fill="{COL_OURS}"><tspan font-family="{FONT_SERIF}" font-style="italic">c*</tspan></text>
+  <text x="202.5" y="112.5" text-anchor="middle" font-size="6.4" fill="{COL_MUTED}">→ IK</text>
 
   <!-- Frozen controller (b) -->
   <g filter="url(#sh)">
-    <rect x="217" y="83" width="66" height="38" rx="5" fill="url(#frozenGrad)" stroke="#94A3B8" stroke-width="0.95"/>
+    <rect x="219" y="83" width="64" height="38" rx="5" fill="url(#frozenGrad)" stroke="#94A3B8" stroke-width="0.95"/>
   </g>
-  <rect x="223.5" y="92.5" width="5.8" height="4.8" rx="0.9" fill="#64748B"/>
-  <path d="M224.8,92.5 V90.9 a1.6,1.6 0 0,1 3.2,0 V92.5" fill="none" stroke="#64748B" stroke-width="0.95"/>
-  <text x="254" y="98.5" text-anchor="middle" font-size="7.6" font-weight="600" fill="{COL_SLATE}">frozen <tspan font-family="{FONT_SERIF}" font-style="italic">π</tspan></text>
-  <text x="250" y="111.5" text-anchor="middle" font-size="6.5" fill="{COL_MUTED}">weights fixed</text>
+  <rect x="225.5" y="92.5" width="5.8" height="4.8" rx="0.9" fill="#64748B"/>
+  <path d="M226.8,92.5 V90.9 a1.6,1.6 0 0,1 3.2,0 V92.5" fill="none" stroke="#64748B" stroke-width="0.95"/>
+  <text x="255" y="98.5" text-anchor="middle" font-size="7.6" font-weight="600" fill="{COL_SLATE}">frozen <tspan font-family="{FONT_SERIF}" font-style="italic">π</tspan></text>
+  <text x="251" y="111.5" text-anchor="middle" font-size="6.5" fill="{COL_MUTED}">weights fixed</text>
 
   <line x1="283" y1="102" x2="299" y2="102" stroke="{COL_OURS}" stroke-width="1.25" marker-end="url(#arrBlue)"/>
 
@@ -944,10 +944,16 @@ def build_fig5_cdf():
         body.append(
             f'<line x1="{tx1:.1f}" y1="{y_top}" x2="{tx1:.1f}" y2="{y_bot}" stroke="{COL_GREEN}" stroke-width="0.65" stroke-opacity="0.50" stroke-dasharray="2,2"/>'
         )
-        tol_x = (tx0 + tx1) / 2.0 if task == "PianoPress" else (tx0 + tx1) / 2.0 + 6.0
-        tol_y = y_top + 20.0 if task == "PianoPress" else y_top + 24.0
+        # Place tolerance range pill cleanly in open band (zero overlap with blue SelfAim curve!)
+        if task == "PianoPress":
+            tol_x, tol_y = (tx0 + tx1) / 2.0, y_top + 20.0
+        else:
+            # Right subplot: x=2.05, frac=0.72 sits completely clear of blue curve (at x<=1.5) & red curve (at frac<=0.10)
+            tol_x = x0 + (2.02 / xmax) * (x1 - x0)
+            tol_y = y_top + 28.0
         body.append(
-            f'<text x="{tol_x:.1f}" y="{tol_y:.1f}" text-anchor="middle" font-size="5.5" font-weight="700" fill="#147D5D">{tol_lbl} cm</text>'
+            f'<rect x="{tol_x - 16.5:.1f}" y="{tol_y - 6.2:.1f}" width="33.0" height="8.6" rx="2.2" fill="#FFFFFF" fill-opacity="0.88"/>'
+            f'<text x="{tol_x:.1f}" y="{tol_y:.1f}" text-anchor="middle" font-size="5.6" font-weight="700" fill="#147D5D">{tol_lbl} cm</text>'
         )
 
         # Paired in-place curves: direct vs SelfAim (D2x)
@@ -984,11 +990,11 @@ def build_fig5_cdf():
             f'<text x="{(x0 + x1) / 2:.1f}" y="23.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="{COL_SLATE}">{title}</text>'
         )
 
-        # Clean SelfAim vs Direct summary card (median + <=2 cm fraction)
+        # Clean SelfAim vs Direct summary card (median + <=2 cm fraction; bumped font to 6.0 for print legibility)
         body.append(
-            f'<rect x="{px_s}" y="{py_s - 4}" width="74.5" height="22.5" rx="4" fill="#FFFFFF" fill-opacity="0.94" stroke="{COL_OURS}" stroke-width="0.65"/>'
-            f'<text x="{px_s + 37.25}" y="{py_s + 4.8}" text-anchor="middle" font-size="5.6" font-weight="700" fill="{COL_OURS}">SelfAim: {med_s + 1e-9:.2f} cm ({pct_s}%≤2)</text>'
-            f'<text x="{px_s + 37.25}" y="{py_s + 14.0}" text-anchor="middle" font-size="5.6" fill="{COL_PRIOR}">Direct: {med_a + 1e-9:.2f} cm ({pct_a}%≤2)</text>'
+            f'<rect x="{px_s - 4}" y="{py_s - 5}" width="78.5" height="23.5" rx="4" fill="#FFFFFF" fill-opacity="0.95" stroke="{COL_OURS}" stroke-width="0.65"/>'
+            f'<text x="{px_s + 35.25}" y="{py_s + 4.8}" text-anchor="middle" font-size="6.0" font-weight="700" fill="{COL_OURS}">SelfAim: {med_s + 1e-9:.2f} cm ({pct_s}%≤2)</text>'
+            f'<text x="{px_s + 35.25}" y="{py_s + 14.2}" text-anchor="middle" font-size="6.0" fill="{COL_PRIOR}">Direct: {med_a + 1e-9:.2f} cm ({pct_a}%≤2)</text>'
         )
 
     svg = f"""<svg viewBox="0 0 354 160" xmlns="http://www.w3.org/2000/svg">
@@ -1021,9 +1027,9 @@ def build_fig4_simple():
     u_xs = img_data_uri("simple/xmovebend_selfaim.jpg")
 
     cards = [
-        (4, 4, u_bd, "Direct", COL_PRIOR, "BendPick", "✗ box knocked over", False),
+        (4, 4, u_bd, "Direct", COL_PRIOR, "BendPick", "✗ knocked (10/30)", False),
         (180, 4, u_bs, "SelfAim", COL_OURS, "BendPick", "✓ box lifted (30/30)", True),
-        (4, 98, u_xd, "Direct", COL_PRIOR, "XMoveBendPick", "✗ box knocked over", False),
+        (4, 98, u_xd, "Direct", COL_PRIOR, "XMoveBendPick", "✗ knocked (24/30)", False),
         (180, 98, u_xs, "SelfAim", COL_OURS, "XMoveBendPick", "✓ box lifted (30/30)", True),
     ]
     clips, items = [], []
@@ -1034,7 +1040,7 @@ def build_fig4_simple():
         blw = "1.0" if hero else "0.75"
         bw_arm = 36 if arm == "Direct" else 42
         bw_task = 46 if task == "BendPick" else 68
-        bw_note = 84 if not hero else 92
+        bw_note = 82 if not hero else 92
         items.append(f"""
   <g filter="url(#sSh)">
     <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#FFFFFF"/>
@@ -1169,37 +1175,36 @@ def build_fig6_dex1_qual():
         overlay = shadow_overlay(task, x, y, w, h, is_direct=(not hero))
         pip_svg = ""
         if task == "Shelf pick":
-            # Crisp head-camera PiP inset in bottom-left open knee/floor region (zero overlap with arm/carton/status pill!)
-            px, py, pw, ph = x + 4.5, y + 45.5, 60.0, 39.0
+            # Crisp head-camera PiP inset in bottom-left open knee/floor region (enlarged legible 5.6 pt header!)
+            px, py, pw, ph = x + 4.5, y + 44.5, 62.0, 40.0
             clips.append(f'<clipPath id="pip{i}"><rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2"/></clipPath>')
             if not hero:
                 # Left card: head camera from afar (t=0.5 s) where carton is clearly visible on bottom shelf
-                # Carton bbox in 420x294 source: x=[194..220], y=[182..220]; image placed in (px, py+8.8, pw, ph-8.8)
-                ih = ph - 8.8
+                ih = ph - 10.2
                 s_p = max(pw / 420.0, ih / 294.0)
                 ox_p = px + (pw - 420.0 * s_p) / 2.0
-                oy_p = (py + 8.8) + (ih - 294.0 * s_p) / 2.0
+                oy_p = (py + 10.2) + (ih - 294.0 * s_p) / 2.0
                 bx0, by0 = ox_p + 190.0 * s_p, oy_p + 178.0 * s_p
                 bw_c, bh_c = 34.0 * s_p, 44.0 * s_p
                 pip_svg = f"""
   <g filter="url(#dSh)">
     <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="#0F172A"/>
-    <image href="{u_h_afar}" x="{px:.1f}" y="{py + 8.8:.1f}" width="{pw:.1f}" height="{ih:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pip{i})"/>
-    <rect x="{bx0:.1f}" y="{by0:.1f}" width="{bw_c:.1f}" height="{bh_c:.1f}" rx="1.0" fill="none" stroke="#10B981" stroke-width="1.15" clip-path="url(#pip{i})"/>
-    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="9.0" fill="#065F46" fill-opacity="0.94" clip-path="url(#pip{i})"/>
-    <text x="{px + pw / 2:.1f}" y="{py + 6.4:.1f}" text-anchor="middle" font-size="4.4" font-weight="700" fill="#ECFDF5">Head cam (afar): visible</text>
+    <image href="{u_h_afar}" x="{px:.1f}" y="{py + 10.2:.1f}" width="{pw:.1f}" height="{ih:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pip{i})"/>
+    <rect x="{bx0:.1f}" y="{by0:.1f}" width="{bw_c:.1f}" height="{bh_c:.1f}" rx="1.0" fill="none" stroke="#10B981" stroke-width="1.2" clip-path="url(#pip{i})"/>
+    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="10.4" fill="#065F46" fill-opacity="0.95" clip-path="url(#pip{i})"/>
+    <text x="{px + pw / 2:.1f}" y="{py + 7.4:.1f}" text-anchor="middle" font-size="5.5" font-weight="700" fill="#ECFDF5">Head: afar (visible)</text>
     <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
     <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="none" stroke="#059669" stroke-width="0.55"/>
   </g>"""
             else:
                 # Right card: head camera during grasp (t=20.2 s) — 100% occluded by upper shelf board!
-                ih = ph - 8.8
+                ih = ph - 10.2
                 pip_svg = f"""
   <g filter="url(#dSh)">
     <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="#0F172A"/>
-    <image href="{u_h_occ}" x="{px:.1f}" y="{py + 8.8:.1f}" width="{pw:.1f}" height="{ih:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pip{i})"/>
-    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="9.0" fill="#9A3412" fill-opacity="0.94" clip-path="url(#pip{i})"/>
-    <text x="{px + pw / 2:.1f}" y="{py + 6.4:.1f}" text-anchor="middle" font-size="4.3" font-weight="700" fill="#FFF7ED">Head cam (close): occluded</text>
+    <image href="{u_h_occ}" x="{px:.1f}" y="{py + 10.2:.1f}" width="{pw:.1f}" height="{ih:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pip{i})"/>
+    <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="10.4" fill="#9A3412" fill-opacity="0.95" clip-path="url(#pip{i})"/>
+    <text x="{px + pw / 2:.1f}" y="{py + 7.4:.1f}" text-anchor="middle" font-size="5.3" font-weight="700" fill="#FFF7ED">Head: close (occluded)</text>
     <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
     <rect x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3.2" fill="none" stroke="{COL_PRIOR}" stroke-width="0.55"/>
   </g>"""
