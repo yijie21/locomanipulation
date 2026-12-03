@@ -19,8 +19,7 @@
 - 只用训练划分里的物体，不要求放得进纸箱。
 - 双手场景选 5–9 件，尽量多。
 - 单手场景不放纸箱，所以能放 20 件。
-- 我们做到冒烟为止；什么时候跑 RSI 内环由用户决定。
-- 用户 11-18：内环有三种模式，单手单独跑、双手单独跑、两个任务族交替并共享知识和代码（第 7 节）。
+- 我们做到冒烟为止；什么时候跑 RSI 内环由用户决定。内环有四种模式（第 7 节）：用户 11-18 定的单手单独跑、双手单独跑、两个任务族交替并共享知识和代码，加 12-02 的模式 4，只选一件物体、从空的种子 `seeds/atomic` 开始的基线（7.7，TODO 57）。
 
 决策记录在 TODO 40.22；11-27 从 main 分支移进内环的四条机制（哨兵漂移作废验收门调用、提示词里的池大小按真实池数、Reviewer / Manager / Composer 越界先重跑一次、停止时自动跑封存集）在 TODO 55，同日下午再移的四条（一个判定函数 + 按任务 Holm 回归只报告、程序三方合并草稿、连续无进展就停、各角色命中率漏斗）在 TODO 56；代码在分支 `henry-dev`。
 
@@ -130,7 +129,7 @@ $PY scripts/scene_feasibility.py --scene outputs/scene_discovery/logistics_room_
 ## 5. 检查代码
 
 ```bash
-make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_family.py tests/test_gso_catalog.py tests/test_gso_gallery.py tests/test_gso_preview.py tests/test_rsi_knowledge.py tests/test_rsi_alternate.py tests/test_rsi_verdict.py tests/test_rsi_merge.py tests/test_rsi_compose_program.py tests/test_rsi_no_progress.py tests/test_rsi_hit_rate.py"; echo "exit $?"
+make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_family.py tests/test_gso_catalog.py tests/test_gso_gallery.py tests/test_gso_preview.py tests/test_rsi_knowledge.py tests/test_rsi_alternate.py tests/test_rsi_verdict.py tests/test_rsi_merge.py tests/test_rsi_compose_program.py tests/test_rsi_no_progress.py tests/test_rsi_hit_rate.py tests/test_gso_one.py"; echo "exit $?"
 ```
 
 做什么：
@@ -157,15 +156,14 @@ $PY scripts/gso_pack_check.py --family gso_bimanual_lift      # 第一个任务�
 
 得到什么：`outputs/gso_pack_check/<族>/<任务>_s<seed>.json` 和 `.npz`。11-17 的结果见本页开头：链能跑通，抬高不够。
 
-## 7. 跑内环：三种模式
-
-用户 11-18 定的三种模式：
+## 7. 跑内环：四种模式（用户 11-18 定前三种，12-02 加模式 4）
 
 | 模式 | 做什么 | 知识 | 代码 |
 |---|---|---|---|
 | 1 | 单手 `gso_single_grasp` 单独跑 | 开跑前不带任何知识；跑完建库 | 各自的沙盒 |
 | 2 | 双手 `gso_bimanual_lift` 单独跑 | 同上 | 同上 |
 | 3 | 两个任务族交替，一个迭代 = 单手一轮加双手一轮 | 一个共享文件，两边都写、都整个读 | 一个技能包，每半轮合并给对方 |
+| 4 | 先选一件物体，只有这一个任务的任务族 `gso_one_<键>` 单独跑（7.7） | 开跑前不带任何知识；跑完不建库 | 自己的沙盒，技能包从空的 `seeds/atomic` 开始 |
 
 知识库（规则 39）的条目都在一个文件 `knowledge.jsonl` 里，每条带 `tag`：`single`（单手抓起）或 `bimanual`（双手抱起）。内环每一轮在 Reviewer 之前把整个库写成 `KNOWLEDGE.md`，每条下面标出它的条件在现任的哪些诊断局上成立（只标注，不过滤），Reviewer 和 Engineer 整个读。技能代码不能读知识库。
 
@@ -274,7 +272,7 @@ git -C scripts/rsi add knowledge && git commit -m "knowledge: gso single / biman
 
 **7.4 跑完之后：封存集和视频**
 
-三种模式都一样。下面按模式 3 写：`$R/a` 是单手沙盒，`$R/b` 是双手沙盒；模式 1、2 换成各自的沙盒（如 `$S1`），只跑对应的一行。命令都在主仓库根目录下跑，先执行第 0 节。11-27 起封存集自动跑（TODO 55.4）：模式 3 的 `alternate.py run` 在运行结束（两边都停、迭代数或时间到；blocked 不算）后按 a、b 顺序各跑一次 `sealed.py <族> --all`，`alternate.json` 的 `sealed` 和事件记下 final、ok/n、rc、missing，`alternate.py status` 的 `sealed:` 行显示；模式 1 / 2 的 `loop.py run` 正常停下时也自动跑（账本 `sealed` 行，输出在 `loop/sealed.log`；异常停、pause、`--stub`、重放、`--alternating` 不跑）。下面的手工命令只在没有 `sealed` 记录或 `missing` 非空时补跑，已经跑完的版本会跳过。11-27 之前结束的运行（gso-alt-seed，封存集 11-25 已手工跑过）再执行一次同样的 `alternate.py run` 命令，会把结果记进 `alternate.json`（已写的局跳过），不会再跑迭代。
+四种模式都一样。下面按模式 3 写：`$R/a` 是单手沙盒，`$R/b` 是双手沙盒；模式 1、2、4 换成各自的沙盒（如 `$S1`、`$S4`），只跑对应的一行（模式 4 的任务族是 `gso_one_<键>`）。命令都在主仓库根目录下跑，先执行第 0 节。11-27 起封存集自动跑（TODO 55.4）：模式 3 的 `alternate.py run` 在运行结束（两边都停、迭代数或时间到；blocked 不算）后按 a、b 顺序各跑一次 `sealed.py <族> --all`，`alternate.json` 的 `sealed` 和事件记下 final、ok/n、rc、missing，`alternate.py status` 的 `sealed:` 行显示；模式 1 / 2 / 4 的 `loop.py run` 正常停下时也自动跑（账本 `sealed` 行，输出在 `loop/sealed.log`；异常停、pause、`--stub`、重放、`--alternating` 不跑）。下面的手工命令只在没有 `sealed` 记录或 `missing` 非空时补跑，已经跑完的版本会跳过。11-27 之前结束的运行（gso-alt-seed，封存集 11-25 已手工跑过）再执行一次同样的 `alternate.py run` 命令，会把结果记进 `alternate.json`（已写的局跳过），不会再跑迭代。
 
 ```bash
 R=$LOCOMANI_WORKSPACE/code/rsi-scene/gso-alt-a
@@ -359,7 +357,7 @@ gso-alt-a（7.3 的第一次交替运行）跑完后看两边最终现任的代�
 
 **7.6 跑完之后：HTML 报告（`report/run_report.py`、`report/knowledge_report.py`，11-25）**
 
-三种模式都能用。RSI 结束后按下面的顺序做，命令都在主仓库根目录下跑。下面按模式 3 写；模式 1 / 2 只有一个沙盒 `$S1`（7.1）：把 `$R/a`、`$R/b` 和报告命令里的 `$R` 都换成 `$S1`，只跑对应任务族的那一行。
+四种模式都能用。RSI 结束后按下面的顺序做，命令都在主仓库根目录下跑。下面按模式 3 写；模式 1 / 2 / 4 只有一个沙盒 `$S1`（7.1；模式 4 是 `$S4`，7.7）：把 `$R/a`、`$R/b` 和报告命令里的 `$R` 都换成这个沙盒，只跑对应任务族的那一行。
 
 第 1 步，新终端先执行第 0 节，再指定运行目录：
 
@@ -412,7 +410,7 @@ xdg-open $R/rsi_report.html
 - **Table 4**：只取 Table 3 每轮的小计，每一轮一行，每个任务族一组 Time (min)、Total tokens、Cost (USD) 并排，模式 3 再加一组 All families（两族相加；半轮是先后跑的，所以就是墙钟时间）。某个任务族没跑这一轮记 —。最后一行 Run total 和 Table 3 的相同。
 - **数据来源**：token 和费用取各角色的 `*_raw.json`（`modelUsage`）。账本里的 `usage` 有时少记，只在没有 raw 文件时才用。知识建库的 token 只记在 `~/.claude/projects/` 下的会话记录里；在别的机器上出报告，或这些记录已删，这一行只剩费用。
 
-得到什么：`$R/rsi_report.html`（模式 1 / 2 是 `$S1/rsi_report.html`），自包含，浏览器直接打开。2026-11-25 对 gso-alt-seed（7.3 从种子起跑的那次）出的页面：
+得到什么：`$R/rsi_report.html`（模式 1 / 2 / 4 是沙盒下的 `rsi_report.html`），自包含，浏览器直接打开。2026-11-25 对 gso-alt-seed（7.3 从种子起跑的那次）出的页面：
 
 | 任务族 | 轮数 | 最终验收 | 最终封存 |
 |---|---|---|---|
@@ -441,6 +439,8 @@ xdg-open $R/rsi_knowledge_sharing.html
 - 10 次代码同步：8 次因为合并包的测试失败而跳过，1 次被接受但没有改变任何一局（164 → 164），1 次没有可合并的内容。
 
 测试在 `tests/test_rsi_knowledge_report.py`。
+
+**7.7 模式 4：只选一件物体的基线（`scripts/rsi/gso_one.py`，12-02，TODO 57）**：先用 `gso_one.py list` 选一件物体、`gso_one.py make` 写出只有这一个任务的任务族 `gso_one_<键>`（诊断 15、验收 80、封存 100 局，技能包从空的 `seeds/atomic` 开始），再按 7.1 建 `--fresh` 沙盒跑内环，跑完不建库，封存集（7.4）和报告（7.6）照旧。步骤、命令和冒烟结果在[模式 4 runbook](rsi_logistic_room_1030_one_object.md)；`gso_0016` 马克杯和 `nor_cal_box` 纸箱两个例子已在仓库里。
 
 ## 8. Unreal 关卡与预览图
 

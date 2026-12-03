@@ -15,8 +15,8 @@ one hand or two. `list` prints each with its family, task, size and mass; `--sea
   platform and move at every start (`shuffle_others`), so the object's starts come from the same distribution as in
   modes 1 and 2 (user Q6);
 - pools of PER_TASK starts (user Q8: 15 / 80 / 100; on one task the diagnostic redraw is not capped per task,
-  diag_pool.refresh), pool seeds POOL_SEED + 1000 x the candidate's index, + 0 / 100000 / 200000 per pool, disjoint
-  from every other family's (D7);
+  diag_pool.refresh), pool seeds POOL_SEED + 1000 x the candidate's index, + 0 / 100000 / 200000 per pool, a block
+  no other family's pools start in (SEED_STEP; D7: the diagnostic redraws never reach the hidden pools);
 - the stops STOPS (user Q9: 95 % of the acceptance pool, 5 iterations, 10 h, 2 iterations in a row without progress;
   the 12 gate calls are loop.py's) and the parent's `compose`;
 - `sandbox.seed` the empty package SEED_PACKAGE (user: start from an empty skills package, the atomic skills only), an
@@ -53,7 +53,10 @@ SEED_PACKAGE = "scripts/rsi/seeds/atomic"
 PER_TASK = {"diag": 15, "accept": 80, "sealed": 100}
 STOPS = {"stop_rate": 0.95, "max_wall_h": 10.0, "max_run_iters": 5, "stop_no_progress": 2}
 POOL_SEED = 9_800_000  # the picked families use 9.0-9.7 x 10^6
-SEED_STEP = 1_000  # per candidate; a run draws at most 100 + a few hundred redraw seeds from a pool's range
+# per candidate. The carton skips about 3 seeds in 4 (smoke 2026-12-02: 15 diagnostic starts from 57 seeds), so its
+# diagnostic redraws (up to 90 fresh starts an iteration) can run past 1000 seeds into the next candidate's range;
+# that is another family with another task, so other starts. The hidden pools stay 100000 seeds away (D7).
+SEED_STEP = 1_000
 PREFIX = "gso_one_"
 
 
