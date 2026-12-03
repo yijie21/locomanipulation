@@ -1247,7 +1247,7 @@ def build_fig6_dex1_qual():
   <g filter="url(#dSh)">
     <rect x="4" y="179" width="346" height="69" rx="5" fill="#F8FAFC" stroke="{COL_BORDER}" stroke-width="0.8"/>
   </g>
-  <text x="177" y="189.8" text-anchor="middle" font-size="6.5" font-weight="700" fill="{COL_SLATE}">Shared head-camera view in Shelf pick <tspan font-weight="500" fill="{COL_MUTED}">(identical for Direct &amp; SelfAim)</tspan></text>
+  <text x="177" y="189.8" text-anchor="middle" font-size="6.5" font-weight="700" fill="{COL_SLATE}">Shelf pick head-camera view</text>
 
   <!-- Ego frame 1: afar (walk-start, visible) -->
   <image href="{u_h_afar}" x="{ex1:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#egoAfar)"/>
