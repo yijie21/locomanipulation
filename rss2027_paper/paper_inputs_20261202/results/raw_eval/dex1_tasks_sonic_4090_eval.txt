@@ -1,0 +1,8 @@
+== stance PianoPress
+  RDTX: success 49/60 | pregrasp tip z landed - predicted med -0.15 cm, 3-D miss med 1.67 cm; entry tip z landed - predicted med 1.31 cm, 3-D miss med 1.77 cm; entry tip depth med -1.31 cm, target key frac med 1.05
+== stance ButtonPress
+  RDTX: success 30/60 | pregrasp tip z landed - predicted med 0.12 cm, 3-D miss med 1.69 cm; entry tip z landed - predicted med 0.49 cm, 3-D miss med 2.21 cm; entry tip depth med -0.68 cm, target key frac med -
+== stance ShelfPick
+  RDTX: success 39/60 | pregrasp tip z landed - predicted med 0.13 cm, 3-D miss med 1.80 cm; entry tip z landed - predicted med 0.95 cm, 3-D miss med 2.43 cm
+== stance pooled (three tasks)
+  RDTX: success 118/180

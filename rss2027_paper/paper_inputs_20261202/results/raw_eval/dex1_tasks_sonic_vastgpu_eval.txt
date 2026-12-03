@@ -1,0 +1,31 @@
+== stance PianoPress
+  reproduction RDT rerun vs the earlier rows: 60 common, success differs 0, stage errors differ 0
+  A   : success 14/60
+  RDT : success 57/60 | pregrasp tip z landed - predicted med 0.14 cm, 3-D miss med 1.29 cm; entry tip z landed - predicted med 1.27 cm, 3-D miss med 1.54 cm; entry tip depth med -1.27 cm, target key frac med 1.05
+  RDTX: success 46/60 | pregrasp tip z landed - predicted med 0.07 cm, 3-D miss med 1.74 cm; entry tip z landed - predicted med 1.30 cm, 3-D miss med 1.67 cm; entry tip depth med -1.31 cm, target key frac med 1.05
+  RDTX vs RDT: RDTX only : RDT only = 2:13 (diff -11, p 0.007385, n 60)
+  RDTX vs A: RDTX only : A only = 34:2 (diff +32, p 1.941e-08, n 60)
+  RDT vs A: RDT only : A only = 43:0 (diff +43, p 2.274e-13, n 60)
+== stance ButtonPress
+  reproduction RDT rerun vs the earlier rows: 60 common, success differs 0, stage errors differ 0
+  A   : success 5/60
+  RDT : success 23/60 | pregrasp tip z landed - predicted med 0.38 cm, 3-D miss med 2.01 cm; entry tip z landed - predicted med -0.44 cm, 3-D miss med 2.71 cm; entry tip depth med -0.43 cm, target key frac med -
+  RDTX: success 28/60 | pregrasp tip z landed - predicted med 0.03 cm, 3-D miss med 1.51 cm; entry tip z landed - predicted med 0.30 cm, 3-D miss med 1.97 cm; entry tip depth med -0.30 cm, target key frac med -
+  RDTX vs RDT: RDTX only : RDT only = 11:6 (diff +5, p 0.3323, n 60)
+  RDTX vs A: RDTX only : A only = 23:0 (diff +23, p 2.384e-07, n 60)
+  RDT vs A: RDT only : A only = 18:0 (diff +18, p 7.629e-06, n 60)
+== stance ShelfPick
+  reproduction RDT rerun vs the earlier rows: 60 common, success differs 0, stage errors differ 0
+  A   : success 40/60
+  RDT : success 39/60 | pregrasp tip z landed - predicted med 0.11 cm, 3-D miss med 2.57 cm; entry tip z landed - predicted med 0.97 cm, 3-D miss med 2.34 cm
+  RDTX: success 37/60 | pregrasp tip z landed - predicted med -0.54 cm, 3-D miss med 2.20 cm; entry tip z landed - predicted med 0.85 cm, 3-D miss med 2.42 cm
+  RDTX vs RDT: RDTX only : RDT only = 8:10 (diff -2, p 0.8145, n 60)
+  RDTX vs A: RDTX only : A only = 6:9 (diff -3, p 0.6072, n 60)
+  RDT vs A: RDT only : A only = 7:8 (diff -1, p 1, n 60)
+== stance pooled (three tasks)
+  A   : success 59/180
+  RDT : success 119/180
+  RDTX: success 111/180
+  RDTX vs RDT: RDTX only : RDT only = 21:29 (diff -8, p 0.3222, n 180)
+  RDTX vs A: RDTX only : A only = 63:11 (diff +52, p 5.321e-10, n 180)
+  RDT vs A: RDT only : A only = 68:8 (diff +60, p 5.633e-13, n 180)

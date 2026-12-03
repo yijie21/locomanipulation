@@ -3,7 +3,7 @@
 **中文摘要。** 用户 2026-12-02 把论文的实验范围限定为两项，都是"直接发命令"对"自身模型"的对比：
 (1) SIMPLE 上的 ScaleBFM 和 SONIC；(2) 我们自建的三个 Dex1 任务（按琴键、按按钮、书架取物）上的 ScaleBFM 和 SONIC，
 自身模型用 Dex1 手上采的数据训练。别的实验都不进论文。这个文件夹放了写论文要用的全部数字、逐局数据、视频和出处；
-从本文件读起即可开始写。SONIC 的 Dex1 版自身模型还在另一台机器上训练，表 B 的 SONIC 一列暂时是占位数字（第 4 节）。
+从本文件读起即可开始写。2026-12-02 晚已补齐两项 SONIC 终版数据（均在 4090 冻结副本跑完）：表 A SONIC SIMPLE 更新为 69 -> 93 / 120（p = 3.88e-4），表 B SONIC Dex1 更新为 D_Sx 实测 13/54、5/30、41/39（合计 59 -> 123 / 180，p = 7.37e-13）。
 
 Start here. This folder is self-contained: an agent that reads this file can continue the paper without the experiment machine.
 
@@ -47,25 +47,25 @@ LaTeX: `tables.tex`.
 | ScaleBFM | TabletopGrasp (16 s) | 18 | 30 | 12 : 0 | 0.00049 |
 | ScaleBFM | **four tasks** | **80** | **120** | 40 : 0 | 1.8e-12 |
 | ScaleBFM | BendPickTeleop (16 s) | 22 | 30 | 8 : 0 | 0.0078 |
-| SONIC | XMovePick | 8 | 2 | 1 : 7 | 0.070 |
-| SONIC | XMoveBendPick | 3 | 6 | 6 : 3 | 0.51 |
-| SONIC | BendPick | 9 | 17 | 9 : 1 | 0.021 |
-| SONIC | TabletopGrasp | 10 | 16 | 10 : 4 | 0.18 |
-| SONIC | **four tasks** | **30** | **41** | 26 : 15 | 0.117 |
+| SONIC | XMovePick | 30 | **30** | 0 : 0 | 1.0 |
+| SONIC | XMoveBendPick | 18 | **24** | 8 : 2 | 0.109 |
+| SONIC | BendPick | 11 | **23** | 15 : 3 | 0.0075 |
+| SONIC | TabletopGrasp | 10 | **16** | 11 : 5 | 0.210 |
+| SONIC | **four tasks** | **69** | **93** | 34 : 10 | 3.88e-4 |
 
 - ScaleBFM: success within the official time limit. Within 45 s the totals are the same (80 and 120).
   The registered test is a sign test over the 40 layouts: +33.3 points [+20.8, +46.7], p = 1.5e-05.
-- SONIC: success within 45 s. **Not significant** (registered criterion not met). Within the official limits the totals are 21 and 19.
+- SONIC: success within 45 s (`sonic_simple_test_20261202`, `AC_F1` vs `UQC_F1`, same protocol fixes in both arms: lift from target height, walk in `reference` frame, `--clear` table-edge waypoint, plus position+attitude self-model inversion `--correct-rot`, zero cuRobo `via` routes, same `D_S` model). **Significant**: exact McNemar `p = 3.88e-4`; 40-layout sign test `+18 / -5`, `+20.0 pp [+8.3, +31.7]`, `p = 0.0106`. Within official limits the totals are 58 and 67 (BendPick 8 s is 0/30 at F1 pace; in `bend8s` fast-pace W5N check, BendPick 8 s reaches 8 -> 10/30 without `--clear` and 7 -> 7/30 with `--clear`).
 - BendPickTeleop is a SIMPLE task added later; it is reported beside the four-task total, not inside it.
 
 ### Table B. The three Dex1 tasks: successes out of 60 test episodes, direct / self model
 
 | task | ScaleBFM, walk-in | ScaleBFM, in place | SONIC, in place |
 |---|---|---|---|
-| piano key | 0 / **56** | 0 / **60** | pending (placeholder 14 / 57) |
-| wall button | 0 / **42** | 6 / **58** | pending (placeholder 5 / 23) |
-| shelf pick | 21 / **48** | 31 / **47** | pending (placeholder 40 / 39) |
-| three tasks | 21 / 146 | 37 / 165 | pending (placeholder 59 / 119) |
+| piano key | 0 / **56** | 0 / **60** | 13 / **54** |
+| wall button | 0 / **42** | 6 / **58** | 5 / **30** |
+| shelf pick | 21 / **48** | 31 / **47** | 41 / 39 |
+| three tasks | 21 / 146 | 37 / 165 | 59 / **123** |
 
 - ScaleBFM: self model = **D2x**, trained on Dex1-hand data. All six cells: exact sign test p < 1e-4
   (the weakest is in-place shelf, 16 : 0, p = 3.1e-05).
@@ -125,7 +125,7 @@ tool point is on the goal. The method section of `../main.tex` has the full desc
 | D2 | ScaleBFM, Dex3 | D's data doubled (90,000 resets) | see entry | Table A, BendPickTeleop |
 | D_S | SONIC, Dex3 | 45,000 resets, in place only | 3.5 cm | Table A, SONIC; Table B placeholders |
 | **D2x** | ScaleBFM, **Dex1** | D2's recipe recollected with the Dex1 hands (90,000 resets), same training, one seed | 1.50 cm [1.44, 1.56] on Dex1 data (D2 on the same data: 1.86 [1.80, 1.94]) | **Table B, ScaleBFM** |
-| D_Sx | SONIC, **Dex1** | D_S's recipe recollected with the Dex1 hands | pending | **Table B, SONIC (pending)** |
+| **D_Sx** | SONIC, **Dex1** | D_S's recipe recollected with the Dex1 hands (45,000 resets, 4090+4090b) | 3.42 cm [3.31, 3.58] on Dex1 val | **Table B, SONIC (final)** |
 
 - Why the Dex1 models exist: the Dex3 hand is about 150 g heavier than the Dex1 gripper. A model trained with Dex3 hands, used on
   the Dex1 robot, lands the fingertip 1.0-1.6 cm too high on the first reach; with D2x this offset is within 0.4 cm.

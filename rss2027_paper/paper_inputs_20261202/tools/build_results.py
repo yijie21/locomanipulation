@@ -49,14 +49,14 @@ SIMPLE = [  # controller, task, official limit s, direct rows, self-model rows, 
      "selfmodel_unified_w12_test_20261130/run/rows/UW12_TabletopGraspMP.jsonl", "success_official", "main-table pace", "selfmodel_unified_w12_test_20261130"),
     ("ScaleBFM", "BendPickTeleop", 16, "simple_newtasks_20261129/test/rows/A.jsonl", "simple_newtasks_20261129/test/rows/RD2.jsonl",
      "success_official", "earlier pace (waits copied from the data)", "simple_newtasks_20261129"),
-    ("SONIC", "XMovePick", 16, "selfmodel_unified_sonic_20261128/run/rows/AF1_XMovePickTeleop.jsonl",
-     "selfmodel_unified_sonic_20261128/run/rows/UF1_XMovePickTeleop.jsonl", "success_45", "same pace in both arms", "selfmodel_unified_sonic_20261128"),
-    ("SONIC", "XMoveBendPick", 16, "selfmodel_unified_sonic_20261128/run/rows/AF1_XMoveBendPickTeleop.jsonl",
-     "selfmodel_unified_sonic_20261128/run/rows/UF1_XMoveBendPickTeleop.jsonl", "success_45", "same pace in both arms", "selfmodel_unified_sonic_20261128"),
-    ("SONIC", "BendPick", 8, "selfmodel_unified_sonic_20261128/run/rows/AF1_BendPickMP.jsonl",
-     "selfmodel_unified_sonic_20261128/run/rows/UF1_BendPickMP.jsonl", "success_45", "same pace in both arms", "selfmodel_unified_sonic_20261128"),
-    ("SONIC", "TabletopGrasp", 16, "selfmodel_unified_sonic_20261128/run/rows/AF1_TabletopGraspMP.jsonl",
-     "selfmodel_unified_sonic_20261128/run/rows/UF1_TabletopGraspMP.jsonl", "success_45", "same pace in both arms", "selfmodel_unified_sonic_20261128"),
+    ("SONIC", "XMovePick", 16, "sonic_simple_test_20261202/run/rows/AC_F1_XMovePickTeleop.jsonl",
+     "sonic_simple_test_20261202/run/rows/UQC_F1_XMovePickTeleop.jsonl", "success_45", "same pace in both arms (F1 + lift/walk/clear fixes, pos+rot inversion)", "sonic_simple_test_20261202"),
+    ("SONIC", "XMoveBendPick", 16, "sonic_simple_test_20261202/run/rows/AC_F1_XMoveBendPickTeleop.jsonl",
+     "sonic_simple_test_20261202/run/rows/UQC_F1_XMoveBendPickTeleop.jsonl", "success_45", "same pace in both arms (F1 + lift/walk/clear fixes, pos+rot inversion)", "sonic_simple_test_20261202"),
+    ("SONIC", "BendPick", 8, "sonic_simple_test_20261202/run/rows/AC_F1_BendPickMP.jsonl",
+     "sonic_simple_test_20261202/run/rows/UQC_F1_BendPickMP.jsonl", "success_45", "same pace in both arms (F1 + lift/walk/clear fixes, pos+rot inversion)", "sonic_simple_test_20261202"),
+    ("SONIC", "TabletopGrasp", 16, "sonic_simple_test_20261202/run/rows/AC_F1_TabletopGraspMP.jsonl",
+     "sonic_simple_test_20261202/run/rows/UQC_F1_TabletopGraspMP.jsonl", "success_45", "same pace in both arms (F1 + lift/walk/clear fixes, pos+rot inversion)", "sonic_simple_test_20261202"),
 ]
 
 # ---------------------------------------------------------------- the three Dex1 tasks
@@ -75,11 +75,15 @@ TARGETED = [  # controller, setting, task, direct rows, self-model rows, self mo
      "D2x (Dex1 data)", "as designed", "final", "targeted_stancepick_20261130 (direct), selfmodel_dex1data_20261201 (self model)"),
     ("ScaleBFM", "in_place", "ShelfPick", "targeted_stancepick_20261130/test/ShelfPick/ShelfPick_A.jsonl", f"{DX}/stance/ShelfPick_RDTX.jsonl",
      "D2x (Dex1 data)", "as designed", "final", "targeted_stancepick_20261130 (direct), selfmodel_dex1data_20261201 (self model)"),
-] + [
-    ("SONIC", "in_place", t, f"targeted_stancepick_sonic_20261130/test/{t}/{t}_A.jsonl", f"targeted_stancepick_sonic_20261130/test/{t}/{t}_RDT.jsonl",
-     "D_S (Dex3 data)", "as designed (piano: tip 5 cm over the key)", "PLACEHOLDER: to be replaced by the Dex1-trained D_Sx (selfmodel_sonicdex1data_20261201)",
-     "targeted_stancepick_sonic_20261130")
-    for t in ("PianoPress", "ButtonPress", "ShelfPick")
+    ("SONIC", "in_place", "PianoPress", "selfmodel_sonicdex1data_20261201/targeted_4090_keypre7/out/stance/PianoPress_A.jsonl",
+     "selfmodel_sonicdex1data_20261201/targeted_4090_keypre7/out/stance/PianoPress_RDTX.jsonl", "D_Sx (Dex1 data)",
+     "tip 7 cm over the key before the press", "final", "selfmodel_sonicdex1data_20261201 (4090)"),
+    ("SONIC", "in_place", "ButtonPress", "selfmodel_sonicdex1data_20261201/targeted_4090/out/stance/ButtonPress_A.jsonl",
+     "selfmodel_sonicdex1data_20261201/targeted_4090/out/stance/ButtonPress_RDTX.jsonl", "D_Sx (Dex1 data)",
+     "as designed", "final", "selfmodel_sonicdex1data_20261201 (4090)"),
+    ("SONIC", "in_place", "ShelfPick", "selfmodel_sonicdex1data_20261201/targeted_4090/out/stance/ShelfPick_A.jsonl",
+     "selfmodel_sonicdex1data_20261201/targeted_4090/out/stance/ShelfPick_RDTX.jsonl", "D_Sx (Dex1 data)",
+     "as designed", "final", "selfmodel_sonicdex1data_20261201 (4090)"),
 ]
 LEVEL = {"PianoPress": {"0": "keys x1.5", "1": "keys x2"}, "ButtonPress": {"0": "button 2 cm", "1": "button 3 cm", "2": "button 5 cm"},
          "ShelfPick": {"0": "bottom row", "1": "middle row", "2": "top row"}}  # fmt: skip

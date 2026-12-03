@@ -1,0 +1,16 @@
+
+=== BendPickMP 30 TEST EPS: FAST-PACE RESULTS (8 s official limit vs 45 s) ===
+  AW5N_NC    | 45s= 9/30 ( 30.0%) | off(8s)= 8/30 ( 26.7%) | pm= 4.4cm deg= 8.8 t_ok_med=6.50s (min=5.56s)
+  UQW5N_NC   | 45s=19/30 ( 63.3%) | off(8s)=10/30 ( 33.3%) | pm= 2.7cm deg= 5.9 t_ok_med=7.94s (min=5.94s)
+  AC_W5N     | 45s=11/30 ( 36.7%) | off(8s)= 7/30 ( 23.3%) | pm= 4.7cm deg=10.6 t_ok_med=7.90s (min=6.54s)
+  UQC_W5N    | 45s=21/30 ( 70.0%) | off(8s)= 7/30 ( 23.3%) | pm= 2.7cm deg= 7.0 t_ok_med=8.34s (min=6.82s)
+  AC_W12     | 45s=11/30 ( 36.7%) | off(8s)= 0/30 (  0.0%) | pm= 4.4cm deg=11.0 t_ok_med=10.98s (min=8.92s)
+  UQC_W12    | 45s=21/30 ( 70.0%) | off(8s)= 0/30 (  0.0%) | pm= 2.7cm deg= 6.6 t_ok_med=11.30s (min=8.38s)
+
+=== PAIRED COMPARISONS (BendPick 30 test eps) ===
+  [45 s   ] AW5N_NC  -> UQW5N_NC | paired 11: 1 (net +10, exact p=0.006348)
+  [8 s off] AW5N_NC  -> UQW5N_NC | paired  4: 2 (net  +2, exact p=0.6875)
+  [45 s   ] AC_W5N   -> UQC_W5N  | paired 11: 1 (net +10, exact p=0.006348)
+  [8 s off] AC_W5N   -> UQC_W5N  | paired  5: 5 (net  +0, exact p=1)
+  [45 s   ] AC_W12   -> UQC_W12  | paired 13: 3 (net +10, exact p=0.02127)
+  [8 s off] AC_W12   -> UQC_W12  | paired  0: 0 (net  +0, exact p=1)

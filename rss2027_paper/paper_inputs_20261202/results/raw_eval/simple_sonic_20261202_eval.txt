@@ -1,0 +1,92 @@
+
+=== 1. PER-ARM SUMMARY (120 TEST EPISODES: 4 TASKS x 30 EPS) ===
+
+--- AF1 ---
+  XMovePick      | 45s= 8/30 ( 26.7%) | off= 8/30 ( 26.7%) | fell=0 | we=20.0cm pm= 6.4cm deg= 8.0 hr=10.3cm t_ok=11.1s
+  XMoveBendPick  | 45s= 3/30 ( 10.0%) | off= 3/30 ( 10.0%) | fell=0 | we=15.3cm pm= 8.2cm deg=10.6 hr=15.2cm t_ok=13.2s
+  BendPick       | 45s= 9/30 ( 30.0%) | off= 0/30 (  0.0%) | fell=0 | we=12.9cm pm= 5.9cm deg=10.0 hr=22.0cm t_ok=13.2s
+  TabletopGrasp  | 45s=11/30 ( 36.7%) | off=11/30 ( 36.7%) | fell=0 | we=27.5cm pm= 6.5cm deg= 7.7 hr=13.3cm t_ok=12.0s
+  TOTAL (120)    | 45s= 31/120 ( 25.8%) | off= 22/120 ( 18.3%) | fell=0
+
+--- AC_F1 ---
+  XMovePick      | 45s=30/30 (100.0%) | off=30/30 (100.0%) | fell=0 | we=10.3cm pm= 2.6cm deg= 4.3 hr=14.4cm t_ok=10.8s
+  XMoveBendPick  | 45s=18/30 ( 60.0%) | off=18/30 ( 60.0%) | fell=0 | we=10.0cm pm= 4.6cm deg=10.0 hr=16.3cm t_ok=12.9s
+  BendPick       | 45s=11/30 ( 36.7%) | off= 0/30 (  0.0%) | fell=0 | we= 8.6cm pm= 3.8cm deg=11.1 hr=23.3cm t_ok=12.9s
+  TabletopGrasp  | 45s=10/30 ( 33.3%) | off=10/30 ( 33.3%) | fell=0 | we=11.7cm pm= 4.8cm deg=15.1 hr=14.0cm t_ok=13.3s
+  TOTAL (120)    | 45s= 69/120 ( 57.5%) | off= 58/120 ( 48.3%) | fell=0
+
+--- UC_F1 ---
+  XMovePick      | 45s=30/30 (100.0%) | off=30/30 (100.0%) | fell=0 | we=10.3cm pm= 1.2cm deg= 5.1 hr=15.9cm t_ok=10.3s
+  XMoveBendPick  | 45s=16/30 ( 53.3%) | off=15/30 ( 50.0%) | fell=0 | we=10.0cm pm= 3.9cm deg=14.2 hr=21.1cm t_ok=14.3s
+  BendPick       | 45s=21/30 ( 70.0%) | off= 0/30 (  0.0%) | fell=0 | we= 8.6cm pm= 2.3cm deg=10.6 hr=26.9cm t_ok=13.8s
+  TabletopGrasp  | 45s=13/30 ( 43.3%) | off=12/30 ( 40.0%) | fell=0 | we=11.7cm pm= 5.3cm deg=17.0 hr=13.6cm t_ok=14.0s
+  TOTAL (120)    | 45s= 80/120 ( 66.7%) | off= 57/120 ( 47.5%) | fell=0
+
+--- UQC_F1 ---
+  XMovePick      | 45s=30/30 (100.0%) | off=30/30 (100.0%) | fell=0 | we=10.3cm pm= 1.2cm deg= 2.7 hr=15.9cm t_ok=10.3s
+  XMoveBendPick  | 45s=24/30 ( 80.0%) | off=22/30 ( 73.3%) | fell=0 | we=10.0cm pm= 3.3cm deg= 7.4 hr=21.7cm t_ok=14.1s
+  BendPick       | 45s=23/30 ( 76.7%) | off= 0/30 (  0.0%) | fell=0 | we= 8.6cm pm= 2.4cm deg= 7.6 hr=26.8cm t_ok=14.0s
+  TabletopGrasp  | 45s=16/30 ( 53.3%) | off=15/30 ( 50.0%) | fell=0 | we=11.7cm pm= 3.3cm deg=13.3 hr=16.0cm t_ok=14.0s
+  TOTAL (120)    | 45s= 93/120 ( 77.5%) | off= 67/120 ( 55.8%) | fell=0
+
+=== 2. PAIRED COMPARISONS (EXACT McNEMAR + 40-LAYOUT SIGN TEST) ===
+
+>>> AC_F1 vs UQC_F1 <<<
+  [45 s    ] XMovePick     : 30 -> 30 ( +0) | paired  0: 0 exact p=1
+  [45 s    ] XMoveBendPick : 18 -> 24 ( +6) | paired  8: 2 exact p=0.1094
+  [45 s    ] BendPick      : 11 -> 23 (+12) | paired 15: 3 exact p=0.007538
+  [45 s    ] TabletopGrasp : 10 -> 16 ( +6) | paired 11: 5 exact p=0.2101
+  [45 s    ] FOUR TASKS    :  69 ->  93 (+24, +20.0 pp [+8.3, +31.7]) | ep 34:10 p=0.0003881 | layout +18/-5/40 p=0.01062
+  [official] XMovePick     : 30 -> 30 ( +0) | paired  0: 0 exact p=1
+  [official] XMoveBendPick : 18 -> 22 ( +4) | paired  6: 2 exact p=0.2891
+  [official] BendPick      :  0 ->  0 ( +0) | paired  0: 0 exact p=1
+  [official] TabletopGrasp : 10 -> 15 ( +5) | paired 11: 6 exact p=0.3323
+  [official] FOUR TASKS    :  58 ->  67 ( +9, +7.5 pp [-1.7, +16.7]) | ep 17:8 p=0.1078 | layout +9/-4/40 p=0.2668
+
+>>> AC_F1 vs UC_F1 <<<
+  [45 s    ] XMovePick     : 30 -> 30 ( +0) | paired  0: 0 exact p=1
+  [45 s    ] XMoveBendPick : 18 -> 16 ( -2) | paired  3: 5 exact p=0.7266
+  [45 s    ] BendPick      : 11 -> 21 (+10) | paired 14: 4 exact p=0.03088
+  [45 s    ] TabletopGrasp : 10 -> 13 ( +3) | paired  5: 2 exact p=0.4531
+  [45 s    ] FOUR TASKS    :  69 ->  80 (+11, +9.2 pp [-0.8, +19.2]) | ep 22:11 p=0.08014 | layout +12/-6/40 p=0.2379
+  [official] XMovePick     : 30 -> 30 ( +0) | paired  0: 0 exact p=1
+  [official] XMoveBendPick : 18 -> 15 ( -3) | paired  3: 6 exact p=0.5078
+  [official] BendPick      :  0 ->  0 ( +0) | paired  0: 0 exact p=1
+  [official] TabletopGrasp : 10 -> 12 ( +2) | paired  5: 3 exact p=0.7266
+  [official] FOUR TASKS    :  58 ->  57 ( -1, -0.8 pp [-7.5, +5.8]) | ep 8:9 p=1 | layout +5/-6/40 p=1
+
+>>> UC_F1 vs UQC_F1 <<<
+  [45 s    ] XMovePick     : 30 -> 30 ( +0) | paired  0: 0 exact p=1
+  [45 s    ] XMoveBendPick : 16 -> 24 ( +8) | paired  9: 1 exact p=0.02148
+  [45 s    ] BendPick      : 21 -> 23 ( +2) | paired  5: 3 exact p=0.7266
+  [45 s    ] TabletopGrasp : 13 -> 16 ( +3) | paired  9: 6 exact p=0.6072
+  [45 s    ] FOUR TASKS    :  80 ->  93 (+13, +10.8 pp [+1.7, +20.0]) | ep 23:10 p=0.03508 | layout +13/-5/40 p=0.09625
+  [official] XMovePick     : 30 -> 30 ( +0) | paired  0: 0 exact p=1
+  [official] XMoveBendPick : 15 -> 22 ( +7) | paired  8: 1 exact p=0.03906
+  [official] BendPick      :  0 ->  0 ( +0) | paired  0: 0 exact p=1
+  [official] TabletopGrasp : 12 -> 15 ( +3) | paired  9: 6 exact p=0.6072
+  [official] FOUR TASKS    :  57 ->  67 (+10, +8.3 pp [+1.7, +15.8]) | ep 17:7 p=0.06391 | layout +9/-2/40 p=0.06543
+
+>>> AF1 vs AC_F1 <<<
+  [45 s    ] XMovePick     :  8 -> 30 (+22) | paired 22: 0 exact p=4.768e-07
+  [45 s    ] XMoveBendPick :  3 -> 18 (+15) | paired 16: 1 exact p=0.0002747
+  [45 s    ] BendPick      :  9 -> 11 ( +2) | paired  9: 7 exact p=0.8036
+  [45 s    ] TabletopGrasp : 11 -> 10 ( -1) | paired  7: 8 exact p=1
+  [45 s    ] FOUR TASKS    :  31 ->  69 (+38, +31.7 pp [+15.8, +48.3]) | ep 54:16 p=5.854e-06 | layout +24/-7/40 p=0.003327
+  [official] XMovePick     :  8 -> 30 (+22) | paired 22: 0 exact p=4.768e-07
+  [official] XMoveBendPick :  3 -> 18 (+15) | paired 16: 1 exact p=0.0002747
+  [official] BendPick      :  0 ->  0 ( +0) | paired  0: 0 exact p=1
+  [official] TabletopGrasp : 11 -> 10 ( -1) | paired  7: 8 exact p=1
+  [official] FOUR TASKS    :  22 ->  58 (+36, +30.0 pp [+15.8, +44.2]) | ep 45:9 p=7.288e-07 | layout +21/-4/40 p=0.0009105
+
+>>> AF1 vs UQC_F1 <<<
+  [45 s    ] XMovePick     :  8 -> 30 (+22) | paired 22: 0 exact p=4.768e-07
+  [45 s    ] XMoveBendPick :  3 -> 24 (+21) | paired 22: 1 exact p=5.722e-06
+  [45 s    ] BendPick      :  9 -> 23 (+14) | paired 15: 1 exact p=0.0005188
+  [45 s    ] TabletopGrasp : 11 -> 16 ( +5) | paired  9: 4 exact p=0.2668
+  [45 s    ] FOUR TASKS    :  31 ->  93 (+62, +51.7 pp [+39.2, +63.3]) | ep 68:6 p=2.145e-14 | layout +32/-2/40 p=6.938e-08
+  [official] XMovePick     :  8 -> 30 (+22) | paired 22: 0 exact p=4.768e-07
+  [official] XMoveBendPick :  3 -> 22 (+19) | paired 21: 2 exact p=6.604e-05
+  [official] BendPick      :  0 ->  0 ( +0) | paired  0: 0 exact p=1
+  [official] TabletopGrasp : 11 -> 15 ( +4) | paired  8: 4 exact p=0.3877
+  [official] FOUR TASKS    :  22 ->  67 (+45, +37.5 pp [+25.0, +50.8]) | ep 51:6 p=5.676e-10 | layout +24/-2/40 p=1.049e-05

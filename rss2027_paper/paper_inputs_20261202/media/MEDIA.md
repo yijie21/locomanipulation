@@ -56,3 +56,12 @@ Re-recorded on the frozen `piano_route_20261202` repo (`stand=0.36`, `side_off=-
 High-resolution text-free deepest-press stills (`1920x1080` per camera, Isaac Sim path-traced `spp=32, subframes=4`) in `posters/`:
 - `ep 45` (`2x`, `direct` at `k=167` / `t=6.66 s`, `SelfAim D2x` at `k=127` / `t=5.06 s`): `piano_2x_ep45_d2x_h7.jpg` (2x2), `piano_2x_ep45_d2x_h7_third_2col.png` (3846x1080 1x2 third-person), `piano_2x_ep45_d2x_h7_{direct,selfaim}_{third,head}.png` (1920x1080 individual lossless PNGs).
 - `ep 1` (`1.5x`, `direct` at `k=155` / `t=6.18 s`, `SelfAim D2x` at `k=150` / `t=5.98 s`): `piano_15x_ep1_d2x_h7.jpg` (2x2), `piano_15x_ep1_d2x_h7_third_2col.png` (3846x1080 1x2 third-person), `piano_15x_ep1_d2x_h7_{direct,selfaim}_{third,head}.png` (1920x1080 individual lossless PNGs).
+
+## Updated SONIC SIMPLE clips (2026-12-02, 4090 frozen run `sonic_simple_test_20261202`, 2 x 2 Isaac Sim ray-traced)
+
+| file | controller | task, episode | what it shows | consistent with the numbers in this package? |
+|---|---|---|---|---|
+| `sonic_BendPickMP_ep0` | SONIC | BendPick, ep 0 | AC_F1 direct fails (4.7 cm) vs UQC_F1 self model succeeds (0.8 cm, 14.7 s) | yes (updated Table A) |
+| `sonic_XMoveBendPickTeleop_ep12` | SONIC | XMoveBendPick, ep 12 | AC_F1 direct knocks box over vs UQC_F1 self model grasps within 16 s official limit (1.0 cm, 13.8 s) | yes (updated Table A) |
+| `sonic_TabletopGraspMP_ep29` | SONIC | TabletopGrasp, ep 29 | AC_F1 direct misses (3.7 cm) vs UQC_F1 self model grasps within 16 s official limit (2.0 cm, 13.8 s, no cuRobo via) | yes (updated Table A) |
+| `sonic_XMovePickTeleop_ep27` | SONIC | XMovePick, ep 27 | Old AF1 baseline fails (10.2 cm) vs updated UQC_F1 self model grasps cleanly (0.3 cm, 10.4 s) | yes (updated Table A) |
