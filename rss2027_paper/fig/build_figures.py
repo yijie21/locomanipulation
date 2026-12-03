@@ -1060,11 +1060,92 @@ def build_fig4_simple():
 
 
 def build_fig6_dex1_qual():
-    """Dex1 Qualitative 2x2 Grid: Wall Button (5 cm) + Shelf Pick (bottom tier) (88.5 mm x 48 mm; viewBox 354 x 192)."""
+    """Dex1 Qualitative 2x2 Grid: Wall Button (5 cm, green target) + Shelf Pick (t=20.2 s) with translucent emerald target shadow grippers (88.5 mm x 48 mm; viewBox 354 x 192)."""
     u_bd = img_data_uri("dex1/button_direct.jpg")
     u_bs = img_data_uri("dex1/button_selfaim.jpg")
     u_sd = img_data_uri("dex1/shelf_direct.jpg")
     u_ss = img_data_uri("dex1/shelf_selfaim.jpg")
+
+    def shadow_overlay(task: str, card_x: float, card_y: float, cw: float, ch: float, is_direct: bool) -> str:
+        """Overlay translucent emerald target shadow Dex1 gripper (matching Fig. 1a style) in exact image coordinates."""
+        if task == "Wall button":
+            W, H = 480.0, 262.0
+        else:
+            W, H = 740.0, 404.0
+        s = max(cw / W, ch / H)
+        ox = card_x + (cw - W * s) / 2.0
+        oy = card_y + (ch - H * s) / 2.0
+
+        def xy(ix: float, iy: float):
+            return (ox + ix * s, oy + iy * s)
+
+        def poly(pts_img):
+            return " ".join(f"{ox + x * s:.2f},{oy + y * s:.2f}" for x, y in pts_img)
+
+        parts = []
+        if task == "Wall button":
+            # Traced pixel-by-pixel from button_selfaim.jpg (480x262, closed Dex1 pressing green mid-right button)
+            wrist_cuff = [(300, 118), (319, 113), (322, 143), (305, 148)]
+            upper_rail = [(321, 96), (328, 96), (330, 119), (323, 119)]
+            lower_rail = [(317, 144), (324, 144), (324, 161), (317, 161)]
+            body_block = [(319, 113), (336, 119), (338, 139), (322, 143)]
+            jaw_upper = [(336, 121), (359, 122), (359, 127), (337, 128)]
+            jaw_lower = [(337, 128), (359, 127), (358, 132), (337, 134)]
+            tx, ty = xy(359.0, 126.5)
+            ax, ay = xy(338.0, 108.0)  # Direct actual tip
+            parts.extend([
+                '<g filter="url(#dGhostGlow)">',
+                f'<polygon points="{poly(upper_rail)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
+                f'<polygon points="{poly(lower_rail)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
+                f'<polygon points="{poly(wrist_cuff)}" fill="#10B981" fill-opacity="0.22" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
+                f'<polygon points="{poly(body_block)}" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.80" stroke-linejoin="round" stroke-dasharray="2.1,1.2"/>',
+                f'<polygon points="{poly(jaw_upper)}" fill="#34D399" fill-opacity="0.44" stroke="#047857" stroke-width="0.90" stroke-linejoin="round"/>',
+                f'<polygon points="{poly(jaw_lower)}" fill="#059669" fill-opacity="0.36" stroke="#047857" stroke-width="0.90" stroke-linejoin="round"/>',
+                f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="2.3" fill="#10B981" fill-opacity="0.32" stroke="#047857" stroke-width="0.8"/>',
+                f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="1.05" fill="#FFFFFF" stroke="#047857" stroke-width="0.5"/>',
+                '</g>',
+            ])
+            if is_direct:
+                parts.append(
+                    f'<line x1="{tx - 1.5:.2f}" y1="{ty - 1.5:.2f}" x2="{ax + 1.5:.2f}" y2="{ay + 1.5:.2f}" '
+                    f'stroke="{COL_PRIOR}" stroke-width="1.0" stroke-dasharray="1.6,1.1"/>'
+                    f'<circle cx="{ax:.2f}" cy="{ay:.2f}" r="1.9" fill="{COL_PRIOR}" stroke="#FFFFFF" stroke-width="0.65"/>'
+                )
+            else:
+                parts.append(
+                    f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="1.75" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.6"/>'
+                )
+        else:
+            # Traced pixel-by-pixel from shelf_selfaim.jpg (740x404 at t=20.2 s, grasping upright carton cleanly mid-shelf)
+            wrist_cuff = [(370, 136), (390, 128), (394, 174), (376, 172)]
+            body_block = [(390, 128), (416, 126), (416, 174), (394, 174)]
+            jaw_far = [(404, 126), (456, 126), (456, 136), (408, 136)]
+            jaw_near = [(408, 136), (464, 138), (464, 154), (426, 152), (408, 144)]
+            lower_knuckle = [(408, 154), (430, 156), (428, 174), (408, 172)]
+            tx, ty = xy(438.0, 149.0)  # Target jaw center on grasped carton
+            ax, ay = xy(422.0, 127.0)  # Direct actual empty jaw center (offset higher & left)
+            parts.extend([
+                '<g filter="url(#dGhostGlow)">',
+                f'<polygon points="{poly(jaw_far)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
+                f'<polygon points="{poly(lower_knuckle)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
+                f'<polygon points="{poly(wrist_cuff)}" fill="#10B981" fill-opacity="0.22" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
+                f'<polygon points="{poly(body_block)}" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.80" stroke-linejoin="round" stroke-dasharray="2.1,1.2"/>',
+                f'<polygon points="{poly(jaw_near)}" fill="#34D399" fill-opacity="0.36" stroke="#047857" stroke-width="0.90" stroke-linejoin="round"/>',
+                f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="2.3" fill="#10B981" fill-opacity="0.32" stroke="#047857" stroke-width="0.8"/>',
+                f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="1.05" fill="#FFFFFF" stroke="#047857" stroke-width="0.5"/>',
+                '</g>',
+            ])
+            if is_direct:
+                parts.append(
+                    f'<line x1="{tx - 1.2:.2f}" y1="{ty - 1.8:.2f}" x2="{ax + 1.2:.2f}" y2="{ay + 1.8:.2f}" '
+                    f'stroke="{COL_PRIOR}" stroke-width="1.0" stroke-dasharray="1.6,1.1"/>'
+                    f'<circle cx="{ax:.2f}" cy="{ay:.2f}" r="1.9" fill="{COL_PRIOR}" stroke="#FFFFFF" stroke-width="0.65"/>'
+                )
+            else:
+                parts.append(
+                    f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="1.75" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.6"/>'
+                )
+        return "\n".join(parts)
 
     cards = [
         (4, 4, u_bd, "Direct", COL_PRIOR, "Wall button", "✗ misses button", False),
@@ -1081,24 +1162,17 @@ def build_fig6_dex1_qual():
         bw_arm = 36 if arm == "Direct" else 42
         bw_task = 52 if task == "Wall button" else 48
         bw_note = 74 if task == "Wall button" and not hero else (78 if task == "Wall button" else (62 if not hero else 72))
-        # Put bottom status pill on bottom-left (for Shelf pick, bottom-right is open too; let's check both cleanly)
         note_x = x + 5 if task == "Wall button" else x + w - 5 - bw_note
-        # Subtle emerald target ring around middle-right target button (Wall button row)
-        target_ring = ""
-        if task == "Wall button":
-            # Exact middle-right red button center in card coords (verified against 480x262 crop)
-            cx_b = x + 126.8
-            cy_b = y + 44.8
-            target_ring = (
-                f'\n  <circle cx="{cx_b:.1f}" cy="{cy_b:.1f}" r="6.2" fill="none" stroke="{COL_GREEN}" '
-                f'stroke-width="1.35" stroke-dasharray="2.4,1.5"/>'
-            )
+        overlay = shadow_overlay(task, x, y, w, h, is_direct=(not hero))
         items.append(f"""
   <g filter="url(#dSh)">
     <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#FFFFFF"/>
     <image href="{uri}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#dc{i})"/>
+    <g clip-path="url(#dc{i})">
+      {overlay}
+    </g>
     <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="none" stroke="{bcol}" stroke-width="{blw}"/>
-  </g>{target_ring}
+  </g>
   <rect x="{x + 5}" y="{y + 5}" width="{bw_arm}" height="13.5" rx="6.7" fill="{col}"/>
   <text x="{x + 5 + bw_arm / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF">{arm}</text>
   <rect x="{x + w - 5 - bw_task}" y="{y + 5}" width="{bw_task}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.90"/>
@@ -1110,6 +1184,9 @@ def build_fig6_dex1_qual():
   <defs>
     <filter id="dSh" x="-5%" y="-5%" width="112%" height="114%">
       <feDropShadow dx="0" dy="1.0" stdDeviation="1.4" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+    <filter id="dGhostGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="0" stdDeviation="0.9" flood-color="#10B981" flood-opacity="0.35"/>
     </filter>
     {"".join(clips)}
   </defs>
