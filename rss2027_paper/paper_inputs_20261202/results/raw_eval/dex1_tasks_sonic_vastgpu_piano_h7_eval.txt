@@ -1,0 +1,7 @@
+=== VASTGPU SONIC PianoPress in-place 7 cm route (TG_KEY_PRE=0.07, 60 test eps) ===
+  A   : 13/60 (keys x1.5:  3/30, keys x2: 10/30, wrong=0, fell=0)
+  RDT : 59/60 (keys x1.5: 29/30, keys x2: 30/30, wrong=1, fell=0)
+  RDTX: 48/60 (keys x1.5: 19/30, keys x2: 29/30, wrong=12, fell=0)
+  A -> RDT: +46/-0, exact McNemar p=2.842e-14
+  A -> RDTX: +35/-0, exact McNemar p=5.821e-11
+  RDT -> RDTX: +0/-11, exact McNemar p=0.0009766

@@ -1,0 +1,43 @@
+================ 1. SONIC SIMPLE BendPickTeleop (30 test eps) ================
+  AF1   : 45s= 9/30 ( 30.0%) | off(16s)= 9/30 ( 30.0%) | fell=0 | palm=8.14cm | deg=10.8 | t_ok=13.00s
+  AC_F1 : 45s=14/30 ( 46.7%) | off(16s)=14/30 ( 46.7%) | fell=0 | palm=3.81cm | deg=10.4 | t_ok=12.21s
+  UC_F1 : 45s=21/30 ( 70.0%) | off(16s)=20/30 ( 66.7%) | fell=0 | palm=2.02cm | deg=14.2 | t_ok=13.90s
+  UQC_F1: 45s=24/30 ( 80.0%) | off(16s)=23/30 ( 76.7%) | fell=0 | palm=2.49cm | deg=7.9 | t_ok=13.79s
+  [success_45      ] AC_F1->UQC_F1: 14->24 (+12/-2, p=0.01294)
+  [success_45      ] AC_F1->UC_F1: 14->21 (+9/-2, p=0.06543)
+  [success_45      ] AF1->UQC_F1: 9->24 (+17/-2, p=0.0007286)
+  [success_official] AC_F1->UQC_F1: 14->23 (+11/-2, p=0.02246)
+  [success_official] AC_F1->UC_F1: 14->20 (+8/-2, p=0.1094)
+  [success_official] AF1->UQC_F1: 9->23 (+16/-2, p=0.001312)
+  [5-TASK /150 success_45      ] AC_F1->UQC_F1: 83->117 (+46/-12, p=8.22e-06)
+  [5-TASK /150 success_official] AC_F1->UQC_F1: 72->90 (+28/-10, p=0.005098)
+
+================ 2. SONIC Dex1 IN-PLACE (D_Sx, 4090, Piano H7, SIMPLE_LIFT_MODE=goal) ================
+  PianoPress   | A=13/60 (fell=0) | RDTX=54/60 (+41/-0, p=9.095e-13, fell=0) | RDTX_ROT=50/60 (+37/-0, p=1.455e-11, fell=0)
+    - keys x1.5   : A= 3/30 | RDTX=26/30 | RDTX_ROT=21/30
+    - keys x2     : A=10/30 | RDTX=28/30 | RDTX_ROT=29/30
+  ButtonPress  | A= 5/60 (fell=0) | RDTX=30/60 (+25/-0, p=5.96e-08, fell=0) | RDTX_ROT=33/60 (+28/-0, p=7.451e-09, fell=0)
+    - button 2 cm : A= 0/20 | RDTX= 7/20 | RDTX_ROT= 8/20
+    - button 3 cm : A= 0/20 | RDTX=10/20 | RDTX_ROT=10/20
+    - button 5 cm : A= 5/20 | RDTX=13/20 | RDTX_ROT=15/20
+  ShelfPick    | A=41/60 (fell=0) | RDTX=41/60 (+11/-11, p=1, fell=0) | RDTX_ROT=44/60 (+11/-8, p=0.6476, fell=0)
+    - bottom row  : A= 8/20 | RDTX= 9/20 | RDTX_ROT=12/20
+    - middle row  : A=18/20 | RDTX=17/20 | RDTX_ROT=19/20
+    - top row     : A=15/20 | RDTX=15/20 | RDTX_ROT=13/20
+  POOLED in_place RDTX    : 59/180 -> 125/180 (+77/-11, p=2.402e-13)
+  POOLED in_place RDTX_ROT: 59/180 -> 127/180 (+76/-8, p=5.021e-15)
+
+================ 3. SONIC Dex1 WALK-IN (D_Sx, 4090, SONIC_WALK_VR_REF=1, SIMPLE_LIFT_MODE=goal, Piano H7) ================
+  PianoPress   | A= 8/60 (fell=0) | RDTX=31/60 (+25/-2, p=5.648e-06, fell=0) | RDTX_ROT=25/60 (+20/-3, p=0.0004883, fell=0)
+    - keys x1.5   : A= 6/30 | RDTX=15/30 | RDTX_ROT=12/30
+    - keys x2     : A= 2/30 | RDTX=16/30 | RDTX_ROT=13/30
+  ButtonPress  | A= 1/60 (fell=0) | RDTX=11/60 (+10/-0, p=0.001953, fell=0) | RDTX_ROT=11/60 (+10/-0, p=0.001953, fell=0)
+    - button 2 cm : A= 0/20 | RDTX= 3/20 | RDTX_ROT= 1/20
+    - button 3 cm : A= 0/20 | RDTX= 4/20 | RDTX_ROT= 4/20
+    - button 5 cm : A= 1/20 | RDTX= 4/20 | RDTX_ROT= 6/20
+  ShelfPick    | A=20/60 (fell=0) | RDTX=24/60 (+12/-8, p=0.5034, fell=0) | RDTX_ROT=26/60 (+12/-6, p=0.2379, fell=0)
+    - bottom row  : A= 6/20 | RDTX=10/20 | RDTX_ROT=12/20
+    - middle row  : A= 6/20 | RDTX= 6/20 | RDTX_ROT= 5/20
+    - top row     : A= 8/20 | RDTX= 8/20 | RDTX_ROT= 9/20
+  POOLED walk_in RDTX    : 29/180 -> 66/180 (+47/-10, p=7.513e-07)
+  POOLED walk_in RDTX_ROT: 29/180 -> 62/180 (+42/-9, p=3.389e-06)

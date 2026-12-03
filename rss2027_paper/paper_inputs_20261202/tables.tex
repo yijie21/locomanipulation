@@ -1,11 +1,11 @@
-% Ready-to-paste tables for the two in-scope comparisons (numbers: results/results.json, updated 2026-12-02).
+% Ready-to-paste tables for the two in-scope comparisons (numbers: results/results.json, updated 2026-12-03).
 % Needs \usepackage{booktabs}. "Direct" = the command sent as it is; "Self model" = the command corrected by the self model first.
 
 % ---------------------------------------------------------------- Table A: SIMPLE
 \begin{table}[t]
 \centering
 \caption{SIMPLE: successful grasps out of 30 test episodes per task, direct command vs.\ self model.
-ScaleBFM: within the official time limit. SONIC: within 45\,s.}
+ScaleBFM: within the official time limit. SONIC: within 45\,s (official limits in comments).}
 \label{tab:simple}
 \begin{tabular}{llcc}
 \toprule
@@ -15,39 +15,42 @@ ScaleBFM & XMovePick (16\,s)      & 28 & \textbf{30} \\
          & XMoveBendPick (16\,s)  & 24 & \textbf{30} \\
          & BendPick (8\,s)        & 10 & \textbf{30} \\
          & TabletopGrasp (16\,s)  & 18 & \textbf{30} \\
-         & \emph{Total}           & 80 & \textbf{120} \\
+         & \emph{Total (4 official)} & 80 & \textbf{120} \\
          & BendPickTeleop (16\,s) & 22 & \textbf{30} \\
 \midrule
-SONIC    & XMovePick              & 30 & \textbf{30} \\
-         & XMoveBendPick          & 18 & \textbf{24} \\
-         & BendPick               & 11 & \textbf{23} \\
-         & TabletopGrasp          & 10 & \textbf{16} \\
-         & \emph{Total}           & 69 & \textbf{93} \\
+SONIC    & XMovePick (16\,s)      & 30 & \textbf{30} \\
+         & XMoveBendPick (16\,s)  & 18 & \textbf{24} \\
+         & BendPick (8\,s)        & 11 & \textbf{23} \\
+         & TabletopGrasp (16\,s)  & 10 & \textbf{16} \\
+         & \emph{Total (4 official)} & 69 & \textbf{93} \\
+         & BendPickTeleop (16\,s) & 14 & \textbf{24} \\
 \bottomrule
 \end{tabular}
 \end{table}
-% Paired tests. ScaleBFM total: +40 / -0 episodes, exact McNemar p = 1.8e-12; sign test over the 40 layouts p = 1.5e-5.
-% ScaleBFM BendPickTeleop: +8 / -0, p = 0.008.
-% SONIC total (45 s, AC_F1 vs UQC_F1): +34 / -10 episodes, exact McNemar p = 3.88e-4; sign test over the 40 layouts +18 / -5, p = 0.0106 (+20.0 pp [+8.3, +31.7]).
-% SONIC official limits: 58 -> 67 / 120 (+17 / -8, p = 0.108; BendPick 8 s is 0/30 at F1 pace, or 8 -> 10/30 at W5N fast pace).
+% Paired tests. ScaleBFM 4-task total: +40 / -0, p = 1.8e-12; 40-layout sign test p = 1.5e-5; BendPickTeleop +8 / -0, p = 0.0078.
+% SONIC (AC_F1 vs UQC_F1): 4-task 45 s 69 -> 93/120 (+34 / -10, p = 3.88e-4; 40-layout +18/-5, p = 0.0106);
+%   BendPickTeleop 14 -> 24/30 at 45 s (+12/-2, p = 0.0129) and 14 -> 23/30 within 16 s official limit (+11/-2, p = 0.0225);
+%   5-task pooled: 83 -> 117/150 at 45 s (+46/-12, p = 8.22e-6), 72 -> 90/150 within official limits (+28/-10, p = 0.0051).
 
 % ---------------------------------------------------------------- Table B: the three Dex1 tasks
 \begin{table}[t]
 \centering
 \caption{Three precision tasks with the Dex1 gripper: successes out of 60 test episodes, direct command / self model.
-Each self model is trained on data collected with the Dex1 hands (ScaleBFM: D2x; SONIC: D\_Sx).}
+Each self model is trained on Dex1-hand data (ScaleBFM: D2x; SONIC: D\_Sx with uniform pos+rot inversion and goal lift; 7\,cm piano route).}
 \label{tab:dex1}
-\begin{tabular}{lccc}
+\begin{tabular}{lcccc}
 \toprule
-Task & ScaleBFM, walk-in & ScaleBFM, in place & SONIC, in place \\
+Task & ScaleBFM walk-in & ScaleBFM in-place & SONIC walk-in & SONIC in-place \\
 \midrule
-Piano key   &  0 / \textbf{56} &  0 / \textbf{60} & 13 / \textbf{54} \\
-Wall button &  0 / \textbf{42} &  6 / \textbf{58} &  5 / \textbf{30} \\
-Shelf pick  & 21 / \textbf{48} & 31 / \textbf{47} & 41 / 39 \\
+Piano key   &  0 / \textbf{56} &  0 / \textbf{60} &  8 / \textbf{25} & 13 / \textbf{50} \\
+Wall button &  0 / \textbf{42} &  6 / \textbf{58} &  1 / \textbf{11} &  5 / \textbf{33} \\
+Shelf pick  & 21 / \textbf{48} & 31 / \textbf{47} & 20 / \textbf{26} & 41 / \textbf{44} \\
+\midrule
+Total (/180)& 21 / \textbf{146} & 37 / \textbf{165} & 29 / \textbf{62} & 59 / \textbf{127} \\
 \bottomrule
 \end{tabular}
 \end{table}
-% Paired exact sign tests, ScaleBFM: all six cells p < 1e-4 (largest: in-place shelf, +16 / -0, p = 3.1e-5).
-% Paired exact sign tests, SONIC (D_Sx, 4090, piano at 7 cm pregrasp route matching ScaleBFM):
-%   Piano key +41 / -0, p = 9.09e-13; Wall button +25 / -0, p = 5.96e-8; Shelf pick +9 / -11, p = 0.824;
-%   Three tasks pooled: 59 / 180 -> 123 / 180 (+75 / -11, p = 7.37e-13, 0 falls).
+% ScaleBFM: walk-in +127/-2 (p = 2.46e-35), in-place +128/-0 (p = 5.88e-39), unified (in-place press + walk-in shelf) 27->166/180 (p = 1.8e-39).
+% SONIC uniform pos+rot (RDTX_ROT, D_Sx, 4090): in-place +76/-8 (p = 5.02e-15), walk-in +42/-9 (p = 3.39e-6), 0 falls.
+% SONIC pos-only (RDTX, D_Sx, 4090): in-place 13/54, 5/30, 41/41 (59->125/180, p = 2.40e-13); walk-in 8/31, 1/11, 20/24 (29->66/180, p = 7.51e-7).
+% Primary-machine (vastgpu) SONIC 7 cm piano replication: A 13/60, D_Sx 48/60 (p = 5.82e-11), D_S 59/60 (p = 2.84e-14).

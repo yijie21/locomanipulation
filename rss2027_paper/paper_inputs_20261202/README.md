@@ -3,7 +3,7 @@
 **中文摘要。** 用户 2026-12-02 把论文的实验范围限定为两项，都是"直接发命令"对"自身模型"的对比：
 (1) SIMPLE 上的 ScaleBFM 和 SONIC；(2) 我们自建的三个 Dex1 任务（按琴键、按按钮、书架取物）上的 ScaleBFM 和 SONIC，
 自身模型用 Dex1 手上采的数据训练。别的实验都不进论文。这个文件夹放了写论文要用的全部数字、逐局数据、视频和出处；
-从本文件读起即可开始写。2026-12-02 晚已补齐两项 SONIC 终版数据（均在 4090 冻结副本跑完）：表 A SONIC SIMPLE 更新为 69 -> 93 / 120（p = 3.88e-4），表 B SONIC Dex1 更新为 D_Sx 实测 13/54、5/30、41/39（合计 59 -> 123 / 180，p = 7.37e-13）。
+从本文件读起即可开始写。2026-12-03 已补齐全部 SONIC 终版数据（均在 4090 冻结副本跑完，另有 vastgpu 同机 7 cm 钢琴复现）：表 A SONIC SIMPLE 更新为四任务 69 -> 93 / 120（p = 3.88e-4），BendPickTeleop 14 -> 23 / 30（16 s，p = 0.022；45 s 24/30，p = 0.013），五任务官方时限 72 -> 90 / 150（p = 0.0051）；表 B SONIC Dex1（D_Sx，统一 pos+rot + goal lift）更新为 in-place 59 -> 127 / 180（50/33/44，p = 5.02e-15）与 walk-in 29 -> 62 / 180（25/11/26，p = 3.39e-6），零缺失格子。
 
 Start here. This folder is self-contained: an agent that reads this file can continue the paper without the experiment machine.
 
@@ -52,25 +52,25 @@ LaTeX: `tables.tex`.
 | SONIC | BendPick | 11 | **23** | 15 : 3 | 0.0075 |
 | SONIC | TabletopGrasp | 10 | **16** | 11 : 5 | 0.210 |
 | SONIC | **four tasks** | **69** | **93** | 34 : 10 | 3.88e-4 |
+| SONIC | BendPickTeleop (16 s) | 14 | **23** (**24** at 45 s) | 11 : 2 (12 : 2) | 0.0225 (0.0129) |
 
 - ScaleBFM: success within the official time limit. Within 45 s the totals are the same (80 and 120).
   The registered test is a sign test over the 40 layouts: +33.3 points [+20.8, +46.7], p = 1.5e-05.
-- SONIC: success within 45 s (`sonic_simple_test_20261202`, `AC_F1` vs `UQC_F1`, same protocol fixes in both arms: lift from target height, walk in `reference` frame, `--clear` table-edge waypoint, plus position+attitude self-model inversion `--correct-rot`, zero cuRobo `via` routes, same `D_S` model). **Significant**: exact McNemar `p = 3.88e-4`; 40-layout sign test `+18 / -5`, `+20.0 pp [+8.3, +31.7]`, `p = 0.0106`. Within official limits the totals are 58 and 67 (BendPick 8 s is 0/30 at F1 pace; in `bend8s` fast-pace W5N check, BendPick 8 s reaches 8 -> 10/30 without `--clear` and 7 -> 7/30 with `--clear`).
+- SONIC: success within 45 s (`sonic_simple_test_20261202`, `AC_F1` vs `UQC_F1`, same protocol fixes in both arms: lift from target height, walk in `reference` frame, `--clear` table-edge waypoint, plus position+attitude self-model inversion `--correct-rot`, zero cuRobo `via` routes, same `D_S` model). **Significant**: four-task 45 s exact McNemar `p = 3.88e-4`; 40-layout sign test `+18 / -5`, `+20.0 pp [+8.3, +31.7]`, `p = 0.0106`. Five-task pooled: `83 -> 117 / 150` at 45 s (`+46/-12`, `p = 8.22e-6`) and `72 -> 90 / 150` within official limits (`+28/-10`, `p = 0.0051`). BendPick 8 s is 0/30 at F1 pace; in `bend8s` fast-pace W5N check, BendPick 8 s reaches `8 -> 10/30` (45 s `9 -> 19/30`, `p = 0.0063`).
 - BendPickTeleop is a SIMPLE task added later; it is reported beside the four-task total, not inside it.
 
 ### Table B. The three Dex1 tasks: successes out of 60 test episodes, direct / self model
 
-| task | ScaleBFM, walk-in | ScaleBFM, in place | SONIC, in place |
-|---|---|---|---|
-| piano key | 0 / **56** | 0 / **60** | 13 / **54** |
-| wall button | 0 / **42** | 6 / **58** | 5 / **30** |
-| shelf pick | 21 / **48** | 31 / **47** | 41 / 39 |
-| three tasks | 21 / 146 | 37 / 165 | 59 / **123** |
+| task | ScaleBFM, walk-in | ScaleBFM, in place | SONIC, walk-in | SONIC, in place |
+|---|---|---|---|---|
+| piano key (7 cm) | 0 / **56** | 0 / **60** | 8 / **25** (31 pos-only) | 13 / **50** (54 pos-only) |
+| wall button | 0 / **42** | 6 / **58** | 1 / **11** (11 pos-only) | 5 / **33** (30 pos-only) |
+| shelf pick | 21 / **48** | 31 / **47** | 20 / **26** (24 pos-only) | 41 / **44** (41 pos-only) |
+| **three tasks** | 21 / **146** | 37 / **165** | 29 / **62** (66 pos-only) | 59 / **127** (125 pos-only) |
 
 - ScaleBFM: self model = **D2x**, trained on Dex1-hand data. All six cells: exact sign test p < 1e-4
   (the weakest is in-place shelf, 16 : 0, p = 3.1e-05).
-- SONIC: the Dex1-trained self model is not finished (section 4). The placeholders come from SONIC's earlier self model, trained
-  on Dex3-hand data; they must not be described as Dex1-trained, and the shelf cell shows no gain.
+- SONIC: self model = **D_Sx**, trained on 45k in-place Dex1-hand resets (`4090`, uniform `RDTX_ROT` pos+rot inversion + `SIMPLE_LIFT_MODE=goal` + `SONIC_WALK_VR_REF=1`, 7 cm piano route, zero falls). All six cells improve over Direct: in-place `59 -> 127 / 180` (`+76/-8`, `p = 5.02e-15`), walk-in `29 -> 62 / 180` (`+42/-9`, `p = 3.39e-6`). Position-only `RDTX` totals: `59 -> 125 / 180` in-place (`p = 2.40e-13`), `29 -> 66 / 180` walk-in (`p = 7.51e-7`). Primary-machine (`vastgpu`) 7 cm piano replication: Direct `13/60`, `D_Sx` `48/60`, `D_S` `59/60`.
 - By difficulty level (ScaleBFM, self model; from `results.json`, field `by_level`): see that file; e.g. walk-in piano is 26 / 30 on
   the x1.5 keys and 30 / 30 on the x2 keys.
 - "Walk-in" is the main ScaleBFM setting (the robot walks to the scene, then reaches). "In place" starts the robot at the stance.
@@ -111,7 +111,7 @@ Scene definitions: `entries/design_targeted_scenes_20261130.md`; verbatim extrac
 - Settings: **walk-in** (the robot walks to its stance, then reaches) and **in place** (the robot starts at a stance with a
   random offset of up to 6 cm and 8 degrees). The in-place stances were picked on dev episodes from the direct command's error
   alone, separately per controller.
-- SONIC has the in-place setting only (its self model was trained on in-place reaches only).
+- Both ScaleBFM and SONIC are evaluated in **walk-in** and **in-place** settings. Note that SONIC's self models (`D_S`, `D_Sx`) are trained on in-place reaches only, so SONIC walk-in tests out-of-distribution post-walk transfer (`29 -> 62/180` vs. `59 -> 127/180` in-place).
 - Piano route: before the press the fingertip waits 7 cm above the key top (section 3 explains why it is not the original 5 cm).
 
 ### 2.4 The self models
@@ -151,8 +151,7 @@ SIMPLE
   four times. At this pace the direct command loses 3 episodes in XMoveBendPick (27 -> 24); with those back it is 120 vs 83.
 - TabletopGrasp's gain in episodes comes with the route around the table edge; the self model's share there is the landing error
   (2.2 -> 1.1 cm).
-- SONIC on SIMPLE is not significant (41 vs 30, p = 0.117). SONIC's self model saw in-place reaches only, while these tasks start
-  with a walk.
+- SONIC on SIMPLE: earlier raw-pacing position-only run (`30 -> 41/120`, `p = 0.117`) is superseded by `sonic_simple_test_20261202` (`AC_F1` vs `UQC_F1`, shared walk-frame alignment, goal-relative lifting, `--clear` table waypoint, and `--correct-rot` orientation inversion): four-task `69 -> 93/120` (`p = 3.88e-4`), `BendPickTeleop` `14 -> 23/30` within 16 s (`p = 0.0225`, `24/30` at 45 s), five-task official `72 -> 90/150` (`p = 0.0051`). SONIC's self model (`D_S`) still saw in-place reaches only.
 
 The three Dex1 tasks, ScaleBFM
 - D2x was trained with one seed.
@@ -172,19 +171,15 @@ The three Dex1 tasks, ScaleBFM
 - The same test episodes were run earlier with the Dex3-data model D2 (old numbers, superseded: walk-in 42 / 27 / 48, in place
   31 / 25 / 46).
 
-The three Dex1 tasks, SONIC (placeholders)
-- Shelf: no gain (39 vs 40). SONIC's self model error on the shelf is about 4 cm.
-- The piano stance picked on dev makes the direct command weak there (10 / 30 on dev, 18 / 30 at the neighbouring stance), which
-  may inflate the piano advantage.
-- SONIC's piano runs on the original route (5 cm); ScaleBFM's on the new one (7 cm).
+The three Dex1 tasks, SONIC (final, D_Sx)
+- Evaluated on 4090 under uniform `RDTX_ROT` (`--correct-rot` + `SIMPLE_LIFT_MODE=goal` + `SONIC_WALK_VR_REF=1`) with the 7 cm piano route across both in-place (`59 -> 127/180`, `p = 5.02e-15`) and walk-in (`29 -> 62/180`, `p = 3.39e-6`), zero falls.
+- Goal-relative lifting + orientation inversion turned in-place shelf from `39/60` (old default lift) via `41/60` (goal lift pos-only) to `44/60` (above Direct `41/60`; bottom row `8 -> 12/20`), and buttons from `30` to `33/60`, with a small trade-off on piano (`50` vs `54/60` pos-only).
+- Primary-machine (`vastgpu`) 7 cm piano replication confirms the gain: Direct `13/60`, `D_Sx` `48/60`, `D_S` `59/60`.
+- Remaining gap between SONIC walk-in (`62/180`) and in-place (`127/180`) reflects `D_Sx`'s in-place-only training data.
 
-## 4. Pending: SONIC with a Dex1-trained self model
+## 4. Status: COMPLETE (2026-12-03)
 
-- Experiment `selfmodel_sonicdex1data_20261201` (pre-registration in `entries/`): recollect D_S's data with the Dex1 hands, train
-  D_Sx, run the three tasks in place. Collection, training and test run on another machine; no result yet (2026-12-02).
-- When it reports: replace the SONIC column of Table B, the placeholder rows in `results/`, and the SONIC notes in section 3.
-  The experiment session will update this folder (`tools/build_results.py` holds the file paths; change the three SONIC lines).
-- Until then: keep "pending" in the paper draft, or show the placeholders clearly labelled as the Dex3-data model.
+- All planned ScaleBFM and SONIC cells in Table A (all 5 SIMPLE tasks) and Table B (all 3 Dex1 tasks, both walk-in and in-place, with gripper-matched `D2x` and `D_Sx` self models and 7 cm piano route) are complete, verified against raw logs, and integrated into `../main.tex`, `tables.tex`, and `results/results.json`. No pending cells remain.
 
 ## 5. Out of scope: do not add to the paper
 
@@ -237,8 +232,7 @@ Raw rows (per-episode JSON with full state) are not in git; they stay on the exp
 |---|---|---|
 | Table A, ScaleBFM four tasks | `selfmodel_unified_w12_test_20261130` | `results/raw_eval/simple_scalebfm_main_eval.txt` (arms AW12 = direct, UW12 = self model) |
 | Table A, BendPickTeleop | `simple_newtasks_20261129` | `simple_scalebfm_bendpickteleop_eval.txt` (A, RD2) |
-| Table A, SONIC | `selfmodel_unified_sonic_20261128` | `simple_sonic_eval.txt` (AF1 = direct, UF1 = self model) |
+| Table A, SONIC (all 5 tasks) | `sonic_simple_test_20261202` (4090) | `simple_sonic_20261202_eval.txt` (`AC_F1` vs `UQC_F1`), `sonic_missing_all_20261203_eval.txt` (`BendPickTeleop`) |
 | Table B, ScaleBFM button and shelf | `selfmodel_dex1data_20261201` (self model), `targeted_dex1_20261130` and `targeted_stancepick_20261130` (direct, scenes, stances) | `dex1_tasks_scalebfm_eval.txt` (A = direct, RDTX = D2x; RDT = the older D2, out of scope) |
 | Table B, ScaleBFM piano | `piano_route_20261202` (and `piano_edge_lift_20261202` for the cause) | `dex1_tasks_scalebfm_piano_new_route_eval.txt`, `dex1_tasks_scalebfm_piano_route_choice_dev.txt` |
-| Table B, SONIC placeholders | `targeted_stancepick_sonic_20261130` | `dex1_tasks_sonic_placeholder_eval.txt` (A, RDT; RD = palm correction, out of scope) |
-| Table B, SONIC final | `selfmodel_sonicdex1data_20261201` | pending |
+| Table B, SONIC final (walk-in + in-place, D_Sx) | `selfmodel_sonicdex1data_20261201` + 4090 completion 2026-12-03 | `sonic_missing_all_20261203_eval.txt` (`A`, `RDTX`, `RDTX_ROT`), `dex1_tasks_sonic_vastgpu_piano_h7_eval.txt` (vastgpu 7 cm piano replication) |
