@@ -181,13 +181,13 @@ Overall       & 66.7 & \textbf{100.0} &  57.5 & \textbf{77.5} \\
 % ScaleBFM straight-IK (/90) official (=45 s): 62->90 (+28/-0, p=7.5e-9); all four (/120): 80->120 (+40/-0, p=1.8e-12; 40-layout +33.3 pp, p=1.5e-5).
 % SONIC AC_F1 vs UQC_F1: straight-IK (/90) 45 s 59->77 (+23/-5, p=9.12e-4); 4-task (/120) 45 s 69->93 (+34/-10, p=3.88e-4; 40-layout +18/-5, p=0.0106), official 58->67 (48.3%->55.8%, +17/-8, p=0.108).
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.95\linewidth]{fig/fig4_simple.pdf}
-\caption{\textbf{SIMPLE qualitative comparisons (ScaleBFM, straight-line IK).} Top (BendPick): Direct knocks over the box; SelfAim lifts 30/30. Bottom (XMoveBendPick): after walking and crouching, Direct again knocks over the box, while SelfAim lifts 30/30.}
+\includegraphics[width=0.985\textwidth]{fig/fig4_simple.pdf}
+\caption{\textbf{End-to-end execution comparison on SIMPLE BendPick (ScaleBFM, ep.~1, straight-line IK).} Both methods start from the identical look-once target pose $(p^\star, R_{\text{goal}})$ extracted via Head RGB-D, SAM~3 and GraspGen-X (Col.~1). Green wireframes show the exact 3D-projected target Dex3 hand pose; dots mark actual settled palms. At entry (Col.~3), Direct stops 6.3\,cm short of the target pose, clips the box edge when closing (Col.~4) and knocks it over (Col.~5). SelfAim shifts its command by $+5.9$\,cm to cancel controller bias, lands within 1.3\,cm of the target hand pose, wraps the box cleanly and lifts within the 8\,s limit (7.1\,s).}
 \label{fig:simple}
-\end{figure}
-% src (Fig. 4): paper_inputs_20261202/media/MEDIA.md (scalebfm_BendPickMP_ep1, scalebfm_XMoveBendPickTeleop_ep6; both pure straight-IK 30/30 vs Direct 10/30 & 24/30).
+\end{figure*}
+% src (Fig. 4): outputs/report_videos_w12_20261130/{films,isaac,rows,corr}/v3_{A,U} (BendPickMP_L0_e1 main-table pace: Direct pregrasp 3.38 cm, entry 6.33 cm miss -> knocked; SelfAim pregrasp 1.86 cm, entry 1.27 cm with corr_cm=5.91 cm -> lifted at t_ok=7.14 s <= 8 s; SAM 3 & GraspGen-X from look_dump_eyes & cloud_eyes_final/grasp_BendPickMP_L0_e1.npz).
 
 On ScaleBFM, SelfAim completes all 120 SIMPLE episodes within official simulated limits (Table~\ref{tab:simple}; 80$\to$120/120, $+40/{-}0$, exact McNemar $p=1.8\times10^{-12}$), improving 17 of 40 layouts and worsening 0 ($+33.3$\,pp $[+20.8, +46.7]$, $p=1.5\times10^{-5}$): XMovePick (28$\to$30, $p=0.50$), XMoveBendPick (24$\to$30, $p=0.031$), BendPick (10$\to$30, $p=1.9\times10^{-6}$, Fig.~\ref{fig:simple}), and TabletopGrasp (18$\to$30, $p=4.9\times10^{-4}$). Straight-line calibration alone reaches 90/90 on the three obstacle-free tasks (from 62/90, $p=7.5\times10^{-9}$), while on TabletopGrasp calibrating over the cuRobo-routed reference clears the table and halves landing error (2.2$\to$1.1\,cm).
 % src: paper_inputs_20261202/results/{results.json,episodes_simple.csv} + results/raw_eval/simple_scalebfm_main_eval.txt.

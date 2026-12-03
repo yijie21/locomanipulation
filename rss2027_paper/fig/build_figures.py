@@ -1063,50 +1063,199 @@ def build_fig5_cdf():
 
 
 def build_fig4_simple():
-    """Unified SIMPLE Qualitative 2x2 Grid: BendPick + XMoveBendPick (88.5 mm x 48 mm; viewBox 354 x 192)."""
-    u_bd = img_data_uri("simple/bendpick_direct.jpg")
-    u_bs = img_data_uri("simple/bendpick_selfaim.jpg")
-    u_xd = img_data_uri("simple/xmovebend_direct.jpg")
-    u_xs = img_data_uri("simple/xmovebend_selfaim.jpg")
+    """Full-width Synchronized Process Comparison on BendPick ep. 1 (ScaleBFM):
+    Col 1: Shared Look-Once Perception (Head RGB-D + SAM 3 -> 3D Cloud + GraspGen-X target pose).
+    Cols 2-5: Direct (top) vs. SelfAim (bottom) across Pre-Grasp -> Entry (with exact 3D-projected target hand wireframe) -> Close -> Lift.
+    Every frame has an attached footer strip so ZERO hand/wireframe/box pixels are occluded.
+    Dimensions: 180 mm x 58 mm (viewBox 720 x 232).
+    """
+    u_sam = img_data_uri("simple/bp1_sam3.jpg")
+    u_ggx = img_data_uri("simple/bp1_graspgen.jpg")
+    meta = json.load(open(os.path.join(HERE, "simple", "bp1_meta.json"), encoding="utf-8"))
+    _, _, src_w, src_h = meta["crop"]  # 580 x 435
 
-    cards = [
-        (4, 4, u_bd, "Direct", COL_PRIOR, "BendPick", "✗ knocked (10/30)", False),
-        (180, 4, u_bs, "SelfAim", COL_OURS, "BendPick", "✓ box lifted (30/30)", True),
-        (4, 98, u_xd, "Direct", COL_PRIOR, "XMoveBendPick", "✗ knocked (24/30)", False),
-        (180, 98, u_xs, "SelfAim", COL_OURS, "XMoveBendPick", "✓ box lifted (30/30)", True),
+    def stage_overlay(st_name: str, arm: str, cx: float, cy: float, cw: float, img_h: float) -> str:
+        """Project exact 3D target Dex3 hand wireframe + goal/actual palm markers onto card image viewport."""
+        info = meta["stages"][st_name]
+        s = max(cw / src_w, img_h / src_h)
+        ox = cx + (cw - src_w * s) / 2.0
+        oy = cy + (img_h - src_h * s) / 2.0
+
+        def xy(pt):
+            return (ox + pt[0] * s, oy + pt[1] * s)
+
+        parts = ['<g filter="url(#f4Glow)">']
+        for idx_p, poly in enumerate(info["wireframe_uv"]):
+            pts_str = " ".join(f"{ox + u * s:.2f},{oy + v * s:.2f}" for u, v in poly)
+            if idx_p == 0:
+                parts.append(
+                    f'<polygon points="{pts_str}" fill="#10B981" fill-opacity="0.22" '
+                    f'stroke="#10B981" stroke-width="1.05" stroke-linejoin="round"/>'
+                )
+            else:
+                parts.append(
+                    f'<polyline points="{pts_str}" fill="none" stroke="#34D399" '
+                    f'stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>'
+                )
+        gx, gy = xy(info["goal_uv"])
+        parts.append(
+            f'<circle cx="{gx:.2f}" cy="{gy:.2f}" r="2.7" fill="#10B981" fill-opacity="0.28" '
+            f'stroke="#059669" stroke-width="0.9"/>'
+            f'<circle cx="{gx:.2f}" cy="{gy:.2f}" r="1.05" fill="#FFFFFF"/>'
+            "</g>"
+        )
+        jx, jy = xy(info[f"jaw{arm}_uv"])
+        col = COL_PRIOR if arm == "A" else COL_OURS
+        if arm == "A":
+            parts.append(
+                f'<line x1="{gx:.2f}" y1="{gy:.2f}" x2="{jx:.2f}" y2="{jy:.2f}" '
+                f'stroke="{COL_PRIOR}" stroke-width="1.35" stroke-dasharray="1.8,1.2"/>'
+            )
+        parts.append(
+            f'<circle cx="{jx:.2f}" cy="{jy:.2f}" r="2.4" fill="{col}" stroke="#FFFFFF" stroke-width="0.75"/>'
+        )
+        return "\n".join(parts)
+
+    col_xs = [186, 320, 454, 588]
+    cw, img_h, foot_h = 124, 83, 12.5
+    ch = img_h + foot_h  # 95.5
+    row_ys = {"A": 20.0, "U": 124.5}
+    stages = ["pregrasp", "entry", "close", "lift"]
+    notes = {
+        "A": {
+            "pregrasp": "3.4 cm off target",
+            "entry": "6.3 cm miss (stops short)",
+            "close": "clips edge & tips box",
+            "lift": "✗ box knocked over",
+        },
+        "U": {
+            "pregrasp": "1.9 cm · aligned",
+            "entry": "1.3 cm (c* shifted +5.9 cm)",
+            "close": "fingers wrap box",
+            "lift": "✓ lifted cleanly (7.1 s)",
+        },
+    }
+
+    clips = [
+        '<clipPath id="f4SamCard"><rect x="7" y="24" width="128" height="84" rx="4"/></clipPath>',
+        '<clipPath id="f4GgxCard"><rect x="7" y="120" width="128" height="84" rx="4"/></clipPath>',
     ]
-    clips, items = [], []
-    w, h = 170, 89
-    for i, (x, y, uri, arm, col, task, note, hero) in enumerate(cards):
-        clips.append(f'<clipPath id="sc{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5"/></clipPath>')
-        bcol = COL_OURS if hero else COL_BORDER
-        blw = "1.0" if hero else "0.75"
-        bw_arm = 36 if arm == "Direct" else 42
-        bw_task = 46 if task == "BendPick" else 68
-        bw_note = 82 if not hero else 92
-        items.append(f"""
+    cards_svg = []
+    for arm in ("A", "U"):
+        ry = row_ys[arm]
+        col = COL_PRIOR if arm == "A" else COL_OURS
+        bg_foot = "#FEF4F2" if arm == "A" else "#EFF6FC"
+        bcol = COL_BORDER if arm == "A" else COL_OURS
+        blw = "0.8" if arm == "A" else "1.0"
+        for ci, st in enumerate(stages):
+            cx = col_xs[ci]
+            cid = f"f4_{arm}_{st}"
+            cid_img = f"f4i_{arm}_{st}"
+            clips.append(f'<clipPath id="{cid}"><rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5"/></clipPath>')
+            clips.append(f'<clipPath id="{cid_img}"><rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{img_h:.1f}"/></clipPath>')
+            uri = img_data_uri(f"simple/bp1_{arm}_{st}.jpg")
+            ov = stage_overlay(st, arm, cx, ry, cw, img_h) if st in ("pregrasp", "entry") else ""
+            t_val = meta["times"][arm][st]
+            note_txt = notes[arm][st]
+            cards_svg.append(f"""
   <g filter="url(#sSh)">
-    <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#FFFFFF"/>
-    <image href="{uri}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#sc{i})"/>
-    <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="none" stroke="{bcol}" stroke-width="{blw}"/>
+    <rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5" fill="#FFFFFF"/>
+    <g clip-path="url(#{cid})">
+      <image href="{uri}" x="{cx}" y="{ry:.1f}" width="{cw}" height="{img_h:.1f}" preserveAspectRatio="xMidYMid slice"/>
+      <g clip-path="url(#{cid_img})">
+        {ov}
+      </g>
+      <rect x="{cx}" y="{ry + img_h:.1f}" width="{cw}" height="{foot_h:.1f}" fill="{bg_foot}"/>
+      <line x1="{cx}" y1="{ry + img_h:.1f}" x2="{cx + cw}" y2="{ry + img_h:.1f}" stroke="{COL_GRID}" stroke-width="0.6"/>
+      <text x="{cx + cw / 2:.1f}" y="{ry + img_h + 8.7:.1f}" text-anchor="middle" font-size="6.0" font-weight="700" fill="{col}">{note_txt}</text>
+    </g>
+    <rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5" fill="none" stroke="{bcol}" stroke-width="{blw}"/>
   </g>
-  <rect x="{x + 5}" y="{y + 5}" width="{bw_arm}" height="13.5" rx="6.7" fill="{col}"/>
-  <text x="{x + 5 + bw_arm / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF">{arm}</text>
-  <rect x="{x + w - 5 - bw_task}" y="{y + 5}" width="{bw_task}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.90"/>
-  <text x="{x + w - 5 - bw_task / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="6.8" font-weight="600" fill="{COL_SLATE}">{task}</text>
-  <rect x="{x + 5}" y="{y + h - 18.5}" width="{bw_note}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.92" stroke="{col}" stroke-width="0.55"/>
-  <text x="{x + 5 + bw_note / 2:.1f}" y="{y + h - 9.3}" text-anchor="middle" font-size="6.9" font-weight="600" fill="{col}">{note}</text>""")
+  <rect x="{cx + cw - 32.5}" y="{ry + 4.0:.1f}" width="28.5" height="10.2" rx="5.1" fill="#0F172A" fill-opacity="0.72"/>
+  <text x="{cx + cw - 18.25}" y="{ry + 11.0:.1f}" text-anchor="middle" font-size="5.4" font-weight="600" fill="#FFFFFF">t={t_val:.1f}s</text>""")
+            if ci < 3:
+                ax1 = cx + cw + 1.5
+                ax2 = col_xs[ci + 1] - 1.5
+                ay = ry + ch / 2.0
+                mkr = "arrPrior4" if arm == "A" else "arrBlue4"
+                cards_svg.append(
+                    f'<line x1="{ax1:.1f}" y1="{ay:.1f}" x2="{ax2:.1f}" y2="{ay:.1f}" stroke="{col}" stroke-width="1.15" marker-end="url(#{mkr})"/>'
+                )
 
-    svg = f"""<svg viewBox="0 0 354 192" xmlns="http://www.w3.org/2000/svg">
+    svg = f"""<svg viewBox="0 0 720 232" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="232" fill="#FFFFFF"/>
   <defs>
     <filter id="sSh" x="-5%" y="-5%" width="112%" height="114%">
-      <feDropShadow dx="0" dy="1.0" stdDeviation="1.4" flood-color="#0F172A" flood-opacity="0.07"/>
+      <feDropShadow dx="0" dy="1.0" stdDeviation="1.3" flood-color="#0F172A" flood-opacity="0.07"/>
     </filter>
+    <filter id="f4Glow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="0" stdDeviation="0.9" flood-color="#10B981" flood-opacity="0.40"/>
+    </filter>
+    <marker id="arrGreen4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="#059669"/>
+    </marker>
+    <marker id="arrPrior4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="{COL_PRIOR}"/>
+    </marker>
+    <marker id="arrBlue4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="{COL_OURS}"/>
+    </marker>
     {"".join(clips)}
   </defs>
-  {"".join(items)}
+
+  <!-- Stage column headers -->
+  <text x="71" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">1. Look-Once Target (<tspan font-family="{FONT_SERIF}" font-style="italic">t</tspan> = 0 s)</text>
+  <text x="248" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">2. Pre-Grasp (Settled)</text>
+  <text x="382" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">3. Entry at Target Pose</text>
+  <text x="516" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">4. Close Fingers</text>
+  <text x="650" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">5. Lift Outcome</text>
+
+  <!-- Col 1: Shared Look-Once Perception Card (Head RGB-D + SAM 3 -> 3D Cloud + GraspGen-X) -->
+  <g filter="url(#sSh)">
+    <rect x="2" y="20" width="138" height="200" rx="5.5" fill="#F8FAFC" stroke="{COL_BORDER}" stroke-width="0.85"/>
+  </g>
+  <!-- Top perception frame: SAM 3 with clean footer -->
+  <g clip-path="url(#f4SamCard)">
+    <image href="{u_sam}" x="7" y="24" width="128" height="72" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="7" y="96" width="128" height="12" fill="#ECFDF5"/>
+    <text x="71" y="104.3" text-anchor="middle" font-size="5.8" font-weight="700" fill="#047857">Head RGB-D + SAM 3</text>
+  </g>
+  <rect x="7" y="24" width="128" height="84" rx="4" fill="none" stroke="#059669" stroke-width="0.9"/>
+
+  <!-- Downward arrow SAM 3 -> GraspGen-X -->
+  <line x1="71" y1="109" x2="71" y2="118.5" stroke="#059669" stroke-width="1.2" marker-end="url(#arrGreen4)"/>
+
+  <!-- Bottom perception frame: 3D Cloud + GraspGen-X with clean footer -->
+  <g clip-path="url(#f4GgxCard)">
+    <image href="{u_ggx}" x="7" y="120" width="128" height="72" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="7" y="192" width="128" height="12" fill="#0F172A"/>
+    <text x="71" y="200.3" text-anchor="middle" font-size="5.8" font-weight="700" fill="#FDE047">3D Cloud + GraspGen-X</text>
+  </g>
+  <rect x="7" y="120" width="128" height="84" rx="4" fill="none" stroke="#059669" stroke-width="0.9"/>
+
+  <!-- Compact bottom legend for target grasp wireframe colors -->
+  <circle cx="14" cy="212.5" r="2.2" fill="#FACC15" stroke="#854D0E" stroke-width="0.5"/>
+  <text x="19" y="214.5" font-size="5.3" font-weight="600" fill="{COL_SLATE}">target (<tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan>, <tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="0.8" font-size="3.8">goal</tspan><tspan dy="-0.8">)</tspan></text>
+  <line x1="76" y1="212.5" x2="85" y2="212.5" stroke="#10B981" stroke-width="1.4"/>
+  <text x="88" y="214.5" font-size="5.3" font-weight="600" fill="#047857">projected target</text>
+
+  <!-- Symmetrical fork: neutral emerald stem -> terracotta up (Direct) + cobalt down (SelfAim) -->
+  <line x1="140" y1="120" x2="151" y2="120" stroke="#059669" stroke-width="1.35"/>
+  <circle cx="151" cy="120" r="1.6" fill="#059669"/>
+  <path d="M 151 120 L 151 67.8 L 164 67.8" fill="none" stroke="{COL_PRIOR}" stroke-width="1.25" marker-end="url(#arrPrior4)"/>
+  <path d="M 151 120 L 151 172.2 L 164 172.2" fill="none" stroke="{COL_OURS}" stroke-width="1.25" marker-end="url(#arrBlue4)"/>
+
+  <!-- Sleek vertical row banners (Direct top, SelfAim bottom) -->
+  <rect x="166" y="20" width="15" height="95.5" rx="4.5" fill="{COL_PRIOR}"/>
+  <text x="173.5" y="67.8" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF" transform="rotate(-90 173.5 67.8)">Direct</text>
+
+  <rect x="166" y="124.5" width="15" height="95.5" rx="4.5" fill="{COL_OURS}"/>
+  <text x="173.5" y="172.2" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF" transform="rotate(-90 173.5 172.2)">SelfAim</text>
+
+  <!-- Synchronized 4x2 execution filmstrip -->
+  {"".join(cards_svg)}
 </svg>"""
-    return render_svg_pdf(svg, 88.5, 48.0, "fig4_simple.pdf")
+    return render_svg_pdf(svg, 180.0, 58.0, "fig4_simple.pdf")
 
 
 def build_fig6_dex1_qual():
