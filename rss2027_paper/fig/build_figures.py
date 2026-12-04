@@ -317,21 +317,20 @@ def build_fig1_teaser():
     sx_t, sy_t = gx(t_slf[0]), gy(t_slf[1])
 
     # ---- Panel (c): Cross-Controller Headline Bar Chart (x=502..716, y=6..162) ----
-    # Exact verified numbers from Table I (SIMPLE) & Table II (Precision):
-    # ScaleBFM: SIMPLE 66.7->100.0 (+33 pp), Precision 15.0->92.2 (6.1x)
-    # SONIC:    SIMPLE 57.5->77.5  (+20 pp), Precision 21.1->60.6 (2.9x)
+    # Exact verified numbers from Table I (SIMPLE, 4 tasks) & Table II (Precision, 3 tasks):
+    # ScaleBFM: SIMPLE 66.7->100.0, Precision 15.0->92.2
+    # SONIC:    SIMPLE 57.5->77.5,  Precision 21.1->60.6
     cx0, cx1 = 526.0, 709.0
-    cy_top, cy_bot = 36.0, 130.0  # 94 px for 0..100%
+    cy_top, cy_bot = 35.0, 131.0  # 96 px for 0..100%
 
     def by(pct: float) -> float:
         return cy_bot - (pct / 100.0) * (cy_bot - cy_top)
 
     bar_items = [
-        # (center_x, suite_lbl, direct_val, selfaim_val, gain_pill, pill_y_mode)
-        (550.0, "SIMPLE", 66.7, 100.0, "1.5×", "over_d"),
-        (593.0, "Precision", 15.0, 92.2, "6.1×", "over_d"),
-        (642.0, "SIMPLE", 57.5, 77.5, "1.3×", "over_pair"),
-        (685.0, "Precision", 21.1, 60.6, "2.9×", "over_d"),
+        (550.0, "SIMPLE", 66.7, 100.0),
+        (593.0, "Precision", 15.0, 92.2),
+        (642.0, "SIMPLE", 57.5, 77.5),
+        (685.0, "Precision", 21.1, 60.6),
     ]
     c_bars = []
     for pct in (0, 50, 100):
@@ -345,33 +344,21 @@ def build_fig1_teaser():
         )
     # Subtle divider between ScaleBFM (left) and SONIC (right)
     c_bars.append(
-        f'<line x1="617.5" y1="{cy_top - 4:.1f}" x2="617.5" y2="{cy_bot + 26:.1f}" stroke="{COL_GRID}" stroke-width="0.85" stroke-dasharray="2.4,2.0"/>'
+        f'<line x1="617.5" y1="{cy_top - 4:.1f}" x2="617.5" y2="{cy_bot + 25:.1f}" stroke="{COL_GRID}" stroke-width="0.85" stroke-dasharray="2.4,2.0"/>'
     )
 
-    bw_c = 13.5
-    gap_c = 2.4
-    for xc, slbl, vd, vs, gpill, pmode in bar_items:
+    bw_c = 13.8
+    gap_c = 2.6
+    for xc, slbl, vd, vs in bar_items:
         xd = xc - (bw_c / 2.0 + gap_c / 2.0)
         xs = xc + (bw_c / 2.0 + gap_c / 2.0)
         ytd, yts = by(vd), by(vs)
         c_bars.append(
             f'<rect x="{xd - bw_c / 2:.1f}" y="{ytd:.1f}" width="{bw_c:.1f}" height="{cy_bot - ytd:.1f}" rx="1.8" fill="{COL_PRIOR}"/>'
             f'<rect x="{xs - bw_c / 2:.1f}" y="{yts:.1f}" width="{bw_c:.1f}" height="{cy_bot - yts:.1f}" rx="1.8" fill="url(#gradCobalt)"/>'
-            f'<text x="{xd:.1f}" y="{ytd - 2.6:.1f}" text-anchor="middle" font-size="5.7" font-weight="600" fill="{COL_PRIOR}">{vd:.1f}</text>'
-            f'<text x="{xs:.1f}" y="{yts - 2.6:.1f}" text-anchor="middle" font-size="5.8" font-weight="700" fill="{COL_OURS}">{"100" if vs == 100.0 else f"{vs:.1f}"}</text>'
+            f'<text x="{xd:.1f}" y="{ytd - 2.8:.1f}" text-anchor="middle" font-size="5.8" font-weight="600" fill="{COL_PRIOR}">{vd:.1f}</text>'
+            f'<text x="{xs:.1f}" y="{yts - 2.8:.1f}" text-anchor="middle" font-size="5.9" font-weight="700" fill="{COL_OURS}">{"100" if vs == 100.0 else f"{vs:.1f}"}</text>'
             f'<text x="{xc:.1f}" y="{cy_bot + 10.5:.1f}" text-anchor="middle" font-size="6.0" fill="{COL_MUTED}">{slbl}</text>'
-        )
-        # Gain pill cleanly positioned in open whitespace above the shorter bar (zero overlap!)
-        pw = 19.5
-        if pmode == "over_d":
-            px_p = xd - 1.2
-            py_p = ytd - 21.5
-        else:
-            px_p = xc
-            py_p = yts - 21.0
-        c_bars.append(
-            f'<rect x="{px_p - pw / 2:.1f}" y="{py_p:.1f}" width="{pw:.1f}" height="10.2" rx="5.1" fill="{COL_OURS_BG}" stroke="{COL_OURS}" stroke-width="0.65"/>'
-            f'<text x="{px_p:.1f}" y="{py_p + 7.2:.1f}" text-anchor="middle" font-size="5.8" font-weight="700" fill="{COL_OURS}">{gpill}</text>'
         )
     c_bars.append(f'<line x1="{cx0:.1f}" y1="{cy_bot:.1f}" x2="{cx1:.1f}" y2="{cy_bot:.1f}" stroke="#94A3B8" stroke-width="0.85"/>')
     c_bars.append(f'<line x1="{cx0:.1f}" y1="{cy_top:.1f}" x2="{cx0:.1f}" y2="{cy_bot:.1f}" stroke="#94A3B8" stroke-width="0.85"/>')
@@ -582,7 +569,7 @@ def build_fig1_teaser():
   <text x="511.0" y="83.0" text-anchor="middle" font-size="6.4" fill="{COL_MUTED}" transform="rotate(-90 511.0 83.0)">success (%)</text>
   {"".join(c_bars)}
 
-  <text x="609" y="181" text-anchor="middle" font-size="8.4" font-weight="600" fill="{COL_SLATE}">(c) Success across 2 frozen WBCs &amp; 7 tasks</text>
+  <text x="609" y="181" text-anchor="middle" font-size="8.4" font-weight="600" fill="{COL_SLATE}">(c) Overall success across 2 frozen WBCs</text>
 </svg>"""
     return render_svg_pdf(svg, 180.0, 49.0, "fig1_teaser.pdf")
 
