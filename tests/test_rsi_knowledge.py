@@ -399,8 +399,11 @@ class Generality(unittest.TestCase):
     def test_single_object_when_one_object(self):
         self.assertEqual(KN.generality_of({"Wolf_1": dict(triggered=3, fixed=2, broken=0)})[0], "single_object")
 
+    def test_one_fixed_round_is_thin(self):  # TODO 61 Q2: was a drop
+        self.assertEqual(KN.generality_of({"Wolf_1": dict(triggered=3, fixed=1, broken=0)})[0], "thin")
+
     def test_drop_when_too_few_flips(self):
-        self.assertEqual(KN.generality_of({"Wolf_1": dict(triggered=3, fixed=1, broken=0)})[0], "drop")
+        self.assertEqual(KN.generality_of({"Wolf_1": dict(triggered=3, fixed=0, broken=1)})[0], "drop")
 
     def test_drop_when_every_object_is_net_negative(self):
         self.assertEqual(KN.generality_of({"Wolf_1": dict(triggered=3, fixed=0, broken=2)})[0], "drop")
@@ -1129,7 +1132,7 @@ class Lifecycle(unittest.TestCase):
             allr = KN.jl(lib / KN.USAGE)
         self.assertEqual(len(allr), 8)
         st = KN.entry_stats(allr)
-        self.assertEqual(st["x/a"], dict(uses=3, helped=2, failed=1, unclear=0, accepted=1))
+        self.assertEqual(st["x/a"], dict(uses=3, helped=2, failed=1, unclear=0, accepted=1, ports=0, transfers=0))
 
     def test_the_standing_rules(self):
         S = lambda h, f, u=0: dict(uses=h + f + u, helped=h, failed=f, unclear=u, accepted=0)  # noqa: E731

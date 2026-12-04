@@ -18,7 +18,18 @@ as often as not; `doubtful`: no effect twice or more and more often than it help
 the reader only: its condition holds just where the reader's incumbent already succeeds. KNOWLEDGE.md shows tested and
 candidate entries in full, doubtful and resolved ones a line each. No model call: a build and `usage` count.
 
+TODO 61 (user 2026-12-03, /grill-me Q1-Q23), in every build: a mechanism with one flipped round, fixed, is a `thin`
+entry (generality), shown after the candidates; a repair names its `stage` (STAGES, the first is where the change
+is) and the motor `calls` it changes (CALLS), and its text names no file or function (CODE_NAME); with the other
+family of an alternating run known (`build --other`), columns.txt marks every column `both` or `own` and a condition
+that uses an own-only clause says why (`condition.own_only_why`; a warning, never a drop); the first package accepted
+from an incumbent with no win on the acceptance pool gets a `design` note (kind design: its routes, stages, calls and
+choices, no condition; design_gates). The loop's transfer test (loop.py port_step) is recorded per receiving family
+(`kind: port` rows in usage.jsonl): `transfers` counts once as helped, `not_transferable` only marks the entry for
+that family (reader_status), `port_failed` counts nowhere.
+
     python3 scripts/rsi/knowledge.py build <sandbox> <family> [--iters 0-3] [--out scripts/rsi/knowledge] [--tag single] [--stub]
+                                          [--other <sandbox> <family>]
     python3 scripts/rsi/knowledge.py evidence <sandbox> <family> [--iters 0-3]        # the tables only, no model call
     python3 scripts/rsi/knowledge.py eval <sandbox root> <rounds dir> --out <dir>      # knowledge_hits.json + KNOWLEDGE.md
     python3 scripts/rsi/knowledge.py usage <sandbox> <family> [--out scripts/rsi/knowledge]   # citations only, no build
@@ -52,10 +63,16 @@ LIBRARY = "knowledge.jsonl"  # the entries, one per line (user 2026-11-18: one s
 SYNCS = "sync.jsonl"  # an alternating run's code syncs (scripts/rsi/alternate.py), shown in KNOWLEDGE.md
 ROLE_FILE = "KNOWLEDGE.md"  # what the Reviewer and the Engineer read, rewritten before each Reviewer (gitignored)
 USAGE = "usage.jsonl"  # every citation of an entry and how the citing hypothesis ended (user 2026-11-18, usage_rows)
-STATUS_ORDER = ("tested", "candidate", "doubtful", "resolved")  # KNOWLEDGE.md: full text for the first two
+STATUS_ORDER = ("tested", "candidate", "doubtful", "not_transferable", "resolved")  # full text for the first two
 TAGS = {"single": "one-hand pick", "bimanual": "two-hand pick", "mixed": "mixed tasks"}
 MODEL = os.environ.get("RSI_MODEL", "claude-opus-5-5")
-MIN_FLIPS = 2  # triggered flipped rounds an entry needs
+MIN_FLIPS = 2  # triggered flipped rounds an entry needs, unless its mechanism flipped one round only (a thin entry)
+FORMAT = 2  # the entry format, in evidence_key: a build after a change of format writes every entry anew (TODO 61)
+STAGES = ("stance", "walk", "pregrasp", "entry", "grip", "lift", "hold_still", "recover")  # repair.stage (TODO 61 Q9)
+DESIGN_STAGE = "package"  # a design note's stage
+CALLS = ("walk_to", "turn", "sidestep", "posture", "reach", "grip", "release", "squeeze", "hold")  # rules.md 36
+SHARED_MIN = 0.10  # a column set on at least this share of the other family's rows is shared (TODO 61 Q4)
+CODE_NAME = re.compile(r"\b[\w/]+\.py\b|\b\w+_\w*\(|\b\w+\.\w+\(")  # a file or a function call (lifted(...) is a goal)
 SEPARATION_P = 0.10  # Fisher's p for "the condition separates flipped from unchanged rounds" (tables of >= records.MIN_REFUTE rows)
 PAD = 0.10  # a narrowing range is widened by this fraction on each side
 START_COLS = ("start.obj_height_m", "start.obj_min_width_m", "start.support_top_m", "start.container",
@@ -201,10 +218,13 @@ def diag_rows(sandbox: Path, family: str) -> list[dict]:
     """Every visible diagnostic round of the family in the sandbox, as record-library rows with the scene columns
     and `version` (the incumbent or candidate hash of the directory the round sits in; a round's `skills` field is
     the package hash, a different value). Retired rounds (`_retired_*.json`, pool_diag_retired) count too: they
-    were in the pool when the flips were measured. records.scan takes the start files from the directories given."""
+    were in the pool when the flips were measured. records.scan takes the start files from the directories given. A
+    round the package refused before any step (records.no_plan_round: every round of the empty seed) is a row too,
+    with its start's columns only: a first package's flips are measured against those rounds, and without them its
+    mechanisms had no evidence table (gso-alt-atomic-20261202 lost all 114 of single's iteration-0 flips; TODO 61)."""
     fam = sandbox / VISIBLE / family
     dirs = [(fam / d, family) for d in ("diag", "pool_diag", "pool_diag_retired")]
-    rows = RC.scan(dirs, RC.machine(), RC.scene_meta(sandbox, family), retired=True)
+    rows = RC.scan(dirs, RC.machine(), RC.scene_meta(sandbox, family), retired=True, no_plan=True)
     for r in rows:
         r["version"] = version_of_dir(r["source"])
     return rows
@@ -322,15 +342,18 @@ def by_object(triggered: list[dict], flips: dict[str, str]) -> dict[str, dict]:
     return out
 
 
-GENERALITIES = ("multi_object", "single_object", "contested")  # generality_of; "drop" keeps no entry
+GENERALITIES = ("multi_object", "single_object", "contested", "thin")  # generality_of; "drop" keeps no entry
 
 
 def generality_of(bo: dict[str, dict]) -> tuple[str, str]:
     """Plan section 4.1: how far the per-object evidence reaches, with the reason. `multi_object`: two or more
     objects, none net negative, at least one net positive; `single_object`: one object in evidence, net positive;
     `contested`: some object is net negative (after narrowing failed to exclude it); `drop`: too few flipped rounds
-    or no object net positive. Says nothing about other task families: that is the entry's `tag`."""
+    or no object net positive; `thin` (TODO 61 Q2): one flipped round, fixed -- validate admits it only when the
+    mechanism flipped no other round. Says nothing about other task families: that is the entry's `tag`."""
     flipped = sum(o["fixed"] + o["broken"] for o in bo.values())
+    if flipped == 1 and sum(o["fixed"] for o in bo.values()) == 1:
+        return "thin", f"one flipped round, fixed (fewer than {MIN_FLIPS})"
     if flipped < MIN_FLIPS:
         return "drop", f"{flipped} triggered flipped round(s), fewer than {MIN_FLIPS}"
     net = {k: o["fixed"] - o["broken"] for k, o in bo.items()}
@@ -388,6 +411,33 @@ def narrow(condition: dict, table: list[dict], flips: dict[str, str]) -> dict:
     return condition
 
 
+def shared_columns(rows: list[dict]) -> dict[str, set[str] | None]:
+    """TODO 61 (Q4): the condition columns the other family's rounds have, each set on at least SHARED_MIN of its
+    rows: {column: the values it takes (a categorical column) or None (numeric)}."""
+    out: dict[str, set[str] | None] = {}
+    n = len(rows) or 1
+    for col in sorted(RC.CONDITION_COLUMNS):
+        vals = [r[col] for r in rows if r.get(col) is not None]
+        if len(vals) / n < SHARED_MIN:
+            continue
+        numeric = all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in vals)
+        out[col] = None if numeric else {str(v) for v in vals}
+    return out
+
+
+def own_only(condition: dict, shared: dict | None) -> list[str]:
+    """The clauses of `condition` the other family's rounds cannot meet (TODO 61 Q4): a column it does not have, or an
+    `==` on a value its rounds never take (failure_class == slip). Nothing when the other family is unknown."""
+    if shared is None:
+        return []
+    out = []
+    for c in (condition.get("all") or []) + (condition.get("any") or []):
+        col, vals = c.get("feature"), shared.get(c.get("feature"), "missing")
+        if vals == "missing" or (vals is not None and c.get("op") == "==" and str(c.get("value")) not in vals):
+            out.append(f"{col} {c.get('op')} {c.get('value')}")
+    return out
+
+
 CLAUSE = {"type": "object", "required": ["feature", "op", "value"],
           "properties": {"feature": {"type": "string"}, "op": {"enum": sorted(RC.OPS)},
                          "value": {"type": ["number", "string"]}}}  # fmt: skip
@@ -395,18 +445,27 @@ SCHEMA = {
     "type": "object",
     "properties": {
         "condition": {"type": "object", "required": ["all"],
-                      "properties": {"all": {"type": "array", "items": CLAUSE}, "any": {"type": "array", "items": CLAUSE}}},
+                      "properties": {"all": {"type": "array", "items": CLAUSE}, "any": {"type": "array", "items": CLAUSE},
+                                     "own_only_why": {"type": "string"}}},
         "signature": {"type": "object", "required": ["reads_as"],
                       "properties": {"first_bad_kind": {"type": "string"}, "first_bad_edge": {"type": "string"},
                                      "failure_class": {"type": "array", "items": {"type": "string"}},
                                      "reads_as": {"type": "string"}}},
-        "repair": {"type": "object", "required": ["works", "does_not", "where"],
+        "repair": {"type": "object", "required": ["works", "does_not", "stage", "calls"],
                    "properties": {"works": {"type": "string"}, "does_not": {"type": "array", "items": {"type": "string"}},
-                                  "where": {"type": "string"},
+                                  "stage": {"type": "array", "items": {"enum": list(STAGES)}, "minItems": 1},
+                                  "calls": {"type": "array", "items": {"enum": list(CALLS)}},
                                   "parameters_touched": {"type": "array", "items": {"type": "string"}}}},
         "decline": {"type": "string"},
     },
 }  # fmt: skip
+ROUTE = {"type": "object", "required": ["chooses_by", "stages", "calls", "checks", "result"],
+         "properties": {"chooses_by": {"type": "string"}, "stages": {"type": "array", "items": {"enum": list(STAGES)}},
+                        "calls": {"type": "array", "items": {"enum": list(CALLS)}}, "checks": {"type": "string"},
+                        "result": {"type": "string"}}}  # fmt: skip
+DESIGN_SCHEMA = {"type": "object", "properties": {"summary": {"type": "string"},
+                                                  "routes": {"type": "array", "items": ROUTE},
+                                                  "decline": {"type": "string"}}}  # fmt: skip
 
 
 def names_from_meta(meta: dict) -> set[str]:
@@ -434,29 +493,49 @@ def consolidate(
     scene_note: str,
     stub: dict | None = None,
     problems: list[str] | None = None,
+    shared: dict | None = None,
 ) -> tuple[dict, dict]:
-    """One `claude -p` call per mechanism in an isolated context directory (reflect.py's way); `stub` skips it."""
+    """One `claude -p` call per mechanism in an isolated context directory (reflect.py's way); `stub` skips it.
+    `shared` (shared_columns of the other family, TODO 61): columns.txt marks each column `both` or `own`."""
     ctx.mkdir(parents=True, exist_ok=True)
     (ctx / "evidence.md").write_text(render_evidence(mech, table, ranked))
     (ctx / "mechanism.md").write_text("\n\n".join(f"## iteration {d['iter']} draft {d['number']} ({d['hash']})\n\n{d['mechanism']}"
                                                   for d in mech["drafts"]) or "no draft was built\n")  # fmt: skip
-    (ctx / "columns.txt").write_text("".join(f"{c['col']} {c['kind']}\n" for c in ranked))
+    (ctx / "columns.txt").write_text(
+        "".join(f"{c['col']} {c['kind']}{column_mark(c['col'], shared)}\n" for c in ranked)
+    )
     if problems:
         (ctx / "problems.txt").write_text("\n".join(problems) + "\n")
     if stub is not None:
         return stub, dict(cost_usd=0.0, seconds=0, session="stub", outside=[])
-    R = _reflect_module()
     prompt = (
         (HERE / "prompts" / "consolidator.md")
         .read_text()
         .replace("{CONTEXT_DIR}", str(ctx))
         .replace("{SCENE_NOTE}", scene_note)
     )
+    return call_model(prompt, SCHEMA, ctx, problems)
+
+
+def column_mark(col: str, shared: dict | None) -> str:
+    """columns.txt's mark (TODO 61 Q4): ` both` (with the values the other family's rounds take, for a categorical
+    column) or ` own`; nothing when the other family is unknown."""
+    if shared is None:
+        return ""
+    if col not in shared:
+        return " own"
+    return " both" + (f" (other family's values: {', '.join(sorted(shared[col]))})" if shared[col] else "")
+
+
+def call_model(prompt: str, schema: dict, ctx: Path, problems: list[str] | None = None) -> tuple[dict, dict]:
+    """One `claude -p` call in the isolated context directory `ctx` (reflect.py's way): the structured output and its
+    account; a session that reached a hidden path is void."""
+    R = _reflect_module()
     retry = ("A previous attempt was rejected by the driver's checks for the reasons in problems.txt; "
              "write an entry that passes them.\n\n" if problems else "")  # fmt: skip
     prompt = prompt.replace("{PROBLEMS}\n\n", retry).replace("{PROBLEMS}", retry)
     session = str(uuid.uuid4())
-    cmd = ["claude", "-p", "--model", MODEL, "--output-format", "json", "--json-schema", json.dumps(SCHEMA),
+    cmd = ["claude", "-p", "--model", MODEL, "--output-format", "json", "--json-schema", json.dumps(schema),
            "--settings", json.dumps({"disableAllHooks": True}), "--strict-mcp-config", "--effort", "high",
            "--permission-mode", "bypassPermissions", "--disallowedTools", "Edit,Write,NotebookEdit,Agent,WebFetch,WebSearch",
            "--session-id", session]  # fmt: skip
@@ -496,13 +575,40 @@ def consolidate(
 def _texts(so: dict) -> list[str]:
     sig, rep = so.get("signature") or {}, so.get("repair") or {}
     return [str(sig.get("reads_as", "")), str(rep.get("works", "")), str(rep.get("where", "")),
+            str((so.get("condition") or {}).get("own_only_why", "")),
             *map(str, rep.get("does_not") or []), *map(str, rep.get("parameters_touched") or [])]  # fmt: skip
 
 
-def validate(so: dict, table: list[dict], flips: dict[str, str], names: set[str]) -> tuple[dict | None, list[str]]:
+def form_problems(rep: dict, vocab: tuple[str, ...] = STAGES) -> list[str]:
+    """TODO 61 (Q3, Q5): a repair's stage and calls from their vocabularies, its text without a file or a function."""
+    out = []
+    stage = rep.get("stage")
+    if not isinstance(stage, list) or not stage:
+        out.append("repair.stage is empty")
+    out += [f"stage {s!r} is not one of {', '.join(vocab)}" for s in stage or [] if s not in vocab]
+    out += [f"call {c!r} is not one of {', '.join(CALLS)}" for c in rep.get("calls") or [] if c not in CALLS]
+    for s in [str(rep.get("works", "")), *map(str, rep.get("does_not") or [])]:
+        m = CODE_NAME.search(s)
+        if m:
+            out.append(f"names code ({m.group(0)!r}): write the stage, the motor call and the quantity instead")
+    return out
+
+
+def clean_form(rep: dict, vocab: tuple[str, ...] = STAGES) -> dict:
+    """What a last attempt keeps of an off-vocabulary stage or call list (a warning, not a drop; TODO 61)."""
+    return dict(rep, stage=[s for s in rep.get("stage") or [] if s in vocab],
+                calls=[c for c in rep.get("calls") or [] if c in CALLS])  # fmt: skip
+
+
+def validate(so: dict, table: list[dict], flips: dict[str, str], names: set[str], shared: dict | None = None,
+             last: bool = True) -> tuple[dict | None, list[str]]:  # fmt: skip
     """Plan section 3.4: syntax against the table's columns, only the columns of section 3.2
     (records.CONDITION_COLUMNS), no object names, the condition separates (p <= SEPARATION_P) and triggers at least
-    MIN_FLIPS flipped rounds; then generality (4.1) after narrowing (4.2)."""
+    MIN_FLIPS flipped rounds; then generality (4.1) after narrowing (4.2). TODO 61: a table whose only flipped round
+    is fixed gives a `thin` entry (the condition must hold on that round; no separation test); the repair's stage,
+    calls and text (form_problems) send a first attempt back (`last` False) and are cleaned on the last, with a
+    warning; own-only clauses without `own_only_why` (own_only, given `shared`) are a warning. Warnings go in the
+    entry's `warnings`."""
     problems: list[str] = []
     if so.get("decline"):
         return None, [f"declined: {so['decline']}"]
@@ -524,13 +630,19 @@ def validate(so: dict, table: list[dict], flips: dict[str, str], names: set[str]
         for n in sorted(names):
             if re.search(rf"(?<![A-Za-z0-9]){re.escape(n)}(?![A-Za-z0-9])", t):
                 problems.append(f"names an object: {n}")
+    form = form_problems(so.get("repair") or {})
+    if form and not last:
+        problems += form
     if problems:
         return None, sorted(set(problems))
+    warnings = [f"kept after a retry: {p}" for p in form]
+    repair = clean_form(so.get("repair") or {}) if form else (so.get("repair") or {})
     cond = narrow(cond, table, flips)
     sep = separation(cond, table)
-    if sep["flipped_in"] < MIN_FLIPS:
-        problems.append(f"triggers {sep['flipped_in']} flipped round(s), fewer than {MIN_FLIPS}")
-    if len(table) >= RC.MIN_REFUTE and sep["p"] > SEPARATION_P:  # a smaller table cannot reach the threshold
+    thin = sum(r["flip"] != "unchanged" for r in table) == 1 and sum(r["flip"] == "fixed" for r in table) == 1
+    if sep["flipped_in"] < (1 if thin else MIN_FLIPS):
+        problems.append(f"triggers {sep['flipped_in']} flipped round(s), fewer than {1 if thin else MIN_FLIPS}")
+    if not thin and len(table) >= RC.MIN_REFUTE and sep["p"] > SEPARATION_P:  # a smaller table cannot reach it
         problems.append(f"does not separate flipped from unchanged rounds (p {sep['p']})")
     if problems:
         return None, problems
@@ -538,7 +650,12 @@ def validate(so: dict, table: list[dict], flips: dict[str, str], names: set[str]
     generality, why = generality_of(bo)
     if generality == "drop":
         return None, [f"dropped: {why}"]
-    entry = dict(condition=cond, signature=so.get("signature") or {}, repair=so.get("repair") or {},
+    mine = own_only(cond, shared)
+    if mine:
+        cond = dict(cond, own_only=mine)
+        if not str(cond.get("own_only_why", "")).strip():
+            warnings.append(f"own-only clauses without own_only_why: {'; '.join(mine)}")
+    entry = dict(condition=cond, signature=so.get("signature") or {}, repair=repair, warnings=warnings,
                  evidence=dict(by_object=bo, separation=sep,
                                diag_rounds=sorted(r["label"] for r in trigger(cond, table) if r["flip"] != "unchanged"),
                                counterexamples=sorted(r["label"] for r in table if r["flip"] == "broken")),
@@ -561,7 +678,11 @@ def _stub_output(table: list[dict]) -> dict:
     else:
         num = ranked[0]
         cond = {"all": [dict(feature=num["col"], op=">=", value=num["flipped"][0])]}
-    return dict(condition=cond, signature=dict(reads_as="stub"), repair=dict(works="stub", does_not=[], where="stub"))
+    return dict(
+        condition=cond,
+        signature=dict(reads_as="stub"),
+        repair=dict(works="stub", does_not=[], stage=["grip"], calls=["grip"]),
+    )
 
 
 def build(
@@ -572,10 +693,13 @@ def build(
     stub: bool = False,
     ctx_root: Path | None = None,
     tag: str | None = None,
+    other: tuple[Path, str] | None = None,
 ) -> dict:
     """Plan section 3: mechanisms -> evidence tables -> the Consolidator -> validation, generality -> entries tagged `tag`
     (default tag_of) replacing the family's earlier ones in `out`/knowledge.jsonl, the build log build/<family>.md and
-    INDEX.md. `ctx_root` holds the Consolidator's context directories."""
+    INDEX.md. `ctx_root` holds the Consolidator's context directories. `other`: the other family's (sandbox, family)
+    of an alternating run, whose rounds say which columns are shared (shared_columns, TODO 61 Q4). Then a design note
+    for each package accepted from an incumbent with no win (design_gates, TODO 61 Q17)."""
     loop = sandbox / VISIBLE / family / "loop"
     meta = RC.scene_meta(sandbox, family) or {}
     names = names_from_meta(meta)
@@ -590,6 +714,7 @@ def build(
             / family
         )
     tag = tag or tag_of(sandbox, family)
+    shared = shared_columns(diag_rows(*other)) if other else None
     new: list[dict] = []
     log = [f"# build {family} ({tag}) from {sandbox} ({time.strftime('%Y-%m-%d %H:%M')})", ""]
     kept, cost = 0, 0.0
@@ -603,7 +728,7 @@ def build(
             log.append(f"- {m['key']}: no diagnostic rows under its incumbent version -- skipped")
             continue
         ranked = rank_columns(table, RC.CONDITION_COLUMNS)  # the Consolidator sees only section 3.2's columns
-        key = evidence_key(m, table, ranked, scene_note, tag, stub)
+        key = evidence_key(m, table, ranked, scene_note, tag, stub, shared)
         if key in cache:
             fresh_cache[key] = hit = cache[key]
             if hit.get("entry"):
@@ -624,10 +749,11 @@ def build(
                 scene_note,
                 stub=_stub_output(table) if stub else None,
                 problems=problems or None,
+                shared=shared,
             )
             cost += float(acct.get("cost_usd") or 0.0)
             outside = acct.get("outside") or []
-            entry, problems = validate(so, table, m["flips"], names)
+            entry, problems = validate(so, table, m["flips"], names, shared, last=attempt == 1)
             if entry is not None or problems and problems[0].startswith("declined"):
                 break
         note = f"; {len(outside)} paths outside the context dir" if outside else ""
@@ -636,17 +762,34 @@ def build(
             if not (problems and problems[0].startswith(("declined: call failed", "declined: void"))):
                 fresh_cache[key] = dict(entry=None, why="; ".join(problems))  # a failed or voided call: next build
             continue
+        warnings = entry.pop("warnings", [])
         entry.update(id=f"{family}/{slugify(m['key'])}", version=1, status="candidate", tag=tag,
                      source=dict(family=family, sandbox=sandbox.name, iters=sorted({n for n, _ in m["ids"]}),
                                  mechanism_ids=[h for _, h in m["ids"]], gate=m["gate"],
                                  built_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
-                     audit=dict(names_checked=True, hidden_checked=True))  # fmt: skip
+                     audit=dict(names_checked=True, hidden_checked=True, warnings=warnings))  # fmt: skip
         new.append(entry)
         fresh_cache[key] = dict(entry=entry)
         kept += 1
         log.append(
             f"- {m['key']}: {entry['generality']} ({entry['generality_why']}); separation p {entry['evidence']['separation']['p']}"
+            + "".join(f"\n  - warning: {w}" for w in warnings)
         )
+    for g in design_gates(loop, iters):
+        entry, why, c, key = design_entry(g, loop, names, ctx_root, scene_note, tag, family, sandbox, stub, cache)
+        cost += c
+        fresh_cache[key] = (
+            dict(entry=entry, why=why)
+            if entry or not why.startswith(("declined: call failed", "declined: void"))
+            else {}
+        )
+        if entry is None:
+            log.append(f"- design note, iteration {g['iter']}: dropped -- {why}")
+            continue
+        new.append(entry)
+        kept += 1
+        log.append(f"- design note, iteration {g['iter']}: {len(entry['routes'])} route(s){why}")
+    fresh_cache = {k: v for k, v in fresh_cache.items() if v}
     log.append(f"\n{kept} entries, model cost {cost:.2f} USD")
     # a rebuild replaces the family's entries (a dropped mechanism keeps none) and leaves every other family's
     save_entries(out, [e for e in entries(out) if source_family(e) != family] + new)
@@ -660,15 +803,139 @@ def build(
     return dict(entries=kept, cost_usd=round(cost, 2), tag=tag, citations=cited)
 
 
-def evidence_key(m: dict, table: list[dict], ranked: list[dict], scene_note: str, tag: str, stub: bool) -> str:
+def evidence_key(m: dict, table: list[dict], ranked: list[dict], scene_note: str, tag: str, stub: bool,
+                 shared: dict | None = None) -> str:  # fmt: skip
     """What a mechanism's entry is built from -- its hypotheses, flips, gate verdict, evidence table, the scene note,
-    the tag --, hashed: the same key, the same entry."""
+    the tag, the other family's shared columns, the entry FORMAT --, hashed: the same key, the same entry."""
     import hashlib
 
+    marks = {c: sorted(v) if v else None for c, v in shared.items()} if shared is not None else None
     blob = json.dumps(dict(mech={k: m.get(k) for k in ("key", "slug", "ids", "claims", "insteads", "flips", "gate")},
-                           table=render_evidence(m, table, ranked), scene_note=scene_note, tag=tag, stub=stub),
+                           table=render_evidence(m, table, ranked), scene_note=scene_note, tag=tag, stub=stub,
+                           shared=marks, format=FORMAT),
                       sort_keys=True, default=str)  # fmt: skip
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
+
+
+def design_gates(loop: Path, iters: set[int] | None = None) -> list[dict]:
+    """TODO 61 (Q17): the family's own accepted gate calls whose incumbent won nothing on the acceptance pool -- the
+    first package built from an empty or all-failing seed --, each with its iteration, hash and per-task result (the
+    ledger's gate row, in the visible tree: with no incumbent win, a task's `b` is the package's successes)."""
+    out = []
+    for r in jl(loop / "ledger.jsonl"):
+        res = r.get("result") or {}
+        if (r.get("step") == "gate" and r.get("accepted") and not r.get("void") and r.get("sync") is None
+                and isinstance(r.get("iter"), int) and (iters is None or r["iter"] in iters)
+                and res.get("incumbent_ok") == 0 and res.get("n")):  # fmt: skip
+            out.append(dict(iter=r["iter"], hash=r.get("hash"), result=res))
+    return out
+
+
+def design_context(g: dict, loop: Path, ctx: Path) -> bool:
+    """The design note's context directory: the accepted package (`package/`, from the iteration's gated
+    `candidate/`), what the Engineers and the Composer said (`drafts.md`) and the per-task acceptance (`results.md`).
+    False when the package is not in the visible tree."""
+    it = loop / f"iter_{g['iter']:02d}"
+    pkg = it / "candidate" / "skills"
+    if not pkg.is_dir():
+        return False
+    import shutil
+
+    ctx.mkdir(parents=True, exist_ok=True)
+    if (ctx / "package").exists():
+        shutil.rmtree(ctx / "package")
+    shutil.copytree(pkg, ctx / "package", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    lines = []
+    for c in jload(it / "candidates.json", []) or []:
+        if isinstance(c, dict):
+            lines += [f"## draft {c.get('number')}: diagnostic starts fixed {len(c.get('fixed') or [])}, broken "
+                      f"{len(c.get('broken') or [])}", "", str(c.get("mechanism") or ""), ""]  # fmt: skip
+    comp = jload(it / "composer.json", {}) or {}
+    if comp:
+        lines += [f"## the Composer: {comp.get('decision', '')} {comp.get('merged') or ''}", "",
+                  str(comp.get("mechanism") or comp.get("notes") or ""), ""]  # fmt: skip
+    (ctx / "drafts.md").write_text("\n".join(lines) or "no draft notes\n")
+    res = g["result"]
+    rows = [f"acceptance pool: {res.get('candidate_ok')} of {res.get('n')} rounds succeed (the incumbent: 0)", "",
+            "| task | rounds | successes |", "|---|---|---|"]  # fmt: skip
+    rows += [f"| {t} | {v.get('n')} | {v.get('b')} |" for t, v in sorted((res.get("per_task") or {}).items())]
+    (ctx / "results.md").write_text("\n".join(rows) + "\n")
+    return True
+
+
+def design_problems(so: dict, names: set[str]) -> list[str]:
+    """A design note's checks: at least one route, the vocabularies, no file or function, no object name."""
+    if so.get("decline"):
+        return [f"declined: {so['decline']}"]
+    routes = so.get("routes") or []
+    out = [] if routes else ["no route"]
+    texts = [str(so.get("summary", ""))]
+    for r in routes:
+        out += form_problems(dict(stage=r.get("stages"), calls=r.get("calls"), works=r.get("chooses_by", ""),
+                                  does_not=[r.get("checks", ""), r.get("result", "")]))  # fmt: skip
+        texts += [str(r.get(k, "")) for k in ("chooses_by", "checks", "result")]
+    for s in texts:
+        for n in sorted(names):
+            if re.search(rf"(?<![A-Za-z0-9]){re.escape(n)}(?![A-Za-z0-9])", s):
+                out.append(f"names an object: {n}")
+    return sorted(set(out))
+
+
+def _stub_design() -> dict:
+    return dict(summary="stub design", routes=[dict(chooses_by="stub", stages=["stance", "grip", "lift"],
+                                                    calls=["walk_to", "reach", "grip"], checks="stub", result="stub")])  # fmt: skip
+
+
+def design_entry(g: dict, loop: Path, names: set[str], ctx_root: Path, scene_note: str, tag: str, family: str,
+                 sandbox: Path, stub: bool, cache: dict) -> tuple[dict | None, str, float, str]:  # fmt: skip
+    """One design note (TODO 61 Q18): the Consolidator with prompts/designer.md on design_context, at most two
+    attempts (the second with the first's problems). (entry or None, why / warnings, cost, cache key)."""
+    import hashlib
+
+    ctx = ctx_root / f"design_i{g['iter']:02d}"
+    pkg = loop / f"iter_{g['iter']:02d}" / "candidate" / "skills"
+    files = sorted(p for p in pkg.rglob("*.py") if "__pycache__" not in p.parts) if pkg.is_dir() else []
+    blob = json.dumps(dict(design=g, files={p.relative_to(pkg).as_posix(): p.read_text() for p in files},
+                           drafts=jload(loop / f"iter_{g['iter']:02d}" / "candidates.json", []), scene_note=scene_note,
+                           tag=tag, stub=stub, format=FORMAT), sort_keys=True, default=str)  # fmt: skip
+    key = "design_" + hashlib.sha256(blob.encode()).hexdigest()[:16]
+    if key in cache:
+        hit = cache[key]
+        return hit.get("entry"), hit.get("why", " (as at the last build: same package)"), 0.0, key
+    if not design_context(g, loop, ctx):
+        return None, "the gated package is not in the visible tree", 0.0, key
+    cost, problems, so = 0.0, [], {}
+    for attempt in range(2):
+        if problems:
+            (ctx / "problems.txt").write_text("\n".join(problems) + "\n")
+        if stub:
+            so, acct = _stub_design(), dict(cost_usd=0.0)
+        else:
+            prompt = ((HERE / "prompts" / "designer.md").read_text().replace("{CONTEXT_DIR}", str(ctx))
+                      .replace("{SCENE_NOTE}", scene_note))  # fmt: skip
+            so, acct = call_model(prompt, DESIGN_SCHEMA, ctx, problems or None)
+        cost += float(acct.get("cost_usd") or 0.0)
+        problems = design_problems(so, names)
+        if not problems or problems[0].startswith("declined") or any("names an object" in p for p in problems):
+            break
+    hard = [p for p in problems if p.startswith(("declined", "no route", "names an object"))]
+    if hard:
+        return None, "; ".join(hard), cost, key
+    routes = [dict(r, stages=[s for s in r.get("stages") or [] if s in STAGES],
+                   calls=[c for c in r.get("calls") or [] if c in CALLS]) for r in so["routes"]]  # fmt: skip
+    warnings = [f"kept after a retry: {p}" for p in problems]
+    calls = sorted({c for r in routes for c in r["calls"]}, key=CALLS.index)
+    res = g["result"]
+    entry = dict(kind="design", id=f"{family}/design_i{g['iter']:02d}", version=1, status="candidate", tag=tag,
+                 condition={"all": []}, signature=dict(reads_as=str(so.get("summary", ""))),
+                 repair=dict(works=str(so.get("summary", "")), does_not=[], stage=[DESIGN_STAGE], calls=calls),
+                 routes=routes, generality="design",
+                 generality_why=f"the first package accepted from an incumbent with no win (iteration {g['iter']})",
+                 evidence=dict(by_object={}, acceptance=dict(n=res.get("n"), ok=res.get("candidate_ok"))),
+                 source=dict(family=family, sandbox=sandbox.name, iters=[g["iter"]], gate=dict(hash=g["hash"]),
+                             built_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
+                 audit=dict(names_checked=True, hidden_checked=True, warnings=warnings))  # fmt: skip
+    return entry, "".join(f"; warning: {w}" for w in warnings), cost, key
 
 
 def source_family(e: dict) -> str:
@@ -693,6 +960,17 @@ def modern_entry(e: dict) -> dict:
     return e
 
 
+def fingerprint(e: dict) -> str:
+    """What a transfer test tested (TODO 61 Q7): the entry's condition, signature, repair and routes, hashed. A
+    rebuilt entry with other text is untested in every family again."""
+    import hashlib
+
+    blob = json.dumps(
+        {k: e.get(k) for k in ("condition", "signature", "repair", "routes")}, sort_keys=True, default=str
+    )
+    return hashlib.sha256(blob.encode()).hexdigest()[:12]
+
+
 def entries(out: Path = OUT) -> list[dict]:
     """Every entry of the library at `out` (its knowledge.jsonl), in file order, as the current code writes them
     (modern_entry); none when it has no file."""
@@ -714,9 +992,10 @@ def usage_rows(loop: Path, family: str, run: str) -> list[dict]:
     the Composer, or as the second shot), `merged` when a merged candidate that passed kept its draft (the Composer's
     `merged` list; an older ledger without it credits every draft of the iteration; draft_verdicts);
     `outcome`: helped (verified or accepted), failed (refuted, not accepted) or unclear. `run`: the sandbox, so two runs
-    of one family do not overwrite each other."""
+    of one family do not overwrite each other. Plus one `kind: port` row per transfer test of the loop (TODO 61,
+    port_rows)."""
     rows = jl(loop / "ledger.jsonl")
-    out = []
+    out = port_rows(loop, family, run, rows)
     for it in sorted(p for p in loop.glob("iter_*") if p.is_dir() and p.name[5:].isdigit()):
         n = int(it.name[5:])
         hyps = [h for h in (jload(it / "hypotheses.json", {}) or {}).get("hypotheses") or [] if isinstance(h, dict)]
@@ -753,21 +1032,55 @@ def usage_rows(loop: Path, family: str, run: str) -> list[dict]:
     return out
 
 
+PORT_OUTCOME = {"transfers": "helped", "not_transferable": "failed", "port_failed": "unclear"}
+
+
+def port_rows(loop: Path, family: str, run: str, rows: list[dict] | None = None) -> list[dict]:
+    """The loop's transfer tests (loop.py port_step, ledger `step: port`), one usage row each (TODO 61 Q13):
+    entry, fingerprint, verdict, fixed and broken counts; `accepted` when the port's draft passed the gate (draft
+    `port_of`, draft_verdicts)."""
+    rows = jl(loop / "ledger.jsonl") if rows is None else rows
+    out = []
+    for r in rows:
+        if r.get("step") != "port" or r.get("void") or not r.get("entry") or not isinstance(r.get("iter"), int):
+            continue
+        it = loop / f"iter_{r['iter']:02d}"
+        drafts = [c for c in jload(it / "candidates.json", []) or [] if isinstance(c, dict)]
+        num = next((c.get("number") for c in drafts if c.get("port_of") == r["entry"]), None)
+        v = draft_verdicts([x for x in rows if x.get("iter") == r["iter"]], drafts).get(num) if num else None
+        acc = ("merged" if v["via"] == "merged" else "draft") if v and v["accepted"] else None
+        out.append(dict(entry=r["entry"], run=run, family=family, iter=r["iter"], hypothesis=None, kind="port",
+                        fingerprint=r.get("fingerprint"), verdict=r.get("verdict"), fixed=len(r.get("fixed") or []),
+                        broken=len(r.get("broken") or []), status=r.get("verdict"), picked=False, accepted=acc,
+                        outcome=PORT_OUTCOME.get(r.get("verdict"), "unclear")))  # fmt: skip
+    return out
+
+
 def update_usage(lib: Path, run: str, family: str, rows: list[dict]) -> int:
     """usage.jsonl := its rows of other runs or families, plus `rows` (this run's family, recounted from its whole
     ledger: nothing is counted twice). Returns the rows written for this run and family."""
     keep = [r for r in jl(Path(lib) / USAGE) if (r.get("run"), r.get("family")) != (run, family)]
     Path(lib).mkdir(parents=True, exist_ok=True)
-    allr = sorted(keep + rows, key=lambda r: (r["entry"], r["family"], r["run"], r["iter"], r["hypothesis"]))
+    allr = sorted(keep + rows, key=lambda r: (r["entry"], r["family"], r["run"], r["iter"], r.get("hypothesis") or ""))
     _write_atomic(Path(lib) / USAGE, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in allr))
     return len(rows)
 
 
 def entry_stats(usage: list[dict]) -> dict[str, dict]:
-    """{entry id: {uses, helped, failed, unclear, accepted}} over every citation in usage.jsonl."""
+    """{entry id: {uses, helped, failed, unclear, accepted, ports, transfers}} over every row of usage.jsonl. A citation
+    is one use; a transfer test (kind port, TODO 61 Q13) is no use: `transfers` adds one helped (and its accepted
+    draft), `not_transferable` and `port_failed` count only in `ports` (the receiving family reads the first,
+    reader_status)."""
     out: dict[str, dict] = {}
     for r in usage:
-        s = out.setdefault(r["entry"], dict(uses=0, helped=0, failed=0, unclear=0, accepted=0))
+        s = out.setdefault(r["entry"], dict(uses=0, helped=0, failed=0, unclear=0, accepted=0, ports=0, transfers=0))
+        if r.get("kind") == "port":
+            s["ports"] += 1
+            if r.get("verdict") == "transfers":
+                s["transfers"] += 1
+                s["helped"] += 1
+                s["accepted"] += bool(r.get("accepted"))
+            continue
         s["uses"] += 1
         s[r.get("outcome", "unclear")] = s.get(r.get("outcome", "unclear"), 0) + 1
         s["accepted"] += bool(r.get("accepted"))
@@ -818,6 +1131,7 @@ def index(out: Path = OUT) -> None:
         cond = " and ".join(f"{c['feature']} {c['op']} {c['value']}" for c in e["condition"].get("all", []))
         st = stats.get(e["id"])
         cites = f"{st['uses']} ({st['helped']} / {st['failed']} / {st['unclear']})" if st else "0"
+        cites += f"; transfer tests {st['ports']} ({st['transfers']} transfer)" if st and st.get("ports") else ""
         rows.append(
             f"| {e['id']} | {e.get('tag', '')} | {e['generality']} | {status_of(st)} | {cites} | {cond} | {len(e['evidence']['by_object'])} | {e['signature'].get('reads_as', '')} |"
         )
@@ -827,9 +1141,11 @@ def index(out: Path = OUT) -> None:
 
 def hits(ents: list[dict], rows: list[dict]) -> list[dict]:
     """Plan section 5.2: each entry whose condition holds on at least one round, with the rounds and how many failed;
-    entries that hit only successes go last."""
+    entries that hit only successes go last. Design notes have no condition and never hit."""
     out = []
     for e in ents:
+        if e.get("kind") == "design":  # no condition: a design note holds nowhere and everywhere (TODO 61 Q19)
+            continue
         trig = trigger(e["condition"], rows)
         if not trig:
             continue
@@ -848,18 +1164,23 @@ def _cond_text(c: dict) -> str:
 
 
 def _uses_text(st: dict | None) -> str:
-    if not st:
+    if not st or not (st.get("uses") or st.get("transfers")):
         return "Not cited yet"
     acc = f" ({st['accepted']} passed the gate)" if st["accepted"] else ""
+    ports = f"; transferred in {st['transfers']} transfer test(s), counted as helped" if st.get("transfers") else ""
     return (f"Cited {st['uses']} time(s): helped {st['helped']}{acc}, no effect {st['failed']}, "
-            f"unclear {st['unclear']}")  # fmt: skip
+            f"unclear {st['unclear']}{ports}")  # fmt: skip
 
 
-def _entry_lines(e: dict, h: dict | None, status: str = "candidate", st: dict | None = None) -> list[str]:
+def _entry_lines(e: dict, h: dict | None, status: str = "candidate", st: dict | None = None,
+                 port: dict | None = None) -> list[str]:  # fmt: skip
     """One entry of KNOWLEDGE.md, in full. Object names from the evidence never reach it (no `by_object`, no
     `generality_why`): only the reading family's own round labels."""
     src = e.get("source") or {}
-    head = f"### {e['id']}  ({e['generality']}, v{e.get('version', 1)}, {status}; from {source_family(e)}"
+    if e.get("kind") == "design":
+        return _design_lines(e, status, st)
+    gen = "thin: 1 flipped round" if e["generality"] == "thin" else e["generality"]
+    head = f"### {e['id']}  ({gen}, v{e.get('version', 1)}, {status}; from {source_family(e)}"
     head += f" iterations {src['iters']})" if src.get("iters") else ")"
     if h is None:
         mark = "This incumbent: the condition holds on none of its diagnostic rounds"
@@ -871,27 +1192,95 @@ def _entry_lines(e: dict, h: dict | None, status: str = "candidate", st: dict | 
         )
         if ok:
             mark += f"; and on {len(ok)} round(s) it succeeds on: {', '.join(ok)}"
-    lines = [head, mark, f"Condition: {_cond_text(e['condition'])}", f"Reads as: {e['signature'].get('reads_as', '')}",
-             f"Worked: {e['repair'].get('works', '')} (where: {e['repair'].get('where', '')})"]  # fmt: skip
+    cond = f"Condition: {_cond_text(e['condition'])}"
+    if e["condition"].get("own_only"):
+        why = str(e["condition"].get("own_only_why") or "").strip() or "no reason given"
+        cond += f" (only {source_family(e)}'s rounds have: {'; '.join(e['condition']['own_only'])}; why: {why})"
+    lines = [
+        head,
+        mark,
+        cond,
+        f"Reads as: {e['signature'].get('reads_as', '')}",
+        f"Worked: {_repair_text(e['repair'])}",
+    ]
     if e["repair"].get("does_not"):
         lines.append("Did not work: " + "; ".join(e["repair"]["does_not"]))
+    lines.append(_uses_text(st))
+    if port:
+        lines.append(_port_text(port))
+    return lines + [""]
+
+
+def _repair_text(rep: dict) -> str:
+    """A repair's works text with its stages and calls (an entry before TODO 61: its `where`)."""
+    if rep.get("stage") or rep.get("calls"):
+        where = f"stage {', '.join(rep.get('stage') or []) or '?'}" + (
+            f"; calls {', '.join(rep['calls'])}" if rep.get("calls") else ""
+        )
+    else:
+        where = f"where: {rep.get('where', '')}"
+    return f"{rep.get('works', '')} ({where})"
+
+
+def _port_text(p: dict) -> str:
+    """A transfer test of the entry in the reading family (TODO 61 Q13)."""
+    if p.get("verdict") == "port_failed":
+        return f"Tried in this family (iteration {p.get('iter')}): the port could not be built or tested; no evidence"
+    acc = "; its draft passed the gate" if p.get("accepted") else ""
+    return (f"Tried in this family (iteration {p.get('iter')}): {p.get('verdict')} (fixed {p.get('fixed')}, "
+            f"broken {p.get('broken')}){acc}")  # fmt: skip
+
+
+def _design_lines(e: dict, status: str, st: dict | None) -> list[str]:
+    """A design note of KNOWLEDGE.md, in full (TODO 61 Q19): how a package was built from nothing, route by route."""
+    src, acc = e.get("source") or {}, (e.get("evidence") or {}).get("acceptance") or {}
+    lines = [f"### {e['id']}  (design note, v{e.get('version', 1)}, {status}; from {source_family(e)} iteration "
+             f"{(src.get('iters') or ['?'])[0]})",
+             f"How a package was built where the incumbent won nothing; it then succeeded on {acc.get('ok')} of "
+             f"{acc.get('n')} acceptance rounds", f"Summary: {e['repair'].get('works', '')}"]  # fmt: skip
+    for i, r in enumerate(e.get("routes") or [], 1):
+        lines.append(f"Route {i}: chosen by {r.get('chooses_by', '')}; stages {', '.join(r.get('stages') or [])}; "
+                     f"calls {', '.join(r.get('calls') or [])}; checks: {r.get('checks', '')}; result: {r.get('result', '')}")  # fmt: skip
     lines.append(_uses_text(st))
     return lines + [""]
 
 
-def _short_line(e: dict, status: str, st: dict | None, h: dict | None) -> str:
-    """A doubtful or resolved entry of KNOWLEDGE.md: one line."""
-    why = (f"{_uses_text(st).lower()}; this way did not work" if status == "doubtful"
-           else f"its condition holds on {len((h or {}).get('rounds') or [])} round(s), all of which this incumbent already succeeds on")  # fmt: skip
+def _short_line(e: dict, status: str, st: dict | None, h: dict | None, port: dict | None = None) -> str:
+    """A doubtful, not transferable or resolved entry of KNOWLEDGE.md: one line."""
+    if status == "doubtful":
+        why = f"{_uses_text(st).lower()}; this way did not work"
+    elif status == "not_transferable":
+        why = (f"its repair was ported into this family in iteration {(port or {}).get('iter')} and did not transfer "
+               f"(fixed {(port or {}).get('fixed')}, broken {(port or {}).get('broken')})")  # fmt: skip
+    else:
+        why = f"its condition holds on {len((h or {}).get('rounds') or [])} round(s), all of which this incumbent already succeeds on"
     return f"- {e['id']} ({status}): {e['signature'].get('reads_as', '')} -- {why}"
 
 
-def reader_status(e: dict, h: dict | None, st: dict | None) -> str:
+def reader_status(e: dict, h: dict | None, st: dict | None, port: dict | None = None) -> str:
     """The entry's standing for this reader: `resolved` when its condition holds on at least one of this incumbent's
-    diagnostic rounds and every one of them succeeds; else status_of its citations."""
-    if h and h.get("rounds") and h.get("failed", 0) == 0:
+    diagnostic rounds and every one of them succeeds; `not_transferable` when the reader's last transfer test of this
+    text of the entry did not transfer (TODO 61 Q13); else status_of its citations. A design note is never resolved."""
+    if e.get("kind") != "design" and h and h.get("rounds") and h.get("failed", 0) == 0:
         return "resolved"
+    if (port or {}).get("verdict") == "not_transferable":
+        return "not_transferable"
     return status_of(st)
+
+
+def last_ports(usage: list[dict], family: str | None, ents: list[dict]) -> dict[str, dict]:
+    """{entry id: the reading family's last transfer test of the entry's current text} (TODO 61 Q13; usage rows of
+    kind port whose fingerprint is the entry's)."""
+    if not family:
+        return {}
+    fp = {e["id"]: fingerprint(e) for e in ents}
+    out: dict[str, dict] = {}
+    for r in sorted(
+        (r for r in usage if r.get("kind") == "port" and r.get("family") == family), key=lambda r: r["iter"]
+    ):
+        if fp.get(r["entry"]) and r.get("fingerprint") == fp[r["entry"]]:
+            out[r["entry"]] = r
+    return out
 
 
 def _sync_line(s: dict) -> str:
@@ -922,21 +1311,29 @@ def _sync_line(s: dict) -> str:
 
 
 def render_library(
-    ents: list[dict], hs: list[dict], syncs: list[dict] | None = None, usage: list[dict] | None = None
+    ents: list[dict],
+    hs: list[dict],
+    syncs: list[dict] | None = None,
+    usage: list[dict] | None = None,
+    reader: str | None = None,
 ) -> str:
     """KNOWLEDGE.md (user 2026-11-18): every entry, one section per tag, each marked with the incumbent's diagnostic
-    rounds its condition holds on (hits) and with how its citations ended (usage); within a section tested, then
-    candidate entries in full, then doubtful and resolved ones a line each; then the code syncs between the families
-    of an alternating run."""
+    rounds its condition holds on (hits) and with how its citations ended (usage); within a section design notes
+    first (TODO 61), then tested, then candidate entries in full (thin ones after the others of their standing), then
+    doubtful, not transferable and resolved ones a line each; then the code syncs between the families of an
+    alternating run. `reader`: the reading family, whose transfer tests mark the entries (last_ports)."""
     by_hit = {h["id"]: h for h in hs}
     stats = entry_stats(usage or [])
+    ports = last_ports(usage or [], reader, ents)
     lines = ["# Knowledge library: every entry, marked with this incumbent's diagnostic rounds", "",
              "Entries (condition -> failure signature -> repair) the loops of this family and of others have learned, "
              "tagged by the kind of task: one-hand pick (single) and two-hand pick (bimanual). Read them all. What "
              "worked on other objects or another task is a hypothesis here; this family's rounds decide. Under each "
              "entry: the rounds of this incumbent its condition holds on, and how the hypotheses that cited it ended. "
              "Tested entries helped where they were cited; doubtful ones were cited and did not help; resolved ones "
-             "hold only where this incumbent already succeeds. Cite an entry you use by its id in `knowledge_refs`.",
+             "hold only where this incumbent already succeeds. Cite an entry you use by its id in `knowledge_refs`. "
+             "Design notes say how a package was built where nothing worked yet, route by route; thin entries rest on "
+             "one fixed round; not transferable ones were ported into this family and did not help here.",
              ""]  # fmt: skip
     tags = sorted(
         {e.get("tag") or "untagged" for e in ents},
@@ -944,20 +1341,19 @@ def render_library(
     )
     for t in tags:
         sec = [e for e in ents if (e.get("tag") or "untagged") == t]
-        st_of = {e["id"]: reader_status(e, by_hit.get(e["id"]), stats.get(e["id"])) for e in sec}
-        sec.sort(
-            key=lambda e: (STATUS_ORDER.index(st_of[e["id"]]), -(by_hit.get(e["id"]) or {}).get("failed", 0), e["id"])
-        )
+        st_of = {e["id"]: reader_status(e, by_hit.get(e["id"]), stats.get(e["id"]), ports.get(e["id"])) for e in sec}
+        sec.sort(key=lambda e: (e.get("kind") != "design", STATUS_ORDER.index(st_of[e["id"]]),
+                                e.get("generality") == "thin", -(by_hit.get(e["id"]) or {}).get("failed", 0), e["id"]))  # fmt: skip
         lines += [f"## {TAGS.get(t, t).capitalize()} (tag {t}): {len(sec)} entr{'y' if len(sec) == 1 else 'ies'}", ""]
         short = []
         for e in sec:
-            status, h, st = st_of[e["id"]], by_hit.get(e["id"]), stats.get(e["id"])
-            if status in ("doubtful", "resolved"):
-                short.append(_short_line(e, status, st, h))
+            status, h, st, p = st_of[e["id"]], by_hit.get(e["id"]), stats.get(e["id"]), ports.get(e["id"])
+            if status in ("doubtful", "not_transferable", "resolved") and e.get("kind") != "design":
+                short.append(_short_line(e, status, st, h, p))
             else:
-                lines += _entry_lines(e, h, status, st)
+                lines += _entry_lines(e, h, status, st, p)
         if short:
-            lines += ["Doubtful or resolved here (one line each):", *short, ""]
+            lines += ["Doubtful, not transferable or resolved here (one line each):", *short, ""]
     if syncs:
         lines += ["## Code syncs between the families", "",
                   "After each family's iteration its incumbent's skills package was merged into the other family's "
@@ -983,7 +1379,7 @@ def write_hits(root: Path, rounds_dir: Path, out_dir: Path, family: str, pool: P
         hs = hits(ents, rows)
     out_dir.mkdir(parents=True, exist_ok=True)
     _write_atomic(out_dir / "knowledge_hits.json", json.dumps(hs, indent=1) + "\n")
-    _write_atomic(lib / ROLE_FILE, render_library(ents, hs, syncs, jl(lib / USAGE)))
+    _write_atomic(lib / ROLE_FILE, render_library(ents, hs, syncs, jl(lib / USAGE), reader=family))
     return sum(h["failed"] > 0 for h in hs)
 
 
@@ -1044,6 +1440,8 @@ def main(argv=None) -> int:
     b.add_argument(
         "--tag", help="the entries' tag (default: tag_of -- single, bimanual or mixed by the tasks' objects)"
     )
+    b.add_argument("--other", nargs=2, metavar=("SANDBOX", "FAMILY"),
+                   help="the other family of an alternating run: its rounds mark columns both / own (TODO 61)")  # fmt: skip
     us = sub.add_parser("usage", help="record how this family's hypotheses that cited entries ended; no build")
     us.add_argument("sandbox", type=Path)
     us.add_argument("family")
@@ -1091,7 +1489,8 @@ def main(argv=None) -> int:
         if a.iters:
             lo, _, hi = a.iters.partition("-")
             iters = set(range(int(lo), int(hi or lo) + 1))
-        print(json.dumps(build(a.sandbox.resolve(), a.family, a.out, iters, a.stub, a.ctx_root, a.tag)))
+        other = (Path(a.other[0]).resolve(), a.other[1]) if a.other else None
+        print(json.dumps(build(a.sandbox.resolve(), a.family, a.out, iters, a.stub, a.ctx_root, a.tag, other)))
         return 0
     if a.cmd == "usage":
         sb = a.sandbox.resolve()

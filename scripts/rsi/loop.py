@@ -430,6 +430,15 @@ ENGINEER_SCHEMA = {
     },
 }
 
+PORTER_SCHEMA = {  # TODO 61 (Q6, Q21): the Porter writes another family's repair into this family's package
+    "type": "object",
+    "required": ["mechanism", "files_changed", "set", "tests"],
+    "properties": {**ENGINEER_SCHEMA["properties"], "decline": {"type": "string"}},
+}
+PORT_K = 2  # TODO 61 Q7: another family's entry is ported when its condition holds on this many failed rounds
+PORT_PER_ITER = 1  # Q15: transfer tests per iteration at most
+PORT_MAX = 40  # Q12: rounds a transfer test runs at most (try.py's MAX_PER_CALL)
+
 
 def configure(family: str) -> None:
     global FAMILY, LOOP, HIDDEN, STATE, GATE_DIR, PLAN
@@ -1837,7 +1846,9 @@ def scoped_review(prompt: str, it_dir: Path, stub: dict | None) -> tuple[dict, d
 
 
 def after_review(n, it_dir, inc, base, base_changes, hyps, common, extra, stub) -> str | None:
-    """Prober -> Manager -> Engineer -> Gate for a reviewed iteration (also `run --reprobe N`)."""
+    """Porter -> Prober -> Manager -> Engineer -> Gate for a reviewed iteration (also `run --reprobe N`). The Porter
+    (port_step, TODO 61) runs only in a full iteration, not in a replay that stops after the Reviewer or the Prober."""
+    port = None if STOP_AFTER else port_step(n, it_dir, inc, base, hyps, common, base_changes, stub)
     pr = probe(hyps["hypotheses"][:MAX_HYPOTHESES], inc, base, it_dir)
     set_statuses(hyps, pr)  # TODO 33.17
     records_statuses(hyps, pr, base)  # TODO 33.15.1
@@ -1861,6 +1872,8 @@ def after_review(n, it_dir, inc, base, base_changes, hyps, common, extra, stub) 
         lead["attribution"] = extra["attribution"]
     if designs:  # TODO 33.19: how the factors the Reviewer asked about change the outcome (not evidence)
         lead["designs"] = designs
+    if port:  # TODO 61: this iteration's transfer test of another family's entry
+        lead["port"] = port_brief(port)
     notes = repair_notes(es, base, n)  # TODO 33.17: after a rejection
     if notes:
         lead["repair_notes"] = notes
@@ -2776,6 +2789,201 @@ def compose_by_program(src: Path, cands: list[dict], wc: Path) -> tuple[str, dic
                                 + "; no overlapping edits, the sets merged")  # fmt: skip
 
 
+def port_pick(it_dir: Path, hyps: dict) -> tuple[dict, dict] | None:
+    """TODO 61 (Q7, Q15, Q16): the other family's entry this iteration ports, with its hit, or None. Eligible: an entry
+    of another family, not a design note, standing candidate or tested (knowledge.status_of over usage.jsonl), whose
+    condition holds on at least PORT_K of the incumbent's failed diagnostic rounds (knowledge_hits.json), that no
+    hypothesis of this iteration cites (knowledge_refs: the Reviewer already carries it to the Prober) and that was not
+    ported into this family before in its present text (knowledge.fingerprint; this loop's `port` rows and the
+    library's port usage rows, port_failed included). The one with the most failed rounds, then the lower id."""
+    import knowledge as KN
+
+    lib = REPO / "scripts" / "rsi" / "knowledge"
+    if not lib.is_dir():
+        return None
+    usage = KN.jl(lib / KN.USAGE)
+    stats = KN.entry_stats(usage)
+    hs = {h["id"]: h for h in jload(it_dir / "knowledge_hits.json", []) or [] if isinstance(h, dict)}
+    cited = {x for h in hyps.get("hypotheses") or [] if isinstance(h, dict)
+             for x in h.get("knowledge_refs") or [] if isinstance(x, str)}  # fmt: skip
+    tried = {
+        (r.get("entry"), r.get("fingerprint")) for r in usage if r.get("kind") == "port" and r.get("family") == FAMILY
+    }
+    tried |= {(r.get("entry"), r.get("fingerprint")) for r in entries() if r.get("step") == "port"}
+    ok = []
+    for e in KN.entries(lib):
+        h = hs.get(e["id"])
+        if (KN.source_family(e) == FAMILY or e.get("kind") == "design" or not h or h.get("failed", 0) < PORT_K
+                or KN.status_of(stats.get(e["id"])) not in ("candidate", "tested") or e["id"] in cited
+                or (e["id"], KN.fingerprint(e)) in tried):  # fmt: skip
+            continue
+        ok.append((-h["failed"], e["id"], e, h))
+    return (min(ok)[2], min(ok)[3]) if ok else None
+
+
+def port_context(e: dict, labels: list[str], inc: dict, base: Path) -> dict:
+    """What the Porter reads (TODO 61 Q11): the entry's text -- not its evidence, which names the other family's
+    objects --, this family's rounds its condition holds on with their feature columns, the incumbent."""
+    import knowledge as KN
+
+    text = {k: e[k] for k in ("id", "tag", "generality", "condition", "signature", "repair") if k in e}
+    feats = {r["label"]: r for r in round_features(base)}
+    return dict(entry=dict(text, family=KN.source_family(e)), incumbent=dict(hash=inc["hash"], set=inc["set"]),
+                rounds=[feats.get(x) or dict(label=x) for x in labels])  # fmt: skip
+
+
+def port_tests(cand: Path, inc: dict) -> tuple[bool, str]:
+    """The port's own package tests (its skills/test_*.py) run as the sandbox's skills package, as alternate.py runs a
+    merged package's; the incumbent is put back afterwards. No test collected (pytest exit 5) passes."""
+    cmd = [str(SIM_PY), "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "-p", "no:warnings", str(SKILLS)]
+    env = {**os.environ, "PYTHONPATH": str(REPO / "src") + os.pathsep + os.environ.get("PYTHONPATH", "")}
+    put_skills(cand / "skills")
+    try:
+        r = subprocess.run(cmd, cwd=REPO, env=env, capture_output=True, text=True)
+    finally:
+        put_skills(Path(inc["dir"]) / "skills")
+    lines = [x for x in r.stdout.splitlines() if x.strip()]
+    return r.returncode in (0, 5), (lines[-1] if lines else f"pytest exited {r.returncode}")[:200]
+
+
+def port_verdict(base: Path, rounds: Path) -> tuple[str, list[str], list[str]]:
+    """TODO 61 Q12: the port's rounds against the incumbent's, start by start, as the gate counts (gate.stage_of):
+    `transfers` when it fixed more than it broke (one at least), else `not_transferable`; `port_failed` when no round
+    ran."""
+    before = {k: stage_of(r) for k, r in B.outcomes(base).items()}
+    after = {k: stage_of(r) for k, r in B.outcomes(rounds).items()}
+    if not after:
+        return "port_failed", [], []
+    fixed = sorted(k for k in after if after[k] > before.get(k, 0))
+    broken = sorted(k for k in after if after[k] < before.get(k, 0))
+    return ("transfers" if len(fixed) > len(broken) else "not_transferable"), fixed, broken
+
+
+def port_draft(n: int, it_dir: Path, bentry: dict | None, number: int, cands: list, jobs: list, first: dict) -> None:
+    """TODO 61 (Q14, Q20): this iteration's port, when it transfers, joins the drafts as number `number` (after the
+    Engineers', in no Engineer's place, `port_of` its entry): it runs on the whole diagnostic pool and goes to
+    positive_drafts, the merge and the gate like any draft. Only when the Engineers start from the incumbent: a port
+    is written against the incumbent, and a Manager `base` makes the drafts another package's (recorded, skipped)."""
+    p = jload(it_dir / "port.json", {}) or {}
+    if p.get("verdict") != "transfers" or not p.get("dir") or not Path(p["dir"]).is_dir():
+        return
+    if bentry is not None:
+        ledger(dict(step="port_draft", iter=n, entry=p["entry"], skipped=f"the drafts start from {bentry['hash']}"))
+        return
+    if p["hash"] in first:
+        ledger(dict(step="port_draft", iter=n, entry=p["entry"], skipped=f"same as draft {first[p['hash']]['number']}"))
+        return
+    cand = Path(p["dir"])
+    cands.append(dict(number=number, hypothesis=None, port_of=p["entry"], mechanism=p.get("mechanism", ""),
+                      dir=str(cand), patch=p.get("patch"), hash=p["hash"],
+                      diag=str(LOOP / "diag" / f"candidate_{p['hash']}")))  # fmt: skip
+    first[p["hash"]] = cands[-1]
+    jobs.append(B.Job(cand / "skills", LOOP / "diag" / f"candidate_{p['hash']}", overrides(cand), None, True))
+    ledger(dict(step="port_draft", iter=n, entry=p["entry"], candidate=number, hash=p["hash"]))
+
+
+def port_brief(p: dict) -> dict:
+    """What the Manager reads of this iteration's transfer test."""
+    out = {k: p.get(k) for k in ("entry", "source", "verdict", "why", "mechanism")}
+    out.update(rounds=len(p.get("labels") or []), fixed=p.get("fixed") or [], broken=p.get("broken") or [])
+    if p.get("verdict") == "transfers":
+        out["note"] = ("the port goes to the Composer as one more draft when the Engineers start from the incumbent "
+                       "(no `base`); it takes no Engineer's place")  # fmt: skip
+    return out
+
+
+def port_step(n: int, it_dir: Path, inc: dict, base: Path, hyps: dict, common: dict, base_changes: list,
+              stub: bool) -> dict | None:  # fmt: skip
+    """TODO 61 (user 2026-12-03, /grill-me Q6, Q11-Q15, Q21; rules.md 42): one transfer test per iteration. The entry
+    port_pick names is written into a copy of the incumbent's package by the Porter (prompts/porter.md; the entry's
+    text, the package and the rounds only, audited as an Engineer: a first leak is rerun once, a second one fails the
+    port), its package tests run (port_tests), and it plays the incumbent's diagnostic rounds the entry's condition
+    holds on, failed ones first, PORT_MAX at most, with try.py's batch machinery; port_verdict compares them with the
+    incumbent's. One `port` ledger row (knowledge.port_rows reads it) and it_dir/port.json, which multi_engineer_step
+    reads: a port that transfers is one more draft there. None when nothing is eligible."""
+    pick = port_pick(it_dir, hyps) if PORT_PER_ITER > 0 else None
+    if pick is None:
+        return None
+    import knowledge as KN
+
+    e, h = pick
+    labels = ([x for x, ok in h["rounds"] if not ok] + [x for x, ok in h["rounds"] if ok])[:PORT_MAX]
+    row = dict(step="port", iter=n, entry=e["id"], fingerprint=KN.fingerprint(e), source=KN.source_family(e),
+               labels=labels, failed_rounds=h["failed"])  # fmt: skip
+    w, cand, rounds = it_dir / "port", it_dir / "candidate_port", it_dir / "port_rounds"
+    acct: dict = {}
+
+    def done(verdict: str, why: str, **kw) -> dict:
+        res = dict(row, verdict=verdict, why=why, **kw, **acct)
+        ledger(res)
+        jdump(it_dir / "port.json", {k: v for k, v in res.items() if k != "usage"})
+        print(f"iteration {n}: port of {e['id']}: {verdict} ({why})")
+        return res
+
+    note, eng, leaks = "", {}, []
+    for attempt in (1, 2):  # a first leak is rerun once (rerun_after_leak), a second one fails the port only
+        for d in (w, cand):
+            if d.exists():
+                shutil.rmtree(d)
+        shutil.copytree(
+            Path(inc["dir"]) / "skills", w / "skills", ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
+        )
+        ctx = w / "port_context.json"
+        jdump(ctx, port_context(e, labels, inc, base))
+        prompt = fill((HERE / "prompts" / "porter.md").read_text(), CONTEXT=ctx,
+                      **dict(common, SKILLS=w / "skills", TMP=role_dir("porter")))  # fmt: skip
+        if stub:  # a stub port must differ from the incumbent, or the plumbing after it never runs
+            with (w / "skills" / "__init__.py").open("a") as fh:
+                fh.write("\n# stub port\n")
+        stub_p = dict(mechanism=f"stub port of {e['id']}", files_changed=[], set=dict(inc["set"]), tests="none")
+        try:
+            eng, acct = claude("porter", prompt + note, PORTER_SCHEMA, it_dir, "NotebookEdit,Agent",
+                               stub_p if stub else None)  # fmt: skip
+        except RoleFailed as ex:
+            revert_strays(base_changes)
+            put_skills(Path(inc["dir"]) / "skills")
+            return done("port_failed", f"the Porter failed: {ex}"[:300])
+        samples: dict[str, str] = {}
+        leaks = transcript_leaks(acct.get("session"), samples)
+        stray = revert_strays(base_changes)
+        put_skills(Path(inc["dir"]) / "skills")
+        if not leaks or attempt == 2:
+            break
+        first = [w, *(it_dir / f for f in ("porter_prompt.md", "porter_raw.json"))]
+        note = rerun_after_leak(n, "porter", dict(acct, stray=stray), leaks, samples, *first)
+    if leaks or stray:
+        hide_void(n, w)
+        return done("port_failed", f"the Porter's session named off-limits paths ({', '.join(leaks)})" if leaks
+                    else f"the Porter changed files outside its working copy: {stray}", leaks=leaks, stray=stray)  # fmt: skip
+    if eng.get("decline"):
+        return done("port_failed", f"declined: {eng['decline']}"[:300])
+    shutil.copytree(w / "skills", cand / "skills", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    (cand / "candidate.json").write_text(json.dumps({"set": eng.get("set") or {}}, indent=1))
+    patch = subprocess.run(["diff", "-ruN", "-x", "__pycache__", "-x", "*.pyc", str(Path(inc["dir"]) / "skills"),
+                            str(cand / "skills")], capture_output=True, text=True).stdout  # fmt: skip
+    (it_dir / "code_port.patch").write_text(patch)
+    hsh = candidate_hash(cand)
+    named = named_objects(cand / "skills")
+    port = dict(hash=hsh, set=eng.get("set") or {}, mechanism=eng.get("mechanism", ""), dir=str(cand),
+                patch=str(it_dir / "code_port.patch"))  # fmt: skip
+    if named:
+        return done("port_failed", f"the port names objects: {named}", named_objects=named, **port)
+    if hsh == inc["hash"]:
+        return done("port_failed", "the port is the incumbent", **port)
+    passed, last = port_tests(cand, inc)
+    if not passed:
+        return done("port_failed", f"its package tests fail: {last}", **port)
+    try:
+        B.run_jobs([B.Job(cand / "skills", rounds, overrides(cand), tuple(labels), False)], FAMILY, LOOP / "pool_diag",
+                   PROCS, it_dir / "port.log", GPUS)  # fmt: skip
+    except Exception as ex:
+        return done("port_failed", f"its rounds did not run: {type(ex).__name__}: {ex}"[:300], **port)
+    verdict, fixed, broken = port_verdict(base, rounds)
+    why = (f"fixed {len(fixed)}, broken {len(broken)} of {len(labels)} rounds" if verdict != "port_failed"
+           else "no round ran (see port.log)")  # fmt: skip
+    return done(verdict, why, fixed=fixed, broken=broken, **port)
+
+
 def multi_engineer_step(n, it_dir, inc, hyps, pr, dec, common, base_changes, stub) -> str | None:
     """TODO 32.9 (Harness2's contrastive compose step): CANDIDATES Engineers build the Manager's hypotheses in parallel,
     each in its own copy of the incumbent's skills package (`cand_k/skills`); every valid candidate runs on the
@@ -2867,6 +3075,7 @@ def multi_engineer_step(n, it_dir, inc, hyps, pr, dec, common, base_changes, stu
             jobs.append(
                 B.Job(cand / "skills", LOOP / "diag" / f"candidate_{candidate_hash(cand)}", overrides(cand), None, True)
             )
+    port_draft(n, it_dir, bentry, len(calls) + 1, cands, jobs, first)
     if not cands:
         ledger(dict(step="compose", iter=n, decision="none", reason="no valid candidate", stray=stray))
         if leaked and len(leaked) == len(calls):  # every draft voided by its Engineer's leak: the iteration is void

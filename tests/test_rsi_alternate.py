@@ -214,8 +214,9 @@ class FakeRunner:
             set_incumbent(self.run, "a", "fa", {"pick.py": f"A = {n + 100}\nB = 2\nC = 3\n"})
         return self.rc.get(family, 0)
 
-    def build(self, sb: Path, family: str) -> dict:
+    def build(self, sb: Path, family: str, other: tuple[Path, str] | None = None) -> dict:
         self.calls.append(("build", family))
+        self.others = getattr(self, "others", []) + [other]
         if self.build_error:
             raise RuntimeError("consolidator down")
         lib = self.run / "knowledge"
@@ -284,6 +285,8 @@ class Driver(unittest.TestCase):
         self.assertFalse(synced)
         self.assertFalse(b_incumbent)  # fa's pick.py never reached fb
         self.assertIn("fa/m", in_b)
+        # TODO 61 Q4: each build is told the other family's sandbox, whose rounds mark the shared columns
+        self.assertEqual(r.others[:2], [(run / "b", "fb"), (run / "a", "fa")])
 
     def test_a_state_from_before_the_switch_keeps_the_sync_it_ran_with(self):
         self.assertTrue(AL.sync_on({}))

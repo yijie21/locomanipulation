@@ -45,7 +45,13 @@ TOKENS = ("input", "cache_write", "cache_read", "output")
 # ledger usage keys and *_raw.json modelUsage keys, in TOKENS order
 LEDGER_KEYS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
 RAW_KEYS = ("inputTokens", "cacheCreationInputTokens", "cacheReadInputTokens", "outputTokens")
-ROLE_STEP = {"review": "Reviewer", "manager": "Manager", "engineer": "Engineers", "compose": "Composer"}
+ROLE_STEP = {
+    "review": "Reviewer",
+    "port": "Porter",
+    "manager": "Manager",
+    "engineer": "Engineers",
+    "compose": "Composer",
+}
 PROBE_STEPS = {"probe", "design", "park"}
 GATE_STEPS = {"gate", "second_shot"}
 
@@ -223,6 +229,10 @@ def steps(it: dict, raw: dict, builds: list) -> list[dict]:
     put("Diagnosis", rev_start)
     put("Reviewer", max(ts(r["t"]) for r in rev) if rev else None, rev,
         "void" if any(r.get("void") for r in rev) else "")  # fmt: skip
+    po = at({"port"})  # TODO 61: the transfer test, between the Reviewer and the Prober
+    if po:
+        put("Porter", max(ts(r["t"]) for r in po), po,
+            "; ".join(f"{r.get('entry')}: {r.get('verdict')} ({r.get('why', '')})" for r in po))  # fmt: skip
     pr = at(PROBE_STEPS)
     n_h, n_d = sum(len(r.get("results") or []) for r in at({"probe"})), len(at({"design"}))
     put("Probe", max(ts(r["t"]) for r in pr) if pr else None,
@@ -605,7 +615,8 @@ def render(data: dict) -> str:
         parts.append(f"<section>{''.join(sec)}</section>")
     parts.append('<section><h2>Table 3: time and tokens per iteration and step</h2><p class="muted">Wall-clock '
                  "minutes. Diagnosis is the incumbent on the diagnostic pool, its redraw and the knowledge lookup. "
-                 "The Engineers run in parallel, so their row is the wall time of the slowest. Tokens are the model "
+                 "The Porter (an iteration that ported another family's entry, TODO 61) includes its rounds. The Engineers "
+                 "run in parallel, so their row is the wall time of the slowest. Tokens are the model "
                  "calls' usage; output includes thinking. Diagnosis, Probe and the gates are simulation only. Each "
                  "iteration's total row gives its incumbent's success rate, the last row the run's totals and the "
                  "final success rate.</p>" + steps_table(data) + "</section>")  # fmt: skip

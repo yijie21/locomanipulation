@@ -16,6 +16,7 @@ _spec = importlib.util.spec_from_file_location("knowledge_report",
 KR = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(KR)
 RR = KR.RR
+KN = KR.KN
 
 T0 = datetime(2026, 11, 24, tzinfo=timezone.utc)
 
@@ -169,10 +170,48 @@ class KnowledgeSharing(unittest.TestCase):
 
     def test_library_table(self):
         table = KR.library_table(self.data)
-        self.assertIn('<td>1</td><td>2</td><td class="l">not accepted (merged)</td>', table)
+        self.assertIn(
+            '<td>1</td><td class="l">&mdash;</td><td>2</td><td class="l"></td><td class="l">not accepted (merged)</td>',
+            table,
+        )
         self.assertIn("never reached a gate", table)
         # reads_as: whole sentences up to READS_AS_N characters
         self.assertIn("The hands sweep a tall object. It falls over. The pre-grasp then misses it by far.", table)
+
+    def test_transfer_tests_and_design_notes(self):
+        """TODO 61: Table 6 from the families' `port` rows, the design notes' section, Table 3's kind and stages."""
+        lb = self.run / "b" / RR.OUT_REL / "fb" / "loop"
+        rows = KN.jl(lb / "ledger.jsonl") + [
+            dict(t=at(41), step="port", iter=1, entry="fa/i00_walk", fingerprint="f", verdict="transfers",
+                 labels=["s1", "s2", "s3"], failed_rounds=2, fixed=["s1", "s2"], broken=[], why="fixed 2, broken 0",
+                 cost_usd=3.5),
+            dict(t=at(42), step="port_draft", iter=1, entry="fa/i00_walk", candidate=3, hash="hp"),
+            dict(t=at(45), step="compose", iter=1, decision="merge", merged=[1, 2, 3])]  # fmt: skip
+        write_jl(lb / "ledger.jsonl", rows)
+        write(lb / "iter_01" / "candidates.json", [dict(number=1, hypothesis="H3"), dict(number=2, hypothesis="H2"),
+                                                   dict(number=3, hypothesis=None, port_of="fa/i00_walk", hash="hp")])  # fmt: skip
+        lib = self.run / "knowledge"
+        design = dict(entry("fa/design_i00", "side first", "Side grasp first.", None), kind="design",
+                      generality="design", repair=dict(works="Side grasp first.", stage=["package"], calls=["reach"]),
+                      routes=[dict(chooses_by="width under 6 cm", stages=["pregrasp", "grip"], calls=["reach", "grip"],
+                                   checks="a reach check", result="9 of 10 rounds")],
+                      evidence=dict(by_object={}, acceptance=dict(n=2, ok=1)))  # fmt: skip
+        write_jl(lib / "knowledge.jsonl", KN.jl(lib / "knowledge.jsonl") + [design])
+        with mock.patch.object(RR, "PROJECTS", Path(self.tmp.name) / "projects"):
+            data = KR.collect(self.run)
+        self.assertEqual(len(data["usage"]), 3)  # port rows never count as citations
+        [p] = data["ports"]
+        self.assertEqual(
+            (p["family"], p["rounds"], p["fixed"], p["broken"], p["verdict"]), ("fb", 3, 2, 0, "transfers")
+        )
+        self.assertEqual(p["draft"], "draft 3: passed the gate (merged)")
+        page = KR.render(data)
+        self.assertIn("Table 6: transfer tests", page)
+        self.assertIn("draft 3: passed the gate (merged)", page)
+        self.assertIn("width under 6 cm", page)
+        self.assertIn("pregrasp, grip", page)
+        self.assertIn("transfers in fb", KR.library_table(data))
+        self.assertIn("<b>Transfer tests:</b> 1; transfers 1", page)
 
     def test_syncs_and_their_test_errors(self):
         self.assertEqual(

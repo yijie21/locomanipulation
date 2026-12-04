@@ -24,6 +24,7 @@
 - 用户 12-02：加模式 4 作基线，开跑前先选一件物体，只学、只测这一件，技能包从空的种子 `seeds/atomic` 开始（7.7，TODO 57）。
 - 用户 12-02：再加模式 5 作基线，28 件物体（单手 20 件、双手 8 件）一起学、一起测，用一个技能包，从空的种子 `seeds/atomic` 开始，不带知识（7.8，TODO 58）。
 - 用户 12-03：模式 3 的代码同步改成开关，默认关，两族只共享知识库；`alternate.py init` 加 `--sync` 才同步代码（7.3，TODO 60）。
+- 用户 12-03：改进共享知识库的建库：只翻一局的机制以 `thin` 进库，从空包搭起来的包写成设计说明进库；修法写明阶段和原子调用，条件优先用两族都有的列；对方条目的条件在自己至少 2 局失败的诊断局上成立时，内环在 Prober 之前把它移植进自己的包试一次，记能不能迁移（第 7 节，TODO 61）。
 
 决策记录在 TODO 40.22；11-27 从 main 分支移进内环的四条机制（哨兵漂移作废验收门调用、提示词里的池大小按真实池数、Reviewer / Manager / Composer 越界先重跑一次、停止时自动跑封存集）在 TODO 55，同日下午再移的四条（一个判定函数 + 按任务 Holm 回归只报告、程序三方合并草稿、连续无进展就停、各角色命中率漏斗）在 TODO 56；代码在分支 `henry-dev`。
 
@@ -133,7 +134,7 @@ $PY scripts/scene_feasibility.py --scene outputs/scene_discovery/logistics_room_
 ## 5. 检查代码
 
 ```bash
-make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_family.py tests/test_gso_catalog.py tests/test_gso_gallery.py tests/test_gso_preview.py tests/test_rsi_knowledge.py tests/test_rsi_alternate.py tests/test_rsi_verdict.py tests/test_rsi_merge.py tests/test_rsi_compose_program.py tests/test_rsi_no_progress.py tests/test_rsi_hit_rate.py tests/test_gso_one.py tests/test_rsi_joint.py"; echo "exit $?"
+make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_family.py tests/test_gso_catalog.py tests/test_gso_gallery.py tests/test_gso_preview.py tests/test_rsi_knowledge.py tests/test_rsi_knowledge_transfer.py tests/test_rsi_alternate.py tests/test_rsi_verdict.py tests/test_rsi_merge.py tests/test_rsi_compose_program.py tests/test_rsi_no_progress.py tests/test_rsi_hit_rate.py tests/test_gso_one.py tests/test_rsi_joint.py"; echo "exit $?"
 ```
 
 做什么：
@@ -142,6 +143,7 @@ make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_family.py tests/tes
 - 挑选页的数据和保存。
 - 任务族：默认抬 0.20 m、`--lift` 改高度、最后 5 s 判、主库起点、方案文件在沙盒的保留列表里。
 - 知识库：共享文件的读写、按来源任务族替换、`tag`、`KNOWLEDGE.md` 的全文和标注、重建时沿用未变的机制。
+- 跨族知识（TODO 61）：只翻一局的 `thin` 条目、修法的阶段和原子调用的检查与清理、两族共有的列、设计说明从哪次验收门来和怎样渲染、`not_transferable` 只对接收方、迁移测试的挑选 / 判决 / 账本行和它给条目记的有用。
 - 交替驱动：三方合并和冲突、参数覆盖值写进常数、轮流和续跑、一方停下、异常阻塞、同步被拒、结束后的封存集阶段和补跑；`gate.py` 的不变差规则；`loop.py sync` 的账本行。11-27 的四条（TODO 56）：`verdict.py` 的四种判决和按任务 Holm 报告、`merge.py` 的三方合并和四种冲突、`compose: program` 的采用 / 合并 / 冲突 / 没有正草稿、连续无进展停的计数和设置来源、命中率漏斗的计数和两处 status 行。
 - 联合任务族（模式 5，7.8）：两个部分的任务和池、每部分用自己的种子抽池、补抽在各自的种子区间里接着抽、批次按部分先后跑、每个场景建一个世界、沙盒链接两个场景并藏起两部分的种子、报告的小计行。
 - 目录、图库和预览的原有测试。
@@ -176,6 +178,14 @@ $PY scripts/gso_pack_check.py --family gso_bimanual_lift      # 第一个任务�
 知识库（规则 39）的条目都在一个文件 `knowledge.jsonl` 里，每条带 `tag`：`single`（单手抓起）或 `bimanual`（双手抱起）。内环每一轮在 Reviewer 之前把整个库写成 `KNOWLEDGE.md`，每条下面标出它的条件在现任的哪些诊断局上成立（只标注，不过滤），Reviewer 和 Engineer 整个读。技能代码不能读知识库。
 
 条目有状态（用户 11-18）：Reviewer 的假设每在 `knowledge_refs` 里引用一条条目，就记一次使用，连同这个假设的结局记进 `usage.jsonl`。结局分三种：有用（Prober 判为有效，或它的代码过了验收门；Composer 合并的候选被接受时，记给它在 `merged` 里列出的那几个草稿的假设，标为合并；没有这份名单的旧账本，记给这一轮所有草稿）、无效（Prober 判为无效）、不确定（其余）。至少有用 1 次、且有用不少于无效的是 `tested`；无效至少 2 次、且多于有用的是 `doubtful`；其余是 `candidate`。条件只在本方现任已经做成的局上成立的，对本方是 `resolved`。`KNOWLEDGE.md` 每节先列 `tested`、再列 `candidate`（全文），`doubtful` 和 `resolved` 每条一行。建库（`knowledge.py build`）时顺便重算引用记录，只想更新引用记录用 `knowledge.py usage <沙盒> <任务族>`；都不调用模型。
+
+12-03 起（用户 /grill-me Q1–Q23，规则 42，TODO 61）建库和用库多了四样：
+- **thin 条目**：一个机制只翻了一局、而且是修好的，以前不进库，现在以 `generality: thin` 进库：条件只要在这一局上成立，不做分离检验。`KNOWLEDGE.md` 标 `thin: 1 flipped round`，排在同一状态的其他条目之后。
+- **阶段和原子调用**：修法写明改哪个阶段（`stance`、`walk`、`pregrasp`、`entry`、`grip`、`lift`、`hold_still`、`recover`，第一个是改动所在）和哪些原子调用（`walk_to`、`turn`、`sidestep`、`posture`、`reach`、`grip`、`release`、`squeeze`、`hold`），正文不写文件名和函数名，因为对方的包是另一套代码。写错了重试一次，第二次仍错就清理后保留，建库日志记警告。模式 3 里条件优先用两族的诊断局都有的列（对方的局上至少 10 % 有值）：建库上下文的 `columns.txt` 给每列标 `both` 或 `own`，只本方有的子句放进 `condition.own_only` 并说明理由，缺理由只警告。
+- **设计说明**：现任在验收池上一局都没赢、而自己的验收门接受了一个候选时，建库为这次接受多写一条 `kind: design` 的说明（`<任务族>/design_iNN`，提示词 `prompts/designer.md`）：包怎样把任务变成动作，有哪些路线，每条路线按什么选、经过哪些阶段和调用、做哪些检查、在验收池上的结果。它没有条件，不标命中，不判 `resolved`，不做迁移测试；`KNOWLEDGE.md` 每节最先列出。
+- **迁移测试**：模式 3 里每一轮在 Prober 之前，内环最多挑一条对方的条目来试：不是设计说明，状态是 `candidate` 或 `tested`，条件在本方现任至少 2 局失败的诊断局上成立，这一轮没有假设引用它，而且这段文字（指纹）在本方还没试过；挑失败局最多的。Porter（`prompts/porter.md`）只凭条目的文字，把这一个修法写进现任技能包的副本，审计同 Engineer；副本先跑包内测试，再在条件成立的局上跑（失败局在前，最多 40 局）。修好的多于弄坏的判 `transfers`，给条目记一次有用；Engineer 从现任起步（Manager 没指定起点）时，它还作为一份额外的草稿交给合成。否则判 `not_transferable`：只对本方、只对这段文字，`KNOWLEDGE.md` 里每条一行。写不出、载不进或测试不过记 `port_failed`，不算证据。记录在账本的 `port` / `port_draft` 行和 `loop/<NN>/port.json`。
+
+条目格式改了（`knowledge.py` 的格式号进了证据键），所以 12-03 之后第一次建库会把每个机制重写一遍，不沿用旧结果。
 
 沙盒只导出已提交的代码，开跑前先确认要用的东西都已提交：
 
@@ -212,7 +222,7 @@ cd $S1 && $PY scripts/rsi/sealed.py gso_single_grasp; cd -
 ```
 
 做什么：
-- `build` 从账本和场景图记录（`.past.jsonl`）里抽出机制，每个机制用一次模型调用写条件、失败特征和修法，再按每件物体上的证据定 `generality`：`multi_object`（多个物体上成立、没弄坏任何物体）、`single_object`（只有一个物体的证据）或 `contested`（有物体净负）。条目写进主仓库 `scripts/rsi/` 下 `knowledge/knowledge.jsonl`，替换这个任务族以前的条目，别的任务族的条目保留；`tag` 按任务的物体自动判成 `single`。
+- `build` 从账本和场景图记录（`.past.jsonl`）里抽出机制，每个机制用一次模型调用写条件、失败特征和修法，再按每件物体上的证据定 `generality`：`multi_object`（多个物体上成立、没弄坏任何物体）、`single_object`（只有一个物体的证据）、`contested`（有物体净负）或 `thin`（只翻一局，修好的）。条目写进主仓库 `scripts/rsi/` 下 `knowledge/knowledge.jsonl`，替换这个任务族以前的条目，别的任务族的条目保留；`tag` 按任务的物体自动判成 `single`。
 - 同一个机制的证据没变时，重建直接沿用上次的结果，不再调用模型。约每个机制 1 USD，共 10–15 分钟。建库日志在 `knowledge/build/gso_single_grasp.md`。
 - 第二条把条目提交，以后的沙盒才能导出它们。
 - 第三条在封存集（单手 200 局）上跑种子和最终现任（加 `--all` 补中间每一版，已写的局会跳过；自动跑的那次就是 `--all`）。后台跑法、每一轮的版本和视频见第 7.4 节。
@@ -234,6 +244,8 @@ rm -rf $R0
 ```
 
 做什么：用桩跑一个完整的迭代，角色和建库都不调用模型；诊断池和 Prober 仍是真实仿真，约 5–10 分钟，只查整条链走不走得通。上面的 `init` 没加 `--sync`，没有同步这一步（12-03 起的默认）；要冒烟同步，`init` 加 `--sync`：同步验收也是真实仿真，桩的候选不过验收门，两边现任不变，所以两次同步都是 `the merge changes nothing`。冒烟目录用完就删。桩的验收门行是 `void`，不算进展，所以 `--iters` 给 2 以上时两族都会在第 3 个迭代开头以 `no progress: iterations 0, 1 had no candidate past stage 1 (2 in a row)` 停下（7.1 的 `stop_no_progress`），运行随之结束，封存集按 `--stub` 跳过（`alternate.json` 事件 `sealed` `skipped: stub`，`end` 的 `why` 是 `both families have stopped: …`）。11-27 从 e98dd148 这样跑过（`--iters 3`，那时还没有开关，都同步）：13 分钟，两个迭代走完、第 3 个迭代两族各一行 `stop`，5 次同步都是 `the merge changes nothing`；桩草稿没有正翻转，`compose` 行都是 `mode: none_positive` 交给（桩）Composer；`status` 每族一行 `hit rate:`（Reviewer 2 探过、Engineer 6 份、Composer adopt 2、验收门 0/0）；日志无报错。
+
+冒烟迁移测试（TODO 61）：新运行的共享库是空的，没有对方的条目，就没有 `port` 这一步。要冒烟它，在 `init` 之后、`run` 之前把一份旧运行的库复制进来，例如 `cp $LOCOMANI_WORKSPACE/code/rsi-scene/gso-alt-atomic-20261202/knowledge/knowledge.jsonl $R0/knowledge/`。桩 Porter 只在现任代码末尾加一行注释，所以结论总是 `not_transferable`（修好 0、弄坏 0）。桩建库得到 0 条，会替换掉这一族复制进来的条目，所以只有单手（先跑的一方）有迁移测试：双手开跑时库里已经没有单手的条目了。12-03 从工作区的改动（临时提交对象，`init --ref`）这样跑过一个迭代：约 10 分钟；单手移植了双手的 `i02_i02_pregrasp_clips_rim`，它的条件在 15 局失败的诊断局上成立，15 局重跑都没变，判 `not_transferable`。账本有 `port` 行，`loop/iter_00/` 下有 `port.json`、`code_port.patch`、`porter_prompt.md`，`usage.jsonl` 有一行 `kind: port`；Manager 的上下文里有 `port`；两份报告分别有 Table 6 的一行和 Table 3 的 Porter 一行（0.7 分钟）；沙盒的技能包测试后恢复成现任；日志无报错。
 
 正式运行：
 
@@ -259,7 +271,7 @@ CUDA_VISIBLE_DEVICES=0 nohup setsid $PY scripts/rsi/alternate.py run $R --iters 
 - `init` 建两个 `--fresh` 沙盒 `$R/a`（单手）和 `$R/b`（双手）和一个空的共享知识目录 `$R/knowledge`。加 `--sync` 时还建合并用的共同祖先 `$R/sync/base`，并在两个沙盒的任务族文件里写上 `shares_skills_with`，Reviewer 和 Engineer 的提示会说明技能包和另一个任务族共用：`pick.py` 归单手，`bimanual.py` 归双手，共用的模块改了会影响对方。不加时两样都没有，提示词不说技能包共用。
 - `run` 先单手、后双手，轮流各做半轮，两个半轮算一个迭代。每个半轮：
   1. 把共享知识复制进这一方的沙盒并提交，跑一轮内环（`loop.py run --max-iters 1`）。
-  2. 用这一方到目前为止的整本账本重建它的条目。
+  2. 用这一方到目前为止的整本账本重建它的条目。12-03 起带上对方的沙盒（`build --other`），条件优先用两族都有的列；这一方有从一局没赢到被接受的包时多写一条设计说明（第 7 节，TODO 61）。
   3. 只在 `init --sync` 的运行里：把这一方的现任技能包（参数覆盖值写进常数）三方合并进另一方的现任。两边改了同一处时这次同步失败（规则第 28 版，11-23）：什么都不合并，共同祖先不动，冲突的文件和位置写进 `sync.jsonl`，两边的 `KNOWLEDGE.md` 都能看到，下个半轮再试；11-23 以前是静默保留接收方的版本，发送方在那一处的工作就丢了。合并结果和接收方现有代码完全一样时，按“合并没有改动”跳过，不调用验收门。合并出候选后先在接收方沙盒里跑合并后技能包自己的测试（`skills/test_*.py`，约 4 秒），失败也算同步失败，记进 `sync.jsonl`，不调用验收门；包里还没有测试时算通过（从 `seeds/atomic` 起跑、Engineer 还没写测试时，pytest 什么都没收集到，退出码 5；12-02 修，TODO 59.3）。测试时合并包临时装进接收方沙盒的技能包目录，测完放回原样，所以测试里用绝对导入（`locomani.tasks.scene.skills`）读到的也是合并后的代码（12-02 修，TODO 59；之前是从候选目录跑，绝对导入读到的是接收方自己的代码，gso-alt-seed 的 8 次同步失败就是这样来的）。然后合并结果在另一方的验收池上过“不变差”验收门（`loop.py sync`，`gate.py --non-inferior`）：少赢不超过多赢就成为另一方的新现任，否则作废。这次验收在另一方的账本里记一行 `gate`，计入它的验收门调用次数；结果也写进共享的 `sync.jsonl`，两边的 `KNOWLEDGE.md` 末尾都能看到。
 - 终止条件（用户 11-18），满足任一条就停：
   1. 跑完 `--iters` 个迭代（5：单手 5 轮、双手 5 轮）。
@@ -416,7 +428,7 @@ xdg-open $R/rsi_report.html
 - 只读运行自己的记录：不跑仿真，不调用模型，几秒钟出页面，页面是英文。运行目录按 `alternate.json` 找单手的 `a/` 和双手的 `b/`；沙盒按 `outputs/scene_rsi_20261016/*/loop/ledger.jsonl` 找任务族。`--family F` 只出某个任务族（可重复），`--out FILE` 换输出位置。
 - **Table 1.n**（每个任务族一张）：每一列是一轮结束时的现任在验收池上的成绩。每件物体一行，给成功局数 / 局数和成功率；最后一行 Total 是整个池。第一列 Seed 是起点技能。某一轮没接受任何候选，那一列标 kept，沿用上一轮的现任；模式 3 里从另一方同步过来的版本标 synced。同一轮里自己的候选和同步都通过时，按发生顺序标两个，列里是后一个版本：A 先跑自己的半轮、再收 B 的同步，标 accepted + synced；B 先收 A 的同步、再跑自己的半轮，标 synced + accepted。两次都是现任，后一次是在前一次的基础上合并、和它比较的，所以不用二选一。表下逐轮写验收门的结论：接受时成功局数的变化，在第一阶段（30 局）就被拒时第一阶段的局数，作废的轮，同步的结果，最后是停下的原因。
 - **Table 2.n**：同样的表，换成封存集（第 3 步）。不加 `--all` 只有种子和最终版的局，其余列略去，表上方写明缺哪几列。
-- **Table 3**：每一轮每一步的墙钟分钟数、模型调用次数、token（input、cache write、cache read、output、合计）和费用。步骤依次是 Diagnosis（诊断池、补抽、知识查找）、Reviewer、Probe、Manager、Engineers（3 个并行，记最慢那个的时间）、Composer、Gate；模式 3 每半轮再加 Knowledge build 和 Sync gate。每轮一行小计，附这一轮现任的验收和封存成功率；最后一行 Run total 是整个运行的时间、调用次数、token 和费用，附最终成功率。
+- **Table 3**：每一轮每一步的墙钟分钟数、模型调用次数、token（input、cache write、cache read、output、合计）和费用。步骤依次是 Diagnosis（诊断池、补抽、知识查找）、Reviewer、Porter（迁移测试，只在模式 3 有这一轮时，TODO 61）、Probe、Manager、Engineers（3 个并行，记最慢那个的时间）、Composer、Gate；模式 3 每半轮再加 Knowledge build 和 Sync gate。每轮一行小计，附这一轮现任的验收和封存成功率；最后一行 Run total 是整个运行的时间、调用次数、token 和费用，附最终成功率。
 - **Table 4**：只取 Table 3 每轮的小计，每一轮一行，每个任务族一组 Time (min)、Total tokens、Cost (USD) 并排，模式 3 再加一组 All families（两族相加；半轮是先后跑的，所以就是墙钟时间）。某个任务族没跑这一轮记 —。最后一行 Run total 和 Table 3 的相同。
 - **数据来源**：token 和费用取各角色的 `*_raw.json`（`modelUsage`）。账本里的 `usage` 有时少记，只在没有 raw 文件时才用。知识建库的 token 只记在 `~/.claude/projects/` 下的会话记录里；在别的机器上出报告，或这些记录已删，这一行只剩费用。
 
@@ -439,9 +451,11 @@ xdg-open $R/rsi_knowledge_sharing.html
 页面是英文，和 `rsi_report.html` 同一个样式，也只读运行自己的记录（不跑仿真，不调用模型）；`--out FILE` 换输出位置。里面有：
 - **Table 1**：两个任务族每一轮的现任，验收池和封存集的成绩并排；每一版标明来路：自己的验收门接受（accepted）、从另一方同步过来（synced）或沿用上一轮（kept），两个都通过时按顺序标两个（同 Table 1.n）。
 - **Table 2**：两条共享渠道各存在哪里、怎样到达另一方。知识库是 `knowledge/knowledge.jsonl`、`INDEX.md` 和 `usage.jsonl`；代码同步是 `sync/`、`knowledge/sync.jsonl` 和 `logs/*_sync_tests.log`。
-- **Table 3**：库里的每个条目，包括 standing、引用次数（其中几次是另一方引用的）、涉及的物体数、带它的改动在自己任务族的验收门上过没过，以及 reads as 的前几句。
+- **Table 3**：库里的每个条目，包括 Kind（`generality`；`thin` 只靠一局修好的局，`design` 是设计说明）、standing、引用次数（其中几次是另一方引用的）、迁移测试的结论（Table 6）、涉及的物体数、修法改的阶段和原子调用、带它的改动在自己任务族的验收门上过没过，以及 reads as 的前几句（12-03 起，TODO 61）。
 - **Table 4 和 cases**：Table 4 列出另一方 Reviewer 的每一次跨族引用。之后每个引用了对方条目的假设各占一段，依次是：条目的机制和修复，假设的 claim 和提议，正文里点名这个条目的那句话，Prober 的结论，Manager 选了哪些假设，草稿和 Composer 的处理，最后是这一轮的验收门。
 - **Table 5**：每一次代码同步合并和复制了哪些文件、结论是什么；测试失败时给出日志里的第一条错误。
+- **Table 6**（TODO 61）：每一次迁移测试，包括哪一轮、哪个条目、从哪个任务族移植进哪个、跑了几局（其中几局失败）、修好和弄坏的局数、结论（`transfers`、`not_transferable`、`port_failed`）和理由，以及移植出的草稿后来怎样（进没进合成、过没过验收门，或为什么没有草稿）。Table 4 和摘要里的引用次数不含迁移测试。
+- **Design notes**：每条设计说明，逐条路线写选它的依据、阶段、调用、检查和结果，附那次接受在验收池上的成绩。
 
 不加 `--sync` 的运行（12-03 起的默认，TODO 60）没有代码同步：摘要里写 `Code sync: off in this run`，Table 2 代码同步一行写 Off，Table 5 只有一句 Off；`rsi_report.html` 表头的 Mode 是 `alternating (mode 3), code sync off`。
 

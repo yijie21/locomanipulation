@@ -11,6 +11,9 @@ from the run's own records. Next to rsi_report.html, which has the per-object, t
 * Table 5: every code sync -- the files merged and copied, the verdict, and the first error of a failed test log.
   A run made without `alternate.py init --sync` (the default since 2026-12-03, TODO 60) has none, and the page
   says the sync was off in the summary and in Tables 2 and 5.
+* Table 6 (TODO 61): every transfer test -- the entry, the family it was ported into, the rounds, fixed and broken,
+  the verdict and whether the port's draft passed the gate (loop.py port_step); then the design notes, route by
+  route. Table 3 shows each entry's kind (thin, design), stages and motor calls.
 
     python3 scripts/rsi/report/knowledge_report.py <run dir> [--out FILE]
 
@@ -175,7 +178,8 @@ def collect(run: Path) -> dict:
     usage = RR.jl(lib / KN.USAGE)
     stats = KN.entry_stats(usage)
     ents = KN.entries(lib)
-    cross = [u for u in usage if fam_of(u["entry"]) != u["family"]]
+    cites = [u for u in usage if u.get("kind") != "port"]  # transfer tests are Table 6's (TODO 61)
+    cross = [u for u in cites if fam_of(u["entry"]) != u["family"]]
     by_other = {}
     for u in cross:
         by_other[u["entry"]] = by_other.get(u["entry"], 0) + 1
@@ -184,13 +188,35 @@ def collect(run: Path) -> dict:
         groups.setdefault((u["family"], u["iter"], u["hypothesis"]), []).append(u)
     ledgers = {f: RR.jl(loop_dir(run, side[f], f) / "ledger.jsonl") for f in alt["families"]}
     cases = [case(run, side[f], f, it, hyp, refs, ledgers[f]) for (f, it, hyp), refs in groups.items()]
+    ports = [p for f in alt["families"] for p in port_tests(loop_dir(run, side[f], f), f, ledgers[f])]
     syncs = RR.jl(lib / KN.SYNCS)
     for s in syncs:
         s["error"] = first_error(
             run / "logs" / f"{s['iter']:02d}_{side.get(s['from'], '?')}_{s['from']}_sync_tests.log"
         )
-    return dict(run=run, alt=alt, side=side, report=RR.collect(run, None), entries=ents, stats=stats, usage=usage,
-                cross=cross, by_other=by_other, cases=cases, syncs=syncs)  # fmt: skip
+    return dict(run=run, alt=alt, side=side, report=RR.collect(run, None), entries=ents, stats=stats, usage=cites,
+                cross=cross, by_other=by_other, cases=cases, syncs=syncs, ports=ports)  # fmt: skip
+
+
+def port_tests(loop: Path, family: str, ledger: list[dict]) -> list[dict]:
+    """One family's transfer tests (TODO 61): its `port` ledger rows with what became of each port's draft
+    (`port_draft` rows; knowledge.port_rows for its gate verdict)."""
+    acc = {(r["iter"], r["entry"]): r.get("accepted") for r in KN.port_rows(loop, family, "", ledger)}
+    drafts = {(r.get("iter"), r.get("entry")): r for r in ledger if r.get("step") == "port_draft"}
+    out = []
+    for r in ledger:
+        if r.get("step") != "port" or not r.get("entry"):
+            continue
+        d = drafts.get((r.get("iter"), r["entry"]))
+        draft = ("no draft" if r.get("verdict") != "transfers" else "not run (the Manager built nothing)" if d is None
+                 else f"skipped: {d['skipped']}" if d.get("skipped")
+                 else f"draft {d.get('candidate')}: " + (f"passed the gate ({acc.get((r['iter'], r['entry']))})"
+                                                         if acc.get((r["iter"], r["entry"])) else "did not pass"))  # fmt: skip
+        out.append(dict(entry=r["entry"], family=family, iter=r.get("iter"), rounds=len(r.get("labels") or []),
+                        failed_rounds=r.get("failed_rounds"), fixed=len(r.get("fixed") or []),
+                        broken=len(r.get("broken") or []), verdict=r.get("verdict"), why=r.get("why", ""),
+                        draft=draft, cost_usd=r.get("cost_usd")))  # fmt: skip
+    return out
 
 
 # -- HTML ---------------------------------------------------------------------------------------------------------------
@@ -257,17 +283,52 @@ def channels_table(sync: bool = True) -> str:
     )  # fmt: skip
 
 
+def stage_text(en: dict) -> str:
+    """An entry's stages and motor calls (TODO 61); an older entry's `where`."""
+    rep = en.get("repair") or {}
+    if rep.get("stage") or rep.get("calls"):
+        return ", ".join(rep.get("stage") or []) + (" / " + ", ".join(rep["calls"]) if rep.get("calls") else "")
+    return rep.get("where") or ""
+
+
 def library_table(data: dict) -> str:
     rows = []
     for en in data["entries"]:
         st = data["stats"].get(en["id"])
-        cited = f"{st['uses']} ({st['helped']} / {st['failed']} / {st['unclear']})" if st else "0"
-        rows.append([c(name_of(en["id"])), c(fam_of(en["id"])), e(KN.status_of(st)), cited,
-                     str(data["by_other"].get(en["id"], 0)), str(len((en.get("evidence") or {}).get("by_object") or {})),
-                     e(own_gate(en)), e(lead((en.get("signature") or {}).get("reads_as"), READS_AS_N))])  # fmt: skip
-    return table(["Entry", "From", "Standing", "Cited (helped / no effect / unclear)", "By the other family",
-                  "Objects", "Its own family's gate", "Reads as (its first sentences)"], rows,
-                 left={0, 1, 2, 6, 7}, text={7})  # fmt: skip
+        cited = f"{st['uses']} ({st['helped']} / {st['failed']} / {st['unclear']})" if st and st["uses"] else "0"
+        ports = [p for p in data["ports"] if p["entry"] == en["id"]]
+        tested = e(", ".join(f"{p['verdict']} in {p['family']}" for p in ports)) or "&mdash;"
+        rows.append([c(name_of(en["id"])), c(fam_of(en["id"])), e(en.get("generality", "")), e(KN.status_of(st)), cited,
+                     str(data["by_other"].get(en["id"], 0)), tested, str(len((en.get("evidence") or {}).get("by_object") or {})),
+                     e(stage_text(en)), e(own_gate(en) if en.get("kind") != "design" else "accepted (the note's package)"),
+                     e(lead((en.get("signature") or {}).get("reads_as"), READS_AS_N))])  # fmt: skip
+    return table(["Entry", "From", "Kind", "Standing", "Cited (helped / no effect / unclear)", "By the other family",
+                  "Transfer tests", "Objects", "Stages / motor calls", "Its own family's gate",
+                  "Reads as (its first sentences)"], rows,
+                 left={0, 1, 2, 3, 6, 8, 9, 10}, text={10})  # fmt: skip
+
+
+def ports_table(data: dict) -> str:
+    rows = [[str((p["iter"] or 0) + 1), c(name_of(p["entry"])), c(fam_of(p["entry"])), c(p["family"]),
+             f"{p['rounds']} ({p['failed_rounds']} failed)", str(p["fixed"]), str(p["broken"]), e(p["verdict"]),
+             e(p["why"]), e(p["draft"])]
+            for p in sorted(data["ports"], key=lambda p: (p["iter"] or 0, p["family"]))]  # fmt: skip
+    return table(["Iteration", "Entry", "From", "Ported into", "Rounds (of them failed)", "Fixed", "Broken", "Verdict",
+                  "Why", "The port's draft"], rows, left={1, 2, 3, 7, 8, 9}, text={8})  # fmt: skip
+
+
+def design_html(data: dict) -> str:
+    notes = [en for en in data["entries"] if en.get("kind") == "design"]
+    out = []
+    for en in notes:
+        acc = (en.get("evidence") or {}).get("acceptance") or {}
+        routes = [f"chosen by {e(r.get('chooses_by', ''))}; stages {e(', '.join(r.get('stages') or []))}; calls "
+                  f"{e(', '.join(r.get('calls') or []))}; checks: {e(r.get('checks', ''))}; result: {e(r.get('result', ''))}"
+                  for r in en.get("routes") or []]  # fmt: skip
+        out.append(f'<div class="case"><h3>{c(en["id"])}</h3>'
+                   + muted(f"Accepted at {acc.get('ok')} of {acc.get('n')} acceptance rounds, from an incumbent with none.")
+                   + f"<p>{e((en.get('repair') or {}).get('works') or '')}</p>{ul(routes)}</div>")  # fmt: skip
+    return "".join(out) or muted("No design note: no family's gate accepted a package over an incumbent with no win.")
 
 
 def citations_table(data: dict) -> str:
@@ -364,6 +425,12 @@ def summary(data: dict) -> list[str]:
                        f"{helped}, other {len(rows) - helped}.")  # fmt: skip
     if not data["cross"]:
         out.append("<b>No citation crossed between the families.</b>")
+    ports = data["ports"]
+    if ports:
+        by = {v: sum(p["verdict"] == v for p in ports) for v in ("transfers", "not_transferable", "port_failed")}
+        out.append(f"<b>Transfer tests:</b> {len(ports)}; transfers {by['transfers']}, not transferable "
+                   f"{by['not_transferable']}, port failed {by['port_failed']}; "
+                   f"{sum('passed the gate' in p['draft'] for p in ports)} port draft(s) passed the gate.")  # fmt: skip
     syncs = data["syncs"]
     acc = [s for s in syncs if s.get("accepted")]
     fails = sum("fails its tests" in (s.get("skipped") or "") for s in syncs)
@@ -404,10 +471,13 @@ def render(data: dict) -> str:
                 muted(f"Paths are relative to the run directory. {c('alternate.py publish')} copies the run's "
                       f"library into the repository's {c('scripts/rsi/knowledge/')}."), channels_table(synced(data["alt"]))),
         section(f"Table 3: the library at the end of the run ({len(data['entries'])} entries)",
-                muted("Standing from every citation (knowledge.py: tested -- helped at least once and at least as "
-                      "often as not; doubtful; else candidate). By the other family: citations by the family that "
-                      "did not write the entry. Objects: the objects in the entry's evidence. Its own family's gate: "
-                      "whether the change that carried the entry was accepted there."), library_table(data)),
+                muted("Kind: the entry's generality; thin rests on one fixed round, design is a design note "
+                      "(TODO 61). Standing from every citation and transfer test (knowledge.py: tested -- helped at "
+                      "least once and at least as often as not; doubtful; else candidate). By the other family: "
+                      "citations by the family that did not write the entry. Transfer tests: Table 6. Objects: the "
+                      "objects in the entry's evidence. Stages / motor calls: where the repair changes the skill. Its "
+                      "own family's gate: whether the change that carried the entry was accepted there."),
+                library_table(data)),
         section("Table 4: citations across the families",
                 muted("Built: the Manager picked the hypothesis for an Engineer. Shipped: a draft of it was in a "
                       "candidate that passed the gate (draft alone, or merged by the Composer). Prober: verified, refuted, "
@@ -423,6 +493,15 @@ def render(data: dict) -> str:
                       "logs/NN_&lt;side&gt;_&lt;from&gt;_sync_tests.log."),
                 sync_table(data) if synced(data["alt"]) else muted("Off in this run (alternate.py init without "
                                                                    "--sync): nothing was merged.")),
+        section("Table 6: transfer tests",
+                muted("Once per iteration a family may port one of the other family's entries whose condition holds "
+                      "on at least two of its incumbent's failed diagnostic rounds (loop.py port_step, rules.md 42): "
+                      "the Porter writes the repair into a copy of the incumbent, which plays the rounds the condition "
+                      "holds on. Transfers: more fixed than broken. A port that transfers joins the Composer's drafts "
+                      "when the Engineers start from the incumbent."),
+                ports_table(data) if data["ports"] else muted("No transfer test in this run.")),
+        section("Design notes", muted("How a family built its first accepted package from an incumbent that won "
+                                      "nothing (knowledge.py design_entry)."), design_html(data)),
         section("Sources", muted(
             f"All under {c(run)}: {c('alternate.json')}; {c('knowledge/')} (knowledge.jsonl, usage.jsonl, sync.jsonl); "
             f"{c('logs/*_sync_tests.log')}; per sandbox {c(str(RR.OUT_REL) + '/<family>/loop/')} (ledger.jsonl, "

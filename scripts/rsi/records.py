@@ -342,9 +342,18 @@ def side_records(f: Path) -> list[dict]:
         return []
 
 
-def scan(dirs: list[tuple[Path, str]], host: str, meta: dict | None = None, retired: bool = False) -> list[dict]:
+def no_plan_round(j: dict) -> bool:
+    """A round a skills package refused before any step (scene_round.py: plan_for gave None), written without
+    `steps`: the empty seed's rounds (scripts/rsi/seeds/atomic) are all of this kind."""
+    return all(k in j for k in ("label", "task", "ok")) and "steps" not in j and j.get("failure_class") == "no_plan"
+
+
+def scan(dirs: list[tuple[Path, str]], host: str, meta: dict | None = None, retired: bool = False,
+         no_plan: bool = False) -> list[dict]:  # fmt: skip
     """Round records and start files under each (directory, family), outside any hidden tree. With `retired`,
-    `_retired_*` files are read too: rounds retired by a pool redraw were in the pool when their flips were measured."""
+    `_retired_*` files are read too: rounds retired by a pool redraw were in the pool when their flips were measured.
+    With `no_plan`, a refused round without steps (no_plan_round) is a row too, with its start's columns only: the
+    knowledge build needs the empty seed's rounds, against which a first package's flips were measured (TODO 61)."""
     recs, starts = [], {}
     for d, family in dirs:
         if not d.exists():
@@ -358,7 +367,7 @@ def scan(dirs: list[tuple[Path, str]], host: str, meta: dict | None = None, reti
                 continue
             if not isinstance(j, dict):
                 continue
-            if all(k in j for k in ROUND_KEYS):
+            if all(k in j for k in ROUND_KEYS) or (no_plan and no_plan_round(j)):
                 recs.append((j, str(f.parent), family, side_records(f)))
             elif "start" in j and "task" in j:
                 starts.setdefault(f.stem, j)

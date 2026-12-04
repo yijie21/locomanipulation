@@ -1,4 +1,4 @@
-# Rules for the scene RSI loop (TODO 27, version 32, 2026-11-27)
+# Rules for the scene RSI loop (TODO 27, version 33, 2026-12-03)
 
 With the family's plan (the sections of its file's `plan` the prompts include), the only human knowledge the loop
 reads (plan D11). It is distilled from the project's notes and the warehouse loop's rules. Every rule says where it is
@@ -324,3 +324,18 @@ file; it, or a change to a family plan's text, is committed and counted as one h
     policy constants: every tolerance, margin, scan step and retry count is a parameter, set by a constant in the
     family's own module (pick.py, grasp_program.py, bimanual.py), so the families may tune them apart and `set`
     overrides keep their family keys; it reads no family configuration and no candidate overrides (prompt).
+42. Entries that travel between families (version 33, user 2026-12-03, TODO 61). An entry's repair names the stages
+    it changes (stance, walk, pregrasp, entry, grip, lift, hold_still, recover; the first is where the change is)
+    and the atomic motor calls (rule 36's walk_to, turn, sidestep, posture, reach, grip, release, squeeze, hold), and
+    its text names no file or function, since another family's package has other code; in an alternating run its
+    condition prefers columns both families' rounds have and says why when it needs one only its own family has
+    (code: a warning, not a drop). A mechanism with one flipped round, fixed, gives a `thin` entry; the first
+    package accepted from an incumbent that won nothing gives a `design` note: its routes, the stages and calls each
+    goes through and what chooses it, never ported and never resolved (code). Once per iteration, before the
+    Prober, the driver ports one other family's entry whose condition holds on at least two of the incumbent's
+    failed diagnostic rounds and that no hypothesis of the iteration cites (code: loop.py port_step): the Porter
+    (prompts/porter.md) writes that repair, and nothing else, into a copy of the incumbent's package from the entry's
+    text alone, audited as an Engineer; the copy's tests run and it plays the rounds the condition holds on. More
+    starts fixed than broken: `transfers`, one helped for the entry, and the port joins the Composer's drafts when
+    the Engineers start from the incumbent; otherwise `not_transferable` for this family only; a port that cannot be
+    written, loaded or tested is `port_failed`, no evidence (code). An entry is ported once per family in each text.

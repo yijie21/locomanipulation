@@ -27,7 +27,9 @@ the two packages never meet, and a half is steps 1 and 2 only.
    incumbent's rounds (knowledge.write_hits).
 2. build: `knowledge.build` on F's whole ledger so far: F's entries in the shared library are replaced, tagged by
    F's kind of task (knowledge.tag_of: single / bimanual), and F's citations of entries are recounted into
-   usage.jsonl (knowledge.usage_rows), which sets each entry's standing (tested, candidate, doubtful).
+   usage.jsonl (knowledge.usage_rows), which sets each entry's standing (tested, candidate, doubtful). The other
+   family G's rounds mark which condition columns both families have (TODO 61), and F's transfer tests of G's
+   entries (loop.py port_step) are recounted with the citations.
 3. sync, only in a run made with `init --sync`: F's incumbent (its parameter overrides folded into the constants,
    writeback.fold) is merged three-way into the other family G's incumbent (`git merge-file`; the base is the
    version of the last accepted sync, at first the common start). Where both changed the same lines the sync fails
@@ -341,9 +343,11 @@ class Runner:
                    "--stop-rate", str(self.stop_rate), *self.loop_args]  # fmt: skip
             return subprocess.run(cmd, cwd=sb, stdout=log, stderr=subprocess.STDOUT).returncode
 
-    def build(self, sb: Path, family: str) -> dict:
+    def build(self, sb: Path, family: str, other: tuple[Path, str] | None = None) -> dict:
+        """The family's entries rebuilt into the run's library; `other` (the other sandbox and family) marks the
+        columns both families' rounds have (knowledge.shared_columns, TODO 61 Q4)."""
         lib = self.run / "knowledge"
-        return KN.build(sb, family, lib, stub=self.stub, ctx_root=self.run / "ctx" / family)
+        return KN.build(sb, family, lib, stub=self.stub, ctx_root=self.run / "ctx" / family, other=other)
 
     def tests(self, sb: Path, family: str, cand: Path, tag: str) -> tuple[bool, str]:
         """The merged package's own tests (its skills/test_*.py, rules.md 41) run in the receiving sandbox before its
@@ -483,7 +487,7 @@ def step(run: Path, st: dict, runner) -> None:
                 st["phase"] = "build"
     elif st["phase"] == "build":
         try:
-            res = runner.build(sb, fam)
+            res = runner.build(sb, fam, (run / SIDES[1 - i], other))
             event(st, family=fam, step="build", entries=res.get("entries"), cost_usd=res.get("cost_usd"),
                   tag=res.get("tag"))  # fmt: skip
         except (Exception, SystemExit) as e:  # a build that fails is recorded; the run goes on
