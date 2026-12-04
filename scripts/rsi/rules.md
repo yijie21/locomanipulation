@@ -1,4 +1,4 @@
-# Rules for the scene RSI loop (TODO 27, version 33, 2026-12-03)
+# Rules for the scene RSI loop (TODO 27, version 34, 2026-12-04)
 
 With the family's plan (the sections of its file's `plan` the prompts include), the only human knowledge the loop
 reads (plan D11). It is distilled from the project's notes and the warehouse loop's rules. Every rule says where it is
@@ -147,7 +147,9 @@ file; it, or a change to a family plan's text, is committed and counted as one h
     gate call stays one paired test (code); the Composer ties every kept or dropped edit to the starts and the trace
     moment that decided it (prompt) (version 9, user 2026-10-21). A reopen uses one Engineer. Identical drafts run
     once. A file changed outside the skills copies voids every draft of the iteration: the Engineers share the sandbox,
-    so it cannot be told whose it is (code, version 12). Once half the drafts are in, the rest get
+    so it cannot be told whose it is (code, version 12). Only the Engineers' own files count: a file the Reviewer
+    leaves is put back as it answers and recorded in its review row, and one still left when the Engineers start is
+    put back in a `stray` row (code, version 34, TODO 57.7). Once half the drafts are in, the rest get
     `--engineer-late-min` minutes (10 by default), then the driver stops them: a stopped draft is void and `late` in
     the ledger, its hypothesis counts as not built, and rule 33 builds it first next time (code, version 16, TODO
     37.3). Each draft's diagnostic rounds start as soon as its Engineer answers. When the gate rejects the composed

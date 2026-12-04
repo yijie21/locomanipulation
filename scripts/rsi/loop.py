@@ -1574,6 +1574,10 @@ def iteration_line(n: int, rows: list[dict]) -> str:
                 hs = [f"{h['id']} {_cut(h.get('claim'), 140)}" for h in hyps if isinstance(h, dict) and "id" in h]
                 if hs:
                     parts.append("; ".join(hs))
+            if e.get("stray"):
+                parts.append(f"review stray {e['stray']} (put back)")
+        elif st == "stray":
+            parts.append(f"stray before the engineers {e.get('files')} (put back)")
         elif st == "probe":
             parts.append("probe " + ", ".join(
                 f"{r['id']} {r.get('ok_before')}->{r.get('ok_after')}/{r.get('n')} (predicted fixed "
@@ -1797,9 +1801,13 @@ def iterate(n: int, meta: dict, stub: bool) -> str | None:
         first = [p for p in it_dir.glob("reviewer*") if p.name != "reviewer_context.json"]
         note = rerun_after_leak(n, "reviewer", dict(acct, **({"sessions": sessions} if len(sessions) > 1 else {})),
                                 leaks, samples, it_dir / "hypotheses.json", *first)  # fmt: skip
+    # TODO 57.7 (user 2026-12-04): a file the Reviewer left (gso-one-gso_0154 iteration 3: `eval` made a `>=` a
+    # redirect and wrote `=`) is put back here and recorded in its row; left in place, the Engineers were charged
+    # with it and every draft was void. Its hypotheses still stand: the Reviewer writes no code.
+    stray = revert_strays(base_changes)
     n_claims = len(hyps["infeasible"]) if isinstance(hyps.get("infeasible"), list) else 0
     ledger(dict(step="review", iter=n, n_hypotheses=len(hyps["hypotheses"]), n_claims=n_claims, void=bool(leaks),
-                leaks=leaks, **acct, **({"sessions": sessions} if len(sessions) > 1 else {})))  # fmt: skip
+                leaks=leaks, stray=stray, **acct, **({"sessions": sessions} if len(sessions) > 1 else {})))  # fmt: skip
     if leaks:
         void_iteration(n, "reviewer", leaks)
         return None
@@ -1947,7 +1955,11 @@ def base_brief(e: dict | None) -> dict | None:
 
 def engineer_step(n, it_dir, inc, hyps, pr, dec, common, base_changes, stub) -> str | None:
     """The Manager's decision carried out: the chosen hypothesis (or the reopened park) to the Engineer, then the
-    gate (after_engineer)."""
+    gate (after_engineer). A file still left outside the skills package when the Engineers start is put back first and
+    recorded in a `stray` row (TODO 57.7): their stray check then sees only their own files."""
+    early = revert_strays(base_changes)
+    if early:
+        ledger(dict(step="stray", iter=n, before="engineer", files=early))
     if CANDIDATES > 1 and dec["decision"] == "engineer":
         return multi_engineer_step(n, it_dir, inc, hyps, pr, dec, common, base_changes, stub)
     reopen = dec.get("reopen_claim") if dec["decision"] == "reopen" else None
