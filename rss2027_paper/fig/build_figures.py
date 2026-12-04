@@ -1267,30 +1267,33 @@ def build_fig4_simple():
 
 def build_fig_shelf_process():
     """Full-width Synchronized Process Comparison on Precision Bottom-Tier Shelf Pick (ScaleBFM, walk-in ep. 3):
-    Col 1: Shared Head-Camera Walk-In & Occlusion Context (Afar visible -> Squat occluded by upper shelf board).
-    Cols 2-5: Direct (top) vs. SelfAim (bottom) across Squat & Pre-Grasp -> Blind Cell Entry -> Close Gripper -> Lift Outcome.
+    Col 1: Shared Start & Walk-In (Afar ego view t=0.5 s -> Upright walk-in t=4.0 s with bottom-left ego PiP).
+    Cols 2-5: Direct (top) vs. SelfAim (bottom) across Deep Squat (7.0 s) -> Blind Pre-Grasp (12.5 s) ->
+              Blind Cell Entry (16.0 s) -> Lift Outcome (21.5 s), EACH with a synchronized bottom-left ego_view PiP.
     Matches Fig. 4 exact dimensions and visual grammar (180 mm x 58 mm; viewBox 720 x 232).
     """
     u_h_afar = img_data_uri("dex1/shelf_head_afar.jpg")
-    u_h_occ = img_data_uri("dex1/shelf_head_occ16.jpg")
+    u_walk_tp = img_data_uri("dex1/shelf_proc_U_walk.jpg")
+    u_walk_ego = img_data_uri("dex1/shelf_ego_U_walk.jpg")
 
     col_xs = [186, 320, 454, 588]
     cw, img_h, foot_h = 124, 83, 12.5
     ch = img_h + foot_h  # 95.5
     row_ys = {"A": 20.0, "U": 124.5}
-    stages = ["pregrasp", "entry", "close", "lift"]
-    times = {"pregrasp": 12.5, "entry": 16.0, "close": 19.5, "lift": 21.5}
+    stages = ["squat", "pregrasp", "entry", "lift"]
+    times = {"squat": 7.0, "pregrasp": 12.5, "entry": 16.0, "lift": 21.5}
+    occluded = {"squat": False, "pregrasp": True, "entry": True, "lift": True}
     notes = {
         "A": {
+            "squat": "crouches to lower tier",
             "pregrasp": "aims high at cell entry",
             "entry": "clips top & tips carton",
-            "close": "closes over fallen carton",
             "lift": "✗ empty lift (carton left)",
         },
         "U": {
+            "squat": "crouches to lower tier",
             "pregrasp": "level with carton body",
             "entry": "jaws wrap upright carton",
-            "close": "clamps carton squarely",
             "lift": "✓ lifted cleanly out of cell",
         },
     }
@@ -1302,12 +1305,17 @@ def build_fig_shelf_process():
     bx0, by0 = ox_p + 190.0 * s_p, oy_p + 178.0 * s_p
     bw_c, bh_c = 34.0 * s_p, 44.0 * s_p
 
+    # Bottom-left ego PiP inside Col 1 bottom card (x=7..135, y=120..192)
+    w_px, w_py, w_pw, w_ph = 10.5, 165.0, 42.0, 23.8
+
     clips = [
         '<clipPath id="fsAfarCard"><rect x="7" y="24" width="128" height="84" rx="4"/></clipPath>',
         '<clipPath id="fsAfarImg"><rect x="7" y="24" width="128" height="72"/></clipPath>',
-        '<clipPath id="fsOccCard"><rect x="7" y="120" width="128" height="84" rx="4"/></clipPath>',
+        '<clipPath id="fsWalkCard"><rect x="7" y="120" width="128" height="84" rx="4"/></clipPath>',
+        f'<clipPath id="fsWalkEgo"><rect x="{w_px:.1f}" y="{w_py:.1f}" width="{w_pw:.1f}" height="{w_ph:.1f}" rx="2.4"/></clipPath>',
     ]
     cards_svg = []
+    pip_w, pip_h = 43.0, 24.5
     for arm in ("A", "U"):
         ry = row_ys[arm]
         col = COL_PRIOR if arm == "A" else COL_OURS
@@ -1317,23 +1325,40 @@ def build_fig_shelf_process():
         for ci, st in enumerate(stages):
             cx = col_xs[ci]
             cid = f"fs_{arm}_{st}"
+            cid_pip = f"fsp_{arm}_{st}"
+            px = cx + 3.5
+            py = ry + img_h - pip_h - 3.2
             clips.append(f'<clipPath id="{cid}"><rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5"/></clipPath>')
-            uri = img_data_uri(f"dex1/shelf_proc_{arm}_{st}.jpg")
+            clips.append(f'<clipPath id="{cid_pip}"><rect x="{px:.1f}" y="{py:.1f}" width="{pip_w:.1f}" height="{pip_h:.1f}" rx="2.4"/></clipPath>')
+            uri_tp = img_data_uri(f"dex1/shelf_proc_{arm}_{st}.jpg")
+            uri_ego = img_data_uri(f"dex1/shelf_ego_{arm}_{st}.jpg")
             t_val = times[st]
             note_txt = notes[arm][st]
+            is_occ = occluded[st]
+            pip_bcol = COL_PRIOR if is_occ else "#FFFFFF"
+            pip_tag_bg = "#9A3412" if is_occ else "#0F172A"
+            pip_tag_txt = "ego · blind" if is_occ else "ego"
+            pip_tag_w = 27.5 if is_occ else 13.5
             cards_svg.append(f"""
   <g filter="url(#sShS)">
     <rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5" fill="#FFFFFF"/>
     <g clip-path="url(#{cid})">
-      <image href="{uri}" x="{cx}" y="{ry:.1f}" width="{cw}" height="{img_h:.1f}" preserveAspectRatio="xMidYMid slice"/>
+      <image href="{uri_tp}" x="{cx}" y="{ry:.1f}" width="{cw}" height="{img_h:.1f}" preserveAspectRatio="xMidYMid slice"/>
+      <!-- Bottom-left synchronized ego_view PiP -->
+      <rect x="{px - 0.8:.1f}" y="{py - 0.8:.1f}" width="{pip_w + 1.6:.1f}" height="{pip_h + 1.6:.1f}" rx="3.0" fill="#0F172A" fill-opacity="0.35"/>
+      <image href="{uri_ego}" x="{px:.1f}" y="{py:.1f}" width="{pip_w:.1f}" height="{pip_h:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#{cid_pip})"/>
+      <rect x="{px:.1f}" y="{py:.1f}" width="{pip_w:.1f}" height="{pip_h:.1f}" rx="2.4" fill="none" stroke="{pip_bcol}" stroke-width="0.95"/>
+      <rect x="{px + 1.4:.1f}" y="{py + 1.4:.1f}" width="{pip_tag_w:.1f}" height="7.4" rx="3.7" fill="{pip_tag_bg}" fill-opacity="0.88"/>
+      <text x="{px + 1.4 + pip_tag_w / 2:.1f}" y="{py + 6.6:.1f}" text-anchor="middle" font-size="4.4" font-weight="700" fill="#FFFFFF">{pip_tag_txt}</text>
+      <!-- Footer strip -->
       <rect x="{cx}" y="{ry + img_h:.1f}" width="{cw}" height="{foot_h:.1f}" fill="{bg_foot}"/>
       <line x1="{cx}" y1="{ry + img_h:.1f}" x2="{cx + cw}" y2="{ry + img_h:.1f}" stroke="{COL_GRID}" stroke-width="0.6"/>
       <text x="{cx + cw / 2:.1f}" y="{ry + img_h + 8.7:.1f}" text-anchor="middle" font-size="6.0" font-weight="700" fill="{col}">{note_txt}</text>
     </g>
     <rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5" fill="none" stroke="{bcol}" stroke-width="{blw}"/>
   </g>
-  <rect x="{cx + cw - 36.0}" y="{ry + 4.0:.1f}" width="32.0" height="10.2" rx="5.1" fill="#0F172A" fill-opacity="0.72"/>
-  <text x="{cx + cw - 20.0}" y="{ry + 11.0:.1f}" text-anchor="middle" font-size="5.4" font-weight="600" fill="#FFFFFF">t={t_val:.1f}s</text>""")
+  <rect x="{cx + cw - 34.0}" y="{ry + 3.8:.1f}" width="30.2" height="10.0" rx="5.0" fill="#0F172A" fill-opacity="0.72"/>
+  <text x="{cx + cw - 18.9}" y="{ry + 10.7:.1f}" text-anchor="middle" font-size="5.3" font-weight="600" fill="#FFFFFF">t={t_val:.1f}s</text>""")
             if ci < 3:
                 ax1 = cx + cw + 1.5
                 ax2 = col_xs[ci + 1] - 1.5
@@ -1362,43 +1387,49 @@ def build_fig_shelf_process():
   </defs>
 
   <!-- Stage column headers -->
-  <text x="71" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">1. Walk-In &amp; Occlusion</text>
-  <text x="248" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">2. Squat &amp; Pre-Grasp</text>
-  <text x="382" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">3. Blind Cell Entry</text>
-  <text x="516" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">4. Close Gripper</text>
+  <text x="71" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">1. Start &amp; Walk-In</text>
+  <text x="248" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">2. Deep Squat</text>
+  <text x="382" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">3. Blind Pre-Grasp</text>
+  <text x="516" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">4. Blind Cell Entry</text>
   <text x="650" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">5. Lift Outcome</text>
 
-  <!-- Col 1: Shared Head-Camera Walk-In & Occlusion Card -->
+  <!-- Col 1: Shared Start (Afar Ego) -> Upright Walk-In (with bottom-left ego PiP) -->
   <g filter="url(#sShS)">
     <rect x="2" y="20" width="138" height="200" rx="5.5" fill="#F8FAFC" stroke="{COL_BORDER}" stroke-width="0.85"/>
   </g>
-  <!-- Top head-cam frame: Afar (visible) -->
+  <!-- Top frame: Afar ego view (target visible at t=0.5 s) -->
   <g clip-path="url(#fsAfarCard)">
     <image href="{u_h_afar}" x="7" y="24" width="128" height="72" preserveAspectRatio="xMidYMid slice"/>
     <g clip-path="url(#fsAfarImg)">
       <rect x="{bx0:.1f}" y="{by0:.1f}" width="{bw_c:.1f}" height="{bh_c:.1f}" rx="1.2" fill="none" stroke="#10B981" stroke-width="1.35"/>
     </g>
     <rect x="7" y="96" width="128" height="12" fill="#ECFDF5"/>
-    <text x="71" y="104.3" text-anchor="middle" font-size="5.6" font-weight="700" fill="#047857">Afar Head View · visible (0.5 s)</text>
+    <text x="71" y="104.3" text-anchor="middle" font-size="5.6" font-weight="700" fill="#047857">Start Ego View · visible (0.5 s)</text>
   </g>
   <rect x="7" y="24" width="128" height="84" rx="4" fill="none" stroke="#059669" stroke-width="0.9"/>
 
-  <!-- Downward arrow Afar -> Squat Occluded -->
+  <!-- Downward arrow Start -> Walk-In -->
   <line x1="71" y1="109" x2="71" y2="118.5" stroke="#475569" stroke-width="1.2" marker-end="url(#arrDarkS)"/>
 
-  <!-- Bottom head-cam frame: Squat (occluded by upper shelf board) -->
-  <g clip-path="url(#fsOccCard)">
-    <image href="{u_h_occ}" x="7" y="120" width="128" height="72" preserveAspectRatio="xMidYMid slice"/>
-    <rect x="7" y="192" width="128" height="12" fill="#9A3412"/>
-    <text x="71" y="200.3" text-anchor="middle" font-size="5.6" font-weight="700" fill="#FFF7ED">Squat Head View · occluded</text>
+  <!-- Bottom frame: Upright Walk-In (t=4.0 s) + bottom-left ego PiP -->
+  <g clip-path="url(#fsWalkCard)">
+    <image href="{u_walk_tp}" x="7" y="120" width="128" height="72" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="{w_px - 0.8:.1f}" y="{w_py - 0.8:.1f}" width="{w_pw + 1.6:.1f}" height="{w_ph + 1.6:.1f}" rx="2.8" fill="#0F172A" fill-opacity="0.35"/>
+    <image href="{u_walk_ego}" x="{w_px:.1f}" y="{w_py:.1f}" width="{w_pw:.1f}" height="{w_ph:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#fsWalkEgo)"/>
+    <rect x="{w_px:.1f}" y="{w_py:.1f}" width="{w_pw:.1f}" height="{w_ph:.1f}" rx="2.4" fill="none" stroke="#FFFFFF" stroke-width="0.95"/>
+    <rect x="{w_px + 1.4:.1f}" y="{w_py + 1.4:.1f}" width="13.5" height="7.2" rx="3.6" fill="#0F172A" fill-opacity="0.88"/>
+    <text x="{w_px + 8.15:.1f}" y="{w_py + 6.4:.1f}" text-anchor="middle" font-size="4.4" font-weight="700" fill="#FFFFFF">ego</text>
+    <rect x="7" y="192" width="128" height="12" fill="#E2E8F0"/>
+    <text x="71" y="200.3" text-anchor="middle" font-size="5.6" font-weight="700" fill="{COL_SLATE}">Walk-In · upright (t = 4.0 s)</text>
   </g>
-  <rect x="7" y="120" width="128" height="84" rx="4" fill="none" stroke="{COL_PRIOR}" stroke-width="0.9"/>
+  <rect x="7" y="120" width="128" height="84" rx="4" fill="none" stroke="#64748B" stroke-width="0.9"/>
 
   <!-- Compact bottom legend inside Col 1 -->
-  <rect x="13" y="209.6" width="5.6" height="5.6" rx="1.0" fill="none" stroke="#10B981" stroke-width="1.2"/>
-  <text x="21.5" y="214.5" font-size="5.3" font-weight="600" fill="#047857">target carton</text>
-  <circle cx="71" cy="212.4" r="1.4" fill="{COL_PRIOR}"/>
-  <text x="75.5" y="214.5" font-size="5.3" font-weight="600" fill="{COL_PRIOR}">blind at grasp</text>
+  <rect x="10" y="209.6" width="5.5" height="5.5" rx="1.0" fill="none" stroke="#10B981" stroke-width="1.2"/>
+  <text x="18.2" y="214.5" font-size="5.1" font-weight="600" fill="#047857">target carton</text>
+  <rect x="65" y="209.6" width="11.5" height="5.8" rx="2.9" fill="#9A3412"/>
+  <text x="70.75" y="213.8" text-anchor="middle" font-size="3.9" font-weight="700" fill="#FFFFFF">ego</text>
+  <text x="79.2" y="214.5" font-size="5.1" font-weight="600" fill="{COL_PRIOR}">occluded PiP</text>
 
   <!-- Symmetrical fork: neutral slate stem -> terracotta up (Direct) + cobalt down (SelfAim) -->
   <line x1="140" y1="120" x2="151" y2="120" stroke="#475569" stroke-width="1.35"/>
@@ -1413,22 +1444,47 @@ def build_fig_shelf_process():
   <rect x="166" y="124.5" width="15" height="95.5" rx="4.5" fill="{COL_OURS}"/>
   <text x="173.5" y="172.2" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF" transform="rotate(-90 173.5 172.2)">SelfAim</text>
 
-  <!-- Synchronized 4x2 execution filmstrip -->
+  <!-- Synchronized 4x2 execution filmstrip with bottom-left ego_view PiPs -->
   {"".join(cards_svg)}
 </svg>"""
     return render_svg_pdf(svg, 180.0, 58.0, "fig_shelf_process.pdf")
 
 
 def build_fig6_dex1_qual():
-    """Cross-Controller Qualitative 2x2 Grid: ScaleBFM Wall Button (5 cm, Dex1, green target shadow) + SONIC TabletopGrasp (ep. 29, Dex3, t=15.5 s) (88.5 mm x 44.5 mm; viewBox 354 x 178)."""
+    """Cross-Controller Wall Button Qualitative 2x2 Grid:
+    Row 1: ScaleBFM Wall Button (5 cm, mid-right button tinted green + target shadow gripper).
+    Row 2: SONIC Wall Button (ep. 4, bottom-center button tinted green + target shadow gripper).
+    (88.5 mm x 44.5 mm; viewBox 354 x 178).
+    """
     u_bd = img_data_uri("dex1/button_direct.jpg")
     u_bs = img_data_uri("dex1/button_selfaim.jpg")
-    u_sd = img_data_uri("dex1/sonic_tt_direct.jpg")
-    u_ss = img_data_uri("dex1/sonic_tt_selfaim.jpg")
+    u_sd = img_data_uri("dex1/sonic_button_direct.jpg")
+    u_ss = img_data_uri("dex1/sonic_button_selfaim.jpg")
 
-    def button_shadow_overlay(card_x: float, card_y: float, cw: float, ch: float, is_direct: bool) -> str:
+    def button_shadow_overlay(ctrl: str, card_x: float, card_y: float, cw: float, ch: float, is_direct: bool) -> str:
         """Overlay translucent emerald target shadow Dex1 gripper (matching Fig. 1a style) in exact image coordinates."""
-        W, H = 480.0, 262.0
+        if ctrl == "ScaleBFM":
+            W, H = 480.0, 262.0
+            wrist_cuff = [(300, 118), (319, 113), (322, 143), (305, 148)]
+            upper_rail = [(321, 96), (328, 96), (330, 119), (323, 119)]
+            lower_rail = [(317, 144), (324, 144), (324, 161), (317, 161)]
+            body_block = [(319, 113), (336, 119), (338, 139), (322, 143)]
+            jaw_upper = [(336, 121), (359, 122), (359, 127), (337, 128)]
+            jaw_lower = [(337, 128), (359, 127), (358, 132), (337, 134)]
+            tx_i, ty_i = 359.0, 126.5
+            ax_i, ay_i = 338.0, 108.0
+        else:
+            # Traced pixel-by-pixel from sonic_button_selfaim.jpg (376x204, bottom-center green button depressed at t=5.5 s)
+            W, H = 376.0, 204.0
+            wrist_cuff = [(190, 124), (208, 118), (210, 150), (194, 152)]
+            upper_rail = [(218, 105), (225, 105), (226, 127), (219, 127)]
+            lower_rail = [(211, 148), (218, 148), (218, 165), (211, 165)]
+            body_block = [(208, 118), (228, 122), (229, 147), (210, 150)]
+            jaw_upper = [(228, 124), (251, 123), (251, 128), (229, 131)]
+            jaw_lower = [(229, 131), (251, 128), (251, 132), (229, 136)]
+            tx_i, ty_i = 251.0, 127.0
+            ax_i, ay_i = 247.0, 116.0
+
         s = max(cw / W, ch / H)
         ox = card_x + (cw - W * s) / 2.0
         oy = card_y + (ch - H * s) / 2.0
@@ -1439,14 +1495,8 @@ def build_fig6_dex1_qual():
         def poly(pts_img):
             return " ".join(f"{ox + x * s:.2f},{oy + y * s:.2f}" for x, y in pts_img)
 
-        wrist_cuff = [(300, 118), (319, 113), (322, 143), (305, 148)]
-        upper_rail = [(321, 96), (328, 96), (330, 119), (323, 119)]
-        lower_rail = [(317, 144), (324, 144), (324, 161), (317, 161)]
-        body_block = [(319, 113), (336, 119), (338, 139), (322, 143)]
-        jaw_upper = [(336, 121), (359, 122), (359, 127), (337, 128)]
-        jaw_lower = [(337, 128), (359, 127), (358, 132), (337, 134)]
-        tx, ty = xy(359.0, 126.5)
-        ax, ay = xy(338.0, 108.0)  # Direct actual tip
+        tx, ty = xy(tx_i, ty_i)
+        ax, ay = xy(ax_i, ay_i)
         parts = [
             '<g filter="url(#dGhostGlow)">',
             f'<polygon points="{poly(upper_rail)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
@@ -1461,7 +1511,7 @@ def build_fig6_dex1_qual():
         ]
         if is_direct:
             parts.append(
-                f'<line x1="{tx - 1.5:.2f}" y1="{ty - 1.5:.2f}" x2="{ax + 1.5:.2f}" y2="{ay + 1.5:.2f}" '
+                f'<line x1="{tx:.2f}" y1="{ty:.2f}" x2="{ax:.2f}" y2="{ay:.2f}" '
                 f'stroke="{COL_PRIOR}" stroke-width="1.0" stroke-dasharray="1.6,1.1"/>'
                 f'<circle cx="{ax:.2f}" cy="{ay:.2f}" r="1.9" fill="{COL_PRIOR}" stroke="#FFFFFF" stroke-width="0.65"/>'
             )
@@ -1472,20 +1522,20 @@ def build_fig6_dex1_qual():
         return "\n".join(parts)
 
     cards = [
-        (4, 4, u_bd, "Direct", COL_PRIOR, "ScaleBFM · Button", "✗ misses button", False, True, 76, 72),
-        (180, 4, u_bs, "SelfAim", COL_OURS, "ScaleBFM · Button", "✓ button pressed", True, True, 76, 76),
-        (4, 92, u_sd, "Direct", COL_PRIOR, "SONIC · Tabletop", "✗ misses can (3.7 cm)", False, False, 74, 92),
-        (180, 92, u_ss, "SelfAim", COL_OURS, "SONIC · Tabletop", "✓ lifts can (13.8 s)", True, False, 74, 84),
+        (4, 4, u_bd, "Direct", COL_PRIOR, "ScaleBFM · Button", "✗ misses button", False, "ScaleBFM", 74, 72),
+        (180, 4, u_bs, "SelfAim", COL_OURS, "ScaleBFM · Button", "✓ button pressed", True, "ScaleBFM", 74, 76),
+        (4, 92, u_sd, "Direct", COL_PRIOR, "SONIC · Button", "✗ misses (2.3 cm)", False, "SONIC", 60, 74),
+        (180, 92, u_ss, "SelfAim", COL_OURS, "SONIC · Button", "✓ pressed (0.6 cm)", True, "SONIC", 60, 78),
     ]
     clips, items = [], []
     w, h = 170, 82
-    for i, (x, y, uri, arm, col, task, note, hero, has_ov, bw_task, bw_note) in enumerate(cards):
+    for i, (x, y, uri, arm, col, task, note, hero, ctrl, bw_task, bw_note) in enumerate(cards):
         clips.append(f'<clipPath id="dc{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5"/></clipPath>')
         bcol = COL_OURS if hero else COL_BORDER
         blw = "1.0" if hero else "0.75"
         bw_arm = 36 if arm == "Direct" else 42
         note_x = x + 5
-        overlay = button_shadow_overlay(x, y, w, h, is_direct=(not hero)) if has_ov else ""
+        overlay = button_shadow_overlay(ctrl, x, y, w, h, is_direct=(not hero))
         items.append(f"""
   <g filter="url(#dSh)">
     <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#FFFFFF"/>
@@ -1500,7 +1550,7 @@ def build_fig6_dex1_qual():
   <rect x="{x + w - 5 - bw_task}" y="{y + 5}" width="{bw_task}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.92"/>
   <text x="{x + w - 5 - bw_task / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_SLATE}">{task}</text>
   <rect x="{note_x}" y="{y + h - 18.5}" width="{bw_note}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.93" stroke="{col}" stroke-width="0.55"/>
-  <text x="{note_x + bw_note / 2:.1f}" y="{y + h - 9.3}" text-anchor="middle" font-size="6.7" font-weight="600" fill="{col}">{note}</text>""")
+  <text x="{note_x + bw_note / 2:.1f}" y="{y + h - 9.3}" text-anchor="middle" font-size="6.6" font-weight="600" fill="{col}">{note}</text>""")
 
     svg = f"""<svg viewBox="0 0 354 178" xmlns="http://www.w3.org/2000/svg">
   <defs>
