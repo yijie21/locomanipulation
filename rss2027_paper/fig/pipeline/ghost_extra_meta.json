@@ -1,0 +1,146 @@
+{
+  "g1_dex3_ghost_crouch.png": {
+    "idx": 32264,
+    "dataset": "/workspace/code/locomanipulation-selfwm/outputs/selfmodel_simpledata2_vastgpu_20261128/data3b/data/all.npz",
+    "walked": false,
+    "actual_pelvis_z_m": 0.5436,
+    "cmd_pelvis_z_m": 0.5356,
+    "jaw_err_cm": 10.1,
+    "att_err_deg": 16.0,
+    "size_px": [
+      1221,
+      1316
+    ],
+    "cam_loc": [
+      1.76,
+      -1.78,
+      0.86
+    ],
+    "cam_target": [
+      0.2,
+      -0.02,
+      0.54
+    ],
+    "lens_mm": 56.0,
+    "crop_from_2000x1750": [
+      576,
+      434,
+      1797,
+      1750
+    ],
+    "pts2d_cropped_px": {
+      "palm_set": [
+        812.52,
+        579.45,
+        2.0394
+      ],
+      "palm_ref": [
+        982.82,
+        574.06,
+        2.0517
+      ],
+      "jaw_set": [
+        875.21,
+        628.15,
+        1.9606
+      ],
+      "jaw_ref": [
+        1023.25,
+        629.98,
+        1.9699
+      ],
+      "rwrist_set": [
+        784.77,
+        557.89,
+        2.0764
+      ],
+      "rwrist_ref": [
+        964.95,
+        549.35,
+        2.0901
+      ],
+      "pelvis_set": [
+        255.56,
+        412.04,
+        2.5193
+      ],
+      "torso_set": [
+        274.26,
+        363.97,
+        2.4847
+      ]
+    }
+  },
+  "g1_dex3_ghost_walk.png": {
+    "idx": 20227,
+    "dataset": "/workspace/code/locomanipulation-selfwm/outputs/selfmodel_simpledata_vastgpu_20261127/data3b/data/all.npz",
+    "walked": true,
+    "actual_pelvis_z_m": 0.7309,
+    "cmd_pelvis_z_m": -1.0,
+    "jaw_err_cm": 8.7,
+    "att_err_deg": 29.8,
+    "size_px": [
+      1150,
+      1748
+    ],
+    "cam_loc": [
+      1.92,
+      -1.94,
+      0.94
+    ],
+    "cam_target": [
+      0.18,
+      0.0,
+      0.62
+    ],
+    "lens_mm": 56.0,
+    "crop_from_2000x1750": [
+      508,
+      2,
+      1658,
+      1750
+    ],
+    "pts2d_cropped_px": {
+      "palm_set": [
+        624.52,
+        221.89,
+        2.351
+      ],
+      "palm_ref": [
+        742.94,
+        151.67,
+        2.3616
+      ],
+      "jaw_set": [
+        741.68,
+        224.2,
+        2.3502
+      ],
+      "jaw_ref": [
+        850.48,
+        195.82,
+        2.3665
+      ],
+      "rwrist_set": [
+        569.6,
+        220.82,
+        2.3514
+      ],
+      "rwrist_ref": [
+        692.36,
+        130.91,
+        2.3593
+      ],
+      "pelvis_set": [
+        339.37,
+        730.9,
+        2.7313
+      ],
+      "torso_set": [
+        340.65,
+        673.25,
+        2.7088
+      ]
+    }
+  }
+}

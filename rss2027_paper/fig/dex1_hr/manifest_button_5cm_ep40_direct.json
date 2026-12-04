@@ -1,0 +1,50 @@
+[
+  {
+    "file": "button_5cm_ep40_direct_t14p5_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ButtonPress_40_A.npz",
+    "t_req": 14.5,
+    "t_actual": 14.46,
+    "k": 362,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "button_5cm_ep40_direct_t14p5_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ButtonPress_40_A.npz",
+    "t_req": 14.5,
+    "t_actual": 14.46,
+    "k": 362,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "button_5cm_ep40_selfaim_t14p5_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ButtonPress_40_RDT.npz",
+    "t_req": 14.5,
+    "t_actual": 14.46,
+    "k": 362,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "button_5cm_ep40_selfaim_t14p5_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ButtonPress_40_RDT.npz",
+    "t_req": 14.5,
+    "t_actual": 14.46,
+    "k": 362,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  }
+]

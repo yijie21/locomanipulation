@@ -1,0 +1,50 @@
+[
+  {
+    "file": "sonic_button_ep4_direct_t5p5_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac_sonic/trace/ButtonPress_4_A.npz",
+    "t_req": 5.5,
+    "t_actual": 5.5,
+    "k": 138,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "sonic_button_ep4_direct_t5p5_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac_sonic/trace/ButtonPress_4_A.npz",
+    "t_req": 5.5,
+    "t_actual": 5.5,
+    "k": 138,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "sonic_button_ep4_selfaim_t5p5_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac_sonic/trace/ButtonPress_4_RDT.npz",
+    "t_req": 5.5,
+    "t_actual": 5.5,
+    "k": 138,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "sonic_button_ep4_selfaim_t5p5_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac_sonic/trace/ButtonPress_4_RDT.npz",
+    "t_req": 5.5,
+    "t_actual": 5.5,
+    "k": 138,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  }
+]

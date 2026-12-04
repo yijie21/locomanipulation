@@ -1,0 +1,290 @@
+[
+  {
+    "file": "shelf_low_ep3_direct_t0p5_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_A.npz",
+    "t_req": 0.5,
+    "t_actual": 0.45999999999999996,
+    "k": 12,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_direct_t0p5_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_A.npz",
+    "t_req": 0.5,
+    "t_actual": 0.45999999999999996,
+    "k": 12,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_direct_t2p0_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_A.npz",
+    "t_req": 2.0,
+    "t_actual": 1.98,
+    "k": 50,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_direct_t2p0_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_A.npz",
+    "t_req": 2.0,
+    "t_actual": 1.98,
+    "k": 50,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_direct_t3p0_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_A.npz",
+    "t_req": 3.0,
+    "t_actual": 3.02,
+    "k": 76,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_direct_t3p0_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_A.npz",
+    "t_req": 3.0,
+    "t_actual": 3.02,
+    "k": 76,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_direct_t7p0_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_A.npz",
+    "t_req": 7.0,
+    "t_actual": 7.020000000000001,
+    "k": 176,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_direct_t7p0_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_A.npz",
+    "t_req": 7.0,
+    "t_actual": 7.020000000000001,
+    "k": 176,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_direct_t16p0_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_A.npz",
+    "t_req": 16.0,
+    "t_actual": 15.98,
+    "k": 400,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_direct_t16p0_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_A.npz",
+    "t_req": 16.0,
+    "t_actual": 15.98,
+    "k": 400,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_direct_t21p5_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_A.npz",
+    "t_req": 21.5,
+    "t_actual": 21.5,
+    "k": 538,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_direct_t21p5_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_A.npz",
+    "t_req": 21.5,
+    "t_actual": 21.5,
+    "k": 538,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_selfaim_t0p5_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_RDT.npz",
+    "t_req": 0.5,
+    "t_actual": 0.45999999999999996,
+    "k": 12,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_selfaim_t0p5_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_RDT.npz",
+    "t_req": 0.5,
+    "t_actual": 0.45999999999999996,
+    "k": 12,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_selfaim_t2p0_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_RDT.npz",
+    "t_req": 2.0,
+    "t_actual": 1.98,
+    "k": 50,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_selfaim_t2p0_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_RDT.npz",
+    "t_req": 2.0,
+    "t_actual": 1.98,
+    "k": 50,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_selfaim_t3p0_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_RDT.npz",
+    "t_req": 3.0,
+    "t_actual": 3.02,
+    "k": 76,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_selfaim_t3p0_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_RDT.npz",
+    "t_req": 3.0,
+    "t_actual": 3.02,
+    "k": 76,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_selfaim_t7p0_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_RDT.npz",
+    "t_req": 7.0,
+    "t_actual": 7.020000000000001,
+    "k": 176,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_selfaim_t7p0_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_RDT.npz",
+    "t_req": 7.0,
+    "t_actual": 7.020000000000001,
+    "k": 176,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_selfaim_t16p0_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_RDT.npz",
+    "t_req": 16.0,
+    "t_actual": 15.98,
+    "k": 400,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_selfaim_t16p0_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_RDT.npz",
+    "t_req": 16.0,
+    "t_actual": 15.98,
+    "k": 400,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_selfaim_t21p5_third.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_RDT.npz",
+    "t_req": 21.5,
+    "t_actual": 21.5,
+    "k": 538,
+    "cam": "third",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "shelf_low_ep3_selfaim_t21p5_head.png",
+    "trace": "/workspace/code/locomanipulation-selfwm/outputs/targeted_20261130/films_isaac/trace/ShelfPick_3_RDT.npz",
+    "t_req": 21.5,
+    "t_actual": 21.5,
+    "k": 538,
+    "cam": "head",
+    "size": [
+      1920,
+      1080
+    ]
+  }
+]
