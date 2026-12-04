@@ -1265,21 +1265,170 @@ def build_fig4_simple():
     return render_svg_pdf(svg, 180.0, 58.0, "fig4_simple.pdf")
 
 
+def build_fig_shelf_process():
+    """Full-width Synchronized Process Comparison on Precision Bottom-Tier Shelf Pick (ScaleBFM, walk-in ep. 3):
+    Col 1: Shared Head-Camera Walk-In & Occlusion Context (Afar visible -> Squat occluded by upper shelf board).
+    Cols 2-5: Direct (top) vs. SelfAim (bottom) across Squat & Pre-Grasp -> Blind Cell Entry -> Close Gripper -> Lift Outcome.
+    Matches Fig. 4 exact dimensions and visual grammar (180 mm x 58 mm; viewBox 720 x 232).
+    """
+    u_h_afar = img_data_uri("dex1/shelf_head_afar.jpg")
+    u_h_occ = img_data_uri("dex1/shelf_head_occ16.jpg")
+
+    col_xs = [186, 320, 454, 588]
+    cw, img_h, foot_h = 124, 83, 12.5
+    ch = img_h + foot_h  # 95.5
+    row_ys = {"A": 20.0, "U": 124.5}
+    stages = ["pregrasp", "entry", "close", "lift"]
+    times = {"pregrasp": 12.5, "entry": 16.0, "close": 19.5, "lift": 21.5}
+    notes = {
+        "A": {
+            "pregrasp": "aims high at cell entry",
+            "entry": "clips top & tips carton",
+            "close": "closes over fallen carton",
+            "lift": "✗ empty lift (carton left)",
+        },
+        "U": {
+            "pregrasp": "level with carton body",
+            "entry": "jaws wrap upright carton",
+            "close": "clamps carton squarely",
+            "lift": "✓ lifted cleanly out of cell",
+        },
+    }
+
+    # Exact green bounding box on target carton in shelf_head_afar.jpg (420x294) inside (x=7, y=24, w=128, h=72)
+    s_p = max(128.0 / 420.0, 72.0 / 294.0)
+    ox_p = 7.0 + (128.0 - 420.0 * s_p) / 2.0
+    oy_p = 24.0 + (72.0 - 294.0 * s_p) / 2.0
+    bx0, by0 = ox_p + 190.0 * s_p, oy_p + 178.0 * s_p
+    bw_c, bh_c = 34.0 * s_p, 44.0 * s_p
+
+    clips = [
+        '<clipPath id="fsAfarCard"><rect x="7" y="24" width="128" height="84" rx="4"/></clipPath>',
+        '<clipPath id="fsAfarImg"><rect x="7" y="24" width="128" height="72"/></clipPath>',
+        '<clipPath id="fsOccCard"><rect x="7" y="120" width="128" height="84" rx="4"/></clipPath>',
+    ]
+    cards_svg = []
+    for arm in ("A", "U"):
+        ry = row_ys[arm]
+        col = COL_PRIOR if arm == "A" else COL_OURS
+        bg_foot = "#FEF4F2" if arm == "A" else "#EFF6FC"
+        bcol = COL_BORDER if arm == "A" else COL_OURS
+        blw = "0.8" if arm == "A" else "1.0"
+        for ci, st in enumerate(stages):
+            cx = col_xs[ci]
+            cid = f"fs_{arm}_{st}"
+            clips.append(f'<clipPath id="{cid}"><rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5"/></clipPath>')
+            uri = img_data_uri(f"dex1/shelf_proc_{arm}_{st}.jpg")
+            t_val = times[st]
+            note_txt = notes[arm][st]
+            cards_svg.append(f"""
+  <g filter="url(#sShS)">
+    <rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5" fill="#FFFFFF"/>
+    <g clip-path="url(#{cid})">
+      <image href="{uri}" x="{cx}" y="{ry:.1f}" width="{cw}" height="{img_h:.1f}" preserveAspectRatio="xMidYMid slice"/>
+      <rect x="{cx}" y="{ry + img_h:.1f}" width="{cw}" height="{foot_h:.1f}" fill="{bg_foot}"/>
+      <line x1="{cx}" y1="{ry + img_h:.1f}" x2="{cx + cw}" y2="{ry + img_h:.1f}" stroke="{COL_GRID}" stroke-width="0.6"/>
+      <text x="{cx + cw / 2:.1f}" y="{ry + img_h + 8.7:.1f}" text-anchor="middle" font-size="6.0" font-weight="700" fill="{col}">{note_txt}</text>
+    </g>
+    <rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5" fill="none" stroke="{bcol}" stroke-width="{blw}"/>
+  </g>
+  <rect x="{cx + cw - 36.0}" y="{ry + 4.0:.1f}" width="32.0" height="10.2" rx="5.1" fill="#0F172A" fill-opacity="0.72"/>
+  <text x="{cx + cw - 20.0}" y="{ry + 11.0:.1f}" text-anchor="middle" font-size="5.4" font-weight="600" fill="#FFFFFF">t={t_val:.1f}s</text>""")
+            if ci < 3:
+                ax1 = cx + cw + 1.5
+                ax2 = col_xs[ci + 1] - 1.5
+                ay = ry + ch / 2.0
+                mkr = "arrPriorS" if arm == "A" else "arrBlueS"
+                cards_svg.append(
+                    f'<line x1="{ax1:.1f}" y1="{ay:.1f}" x2="{ax2:.1f}" y2="{ay:.1f}" stroke="{col}" stroke-width="1.15" marker-end="url(#{mkr})"/>'
+                )
+
+    svg = f"""<svg viewBox="0 0 720 232" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="232" fill="#FFFFFF"/>
+  <defs>
+    <filter id="sShS" x="-5%" y="-5%" width="112%" height="114%">
+      <feDropShadow dx="0" dy="1.0" stdDeviation="1.3" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrDarkS" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="#475569"/>
+    </marker>
+    <marker id="arrPriorS" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="{COL_PRIOR}"/>
+    </marker>
+    <marker id="arrBlueS" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="{COL_OURS}"/>
+    </marker>
+    {"".join(clips)}
+  </defs>
+
+  <!-- Stage column headers -->
+  <text x="71" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">1. Walk-In &amp; Occlusion</text>
+  <text x="248" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">2. Squat &amp; Pre-Grasp</text>
+  <text x="382" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">3. Blind Cell Entry</text>
+  <text x="516" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">4. Close Gripper</text>
+  <text x="650" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">5. Lift Outcome</text>
+
+  <!-- Col 1: Shared Head-Camera Walk-In & Occlusion Card -->
+  <g filter="url(#sShS)">
+    <rect x="2" y="20" width="138" height="200" rx="5.5" fill="#F8FAFC" stroke="{COL_BORDER}" stroke-width="0.85"/>
+  </g>
+  <!-- Top head-cam frame: Afar (visible) -->
+  <g clip-path="url(#fsAfarCard)">
+    <image href="{u_h_afar}" x="7" y="24" width="128" height="72" preserveAspectRatio="xMidYMid slice"/>
+    <g clip-path="url(#fsAfarImg)">
+      <rect x="{bx0:.1f}" y="{by0:.1f}" width="{bw_c:.1f}" height="{bh_c:.1f}" rx="1.2" fill="none" stroke="#10B981" stroke-width="1.35"/>
+    </g>
+    <rect x="7" y="96" width="128" height="12" fill="#ECFDF5"/>
+    <text x="71" y="104.3" text-anchor="middle" font-size="5.6" font-weight="700" fill="#047857">Afar Head View · visible (0.5 s)</text>
+  </g>
+  <rect x="7" y="24" width="128" height="84" rx="4" fill="none" stroke="#059669" stroke-width="0.9"/>
+
+  <!-- Downward arrow Afar -> Squat Occluded -->
+  <line x1="71" y1="109" x2="71" y2="118.5" stroke="#475569" stroke-width="1.2" marker-end="url(#arrDarkS)"/>
+
+  <!-- Bottom head-cam frame: Squat (occluded by upper shelf board) -->
+  <g clip-path="url(#fsOccCard)">
+    <image href="{u_h_occ}" x="7" y="120" width="128" height="72" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="7" y="192" width="128" height="12" fill="#9A3412"/>
+    <text x="71" y="200.3" text-anchor="middle" font-size="5.6" font-weight="700" fill="#FFF7ED">Squat Head View · occluded</text>
+  </g>
+  <rect x="7" y="120" width="128" height="84" rx="4" fill="none" stroke="{COL_PRIOR}" stroke-width="0.9"/>
+
+  <!-- Compact bottom legend inside Col 1 -->
+  <rect x="13" y="209.6" width="5.6" height="5.6" rx="1.0" fill="none" stroke="#10B981" stroke-width="1.2"/>
+  <text x="21.5" y="214.5" font-size="5.3" font-weight="600" fill="#047857">target carton</text>
+  <circle cx="71" cy="212.4" r="1.4" fill="{COL_PRIOR}"/>
+  <text x="75.5" y="214.5" font-size="5.3" font-weight="600" fill="{COL_PRIOR}">blind at grasp</text>
+
+  <!-- Symmetrical fork: neutral slate stem -> terracotta up (Direct) + cobalt down (SelfAim) -->
+  <line x1="140" y1="120" x2="151" y2="120" stroke="#475569" stroke-width="1.35"/>
+  <circle cx="151" cy="120" r="1.6" fill="#475569"/>
+  <path d="M 151 120 L 151 67.8 L 164 67.8" fill="none" stroke="{COL_PRIOR}" stroke-width="1.25" marker-end="url(#arrPriorS)"/>
+  <path d="M 151 120 L 151 172.2 L 164 172.2" fill="none" stroke="{COL_OURS}" stroke-width="1.25" marker-end="url(#arrBlueS)"/>
+
+  <!-- Sleek vertical row banners (Direct top, SelfAim bottom) -->
+  <rect x="166" y="20" width="15" height="95.5" rx="4.5" fill="{COL_PRIOR}"/>
+  <text x="173.5" y="67.8" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF" transform="rotate(-90 173.5 67.8)">Direct</text>
+
+  <rect x="166" y="124.5" width="15" height="95.5" rx="4.5" fill="{COL_OURS}"/>
+  <text x="173.5" y="172.2" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF" transform="rotate(-90 173.5 172.2)">SelfAim</text>
+
+  <!-- Synchronized 4x2 execution filmstrip -->
+  {"".join(cards_svg)}
+</svg>"""
+    return render_svg_pdf(svg, 180.0, 58.0, "fig_shelf_process.pdf")
+
+
 def build_fig6_dex1_qual():
-    """Dex1 Qualitative 2x2 Grid: Wall Button (5 cm, green target) + Shelf Pick (t=20.2 s) with shadow grippers & head-cam PiP insets (88.5 mm x 48 mm; viewBox 354 x 192)."""
+    """Cross-Controller Qualitative 2x2 Grid: ScaleBFM Wall Button (5 cm, Dex1, green target shadow) + SONIC TabletopGrasp (ep. 29, Dex3, t=15.5 s) (88.5 mm x 44.5 mm; viewBox 354 x 178)."""
     u_bd = img_data_uri("dex1/button_direct.jpg")
     u_bs = img_data_uri("dex1/button_selfaim.jpg")
-    u_sd = img_data_uri("dex1/shelf_direct.jpg")
-    u_ss = img_data_uri("dex1/shelf_selfaim.jpg")
-    u_h_afar = img_data_uri("dex1/shelf_head_afar.jpg")
-    u_h_occ = img_data_uri("dex1/shelf_head_occluded.jpg")
+    u_sd = img_data_uri("dex1/sonic_tt_direct.jpg")
+    u_ss = img_data_uri("dex1/sonic_tt_selfaim.jpg")
 
-    def shadow_overlay(task: str, card_x: float, card_y: float, cw: float, ch: float, is_direct: bool) -> str:
+    def button_shadow_overlay(card_x: float, card_y: float, cw: float, ch: float, is_direct: bool) -> str:
         """Overlay translucent emerald target shadow Dex1 gripper (matching Fig. 1a style) in exact image coordinates."""
-        if task == "Wall button":
-            W, H = 480.0, 262.0
-        else:
-            W, H = 740.0, 404.0
+        W, H = 480.0, 262.0
         s = max(cw / W, ch / H)
         ox = card_x + (cw - W * s) / 2.0
         oy = card_y + (ch - H * s) / 2.0
@@ -1290,88 +1439,53 @@ def build_fig6_dex1_qual():
         def poly(pts_img):
             return " ".join(f"{ox + x * s:.2f},{oy + y * s:.2f}" for x, y in pts_img)
 
-        parts = []
-        if task == "Wall button":
-            # Traced pixel-by-pixel from button_selfaim.jpg (480x262, closed Dex1 pressing green mid-right button)
-            wrist_cuff = [(300, 118), (319, 113), (322, 143), (305, 148)]
-            upper_rail = [(321, 96), (328, 96), (330, 119), (323, 119)]
-            lower_rail = [(317, 144), (324, 144), (324, 161), (317, 161)]
-            body_block = [(319, 113), (336, 119), (338, 139), (322, 143)]
-            jaw_upper = [(336, 121), (359, 122), (359, 127), (337, 128)]
-            jaw_lower = [(337, 128), (359, 127), (358, 132), (337, 134)]
-            tx, ty = xy(359.0, 126.5)
-            ax, ay = xy(338.0, 108.0)  # Direct actual tip
-            parts.extend([
-                '<g filter="url(#dGhostGlow)">',
-                f'<polygon points="{poly(upper_rail)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
-                f'<polygon points="{poly(lower_rail)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
-                f'<polygon points="{poly(wrist_cuff)}" fill="#10B981" fill-opacity="0.22" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
-                f'<polygon points="{poly(body_block)}" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.80" stroke-linejoin="round" stroke-dasharray="2.1,1.2"/>',
-                f'<polygon points="{poly(jaw_upper)}" fill="#34D399" fill-opacity="0.44" stroke="#047857" stroke-width="0.90" stroke-linejoin="round"/>',
-                f'<polygon points="{poly(jaw_lower)}" fill="#059669" fill-opacity="0.36" stroke="#047857" stroke-width="0.90" stroke-linejoin="round"/>',
-                f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="2.3" fill="#10B981" fill-opacity="0.32" stroke="#047857" stroke-width="0.8"/>',
-                f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="1.05" fill="#FFFFFF" stroke="#047857" stroke-width="0.5"/>',
-                '</g>',
-            ])
-            if is_direct:
-                parts.append(
-                    f'<line x1="{tx - 1.5:.2f}" y1="{ty - 1.5:.2f}" x2="{ax + 1.5:.2f}" y2="{ay + 1.5:.2f}" '
-                    f'stroke="{COL_PRIOR}" stroke-width="1.0" stroke-dasharray="1.6,1.1"/>'
-                    f'<circle cx="{ax:.2f}" cy="{ay:.2f}" r="1.9" fill="{COL_PRIOR}" stroke="#FFFFFF" stroke-width="0.65"/>'
-                )
-            else:
-                parts.append(
-                    f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="1.75" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.6"/>'
-                )
+        wrist_cuff = [(300, 118), (319, 113), (322, 143), (305, 148)]
+        upper_rail = [(321, 96), (328, 96), (330, 119), (323, 119)]
+        lower_rail = [(317, 144), (324, 144), (324, 161), (317, 161)]
+        body_block = [(319, 113), (336, 119), (338, 139), (322, 143)]
+        jaw_upper = [(336, 121), (359, 122), (359, 127), (337, 128)]
+        jaw_lower = [(337, 128), (359, 127), (358, 132), (337, 134)]
+        tx, ty = xy(359.0, 126.5)
+        ax, ay = xy(338.0, 108.0)  # Direct actual tip
+        parts = [
+            '<g filter="url(#dGhostGlow)">',
+            f'<polygon points="{poly(upper_rail)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
+            f'<polygon points="{poly(lower_rail)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
+            f'<polygon points="{poly(wrist_cuff)}" fill="#10B981" fill-opacity="0.22" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
+            f'<polygon points="{poly(body_block)}" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.80" stroke-linejoin="round" stroke-dasharray="2.1,1.2"/>',
+            f'<polygon points="{poly(jaw_upper)}" fill="#34D399" fill-opacity="0.44" stroke="#047857" stroke-width="0.90" stroke-linejoin="round"/>',
+            f'<polygon points="{poly(jaw_lower)}" fill="#059669" fill-opacity="0.36" stroke="#047857" stroke-width="0.90" stroke-linejoin="round"/>',
+            f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="2.3" fill="#10B981" fill-opacity="0.32" stroke="#047857" stroke-width="0.8"/>',
+            f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="1.05" fill="#FFFFFF" stroke="#047857" stroke-width="0.5"/>',
+            '</g>',
+        ]
+        if is_direct:
+            parts.append(
+                f'<line x1="{tx - 1.5:.2f}" y1="{ty - 1.5:.2f}" x2="{ax + 1.5:.2f}" y2="{ay + 1.5:.2f}" '
+                f'stroke="{COL_PRIOR}" stroke-width="1.0" stroke-dasharray="1.6,1.1"/>'
+                f'<circle cx="{ax:.2f}" cy="{ay:.2f}" r="1.9" fill="{COL_PRIOR}" stroke="#FFFFFF" stroke-width="0.65"/>'
+            )
         else:
-            # Traced pixel-by-pixel from shelf_selfaim.jpg (740x404 at t=20.2 s, grasping upright carton cleanly mid-shelf)
-            wrist_cuff = [(370, 136), (390, 128), (394, 174), (376, 172)]
-            body_block = [(390, 128), (416, 126), (416, 174), (394, 174)]
-            jaw_far = [(404, 126), (456, 126), (456, 136), (408, 136)]
-            jaw_near = [(408, 136), (464, 138), (464, 154), (426, 152), (408, 144)]
-            lower_knuckle = [(408, 154), (430, 156), (428, 174), (408, 172)]
-            tx, ty = xy(438.0, 149.0)  # Target jaw center on grasped carton
-            ax, ay = xy(422.0, 127.0)  # Direct actual empty jaw center (offset higher & left)
-            parts.extend([
-                '<g filter="url(#dGhostGlow)">',
-                f'<polygon points="{poly(jaw_far)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
-                f'<polygon points="{poly(lower_knuckle)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
-                f'<polygon points="{poly(wrist_cuff)}" fill="#10B981" fill-opacity="0.22" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
-                f'<polygon points="{poly(body_block)}" fill="#10B981" fill-opacity="0.30" stroke="#047857" stroke-width="0.80" stroke-linejoin="round" stroke-dasharray="2.1,1.2"/>',
-                f'<polygon points="{poly(jaw_near)}" fill="#34D399" fill-opacity="0.36" stroke="#047857" stroke-width="0.90" stroke-linejoin="round"/>',
-                f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="2.3" fill="#10B981" fill-opacity="0.32" stroke="#047857" stroke-width="0.8"/>',
-                f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="1.05" fill="#FFFFFF" stroke="#047857" stroke-width="0.5"/>',
-                '</g>',
-            ])
-            if is_direct:
-                parts.append(
-                    f'<line x1="{tx - 1.2:.2f}" y1="{ty - 1.8:.2f}" x2="{ax + 1.2:.2f}" y2="{ay + 1.8:.2f}" '
-                    f'stroke="{COL_PRIOR}" stroke-width="1.0" stroke-dasharray="1.6,1.1"/>'
-                    f'<circle cx="{ax:.2f}" cy="{ay:.2f}" r="1.9" fill="{COL_PRIOR}" stroke="#FFFFFF" stroke-width="0.65"/>'
-                )
-            else:
-                parts.append(
-                    f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="1.75" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.6"/>'
-                )
+            parts.append(
+                f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="1.75" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.6"/>'
+            )
         return "\n".join(parts)
 
     cards = [
-        (4, 4, u_bd, "Direct", COL_PRIOR, "Wall button", "✗ misses button", False),
-        (180, 4, u_bs, "SelfAim", COL_OURS, "Wall button", "✓ button pressed", True),
-        (4, 91, u_sd, "Direct", COL_PRIOR, "Shelf pick", "✗ empty lift", False),
-        (180, 91, u_ss, "SelfAim", COL_OURS, "Shelf pick", "✓ object lifted", True),
+        (4, 4, u_bd, "Direct", COL_PRIOR, "ScaleBFM · Button", "✗ misses button", False, True, 76, 72),
+        (180, 4, u_bs, "SelfAim", COL_OURS, "ScaleBFM · Button", "✓ button pressed", True, True, 76, 76),
+        (4, 92, u_sd, "Direct", COL_PRIOR, "SONIC · Tabletop", "✗ misses can (3.7 cm)", False, False, 74, 92),
+        (180, 92, u_ss, "SelfAim", COL_OURS, "SONIC · Tabletop", "✓ lifts can (13.8 s)", True, False, 74, 84),
     ]
     clips, items = [], []
     w, h = 170, 82
-    for i, (x, y, uri, arm, col, task, note, hero) in enumerate(cards):
+    for i, (x, y, uri, arm, col, task, note, hero, has_ov, bw_task, bw_note) in enumerate(cards):
         clips.append(f'<clipPath id="dc{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5"/></clipPath>')
         bcol = COL_OURS if hero else COL_BORDER
         blw = "1.0" if hero else "0.75"
         bw_arm = 36 if arm == "Direct" else 42
-        bw_task = 52 if task == "Wall button" else 48
-        bw_note = 74 if task == "Wall button" and not hero else (78 if task == "Wall button" else (62 if not hero else 72))
         note_x = x + 5
-        overlay = shadow_overlay(task, x, y, w, h, is_direct=(not hero))
+        overlay = button_shadow_overlay(x, y, w, h, is_direct=(not hero)) if has_ov else ""
         items.append(f"""
   <g filter="url(#dSh)">
     <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#FFFFFF"/>
@@ -1383,48 +1497,12 @@ def build_fig6_dex1_qual():
   </g>
   <rect x="{x + 5}" y="{y + 5}" width="{bw_arm}" height="13.5" rx="6.7" fill="{col}"/>
   <text x="{x + 5 + bw_arm / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF">{arm}</text>
-  <rect x="{x + w - 5 - bw_task}" y="{y + 5}" width="{bw_task}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.90"/>
-  <text x="{x + w - 5 - bw_task / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="6.8" font-weight="600" fill="{COL_SLATE}">{task}</text>
-  <rect x="{note_x}" y="{y + h - 18.5}" width="{bw_note}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.92" stroke="{col}" stroke-width="0.55"/>
-  <text x="{note_x + bw_note / 2:.1f}" y="{y + h - 9.3}" text-anchor="middle" font-size="6.9" font-weight="600" fill="{col}">{note}</text>""")
+  <rect x="{x + w - 5 - bw_task}" y="{y + 5}" width="{bw_task}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="{x + w - 5 - bw_task / 2:.1f}" y="{y + 14.2}" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_SLATE}">{task}</text>
+  <rect x="{note_x}" y="{y + h - 18.5}" width="{bw_note}" height="13.5" rx="6.7" fill="#FFFFFF" fill-opacity="0.93" stroke="{col}" stroke-width="0.55"/>
+  <text x="{note_x + bw_note / 2:.1f}" y="{y + h - 9.3}" text-anchor="middle" font-size="6.7" font-weight="600" fill="{col}">{note}</text>""")
 
-    # Dedicated shared ego-view strip below Shelf pick (explicitly identical for BOTH Direct & SelfAim)
-    ex1, ex2, ey, ew, eh = 12.0, 246.0, 195.0, 96.0, 48.0
-    clips.append(f'<clipPath id="egoAfar"><rect x="{ex1:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" rx="3.5"/></clipPath>')
-    clips.append(f'<clipPath id="egoOcc"><rect x="{ex2:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" rx="3.5"/></clipPath>')
-    # Exact green bounding box on target carton in shelf_head_afar.jpg (420x294)
-    s_p = max(ew / 420.0, eh / 294.0)
-    ox_p = ex1 + (ew - 420.0 * s_p) / 2.0
-    oy_p = ey + (eh - 294.0 * s_p) / 2.0
-    bx0, by0 = ox_p + 190.0 * s_p, oy_p + 178.0 * s_p
-    bw_c, bh_c = 34.0 * s_p, 44.0 * s_p
-
-    shared_strip = f"""
-  <g filter="url(#dSh)">
-    <rect x="4" y="179" width="346" height="69" rx="5" fill="#F8FAFC" stroke="{COL_BORDER}" stroke-width="0.8"/>
-  </g>
-  <text x="177" y="189.8" text-anchor="middle" font-size="6.5" font-weight="700" fill="{COL_SLATE}">Shelf pick head-camera view</text>
-
-  <!-- Ego frame 1: afar (walk-start, visible) -->
-  <image href="{u_h_afar}" x="{ex1:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#egoAfar)"/>
-  <rect x="{bx0:.1f}" y="{by0:.1f}" width="{bw_c:.1f}" height="{bh_c:.1f}" rx="1.2" fill="none" stroke="#10B981" stroke-width="1.3" clip-path="url(#egoAfar)"/>
-  <rect x="{ex1 + 3:.1f}" y="{ey + 3:.1f}" width="58" height="11.2" rx="5.6" fill="#065F46" fill-opacity="0.93"/>
-  <text x="{ex1 + 32:.1f}" y="{ey + 10.6:.1f}" text-anchor="middle" font-size="5.6" font-weight="700" fill="#ECFDF5">1. Afar (visible)</text>
-  <rect x="{ex1:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" rx="3.5" fill="none" stroke="#059669" stroke-width="0.9"/>
-
-  <!-- Transition arrow & occlusion callout -->
-  <text x="177" y="211.0" text-anchor="middle" font-size="6.3" font-weight="700" fill="{COL_SLATE}">walk &amp; squat to shelf</text>
-  <line x1="118" y1="218.5" x2="234" y2="218.5" stroke="#475569" stroke-width="1.25" marker-end="url(#arrDark6)"/>
-  <text x="177" y="228.5" text-anchor="middle" font-size="6.0" font-weight="700" fill="{COL_PRIOR}">upper board hides target</text>
-  <text x="177" y="237.5" text-anchor="middle" font-size="5.5" fill="{COL_MUTED}">(visual servoing blind at grasp)</text>
-
-  <!-- Ego frame 2: close (at grasp, occluded) -->
-  <image href="{u_h_occ}" x="{ex2:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#egoOcc)"/>
-  <rect x="{ex2 + 3:.1f}" y="{ey + 3:.1f}" width="66" height="11.2" rx="5.6" fill="#9A3412" fill-opacity="0.93"/>
-  <text x="{ex2 + 36:.1f}" y="{ey + 10.6:.1f}" text-anchor="middle" font-size="5.6" font-weight="700" fill="#FFF7ED">2. Close (occluded)</text>
-  <rect x="{ex2:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" rx="3.5" fill="none" stroke="{COL_PRIOR}" stroke-width="0.9"/>"""
-
-    svg = f"""<svg viewBox="0 0 354 252" xmlns="http://www.w3.org/2000/svg">
+    svg = f"""<svg viewBox="0 0 354 178" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <filter id="dSh" x="-5%" y="-5%" width="112%" height="114%">
       <feDropShadow dx="0" dy="1.0" stdDeviation="1.4" flood-color="#0F172A" flood-opacity="0.07"/>
@@ -1432,15 +1510,11 @@ def build_fig6_dex1_qual():
     <filter id="dGhostGlow" x="-15%" y="-15%" width="130%" height="130%">
       <feDropShadow dx="0" dy="0" stdDeviation="0.9" flood-color="#10B981" flood-opacity="0.35"/>
     </filter>
-    <marker id="arrDark6" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.0" markerHeight="5.0" orient="auto">
-      <path d="M0,1 L7,4 L0,7 z" fill="#475569"/>
-    </marker>
     {"".join(clips)}
   </defs>
   {"".join(items)}
-  {shared_strip}
 </svg>"""
-    return render_svg_pdf(svg, 88.5, 63.0, "fig6_dex1_qual.pdf")
+    return render_svg_pdf(svg, 88.5, 44.5, "fig6_dex1_qual.pdf")
 
 
 if __name__ == "__main__":
@@ -1449,4 +1523,5 @@ if __name__ == "__main__":
     build_fig3_h1()
     build_fig4_simple()
     build_fig5_cdf()
+    build_fig_shelf_process()
     build_fig6_dex1_qual()
