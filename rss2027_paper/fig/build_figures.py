@@ -470,9 +470,9 @@ def build_fig1_teaser():
     <line x1="120" y1="153.4" x2="120" y2="157.4" stroke="{COL_SLATE}" stroke-width="0.85"/>
     <line x1="{120 + 2.0 * sc:.1f}" y1="153.4" x2="{120 + 2.0 * sc:.1f}" y2="157.4" stroke="{COL_SLATE}" stroke-width="0.85"/>
     <text x="{120 + sc:.1f}" y="153.2" text-anchor="middle" font-size="5.4" font-weight="600" fill="{COL_SLATE}">2 cm</text>
-    <text x="208" y="156.6" text-anchor="middle" font-size="5.9" font-style="italic" fill="{COL_SLATE}">14.3 cm palm-to-tip lever</text>
+    <text x="208" y="156.6" text-anchor="middle" font-size="5.9" font-style="italic" fill="{COL_SLATE}">palm-to-tip offset</text>
   </g>
-  <text x="141" y="181" text-anchor="middle" font-size="8.4" font-weight="600" fill="{COL_SLATE}">(a) Working-point lever error</text>
+  <text x="141" y="181" text-anchor="middle" font-size="8.4" font-weight="600" fill="{COL_SLATE}">(a) Contact-point reach error</text>
 
   <!-- ==================== Organic Stage Transition Arrow (a) -> (b) ==================== -->
   <line x1="280.5" y1="84" x2="290.5" y2="84" stroke="#64748B" stroke-width="1.45" marker-end="url(#arrStageDark)"/>
@@ -547,7 +547,7 @@ def build_fig1_teaser():
   <text x="397.5" y="141.9" text-anchor="middle" font-size="6.8" font-weight="700" fill="#059669">+</text>
 
   <rect x="404.5" y="128.2" width="72.5" height="23" rx="3" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.8"/>
-  <text x="440.75" y="138.0" text-anchor="middle" font-size="6.0" font-weight="700" fill="#047857">Working-Point Offset</text>
+  <text x="440.75" y="138.0" text-anchor="middle" font-size="6.0" font-weight="700" fill="#047857">Contact-Point Offset</text>
   <text x="440.75" y="147.2" text-anchor="middle" font-size="5.1" fill="{COL_MUTED}">known palm-to-tip</text>
 
   <line x1="367.25" y1="124" x2="367.25" y2="109.8" stroke="{COL_OURS}" stroke-width="1.1" marker-end="url(#arrBlue)"/>
