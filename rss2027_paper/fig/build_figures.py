@@ -680,9 +680,9 @@ def build_fig2_overview():
     <image href="{uri_g1_walk}" x="22.2" y="151.6" width="71.05" height="108.0" preserveAspectRatio="xMidYMid meet"/>
     <rect x="22.0" y="151.6" width="8.0" height="108.0" fill="url(#fadeLeft2)"/>
 
-    <!-- Pose 4: Turned / side reach (1150x1670, H=103.8, W=71.48, y=155.9, x=135.6 -> head=159.5, foot=252.5) -->
-    <image href="{uri_g1_turn}" x="135.6" y="155.9" width="71.48" height="103.8" preserveAspectRatio="xMidYMid meet"/>
-    <rect x="135.4" y="155.9" width="8.0" height="103.8" fill="url(#fadeLeft2)"/>
+    <!-- Pose 4: Turned / side reach (1225x1691, idx=35861, waist=-29.6 deg, lateral y=-0.53 m; H=105.26, W=76.25 -> head=159.5, foot=252.5) -->
+    <image href="{uri_g1_turn}" x="132.88" y="156.08" width="76.25" height="105.26" preserveAspectRatio="xMidYMid meet"/>
+    <rect x="132.7" y="156.08" width="3.0" height="105.26" fill="url(#fadeLeft2)"/>
 
     <!-- Smooth bottom shadow fade so zero hard edge appears above Row 2 captions -->
     <rect x="4" y="250.5" width="222" height="5.8" fill="url(#fadeBot2)"/>
@@ -694,10 +694,10 @@ def build_fig2_overview():
   <circle cx="74.7" cy="163.7" r="1.65" fill="#059669" stroke="#FFFFFF" stroke-width="0.55"/>
   <path d="M 69.8 171.2 Q 76.2 171.5 80.2 167.2" fill="none" stroke="{COL_PRIOR}" stroke-width="1.0" marker-start="url(#arrPrior2S)" marker-end="url(#arrPrior2)"/>
 
-  <!-- Pose 4: set=(176.8, 175.6), ref=(182.9, 177.0); coral arc arched cleanly above both hands in pure white space -->
-  <circle cx="176.8" cy="175.6" r="1.65" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.55"/>
-  <circle cx="182.9" cy="177.0" r="1.65" fill="#059669" stroke="#FFFFFF" stroke-width="0.55"/>
-  <path d="M 173.5 163.5 Q 180.0 159.0 186.5 162.5" fill="none" stroke="{COL_PRIOR}" stroke-width="1.0" marker-start="url(#arrPrior2S)" marker-end="url(#arrPrior2)"/>
+  <!-- Pose 4 (idx=35861): set=(139.6, 171.5), ref=(147.2, 166.4); coral arc cleanly above-left in open white air -->
+  <circle cx="139.6" cy="171.5" r="1.65" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.55"/>
+  <circle cx="147.2" cy="166.4" r="1.65" fill="#059669" stroke="#FFFFFF" stroke-width="0.55"/>
+  <path d="M 136.4 164.6 Q 138.6 159.0 144.8 158.0" fill="none" stroke="{COL_PRIOR}" stroke-width="1.0" marker-start="url(#arrPrior2S)" marker-end="url(#arrPrior2)"/>
 
   <text x="57" y="264.5" text-anchor="middle" font-size="5.9" font-weight="600" fill="{COL_SLATE}">Post-walk / high reach</text>
   <text x="171" y="264.5" text-anchor="middle" font-size="5.9" font-weight="600" fill="{COL_SLATE}">Turned / side reach</text>
