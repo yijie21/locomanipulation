@@ -142,5 +142,78 @@
         2.7088
       ]
     }
+  },
+  "g1_dex3_ghost_turn.png": {
+    "idx": 29033,
+    "dataset": "/workspace/code/locomanipulation-selfwm/outputs/selfmodel_simpledata2_vastgpu_20261128/data3b/data/all.npz",
+    "walked": false,
+    "actual_pelvis_z_m": 0.7077,
+    "cmd_pelvis_z_m": 0.7508,
+    "dyaw_deg": -47.1,
+    "jaw_err_cm": 8.0,
+    "att_err_deg": 35.0,
+    "size_px": [
+      1150,
+      1670
+    ],
+    "cam_loc": [
+      1.88,
+      -1.9,
+      0.94
+    ],
+    "cam_target": [
+      0.18,
+      0.0,
+      0.62
+    ],
+    "lens_mm": 56.0,
+    "crop_from_2000x1750": [
+      555,
+      80,
+      1705,
+      1750
+    ],
+    "pts2d_cropped_px": {
+      "palm_set": [
+        633.08,
+        233.91,
+        2.2495
+      ],
+      "palm_ref": [
+        764.52,
+        223.46,
+        2.2528
+      ],
+      "jaw_set": [
+        663.23,
+        317.4,
+        2.1965
+      ],
+      "jaw_ref": [
+        760.5,
+        339.97,
+        2.2362
+      ],
+      "rwrist_set": [
+        619.43,
+        196.1,
+        2.2743
+      ],
+      "rwrist_ref": [
+        766.38,
+        169.41,
+        2.2606
+      ],
+      "pelvis_set": [
+        289.14,
+        676.53,
+        2.6777
+      ],
+      "torso_set": [
+        291.32,
+        614.63,
+        2.6649
+      ]
+    }
   }
 }
