@@ -242,30 +242,25 @@ With closed gripper fingertips 14.3\,cm ahead of the palm, predicting $SE(3)$ wr
 
 \begin{table}[t]
 \centering
-\caption{\textbf{SelfAim model footprint and compute efficiency.} Offline costs are amortized once per frozen controller and hand with no task scenes or demos. Measured CPU collection uses 12 MuJoCo workers on ScaleBFM (90k Dex1: 12.1\,h; SONIC 45k: 25.5\,h); the GPU-parallel estimate projects the same rollouts ($\sim$19M 50\,Hz steps for 45k resets) at 50k--100k steps/s on one GPU. $^\dagger$Removes 71\,\% of reach bias.}
+\caption{\textbf{SelfAim model size and compute efficiency.} Offline costs are amortized once per frozen controller without task scenes or demonstrations; GPU-parallel collection reflects projected single-GPU throughput.}
 \label{tab:efficiency}
 \footnotesize
-\setlength{\tabcolsep}{2.8pt}
+\setlength{\tabcolsep}{5.0pt}
 \begin{tabular}{lll}
 \toprule
-Stage & Specification / Cost & Hardware / Scope \\
+Component & Cost / Size & Setting \\
 \midrule
-Architecture & 5 MLPs ($4\times 512$, SiLU) & $290$-D in, $11$-D out \\
-Parameters & 4.71\,M (18.0\,MB FP32) & 0.94\,M per MLP \\
-\midrule
-Collection (4.5k)$^\dagger$ & 0.6\,h (measured) & 12 CPU workers \\
-Collection (45k) & 6.0\,h (measured) & 12 CPU workers \\
-Collection (GPU) & 3--6\,min ($<$1\,min 10\,\%) & 1 GPU (2--4k envs) \\
-Training (30k) & 4.8--5.3\,min & 1 GPU, batch 1024 \\
-\midrule
-Neural inference & $\sim$2\,ms (65.8\,MFLOPs) & 7 updates / reach \\
-Per-task cost & 0 retraining, 0 sim rollouts & Amortized (all tasks) \\
+Model parameters & 4.7\,M (18\,MB) & MLP ensemble ($4\times 512$) \\
+Data collection (CPU) & 0.6--6\,h & 12 CPUs (10--100\,\% data) \\
+Data collection (GPU) & 1--6\,min (est.) & 1 GPU (2k--4k envs) \\
+Offline training & $\sim$5\,min & 1 GPU (30k steps) \\
+Online inference & $\sim$2\,ms / reach & 7 updates, no retraining \\
 \bottomrule
 \end{tabular}
 \end{table}
-% src (Table III): models.py:49,224-245 & data.py:44 & wm.py:53-58 (5 x 942,603 = 4,713,015 params, 17.98 MB FP32, 65.8 MFLOPs / 7 updates); entries/selfmodel_simpledata2_vastgpu_20261128.md (6.0 h, 289.9 s); entries/selfmodel_dex1data_20261201.md (12.1 h, 285.8 s); entries/selfmodel_simplesonicdata_vastgpu_20261128.md (25.5 h, 320.0 s).
+% src (Table III): models.py:49,224-245 & data.py:44 & wm.py:53-58 (4.71M params, 18.0 MB FP32, ~2 ms/reach); entries/selfmodel_simpledata2_vastgpu_20261128.md (6.0 h, 289.9 s).
 
-Cross-controller evaluation reveals three main takeaways. First, \textbf{offline calibration is lightweight and sample-efficient} (Table~\ref{tab:efficiency}): on ScaleBFM, just 10\,\% of the unattended free-space data (4.5k resets, $\sim$0.6\,h on 12 CPUs) already removes 71\,\% of held-out reach bias (6.52$\to$1.86\,cm), and 30\,\% removes 81\,\% (1.24\,cm); training the 4.71\,M-parameter MLP ensemble takes 4.8--5.3\,min on one GPU, online neural inference takes $\sim$2\,ms per reach (65.8\,MFLOPs over seven updates), and GPU-parallel empty-room simulation can compress 45k-reset collection to 3--6\,min ($<$1\,min for 4.5k), amortized once across downstream tasks. Second, \textbf{joint orientation calibration} matters when a sparse command interface couples wrist tilt: on SONIC, holding $R_{\text{cmd}}$ fixed amplifies wrist tilt ($8.0^\circ\to 13.2^\circ$) and limits SIMPLE completion to 66.7\,\%, whereas joint $(p_{\text{cmd}}, R_{\text{cmd}})$ calibration raises completion to 77.5\,\% ($+10.8$\,pp) and improves shelf picking and button pressing. Third, \textbf{training support bounds walk-in transfer}: ScaleBFM's walk-inclusive data transfer strongly to walk-in shelf picking (35.0\,\%$\to$80.0\,\%), whereas SONIC's in-place-only training and higher repeat spread (0.43 vs.\ 0.011\,cm) yield larger gains on in-place pressing (83.3\,\% piano, 55.0\,\% buttons) than on walk-in shelf picking (33.3\,\%$\to$43.3\,\%).
+Cross-controller evaluation reveals three main takeaways. First, \textbf{offline calibration is lightweight and sample-efficient} (Table~\ref{tab:efficiency}): on ScaleBFM, just 10\,\% of the unattended free-space data (4.5k resets, $\sim$0.6\,h on 12 CPUs) already removes 71\,\% of held-out reach bias (6.52$\to$1.86\,cm), and 30\,\% removes 81\,\% (1.24\,cm); training the 4.7\,M-parameter ensemble takes $\sim$5\,min on one GPU, online neural inference takes $\sim$2\,ms per reach, and GPU-parallel empty-room simulation can compress collection to minutes, amortized once across downstream tasks. Second, \textbf{joint orientation calibration} matters when a sparse command interface couples wrist tilt: on SONIC, holding $R_{\text{cmd}}$ fixed amplifies wrist tilt ($8.0^\circ\to 13.2^\circ$) and limits SIMPLE completion to 66.7\,\%, whereas joint $(p_{\text{cmd}}, R_{\text{cmd}})$ calibration raises completion to 77.5\,\% ($+10.8$\,pp) and improves shelf picking and button pressing. Third, \textbf{training support bounds walk-in transfer}: ScaleBFM's walk-inclusive data transfer strongly to walk-in shelf picking (35.0\,\%$\to$80.0\,\%), whereas SONIC's in-place-only training and higher repeat spread (0.43 vs.\ 0.011\,cm) yield larger gains on in-place pressing (83.3\,\% piano, 55.0\,\% buttons) than on walk-in shelf picking (33.3\,\%$\to$43.3\,\%).
 % src: paper_inputs_20261202/README.md §2.4, §3; entries/selfmodel_simpledata_vastgpu_20261127.md:121 (D_f0.1 1.86 cm, D_f0.3 1.24 cm vs 6.52 cm direct); entries/selfmodel_unified_sonic_20261128.md; raw_eval/{simple_sonic_20261202_eval.txt,sonic_missing_all_20261203_eval.txt}.
 
 % ===========================================================================
