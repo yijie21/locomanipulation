@@ -1,34 +1,38 @@
-# new_precision_20261204 — SONIC (Direct A vs. SelfAim D_Sx, In-Place Stance ±6cm/±8deg)
-# Tasks: PegBox (Ø60/50/40mm, exact Dex1-mass-matched Ø19mm peg, zero retraining),
+# new_precision_20261204 (v3_60ep_peg30) — SONIC (Direct A vs. SelfAim D_Sx, In-Place Stance ±6cm/±8deg, 60 eps/task)
+# Tasks: PegBox (Ø60/50/40mm, exact Dex1-mass-matched Ø30mm grey-white peg, t_face=2.2cm, zero retraining),
 #        BreakerToggle (6 hinged DIN breakers, pitch 4.4/3.6/3.0cm, closed Dex1),
-#        JengaPush (8-layer Giant Jenga 50x36/45x32/40x28mm, exact Dex1-mass-matched Ø10mm peg, zero retraining).
+#        JengaPush (8-layer Giant Jenga 66x54/60x50/54x46mm, exact Dex1-mass-matched Ø30mm grey-white peg, zero retraining).
 
-== PegBox (in-place, n=30) ==
-  Direct A : 16/30 ( 53.3%) | med pre_lat=1.97 cm, ent_lat=2.19 cm
-  SelfAim  : 24/30 ( 80.0%) | med pre_lat=1.17 cm, ent_lat=1.16 cm
-  Paired   : +8 / -0, exact sign p = 7.812e-03
-    hole 60 mm (+20.5 mm)     :  8 ->  9 / 10
-    hole 50 mm (+15.5 mm)     :  8 -> 10 / 10
-    hole 40 mm (+10.5 mm)     :  0 ->  5 / 10
+== PegBox (in-place, n=60) ==
+  Direct A : 30/60 ( 50.0%) | med pre_lat=1.85 cm, ent_lat=2.74 cm
+  SelfAim  : 51/60 ( 85.0%) | med pre_lat=1.35 cm, ent_lat=0.7 cm
+  Paired   : +21 / -0, exact sign p = 9.537e-07
+    hole 60 mm (+15.0 mm)     : 14 -> 16 / 20
+    hole 50 mm (+10.0 mm)     : 12 -> 20 / 20
+    hole 40 mm (+5.0 mm)      :  4 -> 15 / 20
 
-== BreakerToggle (in-place, n=30) ==
-  Direct A :  4/30 ( 13.3%) | med pre_lat=1.69 cm, ent_lat=1.94 cm
-  SelfAim  : 26/30 ( 86.7%) | med pre_lat=0.84 cm, ent_lat=0.88 cm
-  Paired   : +23 / -1, exact sign p = 2.980e-06
-    pitch 4.4 cm              :  0 ->  9 / 10
-    pitch 3.6 cm              :  1 ->  9 / 10
-    pitch 3.0 cm              :  3 ->  8 / 10
+== BreakerToggle (in-place, n=60) ==
+  Direct A :  6/60 ( 10.0%) | med pre_lat=1.72 cm, ent_lat=2.2 cm
+  SelfAim  : 53/60 ( 88.3%) | med pre_lat=0.87 cm, ent_lat=0.79 cm
+  Paired   : +47 / -0, exact sign p = 1.421e-14
+    pitch 4.4 cm              :  1 -> 18 / 20
+    pitch 3.6 cm              :  3 -> 19 / 20
+    pitch 3.0 cm              :  2 -> 16 / 20
 
-== JengaPush (in-place, n=30) ==
-  Direct A :  0/30 (  0.0%) | med pre_lat=1.56 cm, ent_lat=4.00 cm
-  SelfAim  : 24/30 ( 80.0%) | med pre_lat=1.15 cm, ent_lat=1.08 cm
-  Paired   : +24 / -0, exact sign p = 1.192e-07
-    block 50x36 mm (center)   :  0 ->  9 / 10
-    block 45x32 mm (any)      :  0 ->  7 / 10
-    block 40x28 mm (any)      :  0 ->  8 / 10
-  Strict (<2cm neighbor dxy): 0/30 -> 20/30 (+20/-0, p = 1.907e-06)
+== JengaPush (in-place, n=60) ==
+  Direct A : 30/60 ( 50.0%) | med pre_lat=2.12 cm, ent_lat=4.12 cm
+  SelfAim  : 59/60 ( 98.3%) | med pre_lat=1.37 cm, ent_lat=1.02 cm
+  Paired   : +29 / -0, exact sign p = 3.725e-09
+    block 66x54 mm (center)   : 12 -> 19 / 20
+    block 60x50 mm (any)      : 12 -> 20 / 20
+    block 54x46 mm (any)      :  6 -> 20 / 20
+  Strict (<2cm neighbor dxy): 1/60 -> 56/60 (1.7% -> 93.3%, +55/-0, p = 5.551e-17)
+    [strict] block 66x54 mm (center)   :  0 -> 17 / 20
+    [strict] block 60x50 mm (any)      :  1 -> 19 / 20
+    [strict] block 54x46 mm (any)      :  0 -> 20 / 20
 
-POOLED precision_6_unified             :  58 -> 183 / 270 ( 21.5% ->  67.8%) | +132/-7, p = 5.166e-31
-POOLED precision_6_unified_jenga_strict:  58 -> 179 / 270 ( 21.5% ->  66.3%) | +128/-7, p = 6.718e-30
-POOLED precision_6_in_place            :  79 -> 201 / 270 ( 29.3% ->  74.4%) | +131/-9, p = 6.739e-29
-POOLED new_3_in_place                  :  20 ->  74 / 90 ( 22.2% ->  82.2%) | +55/-1, p = 1.582e-15
+POOLED new_3_in_place                  :  66 -> 163 / 180 ( 36.7% ->  90.6%) | +97/-0, p = 1.262e-29
+POOLED new_3_in_place_jenga_strict     :  37 -> 160 / 180 ( 20.6% ->  88.9%) | +123/-0, p = 1.881e-37
+POOLED precision_6_unified             : 104 -> 272 / 360 ( 28.9% ->  75.6%) | +174/-6, p = 5.867e-44
+POOLED precision_6_unified_jenga_strict:  75 -> 269 / 360 ( 20.8% ->  74.7%) | +200/-6, p = 1.977e-51
+POOLED precision_6_in_place            : 125 -> 290 / 360 ( 34.7% ->  80.6%) | +173/-8, p = 1.670e-41

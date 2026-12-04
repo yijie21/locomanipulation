@@ -12,9 +12,9 @@ from pathlib import Path
 import numpy as np
 
 LEVEL_LABELS = {
-    "PegBox": {"0": "L0 Ø60mm (+20.5mm)", "1": "L1 Ø50mm (+15.5mm)", "2": "L2 Ø40mm (+10.5mm)"},
+    "PegBox": {"0": "L0 Ø60mm (+15.0mm)", "1": "L1 Ø50mm (+10.0mm)", "2": "L2 Ø40mm (+5.0mm)"},
     "BreakerToggle": {"0": "L0 pitch 4.4cm", "1": "L1 pitch 3.6cm", "2": "L2 pitch 3.0cm"},
-    "JengaPush": {"0": "L0 50x36mm (ctr)", "1": "L1 45x32mm (any)", "2": "L2 40x28mm (any)"},
+    "JengaPush": {"0": "L0 66x54mm (ctr)", "1": "L1 60x50mm (any)", "2": "L2 54x46mm (any)"},
 }
 
 

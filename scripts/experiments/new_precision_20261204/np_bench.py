@@ -40,14 +40,14 @@ def build(ep: dict, out: Path | None = None) -> dict:
     out = out or OUT / "scene" / f"{task}_L{ep['level']}_e{ep['index']}"
     out.mkdir(parents=True, exist_ok=True)
     if task == "PegBox":
-        spec = NS.robot_spec_peg()
+        spec = NS.robot_spec_peg(peg_radius=NS.PEG_R)
         built = NS.build_pegbox_scene(spec, e)
     elif task == "BreakerToggle":
         spec = NS.robot_spec_dex1()
         built = NS.build_breaker_scene(spec, e)
     elif task == "JengaPush":
         use_peg = os.environ.get("NP_JENGA_PEG", "1") == "1"
-        spec = NS.robot_spec_peg(peg_radius=0.0050) if use_peg else NS.robot_spec_dex1()
+        spec = NS.robot_spec_peg(peg_radius=NS.PEG_R) if use_peg else NS.robot_spec_dex1()
         built = NS.build_jenga_scene(spec, e)
     else:
         raise ValueError(f"Unknown new precision task: {task}")

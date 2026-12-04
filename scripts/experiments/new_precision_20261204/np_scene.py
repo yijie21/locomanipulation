@@ -33,7 +33,7 @@ PRESS_FIX = dict(condim=3, friction=[1.0, 0.01, 0.001])
 DEX1_TIP_OFF = np.array([0.1433, 0.0, 0.0])  # closed Dex1 fingertips at x=0.1848 m
 PEG_TIP_X = 0.1950                           # CNC peg nose tip at x=0.1950 m in wrist_yaw frame
 PEG_TIP_OFF = np.array([PEG_TIP_X - 0.0415, 0.0, 0.0])  # [0.1535, 0, 0]
-PEG_R = 0.0100                               # Ø 20 mm precision cylindrical peg
+PEG_R = 0.0150                               # Ø 30 mm precision cylindrical peg
 
 
 def _mat_to_quat(R: np.ndarray) -> list[float]:
@@ -96,7 +96,7 @@ def robot_spec_dex1() -> mujoco.MjSpec:
         TS.HAND = old_hand
 
 
-def robot_spec_peg(peg_radius: float = 0.0095) -> mujoco.MjSpec:
+def robot_spec_peg(peg_radius: float = PEG_R) -> mujoco.MjSpec:
     """G1 + Dex1 with RIGHT Dex1 completely replaced by a rigid CNC cylindrical peg (tip x=0.195 m)
     whose mass, CoM, and 3x3 inertia tensor match stock right Dex1 bit-for-bit (< 0.01 g / < 0.01 mm).
     Finger bodies keep their exact stock inertial & locked slide joints (zero numerical stiffness blow-up)
@@ -142,7 +142,7 @@ def robot_spec_peg(peg_radius: float = 0.0095) -> mujoco.MjSpec:
     wy_body.add_geom(
         name="right_peg_shaft", type=mujoco.mjtGeom.mjGEOM_CAPSULE,
         pos=[ctr_x, 0.0, 0.0], quat=q_zx, size=[peg_radius, half_len, 0.0],
-        density=0.0, rgba=[0.12, 0.42, 0.85, 1.0], condim=3, friction=[0.12, 0.005, 0.0005],
+        density=0.0, rgba=[0.78, 0.77, 0.76, 1.0], condim=3, friction=[0.12, 0.005, 0.0005],
     )
 
     # Compile-time strict parity check!
@@ -188,7 +188,7 @@ def build_pegbox_scene(spec: mujoco.MjSpec, e: dict) -> dict:
     base_h = 0.016
     box_z0 = table_h + base_h
     y_front = cy + PEGBOX_D / 2.0
-    t_face = 0.036  # 3.6 cm rigid circular tunnel depth
+    t_face = 0.022  # 2.2 cm machined front faceplate (clean circular bore without deep cross-wedging for Ø 30 mm peg)
     wall_t = 0.014
 
     # Workbench table (solid static geometry)
@@ -505,7 +505,7 @@ def build_jenga_scene(spec: mujoco.MjSpec, e: dict) -> dict:
             # Realistic loose Jenga target block (mu=0.05, priority=2 so contacts with blocks above/below use 0.05 instead of max=0.50!)
             mu = 0.05 if is_tgt else 0.55
             b.add_geom(
-                name=f"tg_{nm}", type=mujoco.mjtGeom.mjGEOM_BOX, size=sz, mass=0.085,
+                name=f"tg_{nm}", type=mujoco.mjtGeom.mjGEOM_BOX, size=sz, mass=0.140,
                 rgba=[0.88, 0.48, 0.16, 1.0] if is_tgt else ([0.78, 0.62, 0.40, 1.0] if lay % 2 == 0 else [0.68, 0.52, 0.32, 1.0]),
                 condim=3, friction=[mu, 0.005, 0.0005], priority=2 if is_tgt else 0,
                 solref=[0.005, 1.0], solimp=[0.95, 0.99, 0.001, 0.5, 2.0],

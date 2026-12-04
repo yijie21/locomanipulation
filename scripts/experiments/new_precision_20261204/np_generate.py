@@ -29,7 +29,7 @@ def start_for(rng: np.random.Generator, tip_xy: np.ndarray, f: np.ndarray) -> di
     return dict(xy=xy.round(4).tolist(), yaw=round(face + dl, 4), dist_m=round(d, 3), turn_deg=round(math.degrees(dl), 1))
 
 
-def gen_pegbox(per_tier: int = 10, seed: int = 202612041) -> list[dict]:
+def gen_pegbox(per_tier: int = 20, seed: int = 202612041) -> list[dict]:
     rng = np.random.default_rng(seed)
     out = []
     f = np.array([0.0, 1.0])
@@ -45,7 +45,7 @@ def gen_pegbox(per_tier: int = 10, seed: int = 202612041) -> list[dict]:
                 level=lv,
                 index=k,
                 hole_diam_mm=round(rh * 2000.0, 1),
-                clearance_mm=round((rh - 0.010) * 1000.0, 1),
+                clearance_mm=round((rh - 0.015) * 1000.0, 1),
                 centre=[cx, cy],
                 table_h=table_h,
                 target=[lv, col],
@@ -58,7 +58,7 @@ def gen_pegbox(per_tier: int = 10, seed: int = 202612041) -> list[dict]:
     return out
 
 
-def gen_breaker(per_tier: int = 10, seed: int = 202612042) -> list[dict]:
+def gen_breaker(per_tier: int = 20, seed: int = 202612042) -> list[dict]:
     rng = np.random.default_rng(seed)
     out = []
     f = np.array([1.0, 0.0])
@@ -87,21 +87,21 @@ def gen_breaker(per_tier: int = 10, seed: int = 202612042) -> list[dict]:
     return out
 
 
-def gen_jenga(per_tier: int = 10, seed: int = 202612043) -> list[dict]:
+def gen_jenga(per_tier: int = 20, seed: int = 202612043) -> list[dict]:
     rng = np.random.default_rng(seed)
     out = []
     f = np.array([0.0, 1.0])
-    # Giant Tabletop Jenga tiers (with Ø 10 mm slim peg hand -> ±15-20 mm horiz, ±9-13 mm vert clearance!)
+    # Giant Tabletop Jenga tiers sized for Ø 30 mm grey-white peg hand (±12-18 mm horiz, ±8-12 mm vert clearance!)
     tiers = [
-        (0.050, 0.036, (1,)),        # Level 0: 50x36 mm, center column (±20.0 mm horiz, ±13.0 mm vert)
-        (0.045, 0.032, (0, 1, 2)),   # Level 1: 45x32 mm, any column    (±17.5 mm horiz, ±11.0 mm vert)
-        (0.040, 0.028, (0, 1, 2)),   # Level 2: 40x28 mm, any column    (±15.0 mm horiz,  ±9.0 mm vert)
+        (0.066, 0.054, (1,)),        # Level 0: 66x54 mm, center column (±18.0 mm horiz, ±12.0 mm vert)
+        (0.060, 0.050, (0, 1, 2)),   # Level 1: 60x50 mm, any column    (±15.0 mm horiz, ±10.0 mm vert)
+        (0.054, 0.046, (0, 1, 2)),   # Level 2: 54x46 mm, any column    (±12.0 mm horiz,  ±8.0 mm vert)
     ]
     for lv, (bw, bh, cols) in enumerate(tiers):
         for k in range(per_tier):
             lay = int(rng.choice([2, 4, 6]))  # even layers -> aligned along Y, cleanly pushable!
             col = int(rng.choice(cols))
-            table_h = round(float(rng.uniform(0.72, 0.77)), 4)
+            table_h = round(float(rng.uniform(0.64, 0.69)), 4)
             cx, cy = JENGA_CENTRE
             bl = 3.0 * bw + 0.001
             tip_xy = np.array([cx + (col - 1) * (bw + 0.0005), cy + bl / 2.0])
@@ -129,12 +129,13 @@ def gen_jenga(per_tier: int = 10, seed: int = 202612043) -> list[dict]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=REPO / "outputs/new_precision_20261204/episodes")
+    ap.add_argument("--per-tier", type=int, default=20)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     for name, rows in (
-        ("PegBox", gen_pegbox(10)),
-        ("BreakerToggle", gen_breaker(10)),
-        ("JengaPush", gen_jenga(10)),
+        ("PegBox", gen_pegbox(a.per_tier)),
+        ("BreakerToggle", gen_breaker(a.per_tier)),
+        ("JengaPush", gen_jenga(a.per_tier)),
     ):
         p = a.out / f"test_{name}.jsonl"
         p.write_text("".join(json.dumps(r) + "\n" for r in rows))

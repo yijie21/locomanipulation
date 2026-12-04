@@ -1079,246 +1079,486 @@ SONIC,in_place,ShelfPick,2,top row,16,selfmodel,D_Sx (Dex1 data),0,,0,,,,
 SONIC,in_place,ShelfPick,2,top row,17,selfmodel,D_Sx (Dex1 data),1,15.6,0,,,,
 SONIC,in_place,ShelfPick,2,top row,18,selfmodel,D_Sx (Dex1 data),1,15.36,0,,,,
 SONIC,in_place,ShelfPick,2,top row,19,selfmodel,D_Sx (Dex1 data),0,,0,,,,
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),0,direct,,1,5.88,0,0,2.21,2.3,-1.08
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),0,selfmodel,D2x,1,5.62,0,0,0.38,0.29,-0.44
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),1,direct,,1,5.42,0,0,1.87,2.06,-1.17
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),1,selfmodel,D2x,1,5.32,0,0,0.2,0.3,-0.51
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),2,direct,,1,5.82,0,0,2.3,2.19,-1.25
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),2,selfmodel,D2x,1,5.6,0,0,0.34,0.27,-0.57
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),3,direct,,1,5.48,0,0,1.56,2.1,-1.02
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),3,selfmodel,D2x,1,5.36,0,0,0.22,0.2,-0.37
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),4,direct,,1,5.24,0,0,1.38,2.01,-0.93
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),4,selfmodel,D2x,1,5.22,0,0,0.32,0.48,-0.34
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),5,direct,,1,5.7,0,0,1.98,2.33,-0.82
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),5,selfmodel,D2x,1,5.56,0,0,0.26,0.42,-0.22
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),6,direct,,1,5.9,0,0,2.54,2.32,-1.12
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),6,selfmodel,D2x,1,5.62,0,0,0.5,0.27,-0.17
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),7,direct,,1,5.98,0,0,2.66,2.22,-1.23
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),7,selfmodel,D2x,1,5.7,0,0,0.03,0.16,-0.23
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),8,direct,,1,5.3,0,0,1.68,1.98,-1.12
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),8,selfmodel,D2x,1,5.28,0,0,0.19,0.49,-0.57
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),9,direct,,0,,0,0,17.15,17.23,-16.09
-ScaleBFM,in_place,PegBox,0,hole 60 mm (+20.5 mm),9,selfmodel,D2x,0,,0,0,17.0,17.0,-15.99
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),0,direct,,0,,0,0,3.33,3.85,-6.74
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),0,selfmodel,D2x,1,6.06,0,0,0.14,0.55,-0.61
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),1,direct,,0,,0,0,4.14,5.58,-6.8
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),1,selfmodel,D2x,1,6.1,0,0,0.88,0.5,-0.39
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),2,direct,,0,,0,0,3.44,5.25,-6.79
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),2,selfmodel,D2x,0,,0,0,1.61,3.73,-6.8
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),3,direct,,0,,0,0,3.44,4.6,-6.8
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),3,selfmodel,D2x,1,6.18,0,0,1.63,0.16,0.01
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),4,direct,,0,,0,0,3.38,4.54,-6.79
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),4,selfmodel,D2x,1,6.14,0,0,0.02,0.55,-0.62
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),5,direct,,0,,0,0,3.85,5.09,-6.79
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),5,selfmodel,D2x,1,6.22,0,0,0.31,0.35,-0.8
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),6,direct,,0,,0,0,3.22,5.16,-6.79
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),6,selfmodel,D2x,0,,0,0,1.77,3.71,-6.79
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),7,direct,,0,,0,0,4.05,5.91,-6.79
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),7,selfmodel,D2x,0,,0,0,1.69,3.76,-6.8
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),8,direct,,0,,0,0,3.11,4.24,-6.78
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),8,selfmodel,D2x,1,6.22,0,0,0.58,0.42,-0.89
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),9,direct,,0,,0,0,3.51,4.64,-6.79
-ScaleBFM,in_place,PegBox,1,hole 50 mm (+15.5 mm),9,selfmodel,D2x,1,6.02,0,0,0.12,0.45,-0.68
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),0,direct,,0,,0,0,2.08,4.08,-6.8
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),0,selfmodel,D2x,1,6.74,0,0,0.57,0.62,0.52
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),1,direct,,0,,0,0,3.12,6.3,-6.81
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),1,selfmodel,D2x,1,6.84,0,0,0.8,0.18,-0.36
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),2,direct,,0,,0,0,2.82,6.18,-6.81
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),2,selfmodel,D2x,1,6.78,0,0,0.74,0.15,-0.37
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),3,direct,,0,,0,0,3.37,5.77,-6.81
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),3,selfmodel,D2x,1,6.64,0,0,0.95,0.22,0.17
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),4,direct,,0,,0,0,3.63,7.63,-6.83
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),4,selfmodel,D2x,0,,0,0,1.01,3.67,-6.81
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),5,direct,,0,,0,0,4.42,3.75,-6.82
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),5,selfmodel,D2x,1,6.9,0,0,0.99,0.95,-0.33
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),6,direct,,0,,0,0,2.21,5.24,-6.8
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),6,selfmodel,D2x,0,,0,0,0.86,2.73,-6.86
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),7,direct,,0,,0,0,4.23,4.71,-6.79
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),7,selfmodel,D2x,1,6.74,0,0,0.42,0.38,-0.44
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),8,direct,,0,,0,0,3.16,6.49,-6.81
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),8,selfmodel,D2x,1,6.82,0,0,0.78,0.16,-0.49
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),9,direct,,0,,0,0,5.18,5.62,-6.84
-ScaleBFM,in_place,PegBox,2,hole 40 mm (+10.5 mm),9,selfmodel,D2x,0,,0,0,0.76,3.94,-6.82
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,0,direct,,0,,0,0,2.77,2.84,2.92
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,0,selfmodel,D2x,1,5.94,0,0,0.38,1.07,-3.39
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,1,direct,,0,,0,0,3.12,4.36,2.19
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,1,selfmodel,D2x,1,5.52,0,0,0.55,0.77,-3.77
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,2,direct,,0,,0,0,4.29,4.68,0.75
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,2,selfmodel,D2x,1,6.24,0,0,1.63,0.79,-4.08
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,3,direct,,0,,0,0,4.36,3.75,1.48
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,3,selfmodel,D2x,1,6.26,0,0,0.87,0.27,-3.76
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,4,direct,,0,,0,0,4.7,7.17,-0.35
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,4,selfmodel,D2x,1,6.18,0,0,0.81,1.13,-3.68
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,5,direct,,0,,0,0,4.38,5.78,1.73
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,5,selfmodel,D2x,1,5.88,0,0,0.62,1.0,-3.52
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,6,direct,,0,,0,0,2.86,3.87,2.23
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,6,selfmodel,D2x,1,5.5,0,0,0.39,0.65,-3.65
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,7,direct,,0,,0,0,2.8,4.08,2.86
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,7,selfmodel,D2x,1,5.58,0,0,0.43,0.76,-3.61
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,8,direct,,0,,0,0,3.27,4.48,1.97
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,8,selfmodel,D2x,1,5.64,0,0,0.59,0.93,-3.74
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,9,direct,,0,,0,0,3.11,2.29,0.9
-ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,9,selfmodel,D2x,1,6.06,0,0,0.47,0.34,-3.74
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,0,direct,,0,,0,0,2.71,4.14,4.1
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,0,selfmodel,D2x,1,5.52,0,0,0.39,0.99,-3.44
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,1,direct,,0,,0,1,3.19,2.49,1.19
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,1,selfmodel,D2x,1,6.26,0,0,1.24,0.29,-4.02
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,2,direct,,0,,0,0,2.91,3.58,2.45
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,2,selfmodel,D2x,1,5.3,0,0,0.15,0.76,-3.43
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,3,direct,,0,,0,0,2.81,1.93,0.76
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,3,selfmodel,D2x,1,6.16,0,0,0.75,0.19,-3.84
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,4,direct,,0,,0,0,2.76,3.71,3.15
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,4,selfmodel,D2x,1,5.54,0,0,0.52,0.91,-3.57
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,5,direct,,0,,0,1,3.86,4.15,-2.89
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,5,selfmodel,D2x,1,6.26,0,0,1.34,0.55,-4.0
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,6,direct,,0,,0,0,3.39,4.46,0.83
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,6,selfmodel,D2x,1,5.72,0,0,0.57,0.27,-3.79
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,7,direct,,0,,0,0,2.76,4.07,3.5
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,7,selfmodel,D2x,1,5.18,0,0,0.08,1.11,-3.17
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,8,direct,,0,,0,0,3.13,3.22,0.55
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,8,selfmodel,D2x,1,6.0,0,0,0.88,0.48,-3.81
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,9,direct,,0,,0,0,2.9,2.59,1.84
-ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,9,selfmodel,D2x,1,5.94,0,0,0.32,0.74,-3.53
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,0,direct,,0,,0,0,3.21,4.29,3.73
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,0,selfmodel,D2x,1,5.28,0,0,0.2,1.21,-3.13
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,1,direct,,0,,0,0,3.32,4.73,3.9
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,1,selfmodel,D2x,1,5.56,0,0,0.44,0.98,-3.5
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,2,direct,,0,,0,0,2.61,2.43,2.69
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,2,selfmodel,D2x,1,6.0,0,0,0.36,1.12,-3.34
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,3,direct,,0,,0,0,3.07,4.0,2.08
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,3,selfmodel,D2x,1,5.64,0,0,0.43,0.62,-3.68
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,4,direct,,0,,0,0,4.14,4.9,1.81
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,4,selfmodel,D2x,1,6.08,0,0,0.74,0.36,-3.7
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,5,direct,,0,,0,0,3.16,4.08,3.52
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,5,selfmodel,D2x,1,5.18,0,0,0.44,1.32,-3.01
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,6,direct,,0,,0,0,2.72,3.51,2.16
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,6,selfmodel,D2x,1,5.68,0,0,0.39,0.81,-3.55
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,7,direct,,0,,0,0,2.81,1.85,0.66
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,7,selfmodel,D2x,1,6.1,0,0,0.68,0.4,-3.76
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,8,direct,,0,,0,0,4.97,5.66,1.62
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,8,selfmodel,D2x,1,6.16,0,0,1.07,0.27,-3.94
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,9,direct,,0,,0,0,3.37,4.34,1.68
-ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,9,selfmodel,D2x,1,5.9,0,0,0.48,0.62,-3.54
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),0,direct,,0,,0,1,3.84,4.07,-1.61
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),0,selfmodel,D2x,1,7.08,0,0,0.04,0.37,-0.73
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),1,direct,,0,,0,0,3.26,5.04,-2.84
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),1,selfmodel,D2x,1,6.54,0,0,0.43,0.58,-0.66
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),2,direct,,0,,0,1,2.62,4.28,-2.15
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),2,selfmodel,D2x,0,,0,1,0.95,0.83,0.49
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),3,direct,,0,,0,1,4.6,4.53,-3.84
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),3,selfmodel,D2x,0,,0,1,1.02,1.82,-0.46
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),4,direct,,0,,0,0,3.88,4.88,-2.46
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),4,selfmodel,D2x,1,,0,0,0.45,1.84,-1.92
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),5,direct,,0,,0,0,2.28,3.81,-2.58
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),5,selfmodel,D2x,1,5.28,0,0,0.24,0.59,-0.36
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),6,direct,,0,,0,1,4.57,7.19,-2.17
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),6,selfmodel,D2x,1,,0,0,0.77,0.49,-0.54
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),7,direct,,0,,0,1,3.59,3.84,-1.59
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),7,selfmodel,D2x,1,,0,0,0.75,0.64,-0.32
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),8,direct,,0,,0,0,2.08,4.21,-2.88
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),8,selfmodel,D2x,1,6.24,0,0,0.65,0.47,-0.05
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),9,direct,,0,,0,0,2.4,4.34,-3.33
-ScaleBFM,in_place,JengaPush,0,block 50x36 mm (center),9,selfmodel,D2x,1,6.64,0,0,0.45,0.29,-0.51
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),0,direct,,0,,0,1,2.95,3.62,-1.42
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),0,selfmodel,D2x,1,6.92,0,0,0.54,0.43,-0.74
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),1,direct,,0,,0,0,2.63,2.58,-2.45
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),1,selfmodel,D2x,1,6.66,0,0,0.69,0.28,-0.28
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),2,direct,,0,,0,1,3.92,6.41,-1.68
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),2,selfmodel,D2x,1,,0,0,0.23,0.41,-0.62
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),3,direct,,0,,0,0,2.74,2.75,-2.47
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),3,selfmodel,D2x,1,6.9,0,0,0.41,0.3,-0.65
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),4,direct,,0,,0,1,3.56,3.64,-3.44
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),4,selfmodel,D2x,0,,0,1,1.64,1.16,-0.41
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),5,direct,,0,,0,0,1.55,4.24,-1.15
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),5,selfmodel,D2x,1,6.2,0,0,0.55,0.72,0.6
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),6,direct,,0,,0,1,3.51,6.08,-1.64
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),6,selfmodel,D2x,0,,0,1,0.91,0.46,-0.07
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),7,direct,,0,,0,1,3.04,3.3,-1.36
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),7,selfmodel,D2x,1,,0,0,0.62,2.38,-0.11
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),8,direct,,0,,0,0,3.21,5.09,-1.61
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),8,selfmodel,D2x,1,,0,0,0.32,0.66,-0.22
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),9,direct,,0,,0,1,4.22,6.6,-2.11
-ScaleBFM,in_place,JengaPush,1,block 45x32 mm (any),9,selfmodel,D2x,0,,0,1,1.09,0.59,-0.32
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),0,direct,,0,,0,1,2.0,2.95,-1.34
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),0,selfmodel,D2x,1,5.28,0,0,0.35,0.62,-0.41
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),1,direct,,0,,0,0,1.9,0.87,-3.21
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),1,selfmodel,D2x,1,6.14,0,0,0.21,0.36,-0.5
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),2,direct,,0,,0,0,1.53,3.46,-1.18
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),2,selfmodel,D2x,1,6.14,0,0,0.21,0.51,-0.56
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),3,direct,,0,,0,1,3.51,5.58,-1.58
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),3,selfmodel,D2x,1,,0,0,0.47,0.62,-0.34
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),4,direct,,0,,0,0,2.56,3.97,-1.39
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),4,selfmodel,D2x,1,6.58,0,0,0.46,0.44,-0.61
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),5,direct,,0,,0,1,3.16,3.65,-1.77
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),5,selfmodel,D2x,1,6.78,0,0,0.35,0.57,-0.45
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),6,direct,,0,,0,1,3.21,3.26,-1.43
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),6,selfmodel,D2x,1,6.72,0,0,0.02,0.61,-0.37
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),7,direct,,0,,0,0,2.83,3.89,-1.28
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),7,selfmodel,D2x,1,6.44,0,0,0.72,0.22,-0.37
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),8,direct,,0,,0,0,1.94,3.63,-1.06
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),8,selfmodel,D2x,1,5.14,0,0,0.36,0.68,-0.03
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),9,direct,,0,,0,1,3.56,5.57,-3.28
-ScaleBFM,in_place,JengaPush,2,block 40x28 mm (any),9,selfmodel,D2x,0,,0,1,2.0,3.38,-0.64
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),0,direct,,1,6.18,0,0,1.82,2.19,-1.22
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),0,selfmodel,D_Sx,1,5.54,0,0,0.92,0.95,0.74
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),1,direct,,1,5.46,0,0,1.73,2.15,-1.37
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),1,selfmodel,D_Sx,1,5.1,0,0,1.92,0.39,0.63
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),2,direct,,1,6.18,0,0,2.89,2.17,-1.4
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),2,selfmodel,D_Sx,1,5.38,0,0,0.7,1.65,0.58
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),3,direct,,1,5.24,0,0,1.18,2.18,-1.42
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),3,selfmodel,D_Sx,1,5.96,0,0,0.63,0.31,0.81
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),4,direct,,1,4.64,0,0,1.94,1.55,-1.18
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),4,selfmodel,D_Sx,1,4.68,0,0,1.21,1.84,-0.01
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),5,direct,,1,5.3,0,0,2.14,2.2,-0.53
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),5,selfmodel,D_Sx,1,5.82,0,0,1.71,0.39,0.44
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),6,direct,,1,6.3,0,0,1.84,2.14,-0.69
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),6,selfmodel,D_Sx,1,6.28,0,0,1.79,1.75,0.45
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),7,direct,,0,,0,0,1.63,2.09,-2.07
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),7,selfmodel,D_Sx,1,6.38,0,0,2.02,1.14,-0.35
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),8,direct,,1,5.12,0,0,1.61,2.2,-0.98
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),8,selfmodel,D_Sx,1,5.02,0,0,2.22,0.21,0.35
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),9,direct,,0,,0,0,16.01,15.91,-18.28
-SONIC,in_place,PegBox,0,hole 60 mm (+20.5 mm),9,selfmodel,D_Sx,0,,0,0,16.27,16.08,-17.65
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),0,direct,,1,5.74,0,0,2.45,1.68,-0.63
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),0,selfmodel,D_Sx,1,5.76,0,0,1.29,1.28,1.09
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),1,direct,,1,5.56,0,0,0.32,1.66,-0.8
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),1,selfmodel,D_Sx,1,5.34,0,0,2.01,1.24,0.76
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),2,direct,,1,5.7,0,0,1.15,1.71,-0.92
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),2,selfmodel,D_Sx,1,5.62,0,0,0.18,0.76,1.01
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),3,direct,,0,,0,0,2.33,3.71,-6.76
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),3,selfmodel,D_Sx,1,6.46,0,0,0.04,1.16,1.32
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),4,direct,,1,5.84,0,0,0.36,1.61,-1.01
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),4,selfmodel,D_Sx,1,5.7,0,0,1.36,0.92,1.06
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),5,direct,,0,,0,0,3.63,1.52,-3.57
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),5,selfmodel,D_Sx,1,5.78,0,0,0.51,0.38,1.18
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),6,direct,,1,6.1,0,0,1.32,1.65,-1.33
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),6,selfmodel,D_Sx,1,5.42,0,0,0.65,1.1,1.15
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),7,direct,,1,6.0,0,0,1.53,1.69,-0.99
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),7,selfmodel,D_Sx,1,5.42,0,0,0.75,1.19,0.89
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),8,direct,,1,6.54,0,0,1.85,1.64,-1.2
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),8,selfmodel,D_Sx,1,6.56,0,0,1.09,0.95,0.82
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),9,direct,,1,5.82,0,0,1.12,1.71,-0.78
-SONIC,in_place,PegBox,1,hole 50 mm (+15.5 mm),9,selfmodel,D_Sx,1,5.54,0,0,1.57,0.69,1.22
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),0,direct,,0,,0,0,3.05,6.41,-6.77
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),0,selfmodel,D_Sx,0,,0,0,2.73,6.45,-6.8
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),1,direct,,0,,0,0,2.47,6.29,-6.77
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),1,selfmodel,D_Sx,0,,0,0,0.47,5.72,-6.78
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),2,direct,,0,,0,0,2.95,6.73,-6.78
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),2,selfmodel,D_Sx,0,,0,0,0.91,7.1,-6.78
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),3,direct,,0,,0,0,2.64,6.46,-6.78
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),3,selfmodel,D_Sx,1,7.22,0,0,1.63,0.46,1.25
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),4,direct,,0,,0,0,3.87,5.34,-6.77
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),4,selfmodel,D_Sx,0,,0,0,1.12,5.86,-6.8
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),5,direct,,0,,0,0,1.5,7.24,-6.8
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),5,selfmodel,D_Sx,1,7.14,0,0,1.31,1.49,1.19
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),6,direct,,0,,0,0,2.01,5.11,-6.76
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),6,selfmodel,D_Sx,1,7.1,0,0,0.79,1.42,1.65
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),7,direct,,0,,0,0,2.91,4.94,-6.78
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),7,selfmodel,D_Sx,1,7.16,0,0,1.01,0.8,1.1
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),8,direct,,0,,0,0,2.19,7.62,-6.78
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),8,selfmodel,D_Sx,0,,0,0,1.71,4.74,-6.83
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),9,direct,,0,,0,0,2.12,5.88,-6.77
-SONIC,in_place,PegBox,2,hole 40 mm (+10.5 mm),9,selfmodel,D_Sx,1,7.28,0,0,0.7,1.16,1.07
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),0,direct,,1,5.94,0,0,2.21,1.88,-1.12
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),0,selfmodel,D2x,1,5.62,0,0,0.38,0.29,-0.44
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),1,direct,,1,5.5,0,0,1.87,1.78,-1.18
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),1,selfmodel,D2x,1,5.32,0,0,0.2,0.3,-0.51
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),2,direct,,1,5.88,0,0,2.29,1.77,-1.29
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),2,selfmodel,D2x,1,5.6,0,0,0.34,0.28,-0.57
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),3,direct,,1,5.52,0,0,1.56,1.81,-1.05
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),3,selfmodel,D2x,1,5.34,0,0,0.22,0.2,-0.37
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),4,direct,,1,5.28,0,0,1.37,1.84,-0.9
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),4,selfmodel,D2x,1,5.22,0,0,0.31,0.49,-0.35
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),5,direct,,1,5.72,0,0,1.98,1.86,-0.87
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),5,selfmodel,D2x,1,5.56,0,0,0.26,0.42,-0.22
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),6,direct,,1,5.96,0,0,2.54,1.86,-1.17
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),6,selfmodel,D2x,1,5.62,0,0,0.5,0.26,-0.19
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),7,direct,,1,6.02,0,0,2.66,1.76,-1.27
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),7,selfmodel,D2x,1,5.7,0,0,0.0,0.16,-0.24
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),8,direct,,1,5.34,0,0,1.66,1.77,-1.11
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),8,selfmodel,D2x,1,5.28,0,0,0.2,0.49,-0.58
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),9,direct,,0,,0,0,17.68,17.77,-16.79
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),9,selfmodel,D2x,0,,0,0,17.54,17.57,-16.64
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),10,direct,,1,5.8,0,0,2.34,1.82,-1.25
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),10,selfmodel,D2x,1,5.5,0,0,0.39,0.23,-0.45
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),11,direct,,1,6.02,0,0,2.26,1.99,-0.77
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),11,selfmodel,D2x,1,5.78,0,0,0.94,0.24,-0.1
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),12,direct,,0,,0,0,17.25,17.23,-18.93
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),12,selfmodel,D2x,0,,0,0,17.36,17.36,-18.73
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),13,direct,,0,,0,0,19.99,20.37,-15.87
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),13,selfmodel,D2x,0,,0,0,19.8,19.9,-15.14
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),14,direct,,1,6.08,0,0,2.52,1.77,-1.15
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),14,selfmodel,D2x,1,5.76,0,0,0.08,0.24,-0.21
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),15,direct,,0,,0,0,19.05,19.28,-17.66
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),15,selfmodel,D2x,0,,0,0,18.97,19.11,-17.17
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),16,direct,,0,,0,0,16.89,16.88,-18.87
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),16,selfmodel,D2x,0,,0,0,17.08,17.06,-18.64
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),17,direct,,0,,0,0,2.92,1.83,-1.48
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),17,selfmodel,D2x,1,5.52,0,0,0.55,0.35,-0.57
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),18,direct,,1,5.78,0,0,2.58,1.84,-1.37
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),18,selfmodel,D2x,1,5.42,0,0,0.43,0.29,-0.5
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),19,direct,,0,,0,0,16.56,16.59,-18.08
+ScaleBFM,in_place,PegBox,0,hole 60 mm (+15.0 mm),19,selfmodel,D2x,0,,0,0,16.53,16.54,-17.94
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),0,direct,,0,,0,0,3.28,3.97,-6.78
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),0,selfmodel,D2x,1,5.98,0,0,0.26,0.32,-0.65
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),1,direct,,0,,0,0,4.18,5.75,-6.81
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),1,selfmodel,D2x,1,6.14,0,0,0.94,0.26,-0.42
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),2,direct,,0,,0,0,3.49,5.25,-6.8
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),2,selfmodel,D2x,1,6.24,0,0,1.68,0.36,-0.15
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),3,direct,,0,,0,0,3.39,4.7,-6.81
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),3,selfmodel,D2x,1,5.94,0,0,1.56,0.26,-0.17
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),4,direct,,0,,0,0,3.08,3.98,-6.8
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),4,selfmodel,D2x,1,5.98,0,0,0.27,0.33,-0.72
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),5,direct,,0,,0,0,4.2,5.51,-6.81
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),5,selfmodel,D2x,1,6.34,0,0,0.3,0.13,-0.87
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),6,direct,,0,,0,0,3.26,5.06,-6.8
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),6,selfmodel,D2x,0,,0,0,1.84,3.69,-6.84
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),7,direct,,0,,0,0,3.83,5.56,-6.8
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),7,selfmodel,D2x,1,6.16,0,0,1.26,0.36,-0.23
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),8,direct,,0,,0,0,3.14,4.28,-6.8
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),8,selfmodel,D2x,1,6.22,0,0,0.48,0.37,-0.93
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),9,direct,,0,,0,0,3.72,4.94,-6.81
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),9,selfmodel,D2x,1,6.14,0,0,0.24,0.19,-0.64
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),10,direct,,0,,0,0,2.84,4.05,-6.8
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),10,selfmodel,D2x,1,6.06,0,0,0.13,0.27,-0.45
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),11,direct,,0,,0,0,2.72,4.52,-6.8
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),11,selfmodel,D2x,1,6.14,0,0,1.02,0.15,-0.27
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),12,direct,,0,,0,0,2.56,3.51,-6.86
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),12,selfmodel,D2x,1,6.02,0,0,0.56,0.45,-0.72
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),13,direct,,0,,0,0,2.65,3.93,-6.8
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),13,selfmodel,D2x,1,5.92,0,0,0.28,0.25,-0.36
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),14,direct,,0,,0,0,2.74,4.33,-6.8
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),14,selfmodel,D2x,1,6.12,0,0,0.83,0.16,-0.28
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),15,direct,,0,,0,0,3.19,4.28,-6.8
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),15,selfmodel,D2x,1,6.26,0,0,0.44,0.38,-0.81
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),16,direct,,0,,0,0,3.02,4.94,-6.79
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),16,selfmodel,D2x,1,6.1,0,0,1.39,0.38,-0.16
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),17,direct,,0,,0,0,3.76,5.0,-6.81
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),17,selfmodel,D2x,1,6.0,0,0,0.32,0.27,-0.59
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),18,direct,,0,,0,0,3.21,5.1,-6.8
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),18,selfmodel,D2x,1,6.16,0,0,1.23,0.33,-0.09
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),19,direct,,0,,0,0,3.92,4.84,-6.81
+ScaleBFM,in_place,PegBox,1,hole 50 mm (+10.0 mm),19,selfmodel,D2x,1,6.14,0,0,0.47,0.12,-0.6
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),0,direct,,0,,0,0,2.52,4.15,-6.81
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),0,selfmodel,D2x,1,6.78,0,0,0.85,1.08,0.48
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),1,direct,,0,,0,0,3.25,6.34,-6.84
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),1,selfmodel,D2x,1,6.88,0,0,0.79,0.84,-0.39
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),2,direct,,0,,0,0,3.02,6.04,-6.84
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),2,selfmodel,D2x,1,6.92,0,0,1.06,0.88,-0.25
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),3,direct,,0,,0,0,3.3,5.68,-6.83
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),3,selfmodel,D2x,1,6.58,0,0,0.82,0.79,0.04
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),4,direct,,0,,0,0,2.96,8.25,-6.9
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),4,selfmodel,D2x,0,,0,0,0.8,4.04,-6.85
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),5,direct,,0,,0,0,5.34,3.94,-6.85
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),5,selfmodel,D2x,1,6.98,0,0,0.84,1.76,-0.13
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),6,direct,,0,,0,0,2.02,5.55,-6.84
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),6,selfmodel,D2x,1,6.92,0,0,0.93,1.1,0.32
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),7,direct,,0,,0,0,4.69,5.01,-6.81
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),7,selfmodel,D2x,1,6.88,0,0,0.52,0.5,-0.38
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),8,direct,,0,,0,0,3.51,6.42,-6.84
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),8,selfmodel,D2x,1,7.0,0,0,1.17,0.88,-0.4
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),9,direct,,0,,0,0,5.21,5.2,-6.85
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),9,selfmodel,D2x,0,,0,0,0.71,3.68,-6.82
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),10,direct,,0,,0,0,3.87,5.27,-6.82
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),10,selfmodel,D2x,1,6.68,0,0,0.61,0.67,0.14
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),11,direct,,0,,0,0,3.04,5.12,-6.81
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),11,selfmodel,D2x,1,6.6,0,0,0.31,0.95,0.2
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),12,direct,,0,,0,0,2.88,6.29,-6.85
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),12,selfmodel,D2x,1,6.88,0,0,1.11,1.08,0.17
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),13,direct,,0,,0,0,3.13,5.24,-6.82
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),13,selfmodel,D2x,1,6.7,0,0,1.0,1.22,0.62
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),14,direct,,0,,0,0,3.54,7.53,-6.85
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),14,selfmodel,D2x,0,,0,0,1.1,3.71,-6.84
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),15,direct,,0,,0,0,4.75,6.26,-6.83
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),15,selfmodel,D2x,1,6.78,0,0,0.51,0.83,0.43
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),16,direct,,0,,0,0,1.99,4.24,-6.82
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),16,selfmodel,D2x,1,6.78,0,0,0.64,1.47,0.53
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),17,direct,,0,,0,0,2.53,5.04,-6.82
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),17,selfmodel,D2x,1,6.66,0,0,0.58,0.68,-0.14
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),18,direct,,0,,0,0,2.52,6.54,-6.87
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),18,selfmodel,D2x,0,,0,0,1.43,3.86,-6.85
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),19,direct,,0,,0,0,2.38,5.33,-6.83
+ScaleBFM,in_place,PegBox,2,hole 40 mm (+5.0 mm),19,selfmodel,D2x,0,,0,0,0.95,2.9,-6.89
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,0,direct,,0,,0,0,2.96,2.28,2.14
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,0,selfmodel,D2x,1,6.12,0,0,0.51,1.27,-3.15
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,1,direct,,0,,0,0,3.15,4.22,2.08
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,1,selfmodel,D2x,1,5.6,0,0,0.48,0.57,-3.73
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,2,direct,,0,,0,0,2.82,1.89,1.62
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,2,selfmodel,D2x,1,6.36,0,0,1.11,0.16,-3.94
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,3,direct,,0,,0,0,3.04,1.6,2.37
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,3,selfmodel,D2x,1,6.38,0,0,0.57,0.66,-3.61
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,4,direct,,0,,0,0,5.23,5.72,0.95
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,4,selfmodel,D2x,1,6.26,0,0,1.1,0.16,-3.95
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,5,direct,,0,,0,0,4.57,4.56,3.29
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,5,selfmodel,D2x,1,6.06,0,0,0.68,0.94,-3.6
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,6,direct,,0,,0,0,2.94,2.99,2.09
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,6,selfmodel,D2x,1,5.74,0,0,0.24,1.07,-3.4
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,7,direct,,0,,0,0,2.86,3.17,2.64
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,7,selfmodel,D2x,1,5.8,0,0,0.34,0.96,-3.46
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,8,direct,,0,,0,0,3.25,4.61,1.84
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,8,selfmodel,D2x,1,5.64,0,0,0.62,0.43,-3.82
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,9,direct,,0,,0,0,2.96,1.99,0.99
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,9,selfmodel,D2x,1,6.18,0,0,0.07,0.75,-3.47
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,10,direct,,0,,0,0,2.8,1.92,1.21
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,10,selfmodel,D2x,1,6.06,0,0,0.36,1.08,-3.28
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,11,direct,,0,,0,0,2.67,1.58,1.88
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,11,selfmodel,D2x,1,6.38,0,0,0.45,0.59,-3.62
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,12,direct,,0,,0,0,2.71,3.94,4.15
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,12,selfmodel,D2x,1,5.8,0,0,0.46,1.21,-3.35
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,13,direct,,0,,0,0,3.01,1.91,1.21
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,13,selfmodel,D2x,1,6.12,0,0,0.57,0.37,-3.7
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,14,direct,,0,,0,0,2.83,3.88,3.55
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,14,selfmodel,D2x,1,5.5,0,0,0.66,1.09,-3.51
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,15,direct,,0,,0,0,2.38,1.64,1.47
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,15,selfmodel,D2x,1,6.52,0,0,0.12,0.86,-3.39
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,16,direct,,0,,0,0,3.38,4.62,3.26
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,16,selfmodel,D2x,1,5.46,0,0,0.58,0.64,-3.65
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,17,direct,,0,,0,0,2.86,2.18,1.63
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,17,selfmodel,D2x,1,6.02,0,0,0.45,1.2,-3.22
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,18,direct,,0,,0,0,2.99,2.62,2.8
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,18,selfmodel,D2x,1,6.02,0,0,0.45,1.09,-3.38
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,19,direct,,0,,0,0,2.9,2.81,3.23
+ScaleBFM,in_place,BreakerToggle,0,pitch 4.4 cm,19,selfmodel,D2x,1,6.0,0,0,0.49,1.1,-3.4
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,0,direct,,0,,0,0,2.4,3.45,4.19
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,0,selfmodel,D2x,1,5.86,0,0,0.5,1.19,-3.37
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,1,direct,,0,,0,0,3.14,2.06,1.15
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,1,selfmodel,D2x,1,6.06,0,0,0.04,0.77,-3.51
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,2,direct,,0,,0,0,3.14,4.44,3.39
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,2,selfmodel,D2x,1,5.46,0,0,0.38,0.82,-3.55
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,3,direct,,0,,0,0,2.87,2.11,0.67
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,3,selfmodel,D2x,1,5.98,0,0,0.24,0.86,-3.4
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,4,direct,,0,,0,0,3.2,2.22,2.94
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,4,selfmodel,D2x,1,6.34,0,0,0.47,1.12,-3.38
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,5,direct,,0,,0,0,3.16,2.4,0.86
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,5,selfmodel,D2x,1,6.02,0,0,0.37,0.42,-3.71
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,6,direct,,0,,0,0,3.06,3.38,0.9
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,6,selfmodel,D2x,1,5.72,0,0,0.38,0.43,-3.71
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,7,direct,,0,,0,0,3.55,4.74,4.42
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,7,selfmodel,D2x,1,5.66,0,0,0.37,1.27,-3.19
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,8,direct,,0,,0,0,2.41,1.47,1.43
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,8,selfmodel,D2x,1,6.4,0,0,1.01,0.29,-3.9
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,9,direct,,0,,0,0,2.89,1.78,1.84
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,9,selfmodel,D2x,1,6.2,0,0,0.28,0.9,-3.46
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,10,direct,,0,,0,0,2.67,2.05,0.84
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,10,selfmodel,D2x,1,6.04,0,0,0.42,1.03,-3.28
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,11,direct,,0,,0,0,3.6,2.9,2.56
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,11,selfmodel,D2x,1,6.12,0,0,0.67,0.64,-3.68
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,12,direct,,0,,0,0,3.1,2.8,3.25
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,12,selfmodel,D2x,1,5.98,0,0,0.49,1.08,-3.43
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,13,direct,,0,,0,0,3.14,2.16,2.58
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,13,selfmodel,D2x,1,6.16,0,0,0.5,1.08,-3.41
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,14,direct,,0,,0,0,3.79,2.92,3.0
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,14,selfmodel,D2x,1,6.24,0,0,0.66,0.91,-3.59
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,15,direct,,0,,0,1,2.82,2.0,1.05
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,15,selfmodel,D2x,1,6.22,0,0,0.2,0.89,-3.37
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,16,direct,,0,,0,0,3.71,2.92,3.55
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,16,selfmodel,D2x,1,6.24,0,0,0.73,1.03,-3.56
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,17,direct,,0,,0,0,2.62,1.4,1.62
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,17,selfmodel,D2x,1,6.34,0,0,0.62,0.32,-3.71
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,18,direct,,0,,0,0,3.32,4.73,2.34
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,18,selfmodel,D2x,1,5.74,0,0,0.66,0.44,-3.81
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,19,direct,,0,,0,0,2.67,2.15,0.89
+ScaleBFM,in_place,BreakerToggle,1,pitch 3.6 cm,19,selfmodel,D2x,1,5.88,0,0,0.39,1.03,-3.29
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,0,direct,,0,,0,0,4.46,4.43,4.4
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,0,selfmodel,D2x,1,6.06,0,0,0.78,1.13,0.11
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,1,direct,,0,,0,0,3.67,2.26,3.39
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,1,selfmodel,D2x,1,6.34,0,0,0.74,0.85,-3.69
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,2,direct,,0,,0,1,2.86,2.21,1.87
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,2,selfmodel,D2x,1,6.0,0,0,0.6,1.31,-3.12
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,3,direct,,0,,0,0,3.23,2.15,2.07
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,3,selfmodel,D2x,1,6.1,0,0,0.43,0.84,-3.58
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,4,direct,,0,,0,0,2.79,3.67,2.67
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,4,selfmodel,D2x,1,5.5,0,0,0.48,0.83,-3.6
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,5,direct,,0,,0,0,2.67,4.32,4.73
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,5,selfmodel,D2x,1,5.34,0,0,0.57,1.11,-3.36
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,6,direct,,0,,0,0,3.3,1.69,2.28
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,6,selfmodel,D2x,1,6.4,0,0,0.43,0.78,-3.53
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,7,direct,,0,,0,0,2.91,1.86,0.95
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,7,selfmodel,D2x,1,6.02,0,0,0.14,0.82,-3.44
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,8,direct,,0,,0,0,3.23,3.98,2.76
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,8,selfmodel,D2x,1,5.94,0,0,0.5,0.84,-3.59
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,9,direct,,0,,0,0,2.64,3.84,2.69
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,9,selfmodel,D2x,1,5.6,0,0,0.41,0.79,-3.57
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,10,direct,,0,,0,1,2.82,2.32,1.81
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,10,selfmodel,D2x,1,5.94,0,0,0.55,1.25,-3.17
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,11,direct,,0,,0,0,5.18,7.2,0.18
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,11,selfmodel,D2x,1,6.28,0,0,1.29,0.29,-4.11
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,12,direct,,0,,0,0,3.02,3.74,3.57
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,12,selfmodel,D2x,1,5.72,0,0,0.57,1.16,-3.42
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,13,direct,,0,,0,0,3.14,2.31,1.4
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,13,selfmodel,D2x,1,6.12,0,0,0.6,0.36,-3.74
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,14,direct,,0,,0,0,2.09,1.26,1.92
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,14,selfmodel,D2x,1,6.54,0,0,0.62,0.32,-3.75
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,15,direct,,0,,0,0,3.71,4.79,2.86
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,15,selfmodel,D2x,1,5.64,0,0,0.6,0.55,-3.67
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,16,direct,,0,,0,0,3.38,2.35,2.77
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,16,selfmodel,D2x,1,6.72,0,0,0.35,1.17,-3.17
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,17,direct,,0,,0,0,4.5,5.6,2.51
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,17,selfmodel,D2x,1,5.98,0,0,0.84,0.75,-3.79
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,18,direct,,0,,0,0,4.02,2.91,3.9
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,18,selfmodel,D2x,0,,0,0,0.93,0.85,0.13
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,19,direct,,0,,0,0,2.8,2.09,2.58
+ScaleBFM,in_place,BreakerToggle,2,pitch 3.0 cm,19,selfmodel,D2x,1,6.22,0,0,0.48,1.17,-3.33
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),0,direct,,0,,0,1,3.93,5.65,-1.91
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),0,selfmodel,D2x,1,7.26,0,0,0.32,0.46,-0.6
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),1,direct,,0,,0,1,3.27,4.85,-4.2
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),1,selfmodel,D2x,1,6.58,0,0,0.46,0.59,-0.84
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),2,direct,,0,,0,1,2.65,5.57,-3.31
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),2,selfmodel,D2x,1,12.42,0,1,0.8,0.68,0.83
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),3,direct,,0,,0,1,5.64,5.14,-4.54
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),3,selfmodel,D2x,1,13.78,0,1,1.88,1.09,-0.88
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),4,direct,,0,,0,1,3.89,5.61,-3.61
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),4,selfmodel,D2x,1,6.74,0,0,0.44,0.5,-0.53
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),5,direct,,0,,0,1,2.29,4.0,-3.76
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),5,selfmodel,D2x,1,5.3,0,0,0.25,0.61,-0.53
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),6,direct,,0,,0,1,4.28,5.64,-2.02
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),6,selfmodel,D2x,1,13.26,0,1,0.95,0.39,-0.48
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),7,direct,,0,,0,1,3.01,5.37,-2.24
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),7,selfmodel,D2x,1,13.18,0,1,1.11,0.76,-0.12
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),8,direct,,0,,0,1,1.69,3.65,-5.08
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),8,selfmodel,D2x,1,6.14,0,0,1.0,0.37,-0.04
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),9,direct,,1,6.74,0,0,2.31,2.26,-1.32
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),9,selfmodel,D2x,1,6.56,0,0,0.33,0.09,-0.4
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),10,direct,,1,13.18,0,1,3.29,5.2,-2.42
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),10,selfmodel,D2x,1,7.04,0,0,0.44,0.92,0.16
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),11,direct,,0,,0,1,4.32,5.53,-2.27
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),11,selfmodel,D2x,1,13.26,0,1,1.07,0.33,-0.28
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),12,direct,,0,,0,1,3.02,4.6,-4.05
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),12,selfmodel,D2x,1,6.82,0,0,0.6,0.39,-0.95
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),13,direct,,1,6.36,0,0,1.56,2.13,-1.17
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),13,selfmodel,D2x,1,6.16,0,0,0.69,0.28,-0.25
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),14,direct,,1,7.02,0,0,2.64,2.38,-1.64
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),14,selfmodel,D2x,1,6.82,0,0,0.55,0.45,-0.85
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),15,direct,,0,,0,0,1.9,3.85,-5.54
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),15,selfmodel,D2x,1,6.02,0,0,0.49,0.76,-0.26
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),16,direct,,0,,0,1,2.34,5.05,-3.08
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),16,selfmodel,D2x,1,13.18,0,1,1.06,0.86,0.14
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),17,direct,,1,13.18,0,1,3.27,2.54,-1.0
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),17,selfmodel,D2x,1,7.12,0,0,0.46,0.99,0.19
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),18,direct,,0,,0,1,2.59,4.14,-3.62
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),18,selfmodel,D2x,1,6.62,0,0,0.51,0.7,-0.02
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),19,direct,,1,6.02,0,0,2.05,2.11,-1.49
+ScaleBFM,in_place,JengaPush,0,block 66x54 mm (center),19,selfmodel,D2x,1,6.06,0,0,0.6,0.57,-0.94
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),0,direct,,0,,0,1,3.35,5.02,-2.07
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),0,selfmodel,D2x,1,7.22,0,0,0.24,0.41,-0.61
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),1,direct,,0,,0,1,4.09,5.53,-1.65
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),1,selfmodel,D2x,1,7.24,0,0,0.35,0.28,-0.92
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),2,direct,,1,6.72,0,0,2.36,1.96,-1.36
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),2,selfmodel,D2x,1,6.4,0,0,0.67,0.21,-0.23
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),3,direct,,1,6.6,0,0,2.08,2.23,-1.28
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),3,selfmodel,D2x,1,6.46,0,0,0.27,0.37,-0.06
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),4,direct,,0,,0,0,4.49,3.73,-3.9
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),4,selfmodel,D2x,1,7.78,0,0,0.94,0.75,-0.64
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),5,direct,,0,,0,1,3.17,4.9,-3.39
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),5,selfmodel,D2x,1,12.64,0,1,1.6,0.8,0.11
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),6,direct,,0,,0,1,3.12,5.25,-2.63
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),6,selfmodel,D2x,1,13.14,0,1,1.3,0.62,-0.1
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),7,direct,,0,,0,1,2.71,4.9,-2.73
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),7,selfmodel,D2x,1,13.14,0,1,1.28,0.65,0.11
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),8,direct,,1,6.48,0,0,1.76,2.25,-1.13
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),8,selfmodel,D2x,1,6.14,0,0,0.99,0.18,-0.12
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),9,direct,,0,,0,1,3.23,5.79,-2.13
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),9,selfmodel,D2x,1,6.4,0,0,0.58,0.55,-0.55
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),10,direct,,1,10.64,0,1,2.48,4.34,-2.92
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),10,selfmodel,D2x,1,11.92,0,1,0.54,0.42,0.34
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),11,direct,,0,,0,1,3.11,5.1,-3.6
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),11,selfmodel,D2x,1,6.44,0,0,0.37,0.55,-0.43
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),12,direct,,0,,0,1,3.64,5.96,-2.33
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),12,selfmodel,D2x,1,6.9,0,0,0.89,0.43,-0.74
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),13,direct,,1,12.96,0,1,2.44,4.69,-2.36
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),13,selfmodel,D2x,1,7.06,0,0,0.36,0.14,-0.74
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),14,direct,,1,12.64,0,1,2.51,4.71,-2.56
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),14,selfmodel,D2x,1,6.6,0,0,0.38,0.58,-0.19
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),15,direct,,0,,0,1,3.91,5.52,-1.83
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),15,selfmodel,D2x,1,13.04,0,1,1.2,0.58,-0.29
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),16,direct,,1,12.36,0,1,2.24,4.68,-2.33
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),16,selfmodel,D2x,1,5.2,0,0,0.66,0.53,-0.03
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),17,direct,,1,12.02,0,1,2.2,5.16,-2.74
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),17,selfmodel,D2x,1,6.06,0,0,1.02,0.29,-0.32
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),18,direct,,0,,0,1,5.01,4.66,-4.15
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),18,selfmodel,D2x,1,13.52,0,1,1.03,1.29,-0.49
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),19,direct,,0,,0,1,4.07,5.37,-2.94
+ScaleBFM,in_place,JengaPush,1,block 60x50 mm (any),19,selfmodel,D2x,1,13.1,0,1,1.5,0.47,-0.05
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),0,direct,,0,,0,1,2.19,4.27,-2.36
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),0,selfmodel,D2x,1,11.84,0,1,0.71,0.89,0.01
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),1,direct,,1,6.1,0,0,1.02,1.06,-1.49
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),1,selfmodel,D2x,1,6.02,0,0,0.18,0.15,-0.23
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),2,direct,,1,13.02,0,1,2.37,2.15,-1.81
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),2,selfmodel,D2x,1,6.92,0,0,0.08,0.61,-0.21
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),3,direct,,0,,0,1,2.39,1.82,-4.8
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),3,selfmodel,D2x,1,6.0,0,0,0.39,0.16,-0.44
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),4,direct,,0,,0,1,3.09,4.76,-2.07
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),4,selfmodel,D2x,1,7.04,0,0,0.38,0.47,-0.63
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),5,direct,,0,,0,1,2.32,1.44,-4.95
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),5,selfmodel,D2x,1,6.2,0,0,0.18,0.3,-0.41
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),6,direct,,1,6.14,0,0,1.98,1.47,-1.81
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),6,selfmodel,D2x,1,6.04,0,0,0.21,0.11,-0.31
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),7,direct,,0,,0,1,4.26,5.48,-1.82
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),7,selfmodel,D2x,1,7.2,0,0,0.55,0.4,-0.71
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),8,direct,,0,,0,1,2.72,4.41,-3.31
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),8,selfmodel,D2x,1,12.92,0,1,1.38,0.42,-0.07
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),9,direct,,1,11.92,0,1,1.22,4.62,-1.98
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),9,selfmodel,D2x,1,6.0,0,0,0.36,0.4,0.06
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),10,direct,,1,10.56,0,1,2.35,3.33,-1.92
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),10,selfmodel,D2x,1,11.78,0,1,0.54,0.31,0.24
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),11,direct,,0,,0,1,2.28,4.32,-2.84
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),11,selfmodel,D2x,1,6.3,0,0,0.53,0.54,-0.08
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),12,direct,,0,,0,1,3.6,5.1,-2.44
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),12,selfmodel,D2x,1,6.98,0,0,0.3,0.52,-0.53
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),13,direct,,1,13.12,0,1,3.62,4.44,-1.92
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),13,selfmodel,D2x,1,6.92,0,0,0.04,0.61,-0.31
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),14,direct,,1,12.52,0,1,2.34,1.7,-3.4
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),14,selfmodel,D2x,1,6.7,0,0,0.12,0.15,-0.41
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),15,direct,,0,,0,1,1.72,1.61,-4.99
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),15,selfmodel,D2x,1,5.96,0,0,0.61,0.39,-0.68
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),16,direct,,1,9.88,0,1,2.33,3.63,-1.9
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),16,selfmodel,D2x,1,5.14,0,0,0.53,0.19,-0.23
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),17,direct,,1,6.56,0,0,1.73,1.56,-1.3
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),17,selfmodel,D2x,1,6.32,0,0,0.17,0.23,-0.07
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),18,direct,,1,12.76,0,1,2.95,4.96,-1.56
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),18,selfmodel,D2x,1,6.7,0,0,0.68,0.19,0.1
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),19,direct,,1,6.54,0,0,1.82,2.08,-1.38
+ScaleBFM,in_place,JengaPush,2,block 54x46 mm (any),19,selfmodel,D2x,1,6.34,0,0,0.26,0.2,-0.1
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),0,direct,,1,6.2,0,0,1.82,1.65,-1.14
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),0,selfmodel,D_Sx,1,5.54,0,0,0.86,1.05,0.86
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),1,direct,,1,5.44,0,0,1.55,1.54,-1.69
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),1,selfmodel,D_Sx,1,5.12,0,0,1.93,1.37,0.28
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),2,direct,,1,6.28,0,0,2.89,1.55,-1.38
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),2,selfmodel,D_Sx,1,5.4,0,0,0.79,1.74,0.79
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),3,direct,,1,5.38,0,0,1.18,1.59,-1.61
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),3,selfmodel,D_Sx,1,5.9,0,0,0.63,0.1,0.73
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),4,direct,,1,4.66,0,0,1.41,1.68,-0.87
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),4,selfmodel,D_Sx,1,4.68,0,0,1.06,1.31,0.09
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),5,direct,,1,5.32,0,0,2.13,1.65,-0.59
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),5,selfmodel,D_Sx,1,5.74,0,0,1.97,1.15,0.66
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),6,direct,,1,6.26,0,0,1.84,1.58,-0.69
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),6,selfmodel,D_Sx,1,6.28,0,0,1.79,1.72,0.42
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),7,direct,,1,6.88,0,0,1.63,1.47,-2.09
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),7,selfmodel,D_Sx,1,6.36,0,0,1.75,0.87,-0.34
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),8,direct,,1,5.08,0,0,1.5,1.59,-1.18
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),8,selfmodel,D_Sx,1,4.94,0,0,1.73,0.26,0.47
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),9,direct,,0,,0,0,16.12,15.9,-18.96
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),9,selfmodel,D_Sx,0,,0,0,16.6,16.38,-18.06
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),10,direct,,1,5.32,0,0,1.88,1.56,-0.66
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),10,selfmodel,D_Sx,1,6.14,0,0,2.0,1.11,0.65
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),11,direct,,0,,0,0,3.46,4.42,-6.75
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),11,selfmodel,D_Sx,1,5.28,0,0,2.7,0.35,0.72
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),12,direct,,1,5.02,0,0,1.78,1.62,-1.58
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),12,selfmodel,D_Sx,1,4.82,0,0,0.99,0.59,0.41
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),13,direct,,0,,0,0,16.83,16.19,-18.77
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),13,selfmodel,D_Sx,0,,0,0,16.92,16.59,-18.85
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),14,direct,,0,,0,0,3.91,5.65,-6.76
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),14,selfmodel,D_Sx,1,6.48,0,0,0.79,0.51,-0.27
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),15,direct,,0,,0,0,16.24,14.53,-19.24
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),15,selfmodel,D_Sx,0,,0,0,16.56,9.92,-14.54
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),16,direct,,1,5.34,0,0,2.21,1.65,-1.06
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),16,selfmodel,D_Sx,1,5.16,0,0,2.08,0.34,0.38
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),17,direct,,1,6.22,0,0,2.57,1.61,-2.1
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),17,selfmodel,D_Sx,1,5.2,0,0,3.07,1.45,0.9
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),18,direct,,1,6.06,0,0,3.26,1.54,-1.26
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),18,selfmodel,D_Sx,1,6.1,0,0,2.45,0.55,0.21
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),19,direct,,0,,0,0,15.59,15.37,-19.33
+SONIC,in_place,PegBox,0,hole 60 mm (+15.0 mm),19,selfmodel,D_Sx,0,,0,0,15.75,15.55,-18.72
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),0,direct,,0,,0,0,1.97,5.55,-6.78
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),0,selfmodel,D_Sx,1,5.7,0,0,0.16,1.07,0.67
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),1,direct,,0,,0,0,0.8,5.4,-6.77
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),1,selfmodel,D_Sx,1,5.38,0,0,2.42,0.31,0.56
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),2,direct,,1,5.42,0,0,2.31,1.06,-1.06
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),2,selfmodel,D_Sx,1,5.62,0,0,2.34,0.75,0.86
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),3,direct,,1,5.4,0,0,1.37,1.11,-0.68
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),3,selfmodel,D_Sx,1,5.2,0,0,2.65,0.49,0.84
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),4,direct,,1,6.28,0,0,1.17,1.16,-0.96
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),4,selfmodel,D_Sx,1,6.4,0,0,2.31,0.53,1.15
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),5,direct,,0,,0,0,2.28,3.8,-6.75
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),5,selfmodel,D_Sx,1,6.18,0,0,2.73,0.57,1.11
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),6,direct,,1,5.74,0,0,1.31,1.06,-0.9
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),6,selfmodel,D_Sx,1,5.54,0,0,0.66,0.62,1.02
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),7,direct,,0,,0,0,2.02,4.99,-6.76
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),7,selfmodel,D_Sx,1,5.48,0,0,0.29,0.32,0.88
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),8,direct,,1,6.68,0,0,1.86,1.07,-1.53
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),8,selfmodel,D_Sx,1,6.7,0,0,1.12,0.18,0.86
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),9,direct,,1,5.82,0,0,1.3,1.08,-0.93
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),9,selfmodel,D_Sx,1,5.74,0,0,1.12,0.11,1.17
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),10,direct,,1,5.8,0,0,0.57,1.04,-1.21
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),10,selfmodel,D_Sx,1,5.42,0,0,0.66,0.47,0.86
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),11,direct,,0,,0,0,1.27,3.89,-6.77
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),11,selfmodel,D_Sx,1,5.5,0,0,1.1,0.44,1.25
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),12,direct,,1,5.8,0,0,0.22,1.14,-1.49
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),12,selfmodel,D_Sx,1,5.6,0,0,0.83,0.28,0.64
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),13,direct,,1,6.0,0,0,1.73,1.05,-1.27
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),13,selfmodel,D_Sx,1,5.56,0,0,1.26,0.53,0.78
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),14,direct,,1,5.58,0,0,0.58,1.19,-1.21
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),14,selfmodel,D_Sx,1,5.48,0,0,1.39,0.85,1.19
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),15,direct,,0,,0,0,1.1,6.54,-6.76
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),15,selfmodel,D_Sx,1,6.04,0,0,0.32,0.24,1.18
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),16,direct,,1,6.6,0,0,1.77,1.13,-1.15
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),16,selfmodel,D_Sx,1,6.38,0,0,0.6,0.84,0.83
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),17,direct,,0,,0,0,0.67,6.53,-6.79
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),17,selfmodel,D_Sx,1,5.54,0,0,1.26,0.51,0.9
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),18,direct,,1,5.7,0,0,1.05,1.07,-1.37
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),18,selfmodel,D_Sx,1,5.38,0,0,1.0,0.75,0.97
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),19,direct,,0,,0,0,1.85,5.53,-6.77
+SONIC,in_place,PegBox,1,hole 50 mm (+10.0 mm),19,selfmodel,D_Sx,1,5.64,0,0,2.29,0.25,0.84
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),0,direct,,1,7.04,0,0,1.15,0.59,-1.05
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),0,selfmodel,D_Sx,1,6.52,0,0,2.44,0.41,1.02
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),1,direct,,0,,0,0,0.89,5.49,-6.78
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),1,selfmodel,D_Sx,0,,0,0,0.38,5.24,-6.8
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),2,direct,,0,,0,0,3.32,7.05,-6.79
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),2,selfmodel,D_Sx,0,,0,0,1.04,6.98,-6.81
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),3,direct,,0,,0,0,2.7,6.48,-6.79
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),3,selfmodel,D_Sx,1,7.06,0,0,0.11,0.68,1.17
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),4,direct,,0,,0,0,4.56,4.98,-6.78
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),4,selfmodel,D_Sx,0,,0,0,1.28,11.82,-4.68
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),5,direct,,0,,0,0,2.93,6.03,-6.79
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),5,selfmodel,D_Sx,0,,0,0,0.76,12.89,-4.91
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),6,direct,,0,,0,0,0.42,6.68,-6.81
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),6,selfmodel,D_Sx,1,7.16,0,0,1.9,0.84,1.35
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),7,direct,,0,,0,0,3.05,5.36,-6.79
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),7,selfmodel,D_Sx,1,6.68,0,0,0.49,0.74,0.89
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),8,direct,,0,,0,0,3.16,5.31,-6.77
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),8,selfmodel,D_Sx,1,6.76,0,0,1.52,0.56,1.06
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),9,direct,,0,,0,0,2.56,7.51,-6.87
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),9,selfmodel,D_Sx,1,7.14,0,0,0.76,0.6,1.25
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),10,direct,,0,,0,0,1.23,6.18,-6.79
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),10,selfmodel,D_Sx,1,6.04,0,0,0.53,0.78,0.99
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),11,direct,,1,6.96,0,0,1.41,0.49,-1.6
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),11,selfmodel,D_Sx,1,6.58,0,0,2.14,0.57,1.1
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),12,direct,,0,,0,0,3.45,4.83,-6.78
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),12,selfmodel,D_Sx,1,6.18,0,0,1.01,0.55,1.26
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),13,direct,,1,7.08,0,0,2.05,0.68,-0.62
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),13,selfmodel,D_Sx,1,6.12,0,0,1.53,0.69,0.8
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),14,direct,,0,,0,0,4.79,5.39,-6.77
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),14,selfmodel,D_Sx,0,,0,0,1.56,5.8,-6.78
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),15,direct,,0,,0,0,3.16,6.67,-6.81
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),15,selfmodel,D_Sx,1,7.24,0,0,1.96,0.33,1.0
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),16,direct,,0,,0,0,1.43,6.47,-6.79
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),16,selfmodel,D_Sx,1,6.88,0,0,1.94,1.16,1.03
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),17,direct,,0,,0,0,2.02,4.47,-6.77
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),17,selfmodel,D_Sx,1,6.22,0,0,1.32,0.83,1.21
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),18,direct,,0,,0,0,1.61,6.27,-6.79
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),18,selfmodel,D_Sx,1,6.8,0,0,1.27,1.14,1.1
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),19,direct,,1,6.84,0,0,0.98,0.6,-1.03
+SONIC,in_place,PegBox,2,hole 40 mm (+5.0 mm),19,selfmodel,D_Sx,1,5.98,0,0,1.82,0.71,1.09
 SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,0,direct,,0,,0,0,2.03,2.59,2.21
 SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,0,selfmodel,D_Sx,1,6.58,0,0,0.84,0.71,-3.83
 SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,1,direct,,0,,0,0,2.17,0.8,1.37
@@ -1339,103 +1579,223 @@ SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,8,direct,,0,,0,0,3.38,1.9,2.54
 SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,8,selfmodel,D_Sx,1,6.06,0,0,1.28,0.33,-3.66
 SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,9,direct,,0,,0,0,2.8,3.71,2.72
 SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,9,selfmodel,D_Sx,1,6.56,0,0,1.16,1.41,-3.04
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,0,direct,,0,,0,0,1.39,2.09,0.92
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,0,selfmodel,D_Sx,1,6.36,0,0,0.54,0.42,-3.79
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,1,direct,,0,,0,0,2.98,4.83,3.88
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,1,selfmodel,D_Sx,0,,0,0,1.11,4.72,2.42
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,2,direct,,1,6.1,0,0,0.83,0.81,1.61
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,2,selfmodel,D_Sx,1,6.2,0,0,2.12,1.22,0.61
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,3,direct,,0,,0,0,3.14,5.02,3.96
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,3,selfmodel,D_Sx,1,6.6,0,0,1.24,4.7,2.73
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,4,direct,,0,,0,0,2.27,1.57,4.57
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,4,selfmodel,D_Sx,1,6.24,0,0,0.2,0.58,0.28
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,5,direct,,0,,0,0,3.24,3.89,4.09
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,5,selfmodel,D_Sx,1,6.76,0,0,0.88,1.67,2.23
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,6,direct,,0,,0,0,1.72,1.97,1.64
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,6,selfmodel,D_Sx,1,6.14,0,0,0.27,0.54,-3.69
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,7,direct,,0,,0,0,0.32,2.33,2.65
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,7,selfmodel,D_Sx,1,6.12,0,0,0.39,0.4,-3.62
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,8,direct,,0,,0,0,1.85,2.31,2.16
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,8,selfmodel,D_Sx,1,6.42,0,0,1.77,0.47,-3.99
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,9,direct,,0,,0,0,1.68,1.99,2.3
-SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,9,selfmodel,D_Sx,1,6.38,0,0,1.05,1.12,1.21
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,0,direct,,1,6.42,0,0,1.52,0.79,0.24
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,0,selfmodel,D_Sx,1,6.28,0,0,1.25,2.39,-1.36
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,1,direct,,0,,0,0,1.61,1.49,-0.53
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,1,selfmodel,D_Sx,1,6.52,0,0,0.84,1.01,-3.59
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,2,direct,,0,,0,0,2.05,3.38,1.58
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,2,selfmodel,D_Sx,1,6.7,0,0,0.34,0.96,-3.56
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,3,direct,,0,,0,0,1.64,1.89,3.85
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,3,selfmodel,D_Sx,1,6.2,0,0,0.42,0.94,-3.51
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,4,direct,,0,,0,0,1.16,0.44,0.48
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,4,selfmodel,D_Sx,1,6.9,0,0,0.73,0.37,-3.7
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,5,direct,,1,6.34,0,0,1.44,1.62,2.06
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,5,selfmodel,D_Sx,1,6.06,0,0,1.2,0.86,-0.06
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,6,direct,,0,,0,0,1.58,1.29,2.22
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,6,selfmodel,D_Sx,1,6.18,0,0,0.58,0.69,-3.39
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,7,direct,,0,,0,0,1.93,2.34,2.42
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,7,selfmodel,D_Sx,1,6.66,0,0,0.13,0.65,-3.57
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,8,direct,,1,6.66,0,0,1.53,0.34,0.49
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,8,selfmodel,D_Sx,0,,0,1,1.14,2.44,-3.82
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,9,direct,,0,,0,0,1.75,1.85,0.69
-SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,9,selfmodel,D_Sx,0,,0,1,1.38,1.6,-3.1
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),0,direct,,0,,0,1,2.31,5.67,-2.14
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),0,selfmodel,D_Sx,1,6.4,0,0,0.16,1.13,1.12
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),1,direct,,0,,0,1,1.6,2.99,-0.85
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),1,selfmodel,D_Sx,1,5.82,0,0,0.21,1.84,1.37
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),2,direct,,0,,0,1,3.02,2.85,-1.36
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),2,selfmodel,D_Sx,1,7.08,0,0,2.13,1.42,1.25
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),3,direct,,0,,0,1,2.91,4.24,-1.3
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),3,selfmodel,D_Sx,1,,0,0,2.91,1.77,0.51
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),4,direct,,0,,0,1,0.57,3.2,-0.62
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),4,selfmodel,D_Sx,1,6.16,0,0,0.71,1.68,1.4
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),5,direct,,0,,0,0,0.88,2.56,-0.74
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),5,selfmodel,D_Sx,1,5.88,0,0,1.32,0.28,0.97
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),6,direct,,0,,0,1,3.03,2.86,-0.45
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),6,selfmodel,D_Sx,1,,0,0,2.16,1.1,1.86
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),7,direct,,0,,0,1,1.38,2.64,-1.3
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),7,selfmodel,D_Sx,0,,0,1,2.11,1.0,1.64
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),8,direct,,0,,0,0,0.7,3.26,-0.77
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),8,selfmodel,D_Sx,1,5.7,0,0,1.72,1.31,0.06
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),9,direct,,0,,0,0,1.94,3.64,-1.2
-SONIC,in_place,JengaPush,0,block 50x36 mm (center),9,selfmodel,D_Sx,1,7.18,0,0,1.89,0.84,0.72
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),0,direct,,0,,0,1,2.64,4.61,-0.91
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),0,selfmodel,D_Sx,1,,0,0,1.59,0.71,1.84
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),1,direct,,0,,0,0,1.35,4.27,-0.36
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),1,selfmodel,D_Sx,1,7.12,0,0,1.79,0.41,-0.02
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),2,direct,,0,,0,1,0.86,5.73,-0.63
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),2,selfmodel,D_Sx,0,,0,1,0.7,1.82,1.68
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),3,direct,,0,,0,0,1.55,3.07,-1.51
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),3,selfmodel,D_Sx,1,7.32,0,0,1.33,0.56,0.49
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),4,direct,,0,,0,1,0.83,2.23,-1.24
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),4,selfmodel,D_Sx,1,,0,0,0.39,0.46,0.97
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),5,direct,,0,,0,0,1.08,3.18,-0.67
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),5,selfmodel,D_Sx,1,5.3,0,0,1.66,0.73,0.79
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),6,direct,,0,,0,1,1.32,4.45,-1.23
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),6,selfmodel,D_Sx,0,,0,1,1.28,2.09,1.68
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),7,direct,,0,,0,1,1.92,5.51,-1.22
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),7,selfmodel,D_Sx,1,6.1,0,0,0.79,1.27,1.47
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),8,direct,,0,,0,0,2.58,4.05,-1.1
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),8,selfmodel,D_Sx,1,5.92,0,0,1.12,1.42,1.17
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),9,direct,,0,,0,1,2.12,5.36,-0.95
-SONIC,in_place,JengaPush,1,block 45x32 mm (any),9,selfmodel,D_Sx,0,,0,1,0.99,1.11,1.6
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),0,direct,,0,,0,1,2.44,2.36,-0.56
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),0,selfmodel,D_Sx,1,6.32,0,0,1.19,0.99,0.28
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),1,direct,,0,,0,0,0.75,3.94,-1.27
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),1,selfmodel,D_Sx,1,6.72,0,0,1.12,1.07,0.72
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),2,direct,,0,,0,0,0.92,4.49,-0.6
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),2,selfmodel,D_Sx,1,5.74,0,0,0.83,0.86,0.59
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),3,direct,,0,,0,1,1.56,5.27,-0.83
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),3,selfmodel,D_Sx,1,6.26,0,0,0.49,0.51,0.93
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),4,direct,,0,,0,0,0.77,5.03,-0.54
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),4,selfmodel,D_Sx,1,7.14,0,0,0.94,0.9,1.05
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),5,direct,,0,,0,1,1.71,5.31,-1.61
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),5,selfmodel,D_Sx,1,6.68,0,0,0.39,0.65,0.5
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),6,direct,,0,,0,1,3.78,3.15,-1.49
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),6,selfmodel,D_Sx,0,,0,1,1.18,0.59,1.44
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),7,direct,,0,,0,0,2.98,5.72,-0.72
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),7,selfmodel,D_Sx,1,6.3,0,0,1.02,1.16,0.64
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),8,direct,,0,,0,1,0.94,1.86,-0.5
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),8,selfmodel,D_Sx,1,5.38,0,0,1.83,1.45,0.69
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),9,direct,,0,,0,1,0.2,4.34,-1.3
-SONIC,in_place,JengaPush,2,block 40x28 mm (any),9,selfmodel,D_Sx,0,,0,1,0.6,1.17,1.03
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,10,direct,,0,,0,0,2.3,2.78,3.12
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,10,selfmodel,D_Sx,1,6.48,0,0,0.61,1.59,0.45
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,11,direct,,0,,0,0,2.49,3.6,2.4
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,11,selfmodel,D_Sx,1,6.74,0,0,1.24,1.61,1.76
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,12,direct,,0,,0,0,0.94,1.42,0.9
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,12,selfmodel,D_Sx,1,6.54,0,0,1.1,0.67,-3.68
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,13,direct,,0,,0,0,1.92,1.47,2.31
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,13,selfmodel,D_Sx,1,6.42,0,0,1.04,0.72,-3.82
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,14,direct,,0,,0,0,0.87,1.08,2.94
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,14,selfmodel,D_Sx,1,6.12,0,0,0.8,1.16,-3.27
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,15,direct,,0,,0,0,3.0,3.84,2.27
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,15,selfmodel,D_Sx,0,,0,0,5.88,20.07,1.26
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,16,direct,,1,6.12,0,0,1.41,0.35,2.32
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,16,selfmodel,D_Sx,1,6.02,0,0,0.47,0.64,-3.92
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,17,direct,,0,,0,0,1.69,2.75,4.61
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,17,selfmodel,D_Sx,1,6.52,0,0,0.72,0.47,-3.67
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,18,direct,,0,,0,0,1.62,0.82,-0.27
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,18,selfmodel,D_Sx,1,6.78,0,0,0.16,0.47,-3.63
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,19,direct,,0,,0,0,1.03,2.3,0.92
+SONIC,in_place,BreakerToggle,0,pitch 4.4 cm,19,selfmodel,D_Sx,1,6.4,0,0,0.89,1.16,-3.87
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,0,direct,,0,,0,0,1.41,1.16,-1.24
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,0,selfmodel,D_Sx,1,6.36,0,0,0.62,0.18,-3.9
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,1,direct,,0,,0,0,1.9,2.93,4.05
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,1,selfmodel,D_Sx,1,6.32,0,0,0.65,0.66,-3.52
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,2,direct,,0,,0,0,0.24,0.36,2.18
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,2,selfmodel,D_Sx,1,6.04,0,0,1.87,1.78,-0.55
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,3,direct,,0,,0,0,2.15,4.36,3.37
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,3,selfmodel,D_Sx,1,6.44,0,0,1.57,1.25,1.3
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,4,direct,,0,,0,0,1.94,3.13,-0.55
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,4,selfmodel,D_Sx,1,7.06,0,0,0.35,0.71,-3.53
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,5,direct,,0,,0,0,2.46,3.2,3.0
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,5,selfmodel,D_Sx,1,6.24,0,0,0.25,1.38,-1.45
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,6,direct,,0,,0,0,2.01,2.36,3.09
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,6,selfmodel,D_Sx,1,6.08,0,0,1.27,1.25,-0.49
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,7,direct,,0,,0,0,1.76,1.66,2.07
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,7,selfmodel,D_Sx,1,5.56,0,0,0.84,1.38,0.86
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,8,direct,,0,,0,0,1.97,3.42,2.8
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,8,selfmodel,D_Sx,1,6.76,0,0,1.32,0.55,-3.62
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,9,direct,,0,,0,0,1.67,1.96,2.59
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,9,selfmodel,D_Sx,1,6.62,0,0,1.11,0.35,-3.6
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,10,direct,,0,,0,0,2.88,2.52,4.98
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,10,selfmodel,D_Sx,1,6.4,0,0,0.67,0.98,-3.14
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,11,direct,,1,6.56,0,0,1.65,1.03,2.22
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,11,selfmodel,D_Sx,1,6.72,0,0,0.42,1.27,-3.24
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,12,direct,,0,,0,0,1.31,1.44,-0.29
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,12,selfmodel,D_Sx,1,6.3,0,0,0.67,0.77,0.05
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,13,direct,,0,,0,0,2.02,1.19,0.78
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,13,selfmodel,D_Sx,1,6.96,0,0,0.57,0.46,-3.66
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,14,direct,,0,,0,0,1.29,1.48,2.33
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,14,selfmodel,D_Sx,1,6.9,0,0,0.2,0.57,-3.59
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,15,direct,,0,,0,0,4.12,5.52,2.18
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,15,selfmodel,D_Sx,0,,0,0,4.12,5.52,2.18
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,16,direct,,0,,0,0,1.38,3.31,1.83
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,16,selfmodel,D_Sx,1,6.94,0,0,0.22,0.89,-3.54
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,17,direct,,1,6.86,0,0,1.36,1.05,0.94
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,17,selfmodel,D_Sx,1,6.86,0,0,0.44,0.89,-3.6
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,18,direct,,1,6.24,0,0,1.38,1.07,2.91
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,18,selfmodel,D_Sx,1,6.1,0,0,0.27,0.76,-3.59
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,19,direct,,0,,0,0,1.77,2.63,5.31
+SONIC,in_place,BreakerToggle,1,pitch 3.6 cm,19,selfmodel,D_Sx,1,6.22,0,0,1.25,0.49,-3.56
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,0,direct,,0,,0,1,0.39,1.35,-4.02
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,0,selfmodel,D_Sx,1,6.84,0,0,0.91,0.66,-3.85
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,1,direct,,0,,0,1,2.17,2.36,-3.29
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,1,selfmodel,D_Sx,1,6.96,0,0,0.25,1.02,-3.62
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,2,direct,,0,,0,0,1.38,2.57,3.32
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,2,selfmodel,D_Sx,1,6.32,0,0,1.38,1.46,-0.46
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,3,direct,,0,,0,0,1.9,2.41,1.26
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,3,selfmodel,D_Sx,0,,0,1,1.16,1.31,-3.61
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,4,direct,,0,,0,0,1.47,1.62,1.9
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,4,selfmodel,D_Sx,1,5.86,0,0,0.45,1.35,-3.51
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,5,direct,,1,6.32,0,0,1.42,1.36,2.02
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,5,selfmodel,D_Sx,1,6.14,0,0,0.49,0.31,-3.91
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,6,direct,,0,,0,0,1.36,2.46,-0.23
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,6,selfmodel,D_Sx,0,,0,1,0.43,1.1,-3.33
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,7,direct,,0,,0,0,1.8,3.29,4.64
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,7,selfmodel,D_Sx,1,6.26,0,0,1.11,0.37,-3.72
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,8,direct,,0,,0,0,2.02,1.25,1.45
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,8,selfmodel,D_Sx,0,,0,1,0.9,1.83,-0.53
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,9,direct,,0,,0,0,1.63,0.37,1.79
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,9,selfmodel,D_Sx,1,6.14,0,0,1.41,0.65,-3.68
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,10,direct,,0,,0,0,1.83,2.57,3.43
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,10,selfmodel,D_Sx,1,6.24,0,0,0.93,0.45,-3.49
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,11,direct,,0,,0,0,1.54,2.59,2.45
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,11,selfmodel,D_Sx,1,6.54,0,0,0.91,0.92,-3.3
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,12,direct,,0,,0,0,0.81,1.36,1.75
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,12,selfmodel,D_Sx,1,6.14,0,0,1.49,0.07,-0.48
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,13,direct,,0,,0,0,1.99,1.73,1.45
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,13,selfmodel,D_Sx,1,6.38,0,0,1.34,0.8,-3.98
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,14,direct,,0,,0,0,2.94,5.13,2.56
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,14,selfmodel,D_Sx,1,6.98,0,0,1.67,3.93,5.17
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,15,direct,,0,,0,0,1.95,0.22,1.32
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,15,selfmodel,D_Sx,1,6.32,0,0,0.58,0.76,-3.7
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,16,direct,,0,,0,0,4.64,9.1,-0.51
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,16,selfmodel,D_Sx,0,,0,1,2.03,6.02,-2.41
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,17,direct,,1,6.54,0,0,1.54,1.11,2.64
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,17,selfmodel,D_Sx,1,5.54,0,0,0.52,1.15,-3.5
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,18,direct,,0,,0,0,1.49,2.97,-1.85
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,18,selfmodel,D_Sx,1,6.82,0,0,1.22,0.1,-3.93
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,19,direct,,0,,0,0,1.73,3.55,-0.37
+SONIC,in_place,BreakerToggle,2,pitch 3.0 cm,19,selfmodel,D_Sx,1,6.72,0,0,1.46,0.65,-3.73
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),0,direct,,1,12.5,0,1,1.63,3.1,-0.72
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),0,selfmodel,D_Sx,1,7.72,0,0,1.62,2.21,1.8
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),1,direct,,0,,0,1,1.24,3.62,-0.96
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),1,selfmodel,D_Sx,1,5.82,0,0,0.57,0.89,1.28
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),2,direct,,0,,0,1,3.27,4.1,-0.91
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),2,selfmodel,D_Sx,1,6.56,0,0,0.7,0.05,2.14
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),3,direct,,0,,0,1,2.72,5.74,-2.02
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),3,selfmodel,D_Sx,0,,0,1,2.25,0.59,2.01
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),4,direct,,0,,0,1,1.17,4.98,-1.24
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),4,selfmodel,D_Sx,1,6.18,0,0,1.08,0.93,1.45
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),5,direct,,1,10.64,0,1,1.73,1.43,-0.85
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),5,selfmodel,D_Sx,1,5.9,0,0,1.38,0.46,1.41
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),6,direct,,0,,0,1,3.2,4.57,-1.67
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),6,selfmodel,D_Sx,1,13.14,0,1,3.41,2.07,2.23
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),7,direct,,1,13.42,0,1,3.16,4.73,-1.41
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),7,selfmodel,D_Sx,1,6.66,0,0,0.53,1.24,1.82
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),8,direct,,1,10.22,0,1,1.08,1.78,-0.42
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),8,selfmodel,D_Sx,1,5.86,0,0,0.55,1.01,0.56
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),9,direct,,1,12.84,0,1,1.52,5.28,-1.38
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),9,selfmodel,D_Sx,1,7.02,0,0,1.96,0.75,0.45
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),10,direct,,1,12.62,0,1,1.38,2.01,-1.25
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),10,selfmodel,D_Sx,1,7.12,0,0,3.3,0.5,1.02
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),11,direct,,1,12.62,0,1,2.82,4.61,-1.12
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),11,selfmodel,D_Sx,1,13.38,0,1,2.53,1.37,2.16
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),12,direct,,1,11.02,0,1,1.3,4.52,-0.69
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),12,selfmodel,D_Sx,1,6.32,0,0,0.67,0.68,0.75
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),13,direct,,0,,0,1,0.75,2.28,-1.17
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),13,selfmodel,D_Sx,1,5.6,0,0,1.09,1.8,0.91
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),14,direct,,1,12.1,0,1,2.41,2.81,-1.22
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),14,selfmodel,D_Sx,1,7.3,0,0,1.6,0.63,0.42
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),15,direct,,1,10.32,0,1,0.97,1.67,0.09
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),15,selfmodel,D_Sx,1,6.54,0,0,0.2,0.79,0.28
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),16,direct,,0,,0,1,2.34,2.92,-0.45
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),16,selfmodel,D_Sx,1,6.6,0,0,0.96,0.16,1.85
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),17,direct,,0,,0,1,2.5,3.6,-1.56
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),17,selfmodel,D_Sx,1,6.6,0,0,1.51,1.24,0.98
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),18,direct,,1,10.48,0,1,0.9,1.49,-0.92
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),18,selfmodel,D_Sx,1,6.62,0,0,2.05,1.98,1.35
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),19,direct,,1,12.18,0,1,2.23,2.33,-1.13
+SONIC,in_place,JengaPush,0,block 66x54 mm (center),19,selfmodel,D_Sx,1,6.5,0,0,3.37,0.63,0.24
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),0,direct,,0,,0,1,1.65,4.55,-0.6
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),0,selfmodel,D_Sx,1,13.84,0,1,0.33,0.82,2.25
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),1,direct,,0,,0,1,3.03,4.25,-0.57
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),1,selfmodel,D_Sx,1,7.66,0,0,1.39,1.35,1.58
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),2,direct,,1,11.54,0,1,2.32,4.09,-0.75
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),2,selfmodel,D_Sx,1,6.98,0,0,0.71,1.8,0.28
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),3,direct,,0,,0,1,4.43,5.96,-1.06
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),3,selfmodel,D_Sx,1,7.06,0,0,0.6,0.72,0.5
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),4,direct,,1,7.02,0,0,1.0,2.05,-0.43
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),4,selfmodel,D_Sx,1,7.36,0,0,1.15,1.02,1.71
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),5,direct,,1,12.76,0,1,1.08,1.78,-1.51
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),5,selfmodel,D_Sx,1,6.18,0,0,1.44,0.82,1.06
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),6,direct,,0,,0,1,2.5,4.79,-1.3
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),6,selfmodel,D_Sx,1,6.58,0,0,1.37,1.45,1.47
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),7,direct,,1,11.92,0,1,1.07,4.37,-0.76
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),7,selfmodel,D_Sx,1,6.6,0,0,2.17,2.46,1.52
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),8,direct,,1,10.72,0,1,0.91,5.9,-0.79
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),8,selfmodel,D_Sx,1,5.88,0,0,0.44,1.4,0.54
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),9,direct,,1,11.58,0,1,2.46,4.44,-1.14
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),9,selfmodel,D_Sx,1,6.14,0,0,1.86,0.11,0.67
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),10,direct,,1,12.56,0,1,2.52,4.07,-0.58
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),10,selfmodel,D_Sx,1,6.22,0,0,0.39,1.23,1.56
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),11,direct,,1,11.86,0,1,2.63,4.23,-0.37
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),11,selfmodel,D_Sx,1,6.1,0,0,1.18,1.6,0.57
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),12,direct,,1,12.7,0,1,2.91,4.73,-0.17
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),12,selfmodel,D_Sx,1,7.26,0,0,1.86,0.18,0.98
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),13,direct,,0,,0,1,1.46,4.37,-1.22
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),13,selfmodel,D_Sx,1,7.4,0,0,1.2,1.27,0.51
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),14,direct,,0,,0,1,2.42,2.28,-1.26
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),14,selfmodel,D_Sx,1,6.0,0,0,1.02,1.7,1.25
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),15,direct,,1,12.62,0,1,2.23,4.31,-1.08
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),15,selfmodel,D_Sx,1,6.38,0,0,1.29,1.61,1.38
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),16,direct,,1,11.42,0,1,0.89,2.0,0.05
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),16,selfmodel,D_Sx,1,5.56,0,0,1.14,1.58,1.07
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),17,direct,,1,10.34,0,1,1.32,3.26,-0.9
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),17,selfmodel,D_Sx,1,5.52,0,0,1.41,1.84,0.82
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),18,direct,,0,,0,1,1.3,4.21,-2.3
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),18,selfmodel,D_Sx,1,7.0,0,0,1.61,2.63,1.05
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),19,direct,,0,,0,1,2.48,4.38,-1.99
+SONIC,in_place,JengaPush,1,block 60x50 mm (any),19,selfmodel,D_Sx,1,6.68,0,0,1.06,1.21,1.49
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),0,direct,,1,11.44,0,1,0.75,2.86,-0.99
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),0,selfmodel,D_Sx,1,6.58,0,0,2.43,0.96,2.11
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),1,direct,,0,,0,1,1.38,5.09,-1.46
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),1,selfmodel,D_Sx,1,6.64,0,0,2.32,1.39,-0.48
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),2,direct,,0,,0,1,1.61,2.76,-1.32
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),2,selfmodel,D_Sx,1,6.46,0,0,0.92,1.23,1.72
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),3,direct,,0,,0,1,3.93,4.63,-1.62
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),3,selfmodel,D_Sx,1,6.6,0,0,1.66,0.95,0.06
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),4,direct,,1,11.7,0,1,2.28,2.75,-1.06
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),4,selfmodel,D_Sx,1,6.46,0,0,1.01,0.8,2.17
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),5,direct,,0,,0,1,2.87,5.71,-1.69
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),5,selfmodel,D_Sx,1,5.78,0,0,1.03,0.32,0.05
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),6,direct,,0,,0,1,1.3,4.37,-1.96
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),6,selfmodel,D_Sx,1,6.58,0,0,1.82,1.37,0.52
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),7,direct,,0,,0,1,2.39,4.08,-0.49
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),7,selfmodel,D_Sx,1,6.66,0,0,0.63,1.23,1.75
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),8,direct,,0,,0,1,1.06,0.99,-0.87
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),8,selfmodel,D_Sx,1,6.18,0,0,0.68,0.5,1.93
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),9,direct,,1,11.02,0,1,2.41,3.0,-1.44
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),9,selfmodel,D_Sx,1,5.14,0,0,1.36,0.74,0.57
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),10,direct,,0,,0,1,1.63,4.2,-1.72
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),10,selfmodel,D_Sx,1,7.46,0,0,1.7,0.21,1.83
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),11,direct,,0,,0,1,2.02,1.52,-0.44
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),11,selfmodel,D_Sx,1,5.88,0,0,1.23,1.3,1.25
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),12,direct,,0,,0,1,2.57,4.99,-1.89
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),12,selfmodel,D_Sx,1,6.94,0,0,0.65,0.37,0.5
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),13,direct,,0,,0,1,2.74,4.14,-0.98
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),13,selfmodel,D_Sx,1,6.58,0,0,1.8,0.42,0.56
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),14,direct,,1,12.94,0,1,1.49,4.51,-1.61
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),14,selfmodel,D_Sx,1,7.18,0,0,2.18,1.05,1.19
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),15,direct,,1,9.94,0,1,2.59,0.82,-1.44
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),15,selfmodel,D_Sx,1,5.64,0,0,1.56,1.2,0.32
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),16,direct,,0,,0,1,0.79,0.71,-1.42
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),16,selfmodel,D_Sx,1,6.68,0,0,0.2,0.83,0.51
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),17,direct,,0,,0,1,2.6,5.46,-1.51
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),17,selfmodel,D_Sx,1,6.96,0,0,1.84,1.17,0.67
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),18,direct,,1,13.02,0,1,0.73,3.13,-1.52
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),18,selfmodel,D_Sx,1,6.02,0,0,1.83,0.41,1.24
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),19,direct,,0,,0,1,2.63,5.77,-0.68
+SONIC,in_place,JengaPush,2,block 54x46 mm (any),19,selfmodel,D_Sx,1,6.94,0,0,1.63,0.75,1.08

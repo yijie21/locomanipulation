@@ -32,12 +32,12 @@ SONIC    & XMovePick (16\,s)      & 30 & \textbf{30} \\
 %   BendPickTeleop 14 -> 24/30 at 45 s (+12/-2, p = 0.0129) and 14 -> 23/30 within 16 s official limit (+11/-2, p = 0.0225);
 %   5-task pooled: 83 -> 117/150 at 45 s (+46/-12, p = 8.22e-6), 72 -> 90/150 within official limits (+28/-10, p = 0.0051).
 
-% ---------------------------------------------------------------- Table B: Six-task Precision Benchmark (270 eps)
+% ---------------------------------------------------------------- Table B: Six-task Precision Benchmark (360 eps, 60 per task)
 \begin{table}[t]
 \centering
-\caption{Six-task precision benchmark: successes (and \%), direct command / self model.
-Piano key, wall button ($n=60$), peg insertion, breaker toggle, and Jenga push ($n=30$, default in-place) start in-place with $\pm 6$\,cm/$\pm 8^\circ$ stance jitter; shelf pick ($n=60$) starts with a walk-in approach.
-Each self model is trained once on Dex1-hand data (ScaleBFM: D2x; SONIC: D\_Sx) and transfers zero-shot without retraining to the Dex1-mass-matched cylindrical peg end-effectors used in PegBox ($\varnothing 19$\,mm) and JengaPush ($\varnothing 10$\,mm).}
+\caption{Six-task precision benchmark ($n=60$ test episodes per task, 360 total): successes (and \%), direct command / self model.
+Piano key, wall button, peg insertion, breaker toggle, and Jenga push start in-place with $\pm 6$\,cm/$\pm 8^\circ$ stance jitter; shelf pick starts with a walk-in approach.
+Each self model is trained once on Dex1-hand data (ScaleBFM: D2x; SONIC: D\_Sx) and transfers zero-shot without retraining to the exact Dex1-mass-matched $\varnothing 30$\,mm cylindrical peg end-effector used in PegBox and JengaPush.}
 \label{tab:dex1}
 \begin{tabular}{lcc}
 \toprule
@@ -47,20 +47,21 @@ Piano key (60, in-place)      &  0 / \textbf{60} (0.0 / \textbf{100.0\%})  & 13 
 Wall button (60, in-place)    &  6 / \textbf{58} (10.0 / \textbf{96.7\%})  &  5 / \textbf{33} (8.3 / \textbf{55.0\%}) \\
 Shelf pick (60, walk-in)      & 21 / \textbf{48} (35.0 / \textbf{80.0\%})  & 20 / \textbf{26} (33.3 / \textbf{43.3\%}) \\
 \midrule
-Peg insertion (30, in-place)  &  9 / \textbf{23} (30.0 / \textbf{76.7\%})  & 16 / \textbf{24} (53.3 / \textbf{80.0\%}) \\
-Breaker toggle (30, in-place) &  0 / \textbf{30} (0.0 / \textbf{100.0\%})  &  4 / \textbf{26} (13.3 / \textbf{86.7\%}) \\
-Jenga push (30, in-place)     &  0 / \textbf{24} (0.0 / \textbf{80.0\%})   &  0 / \textbf{24} (0.0 / \textbf{80.0\%}) \\
+Peg insertion (60, in-place)  & 13 / \textbf{48} (21.7 / \textbf{80.0\%})  & 30 / \textbf{51} (50.0 / \textbf{85.0\%}) \\
+Breaker toggle (60, in-place) &  0 / \textbf{59} (0.0 / \textbf{98.3\%})   &  6 / \textbf{53} (10.0 / \textbf{88.3\%}) \\
+Jenga push (60, in-place)     & 25 / \textbf{60} (41.7 / \textbf{100.0\%}) & 30 / \textbf{59} (50.0 / \textbf{98.3\%}) \\
 \midrule
-\emph{Total (6 tasks, /270)}  & 36 / \textbf{243} (13.3 / \textbf{90.0\%}) & 58 / \textbf{183} (21.5 / \textbf{67.8\%}) \\
+\emph{Total (6 tasks, /360)}  & 65 / \textbf{333} (18.1 / \textbf{92.5\%}) & 104 / \textbf{272} (28.9 / \textbf{75.6\%}) \\
 \bottomrule
 \end{tabular}
 \end{table}
 % Original 3 tasks (/180, unified = in-place press + walk-in shelf): ScaleBFM 27->166/180 (15.0%->92.2%), SONIC 38->109/180 (21.1%->60.6%).
 % Original 3 tasks all walk-in (/180): ScaleBFM 21->146/180 (+127/-2, p = 2.46e-35), SONIC 29->62/180 (+42/-9, p = 3.39e-6).
 % Original 3 tasks all in-place (/180): ScaleBFM 37->165/180 (+128/-0, p = 5.88e-39), SONIC 59->127/180 (+76/-8, p = 5.02e-15).
-% New 3 tasks in-place (/90, new_precision_20261204): ScaleBFM 9->77/90 (+68/-0, p = 6.78e-21), SONIC 20->74/90 (+55/-1, p = 1.58e-15).
-% Combined 6 tasks unified (/270): ScaleBFM 36->243/270 (+209/-2, p = 1.36e-59), SONIC 58->183/270 (+132/-7, p = 5.17e-31).
-% Combined 6 tasks all in-place (/270): ScaleBFM 46->242/270 (+196/-0, p = 1.99e-59), SONIC 79->201/270 (+131/-9, p = 6.74e-29).
-% JengaPush strict zero-neighbor-drift (<2.0 cm max |dxy|): ScaleBFM 0->17/30 (56.7%, p = 1.53e-5), SONIC 0->20/30 (66.7%, p = 1.91e-6);
-%   corresponding 6-task unified totals (/270): ScaleBFM 36->236/270 (87.4%, p = 1.63e-57), SONIC 58->179/270 (66.3%, p = 6.72e-30).
+% New 3 tasks in-place (/180, new_precision_20261204/v3_60ep_peg30): ScaleBFM 38->167/180 (+129/-0, p = 2.94e-39), SONIC 66->163/180 (+97/-0, p = 1.26e-29).
+% Combined 6 tasks unified (/360): ScaleBFM 65->333/360 (+270/-2, p = 9.79e-78), SONIC 104->272/360 (+174/-6, p = 5.87e-44).
+% Combined 6 tasks all in-place (/360): ScaleBFM 75->332/360 (+257/-0, p = 8.64e-78), SONIC 125->290/360 (+173/-8, p = 1.67e-41).
+% JengaPush strict zero-neighbor-drift (<2.0 cm max |dxy|): ScaleBFM 11->44/60 (18.3%->73.3%, +33/-0, p = 2.33e-10), SONIC 1->56/60 (1.7%->93.3%, +55/-0, p = 5.55e-17);
+%   new 3 tasks strict (/180): ScaleBFM 24->151/180 (83.9%, p = 1.18e-38), SONIC 37->160/180 (88.9%, p = 1.88e-37);
+%   combined 6-task unified strict (/360): ScaleBFM 51->317/360 (88.1%, p = 3.86e-77), SONIC 75->269/360 (74.7%, p = 1.98e-51).
 % Primary-machine (vastgpu) SONIC 7 cm piano replication: A 13/60, D_Sx 48/60 (p = 5.82e-11), D_S 59/60 (p = 2.84e-14).
