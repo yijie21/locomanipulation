@@ -317,9 +317,9 @@ def build_fig1_teaser():
     sx_t, sy_t = gx(t_slf[0]), gy(t_slf[1])
 
     # ---- Panel (c): Cross-Controller Headline Bar Chart (x=502..716, y=6..162) ----
-    # Exact verified numbers from Table I (SIMPLE, 4 tasks) & Table II (6-task Precision Benchmark, 270 eps):
-    # ScaleBFM: SIMPLE 66.7->100.0, Precision 13.3->90.0
-    # SONIC:    SIMPLE 57.5->77.5,  Precision 21.5->67.8
+    # Exact verified numbers from Table I (SIMPLE, 4 tasks, 120 eps) & Table II (6-task Precision Benchmark, 360 eps):
+    # ScaleBFM: SIMPLE 66.7->100.0, Precision 18.1->92.5
+    # SONIC:    SIMPLE 57.5->77.5,  Precision 28.9->75.6
     cx0, cx1 = 526.0, 709.0
     cy_top, cy_bot = 35.0, 131.0  # 96 px for 0..100%
 
@@ -328,9 +328,9 @@ def build_fig1_teaser():
 
     bar_items = [
         (550.0, "SIMPLE", 66.7, 100.0),
-        (593.0, "Precision", 13.3, 90.0),
+        (593.0, "Precision", 18.1, 92.5),
         (642.0, "SIMPLE", 57.5, 77.5),
-        (685.0, "Precision", 21.5, 67.8),
+        (685.0, "Precision", 28.9, 75.6),
     ]
     c_bars = []
     for pct in (0, 50, 100):
