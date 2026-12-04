@@ -1031,7 +1031,7 @@ def build_fig5_cdf():
     tasks = [
         ("PianoPress", "Piano"),
         ("ButtonPress", "Button"),
-        ("PegBox", "PegBox"),
+        ("PegBox", "Peg"),
         ("BreakerToggle", "Breaker"),
         ("JengaPush", "Jenga"),
     ]
