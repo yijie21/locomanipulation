@@ -1267,32 +1267,31 @@ def build_fig4_simple():
 
 def build_fig_shelf_process():
     """Full-width Synchronized Process Comparison on Precision Bottom-Tier Shelf Pick (ScaleBFM, walk-in ep. 3):
-    Col 1: Shared Start & Walk-In (Afar ego view t=0.5 s -> Upright walk-in t=4.0 s with bottom-left ego PiP).
-    Cols 2-5: Direct (top) vs. SelfAim (bottom) across Deep Squat (7.0 s) -> Blind Pre-Grasp (12.5 s) ->
-              Blind Cell Entry (16.0 s) -> Lift Outcome (21.5 s), EACH with a synchronized bottom-left ego_view PiP.
+    Col 1: Shared Start & Approach Ego Views (Afar t=0.5 s -> Approaching t=2.0 s, target carton visible in green box).
+    Cols 2-5: Direct (top) vs. SelfAim (bottom) across Walk-In (3.0 s, ego visible!) -> Deep Squat (7.0 s, ego occluded) ->
+              Blind Cell Entry (16.0 s, ego blind) -> Lift Outcome (21.5 s, ego blind), EACH with bottom-left ego PiP.
     Matches Fig. 4 exact dimensions and visual grammar (180 mm x 58 mm; viewBox 720 x 232).
     """
     u_h_afar = img_data_uri("dex1/shelf_head_afar.jpg")
-    u_walk_tp = img_data_uri("dex1/shelf_proc_U_walk.jpg")
-    u_walk_ego = img_data_uri("dex1/shelf_ego_U_walk.jpg")
+    u_h_app = img_data_uri("dex1/shelf_ego_approach20.jpg")
 
     col_xs = [186, 320, 454, 588]
     cw, img_h, foot_h = 124, 83, 12.5
     ch = img_h + foot_h  # 95.5
     row_ys = {"A": 20.0, "U": 124.5}
-    stages = ["squat", "pregrasp", "entry", "lift"]
-    times = {"squat": 7.0, "pregrasp": 12.5, "entry": 16.0, "lift": 21.5}
-    occluded = {"squat": False, "pregrasp": True, "entry": True, "lift": True}
+    stages = ["walk30", "squat", "entry", "lift"]
+    times = {"walk30": 3.0, "squat": 7.0, "entry": 16.0, "lift": 21.5}
+    ego_state = {"walk30": "visible", "squat": "occluded", "entry": "blind", "lift": "blind"}
     notes = {
         "A": {
-            "squat": "crouches to lower tier",
-            "pregrasp": "aims high at cell entry",
+            "walk30": "walks up (carton visible)",
+            "squat": "squats (board blocks view)",
             "entry": "clips top & tips carton",
             "lift": "✗ empty lift (carton left)",
         },
         "U": {
-            "squat": "crouches to lower tier",
-            "pregrasp": "level with carton body",
+            "walk30": "walks up (carton visible)",
+            "squat": "squats (board blocks view)",
             "entry": "jaws wrap upright carton",
             "lift": "✓ lifted cleanly out of cell",
         },
@@ -1305,17 +1304,21 @@ def build_fig_shelf_process():
     bx0, by0 = ox_p + 190.0 * s_p, oy_p + 178.0 * s_p
     bw_c, bh_c = 34.0 * s_p, 44.0 * s_p
 
-    # Bottom-left ego PiP inside Col 1 bottom card (x=7..135, y=120..192)
-    w_px, w_py, w_pw, w_ph = 10.5, 165.0, 42.0, 23.8
+    # Exact green bounding box on target carton in shelf_ego_approach20.jpg (700x404) inside (x=7, y=120, w=128, h=72)
+    s_a = max(128.0 / 700.0, 72.0 / 404.0)
+    ox_a = 7.0 + (128.0 - 700.0 * s_a) / 2.0
+    oy_a = 120.0 + (72.0 - 404.0 * s_a) / 2.0
+    abx0, aby0 = ox_a + 358.0 * s_a, oy_a + 220.0 * s_a
+    abw_c, abh_c = 32.0 * s_a, 38.0 * s_a
 
     clips = [
         '<clipPath id="fsAfarCard"><rect x="7" y="24" width="128" height="84" rx="4"/></clipPath>',
         '<clipPath id="fsAfarImg"><rect x="7" y="24" width="128" height="72"/></clipPath>',
-        '<clipPath id="fsWalkCard"><rect x="7" y="120" width="128" height="84" rx="4"/></clipPath>',
-        f'<clipPath id="fsWalkEgo"><rect x="{w_px:.1f}" y="{w_py:.1f}" width="{w_pw:.1f}" height="{w_ph:.1f}" rx="2.4"/></clipPath>',
+        '<clipPath id="fsAppCard"><rect x="7" y="120" width="128" height="84" rx="4"/></clipPath>',
+        '<clipPath id="fsAppImg"><rect x="7" y="120" width="128" height="72"/></clipPath>',
     ]
     cards_svg = []
-    pip_w, pip_h = 43.0, 24.5
+    pip_w, pip_h = 44.0, 25.0
     for arm in ("A", "U"):
         ry = row_ys[arm]
         col = COL_PRIOR if arm == "A" else COL_OURS
@@ -1334,11 +1337,33 @@ def build_fig_shelf_process():
             uri_ego = img_data_uri(f"dex1/shelf_ego_{arm}_{st}.jpg")
             t_val = times[st]
             note_txt = notes[arm][st]
-            is_occ = occluded[st]
-            pip_bcol = COL_PRIOR if is_occ else "#FFFFFF"
-            pip_tag_bg = "#9A3412" if is_occ else "#0F172A"
-            pip_tag_txt = "ego · blind" if is_occ else "ego"
-            pip_tag_w = 27.5 if is_occ else 13.5
+            est = ego_state[st]
+            if est == "visible":
+                pip_bcol = "#10B981"
+                pip_tag_bg = "#065F46"
+                pip_tag_txt = "ego · visible"
+                pip_tag_w = 31.0
+                # Exact green box on visible carton inside zoomed 530x306 walk30 ego PiP (x=250..284, y=218..246)
+                sp3 = max(pip_w / 530.0, pip_h / 306.0)
+                opx3 = px + (pip_w - 530.0 * sp3) / 2.0
+                opy3 = py + (pip_h - 306.0 * sp3) / 2.0
+                pip_box = (
+                    f'<rect x="{opx3 + 248.0 * sp3:.1f}" y="{opy3 + 216.0 * sp3:.1f}" '
+                    f'width="{38.0 * sp3:.1f}" height="{32.0 * sp3:.1f}" rx="0.9" '
+                    f'fill="none" stroke="#10B981" stroke-width="1.05" clip-path="url(#{cid_pip})"/>'
+                )
+            elif est == "occluded":
+                pip_bcol = "#D97706"
+                pip_tag_bg = "#92400E"
+                pip_tag_txt = "ego · blocked"
+                pip_tag_w = 33.0
+                pip_box = ""
+            else:
+                pip_bcol = COL_PRIOR
+                pip_tag_bg = "#9A3412"
+                pip_tag_txt = "ego · blind"
+                pip_tag_w = 27.5
+                pip_box = ""
             cards_svg.append(f"""
   <g filter="url(#sShS)">
     <rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5" fill="#FFFFFF"/>
@@ -1347,9 +1372,10 @@ def build_fig_shelf_process():
       <!-- Bottom-left synchronized ego_view PiP -->
       <rect x="{px - 0.8:.1f}" y="{py - 0.8:.1f}" width="{pip_w + 1.6:.1f}" height="{pip_h + 1.6:.1f}" rx="3.0" fill="#0F172A" fill-opacity="0.35"/>
       <image href="{uri_ego}" x="{px:.1f}" y="{py:.1f}" width="{pip_w:.1f}" height="{pip_h:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#{cid_pip})"/>
-      <rect x="{px:.1f}" y="{py:.1f}" width="{pip_w:.1f}" height="{pip_h:.1f}" rx="2.4" fill="none" stroke="{pip_bcol}" stroke-width="0.95"/>
-      <rect x="{px + 1.4:.1f}" y="{py + 1.4:.1f}" width="{pip_tag_w:.1f}" height="7.4" rx="3.7" fill="{pip_tag_bg}" fill-opacity="0.88"/>
-      <text x="{px + 1.4 + pip_tag_w / 2:.1f}" y="{py + 6.6:.1f}" text-anchor="middle" font-size="4.4" font-weight="700" fill="#FFFFFF">{pip_tag_txt}</text>
+      {pip_box}
+      <rect x="{px:.1f}" y="{py:.1f}" width="{pip_w:.1f}" height="{pip_h:.1f}" rx="2.4" fill="none" stroke="{pip_bcol}" stroke-width="1.0"/>
+      <rect x="{px + 1.3:.1f}" y="{py + 1.3:.1f}" width="{pip_tag_w:.1f}" height="7.4" rx="3.7" fill="{pip_tag_bg}" fill-opacity="0.90"/>
+      <text x="{px + 1.3 + pip_tag_w / 2:.1f}" y="{py + 6.5:.1f}" text-anchor="middle" font-size="4.3" font-weight="700" fill="#FFFFFF">{pip_tag_txt}</text>
       <!-- Footer strip -->
       <rect x="{cx}" y="{ry + img_h:.1f}" width="{cw}" height="{foot_h:.1f}" fill="{bg_foot}"/>
       <line x1="{cx}" y1="{ry + img_h:.1f}" x2="{cx + cw}" y2="{ry + img_h:.1f}" stroke="{COL_GRID}" stroke-width="0.6"/>
@@ -1374,8 +1400,8 @@ def build_fig_shelf_process():
     <filter id="sShS" x="-5%" y="-5%" width="112%" height="114%">
       <feDropShadow dx="0" dy="1.0" stdDeviation="1.3" flood-color="#0F172A" flood-opacity="0.07"/>
     </filter>
-    <marker id="arrDarkS" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
-      <path d="M0,1 L7,4 L0,7 z" fill="#475569"/>
+    <marker id="arrGreenS" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="#059669"/>
     </marker>
     <marker id="arrPriorS" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="{COL_PRIOR}"/>
@@ -1387,13 +1413,13 @@ def build_fig_shelf_process():
   </defs>
 
   <!-- Stage column headers -->
-  <text x="71" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">1. Start &amp; Walk-In</text>
-  <text x="248" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">2. Deep Squat</text>
-  <text x="382" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">3. Blind Pre-Grasp</text>
+  <text x="71" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">1. Start &amp; Approach</text>
+  <text x="248" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">2. Walk-In (Visible)</text>
+  <text x="382" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">3. Deep Squat</text>
   <text x="516" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">4. Blind Cell Entry</text>
   <text x="650" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">5. Lift Outcome</text>
 
-  <!-- Col 1: Shared Start (Afar Ego) -> Upright Walk-In (with bottom-left ego PiP) -->
+  <!-- Col 1: Shared Start (Afar Ego) -> Approaching Ego (target carton clearly visible) -->
   <g filter="url(#sShS)">
     <rect x="2" y="20" width="138" height="200" rx="5.5" fill="#F8FAFC" stroke="{COL_BORDER}" stroke-width="0.85"/>
   </g>
@@ -1404,36 +1430,36 @@ def build_fig_shelf_process():
       <rect x="{bx0:.1f}" y="{by0:.1f}" width="{bw_c:.1f}" height="{bh_c:.1f}" rx="1.2" fill="none" stroke="#10B981" stroke-width="1.35"/>
     </g>
     <rect x="7" y="96" width="128" height="12" fill="#ECFDF5"/>
-    <text x="71" y="104.3" text-anchor="middle" font-size="5.6" font-weight="700" fill="#047857">Start Ego View · visible (0.5 s)</text>
+    <text x="71" y="104.3" text-anchor="middle" font-size="5.6" font-weight="700" fill="#047857">Start Ego View · t = 0.5 s</text>
   </g>
   <rect x="7" y="24" width="128" height="84" rx="4" fill="none" stroke="#059669" stroke-width="0.9"/>
 
-  <!-- Downward arrow Start -> Walk-In -->
-  <line x1="71" y1="109" x2="71" y2="118.5" stroke="#475569" stroke-width="1.2" marker-end="url(#arrDarkS)"/>
+  <!-- Downward arrow Afar -> Approaching -->
+  <line x1="71" y1="109" x2="71" y2="118.5" stroke="#059669" stroke-width="1.2" marker-end="url(#arrGreenS)"/>
 
-  <!-- Bottom frame: Upright Walk-In (t=4.0 s) + bottom-left ego PiP -->
-  <g clip-path="url(#fsWalkCard)">
-    <image href="{u_walk_tp}" x="7" y="120" width="128" height="72" preserveAspectRatio="xMidYMid slice"/>
-    <rect x="{w_px - 0.8:.1f}" y="{w_py - 0.8:.1f}" width="{w_pw + 1.6:.1f}" height="{w_ph + 1.6:.1f}" rx="2.8" fill="#0F172A" fill-opacity="0.35"/>
-    <image href="{u_walk_ego}" x="{w_px:.1f}" y="{w_py:.1f}" width="{w_pw:.1f}" height="{w_ph:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#fsWalkEgo)"/>
-    <rect x="{w_px:.1f}" y="{w_py:.1f}" width="{w_pw:.1f}" height="{w_ph:.1f}" rx="2.4" fill="none" stroke="#FFFFFF" stroke-width="0.95"/>
-    <rect x="{w_px + 1.4:.1f}" y="{w_py + 1.4:.1f}" width="13.5" height="7.2" rx="3.6" fill="#0F172A" fill-opacity="0.88"/>
-    <text x="{w_px + 8.15:.1f}" y="{w_py + 6.4:.1f}" text-anchor="middle" font-size="4.4" font-weight="700" fill="#FFFFFF">ego</text>
-    <rect x="7" y="192" width="128" height="12" fill="#E2E8F0"/>
-    <text x="71" y="200.3" text-anchor="middle" font-size="5.6" font-weight="700" fill="{COL_SLATE}">Walk-In · upright (t = 4.0 s)</text>
+  <!-- Bottom frame: Approaching ego view (t=2.0 s, carton bigger & clearly visible) -->
+  <g clip-path="url(#fsAppCard)">
+    <image href="{u_h_app}" x="7" y="120" width="128" height="72" preserveAspectRatio="xMidYMid slice"/>
+    <g clip-path="url(#fsAppImg)">
+      <rect x="{abx0:.1f}" y="{aby0:.1f}" width="{abw_c:.1f}" height="{abh_c:.1f}" rx="1.2" fill="none" stroke="#10B981" stroke-width="1.35"/>
+    </g>
+    <rect x="7" y="192" width="128" height="12" fill="#ECFDF5"/>
+    <text x="71" y="200.3" text-anchor="middle" font-size="5.6" font-weight="700" fill="#047857">Approaching · t = 2.0 s</text>
   </g>
-  <rect x="7" y="120" width="128" height="84" rx="4" fill="none" stroke="#64748B" stroke-width="0.9"/>
+  <rect x="7" y="120" width="128" height="84" rx="4" fill="none" stroke="#059669" stroke-width="0.9"/>
 
   <!-- Compact bottom legend inside Col 1 -->
   <rect x="10" y="209.6" width="5.5" height="5.5" rx="1.0" fill="none" stroke="#10B981" stroke-width="1.2"/>
-  <text x="18.2" y="214.5" font-size="5.1" font-weight="600" fill="#047857">target carton</text>
-  <rect x="65" y="209.6" width="11.5" height="5.8" rx="2.9" fill="#9A3412"/>
-  <text x="70.75" y="213.8" text-anchor="middle" font-size="3.9" font-weight="700" fill="#FFFFFF">ego</text>
-  <text x="79.2" y="214.5" font-size="5.1" font-weight="600" fill="{COL_PRIOR}">occluded PiP</text>
+  <text x="18.2" y="214.5" font-size="5.0" font-weight="600" fill="#047857">target carton</text>
+  <circle cx="67" cy="212.3" r="1.8" fill="#10B981"/>
+  <text x="71" y="214.5" font-size="5.0" font-weight="600" fill="{COL_SLATE}">visible</text>
+  <text x="89" y="214.5" font-size="5.0" font-weight="700" fill="{COL_MUTED}">→</text>
+  <circle cx="98" cy="212.3" r="1.8" fill="{COL_PRIOR}"/>
+  <text x="102" y="214.5" font-size="5.0" font-weight="600" fill="{COL_PRIOR}">blind PiP</text>
 
-  <!-- Symmetrical fork: neutral slate stem -> terracotta up (Direct) + cobalt down (SelfAim) -->
-  <line x1="140" y1="120" x2="151" y2="120" stroke="#475569" stroke-width="1.35"/>
-  <circle cx="151" cy="120" r="1.6" fill="#475569"/>
+  <!-- Symmetrical fork: neutral emerald stem -> terracotta up (Direct) + cobalt down (SelfAim) -->
+  <line x1="140" y1="120" x2="151" y2="120" stroke="#059669" stroke-width="1.35"/>
+  <circle cx="151" cy="120" r="1.6" fill="#059669"/>
   <path d="M 151 120 L 151 67.8 L 164 67.8" fill="none" stroke="{COL_PRIOR}" stroke-width="1.25" marker-end="url(#arrPriorS)"/>
   <path d="M 151 120 L 151 172.2 L 164 172.2" fill="none" stroke="{COL_OURS}" stroke-width="1.25" marker-end="url(#arrBlueS)"/>
 
@@ -1444,7 +1470,7 @@ def build_fig_shelf_process():
   <rect x="166" y="124.5" width="15" height="95.5" rx="4.5" fill="{COL_OURS}"/>
   <text x="173.5" y="172.2" text-anchor="middle" font-size="7.2" font-weight="700" fill="#FFFFFF" transform="rotate(-90 173.5 172.2)">SelfAim</text>
 
-  <!-- Synchronized 4x2 execution filmstrip with bottom-left ego_view PiPs -->
+  <!-- Synchronized 4x2 execution filmstrip with live bottom-left ego_view PiPs (visible -> blocked -> blind) -->
   {"".join(cards_svg)}
 </svg>"""
     return render_svg_pdf(svg, 180.0, 58.0, "fig_shelf_process.pdf")
@@ -1522,8 +1548,8 @@ def build_fig6_dex1_qual():
         return "\n".join(parts)
 
     cards = [
-        (4, 4, u_bd, "Direct", COL_PRIOR, "ScaleBFM · Button", "✗ misses button", False, "ScaleBFM", 74, 72),
-        (180, 4, u_bs, "SelfAim", COL_OURS, "ScaleBFM · Button", "✓ button pressed", True, "ScaleBFM", 74, 76),
+        (4, 4, u_bd, "Direct", COL_PRIOR, "ScaleBFM · Button", "✗ misses (5.6 cm)", False, "ScaleBFM", 74, 74),
+        (180, 4, u_bs, "SelfAim", COL_OURS, "ScaleBFM · Button", "✓ pressed (0.9 cm)", True, "ScaleBFM", 74, 78),
         (4, 92, u_sd, "Direct", COL_PRIOR, "SONIC · Button", "✗ misses (2.3 cm)", False, "SONIC", 60, 74),
         (180, 92, u_ss, "SelfAim", COL_OURS, "SONIC · Button", "✓ pressed (0.6 cm)", True, "SONIC", 60, 78),
     ]

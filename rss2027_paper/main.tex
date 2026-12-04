@@ -192,7 +192,7 @@ On ScaleBFM, SelfAim succeeds on all 120 SIMPLE episodes within official limits 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.985\textwidth]{fig/fig_shelf_process.pdf}
-\caption{\textbf{End-to-end execution comparison on bottom-tier shelf picking (ScaleBFM, walk-in episode~3).} Column~1 shows the shared start from afar (ego view at $t=0.5$\,s, target carton boxed in green) and upright walk-in ($t=4.0$\,s, with bottom-left ego PiP). Columns~2--5 compare Direct (top) and SelfAim (bottom) across deep squat ($t=7.0$\,s), blind pre-grasp ($t=12.5$\,s), blind cell entry ($t=16.0$\,s) and lift outcome ($t=21.5$\,s), each with its synchronized bottom-left ego view: once crouched, the upper shelf board completely occludes the target and hand (orange-bordered PiPs), yet SelfAim aligns open-loop and extracts the carton cleanly while Direct clips the top, tips it over and lifts empty.}
+\caption{\textbf{End-to-end execution comparison on bottom-tier shelf picking (ScaleBFM, walk-in episode~3).} Column~1 shows the shared start and approach from afar (ego views at $t=0.5$\,s and $2.0$\,s, target carton boxed in green). Columns~2--5 compare Direct (top) and SelfAim (bottom) across walk-in ($t=3.0$\,s), deep squat ($t=7.0$\,s), blind cell entry ($t=16.0$\,s) and lift outcome ($t=21.5$\,s), each with its synchronized bottom-left ego view: the carton remains visible during walk-in (green PiP), becomes blocked by the upper shelf board during squat (amber PiP) and is completely occluded at grasp (red PiPs), yet SelfAim aligns open-loop and extracts the carton cleanly while Direct clips the top, tips it over and lifts empty.}
 \label{fig:shelf_process}
 \end{figure*}
 % src (Fig. 5): paper_inputs_20261202/media/videos/shelf_low.mp4 (ScaleBFM walk-in bottom-row ep. 3) & results/episodes_targeted.csv.
@@ -230,7 +230,7 @@ Overall     & 15.0 & \textbf{92.2}  & 21.1 & \textbf{60.6} \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.985\linewidth]{fig/fig6_dex1_qual.pdf}
-\caption{\textbf{Cross-controller wall button comparisons.} Target buttons are tinted green with translucent green target gripper poses. Top (ScaleBFM, 5\,cm wall button): Direct stops off-center, while SelfAim aligns and depresses the button. Bottom (SONIC, bottom-center wall button, episode~4): Direct misses above the button (2.3\,cm lateral error), while SelfAim lands within 0.6\,cm and presses it cleanly.}
+\caption{\textbf{Cross-controller wall button comparisons.} Target buttons are tinted green with translucent green target gripper poses. Top (ScaleBFM, 5\,cm wall button, episode~40): Direct stops off-center (5.6\,cm lateral error), while SelfAim aligns within 0.9\,cm and depresses the button. Bottom (SONIC, bottom-center wall button, episode~4): Direct misses above the button (2.3\,cm lateral error), while SelfAim lands within 0.6\,cm and presses it cleanly.}
 \label{fig:dex1_qual}
 \end{figure}
 % src (Fig. 7): paper_inputs_20261202/media/MEDIA.md (button_5cm.mp4 ep. 40, sonic_button.mp4 ep. 4) & results/episodes_targeted.csv.
