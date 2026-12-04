@@ -328,9 +328,9 @@ def build_fig1_teaser():
 
     bar_items = [
         (550.0, "SIMPLE", 66.7, 100.0),
-        (593.0, "Precision", 18.1, 92.5),
+        (593.0, "FineReach", 18.1, 92.5),
         (642.0, "SIMPLE", 57.5, 77.5),
-        (685.0, "Precision", 28.9, 75.6),
+        (685.0, "FineReach", 28.9, 75.6),
     ]
     c_bars = []
     for pct in (0, 50, 100):
@@ -796,7 +796,7 @@ def build_fig2_overview():
   <!-- Straight vertical upward arrow: GraspGen-X (center 516) -> Calibrate c* (center 516) -->
   <line x1="516" y1="172" x2="516" y2="113" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
   <text x="522" y="134.5" font-size="6.3" font-weight="700" fill="{COL_OURS}">target (<tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan>, <tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="0.9" font-size="4.3">goal</tspan><tspan dy="-0.9">)</tspan></text>
-  <text x="522" y="144.5" font-size="5.5" fill="{COL_MUTED}">or GT targets (precision)</text>
+  <text x="522" y="144.5" font-size="5.5" fill="{COL_MUTED}">or GT targets (FineReach)</text>
 
   <!-- Straight vertical downward arrow: Frozen pi (center 663) -> Open-Loop Execution (center 663) -->
   <line x1="663" y1="103" x2="663" y2="170" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
