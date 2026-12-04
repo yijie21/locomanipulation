@@ -148,7 +148,7 @@ We evaluate in MuJoCo on a 29-DoF Unitree G1 across two distinct frozen WBCs: \e
 \end{figure}
 % src: entries/selfmodel_simpledata2_vastgpu_20261128.md:92-95,109-275; entries/selfmodel_simplesonicdata_vastgpu_20261128.md:85-91; fig/build_figures.py.
 
-We first test whether closed-loop reach errors are repeatable and predictable from free-space data alone. Repeating reaches from identical states under small target or timing perturbations yields a median spread of just 0.011\,cm on ScaleBFM and 0.43\,cm on SONIC, far smaller than their 2.6--4.1\,cm Direct misses on SIMPLE ($>240\times$ and 6--10$\times$ larger than repeat spread). On held-out free-space reaches (Fig.~\ref{fig:h1}a), offline self-models cut median position and wrist orientation error by 90\,\% / 94\,\% on ScaleBFM (6.52$\to$0.65\,cm, 29.8$^\circ\!\to\!1.8^\circ$) and 76\,\% / 76\,\% on SONIC (11.29$\to$2.76\,cm, 29.1$^\circ\!\to\!6.9^\circ$). Generalization holds across five withheld workspace regions (Fig.~\ref{fig:h1}b; 83--89\,\% reduction on ScaleBFM, 68--79\,\% on SONIC), on closed-loop SIMPLE reaches (0.87\,cm median prediction error on ScaleBFM), and on Dex1 free-space data under the same recipe (1.50\,cm and 3.6$^\circ$ all-reach validation error vs.\ 1.59\,cm on Dex3).
+We first test whether closed-loop reach errors are repeatable and predictable from free-space data alone. Repeating reaches from identical states under small target or timing perturbations yields a median spread of just 0.011\,cm on ScaleBFM and 0.43\,cm on SONIC, far smaller than their 2.6--4.1\,cm Direct misses on SIMPLE ($>240\times$ and 6--10$\times$ larger than repeat spread). On held-out free-space reaches (Fig.~\ref{fig:h1}a), offline self-models cut median position and wrist orientation error by 90\,\% / 94\,\% on ScaleBFM (6.52$\to$0.65\,cm, 29.8$^\circ\!\to\!1.8^\circ$) and 76\,\% / 76\,\% on SONIC (11.29$\to$2.76\,cm, 29.1$^\circ\!\to\!6.9^\circ$). Generalization holds across five withheld workspace regions (Fig.~\ref{fig:h1}b; 83--89\,\% reduction on ScaleBFM, 68--79\,\% on SONIC), on executed SIMPLE reaches (0.87\,cm median prediction error on ScaleBFM), and on Dex1 free-space data under the same recipe (1.50\,cm and 3.6$^\circ$ all-reach validation error vs.\ 1.59\,cm on Dex3).
 % src: entries/selfmodel_simpledata2_vastgpu_20261128.md:83,88,93; entries/selfmodel_simplesonicdata_vastgpu_20261128.md:81,86-88; entries/selfmodel_unified_20261127.md:164-165; entries/selfmodel_dex1data_20261201.md:239-241.
 
 \subsection{Loco-manipulation on SIMPLE}\label{sec:simple}
@@ -200,7 +200,7 @@ On ScaleBFM, SelfAim succeeds on all 120 SIMPLE episodes within official limits 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.985\linewidth]{fig/tip_cdf.pdf}
-\caption{\textbf{Closed-loop lateral fingertip error on pressing tasks (ScaleBFM).} Empirical CDFs across 60 test episodes per task (shaded bands: key half-widths and button radii). SelfAim cuts median error 2.65$\to$0.67\,cm on piano (100\,\% vs.\ 0\,\% $\le 2$\,cm) and 2.54$\to$1.05\,cm on buttons (98\,\% vs.\ 8\,\%); button x-axis omits 2 Direct outliers.}
+\caption{\textbf{Open-loop lateral fingertip error on pressing tasks (ScaleBFM).} Empirical CDFs across 60 test episodes per task (shaded bands: key half-widths and button radii). SelfAim cuts median error 2.65$\to$0.67\,cm on piano (100\,\% vs.\ 0\,\% $\le 2$\,cm) and 2.54$\to$1.05\,cm on buttons (98\,\% vs.\ 8\,\%); button x-axis omits 2 Direct outliers.}
 \label{fig:cdf}
 \end{figure}
 % src (Fig. 6): paper_inputs_20261202/results/episodes_targeted.csv.
