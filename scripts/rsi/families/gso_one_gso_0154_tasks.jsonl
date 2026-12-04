@@ -1,0 +1,1 @@
+{"id": "pick_gso_0154", "goal": ["held(gso_0154)", "lifted(gso_0154, 0.20, 60)"], "prompts": ["pick up the cole hardware hammer black and hold it 20 cm above the platform", "grab the cole hardware hammer black, lift it off the platform and hold it there"], "room": "logistics_room", "placement": {"depth_m": [0.0, 0.35], "shuffle_others": true}, "hold_s": 2.0, "judge_s": 5.0}
