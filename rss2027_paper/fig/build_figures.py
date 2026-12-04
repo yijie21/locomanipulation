@@ -1147,51 +1147,42 @@ def build_fig5_cdf():
 
 
 def build_fig_precision_bench():
-    """Full-width 1x6 Six-Task Precision Manipulation Benchmark gallery (180.0 mm x 36.0 mm; viewBox 720 x 144)."""
+    """Minimalist full-width 1x6 Six-Task Precision Manipulation Benchmark gallery (180.0 mm x 26.5 mm; viewBox 720 x 106)."""
     tasks = [
-        ("bench/piano.jpg",   "(a) Piano Key",      "Fingertip · 1.5×/2× keys",   "60 episodes · in-place",  False),
-        ("bench/button.jpg",  "(b) Wall Button",    "Fingertip · Ø2/3/5 cm",      "60 episodes · in-place",  False),
-        ("bench/shelf.jpg",   "(c) Shelf Pick",     "Jaw grasp · 3-tier cells",   "60 episodes · walk-in",   False),
-        ("bench/pegbox.jpg",  "(d) Peg Insertion",  "Ø19 mm peg · Ø40–60 mm",     "30 episodes · zero-shot", True),
-        ("bench/breaker.jpg", "(e) Breaker Toggle", "Fingertip · 3.0–4.4 cm",     "30 episodes · in-place",  False),
-        ("bench/jenga.jpg",   "(f) Jenga Push",     "Ø10 mm peg · 8-layer tower", "30 episodes · zero-shot", True),
+        ("bench/piano.jpg",   "(a) Piano Key"),
+        ("bench/button.jpg",  "(b) Wall Button"),
+        ("bench/shelf.jpg",   "(c) Shelf Pick"),
+        ("bench/pegbox.jpg",  "(d) Peg Insertion"),
+        ("bench/breaker.jpg", "(e) Breaker Toggle"),
+        ("bench/jenga.jpg",   "(f) Jenga Push"),
     ]
     w = 113.0
     img_h = 84.75  # exact 4:3
-    foot_h = 46.25
-    card_h = img_h + foot_h  # 131.0
     gap = 7.6
     x0 = 2.0
-    y0 = 9.0
+    y0 = 3.0
 
     clips, cards = [], []
-    for i, (rel, title, spec, tag, is_zs) in enumerate(tasks):
+    for i, (rel, title) in enumerate(tasks):
         cx = x0 + i * (w + gap)
         uri = img_data_uri(rel)
         cid = f"pbClip{i}"
         clips.append(f'<clipPath id="{cid}"><rect x="{cx:.2f}" y="{y0:.1f}" width="{w:.1f}" height="{img_h:.2f}" rx="4.5"/></clipPath>')
-        bcol = "#93C5FD" if is_zs else COL_BORDER
-        tag_col = COL_OURS if is_zs else "#147D5D"
-        tag_bg = "#EFF6FF" if is_zs else "#ECFDF5"
-        tag_bd = "#BFDBFE" if is_zs else "#A7F3D0"
         cards.append(f"""
   <g>
     <rect x="{cx:.2f}" y="{y0:.1f}" width="{w:.1f}" height="{img_h:.2f}" rx="4.5" fill="#F1F5F9"/>
     <image href="{uri}" x="{cx:.2f}" y="{y0:.1f}" width="{w:.1f}" height="{img_h:.2f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#{cid})"/>
-    <rect x="{cx:.2f}" y="{y0:.1f}" width="{w:.1f}" height="{img_h:.2f}" rx="4.5" fill="none" stroke="{bcol}" stroke-width="0.9"/>
-    <text x="{cx + w / 2:.2f}" y="{y0 + img_h + 13.0:.1f}" text-anchor="middle" font-size="7.4" font-weight="700" fill="{COL_SLATE}">{title}</text>
-    <text x="{cx + w / 2:.2f}" y="{y0 + img_h + 24.0:.1f}" text-anchor="middle" font-size="6.0" fill="{COL_MUTED}">{spec}</text>
-    <rect x="{cx + 8.5:.2f}" y="{y0 + img_h + 29.0:.1f}" width="{w - 17.0:.1f}" height="12.5" rx="6.25" fill="{tag_bg}" stroke="{tag_bd}" stroke-width="0.6"/>
-    <text x="{cx + w / 2:.2f}" y="{y0 + img_h + 37.3:.1f}" text-anchor="middle" font-size="5.6" font-weight="700" fill="{tag_col}">{tag}</text>
+    <rect x="{cx:.2f}" y="{y0:.1f}" width="{w:.1f}" height="{img_h:.2f}" rx="4.5" fill="none" stroke="{COL_BORDER}" stroke-width="0.9"/>
+    <text x="{cx + w / 2:.2f}" y="{y0 + img_h + 13.0:.1f}" text-anchor="middle" font-size="7.6" font-weight="700" fill="{COL_SLATE}">{title}</text>
   </g>""")
 
-    svg = f"""<svg viewBox="0 0 720 144" xmlns="http://www.w3.org/2000/svg">
+    svg = f"""<svg viewBox="0 0 720 106" xmlns="http://www.w3.org/2000/svg">
   <defs>
     {"".join(clips)}
   </defs>
   {"".join(cards)}
 </svg>"""
-    return render_svg_pdf(svg, 180.0, 36.0, "fig_precision_bench.pdf")
+    return render_svg_pdf(svg, 180.0, 26.5, "fig_precision_bench.pdf")
 
 
 def build_fig4_simple():

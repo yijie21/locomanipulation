@@ -129,7 +129,7 @@ clipped to the training workspace box. When calibrating wrist orientation ($w_{\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.985\textwidth]{fig/fig_precision_bench.pdf}
-\caption{\textbf{Six-task humanoid Precision Benchmark.} High-resolution MuJoCo tasks spanning fingertip pressing, occluded walk-in grasping, dense switch toggling and zero-shot rigid-peg tool use (270 paired test episodes; Jenga scene preview shown with gripper, evaluated with the mass-matched $\varnothing$10\,mm peg).}
+\caption{\textbf{Six-task humanoid Precision Benchmark.} MuJoCo tasks testing centimeter-level contact accuracy across diverse skills: (a)~pressing narrow white piano keys, (b)~pressing small wall buttons, (c)~grasping occluded objects from a three-tier shelf after walk-in, (d)~inserting a cylindrical peg into graded holes, (e)~flipping closely spaced circuit breakers, and (f)~pushing a loose block out of a Jenga tower without toppling (Jenga preview shown with gripper; evaluated with the mass-matched $\varnothing$10\,mm peg).}
 \label{fig:bench}
 \end{figure*}
 
@@ -197,7 +197,7 @@ On ScaleBFM, SelfAim succeeds on all 120 SIMPLE episodes within official limits 
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Six-task Precision Benchmark.} Success rate (\%) over 270 paired episodes (60 each on rows~1--3, 30 each on rows~4--6; 45\,s limit). Shelf pick uses walk-in; others start in-place. One Dex1 self-model per controller transfers zero-shot to peg insertion and Jenga push.}
+\caption{\textbf{Six-task Precision Benchmark.} Success rate (\%) over 270 paired episodes (30--60 per task; 45\,s limit). Shelf pick uses a walk-in approach; all other tasks start in-place. One Dex1 self-model per controller transfers zero-shot to peg insertion and Jenga push.}
 \label{tab:precision}
 \footnotesize
 \renewcommand{\arraystretch}{0.94}
