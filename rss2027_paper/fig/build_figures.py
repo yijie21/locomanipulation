@@ -109,6 +109,12 @@ svg {{ display: block; width: {w_mm}mm; height: {h_mm}mm; }}
                     "-dNoOutputFonts",
                     "-sDEVICE=pdfwrite",
                     "-dCompatibilityLevel=1.5",
+                    "-dDownsampleColorImages=false",
+                    "-dDownsampleGrayImages=false",
+                    "-dDownsampleMonoImages=false",
+                    "-dAutoFilterColorImages=false",
+                    "-dColorImageFilter=/FlateEncode",
+                    "-dPassThroughJPEGImages=true",
                     "-dBATCH",
                     "-dNOPAUSE",
                     "-q",
@@ -131,8 +137,8 @@ svg {{ display: block; width: {w_mm}mm; height: {h_mm}mm; }}
 
 def build_fig1_teaser():
     """Full-width Page-1 Teaser (180 mm x 46 mm; viewBox 720 x 184 -> 1 mm = 4 px)."""
-    uri_a = img_data_uri("teaser_ep45_direct.jpg")
-    uri_r = img_data_uri("teaser_ep45_selfaim.jpg")
+    uri_a = img_data_uri("teaser_ep45_direct_hr.png")
+    uri_r = img_data_uri("teaser_ep45_selfaim_hr.png")
 
     # ---- Panel (a) Center-Key Tint + Shadow Dex1 Gripper overlay (exact 568x584 ep45 D2x in-place) ----
     # Cards are 142x146 and source crops are 568x584 -> exact 1:4 integer scale (zero cropping).
@@ -177,7 +183,7 @@ def build_fig1_teaser():
         tip_x, tip_y = xy(256 + dx, 264 + dy)
         parts.extend(
             [
-                '<g filter="url(#ghostGlow)">',
+                "<g>",
                 f'<polygon points="{poly(upper_rail, dx, dy)}" fill="#34D399" fill-opacity="0.28" stroke="#059669" stroke-width="0.85" stroke-linejoin="round" stroke-dasharray="2.1,1.3"/>',
                 f'<polygon points="{poly(lower_rail, dx, dy)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.85" stroke-linejoin="round" stroke-dasharray="2.1,1.3"/>',
                 f'<polygon points="{poly(wrist_cuff, dx, dy)}" fill="#10B981" fill-opacity="0.22" stroke="#059669" stroke-width="0.85" stroke-linejoin="round" stroke-dasharray="2.1,1.3"/>',
@@ -278,7 +284,7 @@ def build_fig1_teaser():
         fill_op = "0.24" if is_hero else "0.14"
         dash = "" if is_hero else ' stroke-dasharray="2.6,1.8"'
         lw_out = "1.15" if is_hero else "1.0"
-        sh = ' filter="url(#gripSh)"' if is_hero else ""
+        sh = ""
         jaw_top = (
             f"M 4.0,-5.4 L 11.0,-5.0 L 14.5,-3.3 L {L - 10.0:.1f},-2.4 "
             f"L {L - 3.5:.1f},-1.6 L {L:.1f},-0.4 L {L:.1f},-0.2 L 4.0,-0.2 Z"
@@ -314,15 +320,6 @@ def build_fig1_teaser():
     # ---- Panel (c): Compact Direct vs. SelfAim Calibration Paradigm (x=506..716, y=6..152) ----
     svg = f"""<svg viewBox="0 0 720 184" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <filter id="cardSh" x="-6%" y="-6%" width="114%" height="118%">
-      <feDropShadow dx="0" dy="1.2" stdDeviation="1.6" flood-color="#0F172A" flood-opacity="0.08"/>
-    </filter>
-    <filter id="gripSh" x="-18%" y="-18%" width="136%" height="136%">
-      <feDropShadow dx="0" dy="1.1" stdDeviation="1.3" flood-color="#0F172A" flood-opacity="0.14"/>
-    </filter>
-    <filter id="ghostGlow" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="0" stdDeviation="1.0" flood-color="#10B981" flood-opacity="0.35"/>
-    </filter>
     <linearGradient id="gradCobalt" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="{COL_OURS_LT}"/>
       <stop offset="100%" stop-color="{COL_OURS}"/>
@@ -365,7 +362,7 @@ def build_fig1_teaser():
   </defs>
 
   <!-- ==================== (a) Center-Key PianoPress (ep. 45 D2x in-place) + Target Shadow ==================== -->
-  <g filter="url(#cardSh)">
+  <g>
     <rect x="4" y="6" width="142" height="146" rx="5" fill="#FFFFFF"/>
     <image href="{uri_a}" x="4" y="6" width="142" height="146" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipA)"/>
     <g clip-path="url(#clipA)">
@@ -394,7 +391,7 @@ def build_fig1_teaser():
   <text x="148.5" y="170" text-anchor="middle" font-size="8.6" font-weight="600" fill="{COL_SLATE}">(a) Center-key piano press (ScaleBFM)</text>
 
   <!-- ==================== (b) Minimal Clean 2-Gripper Top-Down Schematic (direct vs. SelfAim) ==================== -->
-  <g filter="url(#cardSh)">
+  <g>
     <rect x="303" y="6" width="194" height="146" rx="5" fill="{COL_CARD}" stroke="{COL_BORDER}" stroke-width="0.8"/>
   </g>
   <g clip-path="url(#clipB)">
@@ -1091,7 +1088,7 @@ def build_fig4_simple():
         def xy(pt):
             return (ox + pt[0] * s, oy + pt[1] * s)
 
-        parts = ['<g filter="url(#f4Glow)">']
+        parts = ["<g>"]
         for idx_p, poly in enumerate(info["wireframe_uv"]):
             pts_str = " ".join(f"{ox + u * s:.2f},{oy + v * s:.2f}" for u, v in poly)
             if idx_p == 0:
@@ -1165,7 +1162,7 @@ def build_fig4_simple():
             t_val = meta["times"][arm][st]
             note_txt = notes[arm][st]
             cards_svg.append(f"""
-  <g filter="url(#sSh)">
+  <g>
     <rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5" fill="#FFFFFF"/>
     <g clip-path="url(#{cid})">
       <image href="{uri}" x="{cx}" y="{ry:.1f}" width="{cw}" height="{img_h:.1f}" preserveAspectRatio="xMidYMid slice"/>
@@ -1192,12 +1189,6 @@ def build_fig4_simple():
     svg = f"""<svg viewBox="0 0 720 232" xmlns="http://www.w3.org/2000/svg">
   <rect width="720" height="232" fill="#FFFFFF"/>
   <defs>
-    <filter id="sSh" x="-5%" y="-5%" width="112%" height="114%">
-      <feDropShadow dx="0" dy="1.0" stdDeviation="1.3" flood-color="#0F172A" flood-opacity="0.07"/>
-    </filter>
-    <filter id="f4Glow" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="0" stdDeviation="0.9" flood-color="#10B981" flood-opacity="0.40"/>
-    </filter>
     <marker id="arrGreen4" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="#059669"/>
     </marker>
@@ -1218,7 +1209,7 @@ def build_fig4_simple():
   <text x="650" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">5. Lift Outcome</text>
 
   <!-- Col 1: Shared Look-Once Perception Card (Head RGB-D + SAM 3 -> 3D Cloud + GraspGen-X) -->
-  <g filter="url(#sSh)">
+  <g>
     <rect x="2" y="20" width="138" height="200" rx="5.5" fill="#F8FAFC" stroke="{COL_BORDER}" stroke-width="0.85"/>
   </g>
   <!-- Top perception frame: SAM 3 with clean footer -->
@@ -1273,7 +1264,7 @@ def build_fig_shelf_process():
     Matches Fig. 4 exact dimensions and visual grammar (180 mm x 58 mm; viewBox 720 x 232).
     """
     u_h_afar = img_data_uri("dex1/shelf_head_afar.jpg")
-    u_h_app = img_data_uri("dex1/shelf_ego_approach20.jpg")
+    u_h_app = img_data_uri("dex1/shelf_ego_approach20.png")
 
     col_xs = [186, 320, 454, 588]
     cw, img_h, foot_h = 124, 83, 12.5
@@ -1333,8 +1324,8 @@ def build_fig_shelf_process():
             py = ry + img_h - pip_h - 3.2
             clips.append(f'<clipPath id="{cid}"><rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5"/></clipPath>')
             clips.append(f'<clipPath id="{cid_pip}"><rect x="{px:.1f}" y="{py:.1f}" width="{pip_w:.1f}" height="{pip_h:.1f}" rx="2.4"/></clipPath>')
-            uri_tp = img_data_uri(f"dex1/shelf_proc_{arm}_{st}.jpg")
-            uri_ego = img_data_uri(f"dex1/shelf_ego_{arm}_{st}.jpg")
+            uri_tp = img_data_uri(f"dex1/shelf_proc_{arm}_{st}.png")
+            uri_ego = img_data_uri(f"dex1/shelf_ego_{arm}_{st}.png")
             t_val = times[st]
             note_txt = notes[arm][st]
             est = ego_state[st]
@@ -1365,7 +1356,7 @@ def build_fig_shelf_process():
                 pip_tag_w = 27.5
                 pip_box = ""
             cards_svg.append(f"""
-  <g filter="url(#sShS)">
+  <g>
     <rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5" fill="#FFFFFF"/>
     <g clip-path="url(#{cid})">
       <image href="{uri_tp}" x="{cx}" y="{ry:.1f}" width="{cw}" height="{img_h:.1f}" preserveAspectRatio="xMidYMid slice"/>
@@ -1397,9 +1388,6 @@ def build_fig_shelf_process():
     svg = f"""<svg viewBox="0 0 720 232" xmlns="http://www.w3.org/2000/svg">
   <rect width="720" height="232" fill="#FFFFFF"/>
   <defs>
-    <filter id="sShS" x="-5%" y="-5%" width="112%" height="114%">
-      <feDropShadow dx="0" dy="1.0" stdDeviation="1.3" flood-color="#0F172A" flood-opacity="0.07"/>
-    </filter>
     <marker id="arrGreenS" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.6" markerHeight="4.6" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="#059669"/>
     </marker>
@@ -1420,7 +1408,7 @@ def build_fig_shelf_process():
   <text x="650" y="13.2" text-anchor="middle" font-size="7.3" font-weight="700" fill="{COL_SLATE}">5. Lift Outcome</text>
 
   <!-- Col 1: Shared Start (Afar Ego) -> Approaching Ego (target carton clearly visible) -->
-  <g filter="url(#sShS)">
+  <g>
     <rect x="2" y="20" width="138" height="200" rx="5.5" fill="#F8FAFC" stroke="{COL_BORDER}" stroke-width="0.85"/>
   </g>
   <!-- Top frame: Afar ego view (target visible at t=0.5 s) -->
@@ -1484,8 +1472,8 @@ def build_fig6_dex1_qual():
     """
     u_bd = img_data_uri("dex1/button_direct.jpg")
     u_bs = img_data_uri("dex1/button_selfaim.jpg")
-    u_sd = img_data_uri("dex1/sonic_button_direct.jpg")
-    u_ss = img_data_uri("dex1/sonic_button_selfaim.jpg")
+    u_sd = img_data_uri("dex1/sonic_button_direct.png")
+    u_ss = img_data_uri("dex1/sonic_button_selfaim.png")
 
     def button_shadow_overlay(ctrl: str, card_x: float, card_y: float, cw: float, ch: float, is_direct: bool) -> str:
         """Overlay translucent emerald target shadow Dex1 gripper (matching Fig. 1a style) in exact image coordinates."""
@@ -1524,7 +1512,7 @@ def build_fig6_dex1_qual():
         tx, ty = xy(tx_i, ty_i)
         ax, ay = xy(ax_i, ay_i)
         parts = [
-            '<g filter="url(#dGhostGlow)">',
+            "<g>",
             f'<polygon points="{poly(upper_rail)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
             f'<polygon points="{poly(lower_rail)}" fill="#34D399" fill-opacity="0.30" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
             f'<polygon points="{poly(wrist_cuff)}" fill="#10B981" fill-opacity="0.22" stroke="#059669" stroke-width="0.75" stroke-linejoin="round" stroke-dasharray="2.0,1.2"/>',
@@ -1563,7 +1551,7 @@ def build_fig6_dex1_qual():
         note_x = x + 5
         overlay = button_shadow_overlay(ctrl, x, y, w, h, is_direct=(not hero))
         items.append(f"""
-  <g filter="url(#dSh)">
+  <g>
     <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#FFFFFF"/>
     <image href="{uri}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#dc{i})"/>
     <g clip-path="url(#dc{i})">
@@ -1580,12 +1568,6 @@ def build_fig6_dex1_qual():
 
     svg = f"""<svg viewBox="0 0 354 178" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <filter id="dSh" x="-5%" y="-5%" width="112%" height="114%">
-      <feDropShadow dx="0" dy="1.0" stdDeviation="1.4" flood-color="#0F172A" flood-opacity="0.07"/>
-    </filter>
-    <filter id="dGhostGlow" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="0" stdDeviation="0.9" flood-color="#10B981" flood-opacity="0.35"/>
-    </filter>
     {"".join(clips)}
   </defs>
   {"".join(items)}
