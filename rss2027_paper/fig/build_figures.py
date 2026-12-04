@@ -227,8 +227,9 @@ def build_fig1_teaser():
   </g>"""
 
     # ---- Panel (a-right): Top-Down Working-Point Lever Schematic (x=114..278, w=164, y=6..162, h=156) ----
-    sc = 6.35
-    x0, y0 = 196.0, 56.0
+    # Shifted down cleanly so top-down badge (y=10..20) sits completely clear above keyboard (y_back=34.8)!
+    sc = 5.75
+    x0, y0 = 196.0, 66.5
 
     def gx(u_cm):
         return x0 + u_cm * sc
@@ -237,7 +238,7 @@ def build_fig1_teaser():
         return y0 + f_cm * sc
 
     width_cm, pitch_cm = 4.50, 4.70
-    y_back, y_front = gy(-5.8), gy(4.9)
+    y_back, y_front = gy(-5.5), gy(4.8)
     key_h = y_front - y_back
     white_keys_svg = []
     for k in range(-2, 3):
@@ -249,7 +250,7 @@ def build_fig1_teaser():
                 f'fill="url(#gradTargetKey)" stroke="{COL_GREEN}" stroke-width="1.2"/>'
             )
             white_keys_svg.append(
-                f'<rect x="{kx + 0.8:.1f}" y="{y_front - 3.8:.1f}" width="{kw - 1.6:.1f}" height="3.2" rx="0.7" '
+                f'<rect x="{kx + 0.8:.1f}" y="{y_front - 3.6:.1f}" width="{kw - 1.6:.1f}" height="3.0" rx="0.7" '
                 f'fill="{COL_GREEN}" fill-opacity="0.22"/>'
             )
         else:
@@ -258,12 +259,12 @@ def build_fig1_teaser():
                 f'fill="url(#gradWhiteKey)" stroke="#CBD5E1" stroke-width="0.65"/>'
             )
             white_keys_svg.append(
-                f'<rect x="{kx + 0.6:.1f}" y="{y_front - 3.3:.1f}" width="{kw - 1.2:.1f}" height="2.7" rx="0.5" '
+                f'<rect x="{kx + 0.6:.1f}" y="{y_front - 3.1:.1f}" width="{kw - 1.2:.1f}" height="2.5" rx="0.5" '
                 f'fill="#E2E8F0" fill-opacity="0.65"/>'
             )
 
     bw_px = 1.9 * sc
-    bf_front = gy(-3.4)
+    bf_front = gy(-3.2)
     black_keys_svg = []
     for kb in (-1.5, -0.5, +1.5):
         bx = gx(kb * pitch_cm) - bw_px / 2
@@ -272,8 +273,8 @@ def build_fig1_teaser():
             f'fill="url(#gradBlackKey)" stroke="#0F172A" stroke-width="0.5"/>'
         )
 
-    p_dir, t_dir = (-0.80, 9.4), (-2.98, 0.45)
-    p_slf, t_slf = (+1.45, 9.2), (+0.30, 0.10)
+    p_dir, t_dir = (-0.80, 9.2), (-2.98, 0.45)
+    p_slf, t_slf = (+1.45, 9.0), (+0.30, 0.10)
 
     def sleek_gripper_svg(p, t, color, is_hero=True):
         x1, y1 = gx(p[0]), gy(p[1])
@@ -327,9 +328,9 @@ def build_fig1_teaser():
 
     bar_items = [
         # (center_x, suite_lbl, direct_val, selfaim_val, gain_pill, pill_y_mode)
-        (550.0, "SIMPLE", 66.7, 100.0, "+33 pp", "over_d"),
+        (550.0, "SIMPLE", 66.7, 100.0, "1.5×", "over_d"),
         (593.0, "Precision", 15.0, 92.2, "6.1×", "over_d"),
-        (642.0, "SIMPLE", 57.5, 77.5, "+20 pp", "over_pair"),
+        (642.0, "SIMPLE", 57.5, 77.5, "1.3×", "over_pair"),
         (685.0, "Precision", 21.1, 60.6, "2.9×", "over_d"),
     ]
     c_bars = []
@@ -361,9 +362,9 @@ def build_fig1_teaser():
             f'<text x="{xc:.1f}" y="{cy_bot + 10.5:.1f}" text-anchor="middle" font-size="6.0" fill="{COL_MUTED}">{slbl}</text>'
         )
         # Gain pill cleanly positioned in open whitespace above the shorter bar (zero overlap!)
-        pw = 22.8 if "pp" in gpill else 19.5
+        pw = 19.5
         if pmode == "over_d":
-            px_p = xd - 2.2
+            px_p = xd - 1.2
             py_p = ytd - 21.5
         else:
             px_p = xc
@@ -442,18 +443,18 @@ def build_fig1_teaser():
     {"".join(white_keys_svg)}
     {"".join(black_keys_svg)}
 
-    <!-- Subtle top-left view badge -->
-    <rect x="118.5" y="10.0" width="38" height="10.0" rx="5.0" fill="#FFFFFF" fill-opacity="0.90" stroke="{COL_BORDER}" stroke-width="0.55"/>
-    <text x="137.5" y="16.9" text-anchor="middle" font-size="5.3" font-weight="700" fill="{COL_MUTED}">top-down</text>
+    <!-- Subtle top-left view badge (14 px clear above keyboard y_back=34.9!) -->
+    <rect x="118.5" y="11.0" width="38" height="10.2" rx="5.1" fill="#FFFFFF" fill-opacity="0.94" stroke="{COL_BORDER}" stroke-width="0.6"/>
+    <text x="137.5" y="18.0" text-anchor="middle" font-size="5.3" font-weight="700" fill="{COL_MUTED}">top-down</text>
 
-    <!-- Target key label cleanly centered in open emerald space right of black key -->
-    <text x="199.0" y="23.5" text-anchor="middle" font-size="5.6" font-weight="700" fill="#047857">target</text>
-    <text x="199.0" y="29.6" text-anchor="middle" font-size="5.6" font-weight="700" fill="#047857">key</text>
+    <!-- Target key label cleanly inside green key (clear of top edge y=34.9, black key right=188, and bullseye y=66.5) -->
+    <text x="198.5" y="45.2" text-anchor="middle" font-size="5.5" font-weight="700" fill="#047857">target</text>
+    <text x="198.5" y="51.2" text-anchor="middle" font-size="5.5" font-weight="700" fill="#047857">key</text>
 
     <!-- Target bullseye crosshair p* -->
-    <circle cx="{nx2:.1f}" cy="{ny2:.1f}" r="5.0" fill="#10B981" fill-opacity="0.18" stroke="{COL_GREEN}" stroke-width="0.85" stroke-dasharray="1.7,1.2"/>
-    <line x1="{nx2 - 3.6:.1f}" y1="{ny2:.1f}" x2="{nx2 + 3.6:.1f}" y2="{ny2:.1f}" stroke="#047857" stroke-width="1.15"/>
-    <line x1="{nx2:.1f}" y1="{ny2 - 3.6:.1f}" x2="{nx2:.1f}" y2="{ny2 + 3.6:.1f}" stroke="#047857" stroke-width="1.15"/>
+    <circle cx="{nx2:.1f}" cy="{ny2:.1f}" r="4.8" fill="#10B981" fill-opacity="0.18" stroke="{COL_GREEN}" stroke-width="0.85" stroke-dasharray="1.7,1.2"/>
+    <line x1="{nx2 - 3.5:.1f}" y1="{ny2:.1f}" x2="{nx2 + 3.5:.1f}" y2="{ny2:.1f}" stroke="#047857" stroke-width="1.15"/>
+    <line x1="{nx2:.1f}" y1="{ny2 - 3.5:.1f}" x2="{nx2:.1f}" y2="{ny2 + 3.5:.1f}" stroke="#047857" stroke-width="1.15"/>
 
     <!-- Two bespoke Dex1 grippers: Direct (dashed terracotta) and SelfAim (hero cobalt) -->
     {sleek_gripper_svg(p_dir, t_dir, COL_PRIOR, is_hero=False)}
@@ -462,24 +463,19 @@ def build_fig1_teaser():
     <!-- Direct miss vector from target p* to Direct tip -->
     <line x1="{nx2 - 3.8:.1f}" y1="{ny2 + 0.5:.1f}" x2="{dx_t + 4.4:.1f}" y2="{dy_t + 0.2:.1f}" stroke="{COL_PRIOR}" stroke-width="1.0" stroke-dasharray="1.7,1.2" marker-end="url(#arrPrior)"/>
 
-    <!-- Subtle vertical reference line + wrist-tilt arc -->
-    <line x1="{gx(p_dir[0]):.1f}" y1="{gy(p_dir[1]):.1f}" x2="{gx(p_dir[0]):.1f}" y2="{gy(p_dir[1] - 4.3):.1f}" stroke="#94A3B8" stroke-width="0.65" stroke-dasharray="1.6,1.4"/>
-    <path d="M {gx(p_dir[0]):.1f},{gy(p_dir[1] - 3.3):.1f} A 21.0,21.0 0 0,0 {gx(p_dir[0]) - 5.2:.1f},{gy(p_dir[1] - 3.2):.1f}" fill="none" stroke="{COL_PRIOR}" stroke-width="0.85"/>
-    <text x="{gx(p_dir[0]) - 22.0:.1f}" y="{gy(p_dir[1] - 3.6):.1f}" text-anchor="middle" font-size="5.5" font-weight="600" fill="{COL_PRIOR}">wrist tilt</text>
+    <!-- Compact Direct callout card (left, aligned with shifted tips at y=66.5) -->
+    <rect x="117.5" y="57.5" width="46.5" height="27.5" rx="3.8" fill="#FFFFFF" fill-opacity="0.94" stroke="{COL_PRIOR}" stroke-width="0.65"/>
+    <text x="140.75" y="66.5" text-anchor="middle" font-size="6.4" font-weight="700" fill="{COL_PRIOR}">Direct</text>
+    <text x="140.75" y="74.5" text-anchor="middle" font-size="5.8" fill="{COL_SLATE}">3.0 cm off</text>
+    <text x="140.75" y="82.0" text-anchor="middle" font-size="5.6" font-weight="600" fill="{COL_PRIOR}">✗ misses</text>
+    <line x1="164.0" y1="69.0" x2="{dx_t - 4.0:.1f}" y2="{dy_t + 0.4:.1f}" stroke="{COL_PRIOR}" stroke-width="0.78" marker-end="url(#arrPrior)"/>
 
-    <!-- Compact Direct callout card (left) -->
-    <rect x="117.5" y="47" width="46.5" height="27.5" rx="3.8" fill="#FFFFFF" fill-opacity="0.94" stroke="{COL_PRIOR}" stroke-width="0.65"/>
-    <text x="140.75" y="56.0" text-anchor="middle" font-size="6.4" font-weight="700" fill="{COL_PRIOR}">Direct</text>
-    <text x="140.75" y="64.0" text-anchor="middle" font-size="5.8" fill="{COL_SLATE}">3.0 cm off</text>
-    <text x="140.75" y="71.5" text-anchor="middle" font-size="5.6" font-weight="600" fill="{COL_PRIOR}">✗ misses</text>
-    <line x1="164.0" y1="58.0" x2="{dx_t - 4.0:.1f}" y2="{dy_t + 0.5:.1f}" stroke="{COL_PRIOR}" stroke-width="0.78" marker-end="url(#arrPrior)"/>
-
-    <!-- Compact SelfAim callout card (right) -->
-    <rect x="225.5" y="47" width="49.0" height="27.5" rx="3.8" fill="#FFFFFF" fill-opacity="0.95" stroke="{COL_OURS}" stroke-width="0.72"/>
-    <text x="250.0" y="56.0" text-anchor="middle" font-size="6.5" font-weight="700" fill="{COL_OURS}">SelfAim</text>
-    <text x="250.0" y="64.0" text-anchor="middle" font-size="5.8" fill="{COL_SLATE}">0.3 cm</text>
-    <text x="250.0" y="71.5" text-anchor="middle" font-size="5.6" font-weight="700" fill="{COL_OURS}">✓ target</text>
-    <line x1="225.5" y1="58.0" x2="{sx_t + 4.8:.1f}" y2="{sy_t + 0.5:.1f}" stroke="{COL_OURS}" stroke-width="0.82" marker-end="url(#arrBlue)"/>
+    <!-- Compact SelfAim callout card (right, aligned with shifted tips at y=66.5) -->
+    <rect x="225.5" y="57.5" width="49.0" height="27.5" rx="3.8" fill="#FFFFFF" fill-opacity="0.95" stroke="{COL_OURS}" stroke-width="0.72"/>
+    <text x="250.0" y="66.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="{COL_OURS}">SelfAim</text>
+    <text x="250.0" y="74.5" text-anchor="middle" font-size="5.8" fill="{COL_SLATE}">0.3 cm</text>
+    <text x="250.0" y="82.0" text-anchor="middle" font-size="5.6" font-weight="700" fill="{COL_OURS}">✓ target</text>
+    <line x1="225.5" y1="68.5" x2="{sx_t + 4.8:.1f}" y2="{sy_t + 0.4:.1f}" stroke="{COL_OURS}" stroke-width="0.82" marker-end="url(#arrBlue)"/>
 
     <!-- Footer scale bar + lever note -->
     <rect x="114" y="146.5" width="164" height="15.5" fill="#EEF2F6"/>
@@ -487,9 +483,9 @@ def build_fig1_teaser():
     <line x1="120" y1="153.4" x2="120" y2="157.4" stroke="{COL_SLATE}" stroke-width="0.85"/>
     <line x1="{120 + 2.0 * sc:.1f}" y1="153.4" x2="{120 + 2.0 * sc:.1f}" y2="157.4" stroke="{COL_SLATE}" stroke-width="0.85"/>
     <text x="{120 + sc:.1f}" y="153.2" text-anchor="middle" font-size="5.4" font-weight="600" fill="{COL_SLATE}">2 cm</text>
-    <text x="208" y="156.6" text-anchor="middle" font-size="5.9" font-style="italic" fill="{COL_SLATE}">wrist tilt × 14.3 cm palm-to-tip lever</text>
+    <text x="208" y="156.6" text-anchor="middle" font-size="5.9" font-style="italic" fill="{COL_SLATE}">14.3 cm palm-to-tip lever</text>
   </g>
-  <text x="141" y="181" text-anchor="middle" font-size="8.4" font-weight="600" fill="{COL_SLATE}">(a) Working-point lever error (piano ep. 45)</text>
+  <text x="141" y="181" text-anchor="middle" font-size="8.4" font-weight="600" fill="{COL_SLATE}">(a) Working-point lever error</text>
 
   <!-- ==================== Organic Stage Transition Arrow (a) -> (b) ==================== -->
   <line x1="280.5" y1="84" x2="290.5" y2="84" stroke="#64748B" stroke-width="1.45" marker-end="url(#arrStageDark)"/>
@@ -515,9 +511,11 @@ def build_fig1_teaser():
 
   <line x1="449" y1="36.2" x2="456.5" y2="36.2" stroke="#64748B" stroke-width="1.0" marker-end="url(#arrDark1)"/>
 
-  <circle cx="471" cy="32.2" r="7.0" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.78" stroke-dasharray="1.8,1.3"/>
-  <circle cx="471" cy="32.2" r="1.3" fill="{COL_GREEN}" opacity="0.55"/>
-  <path d="M476.2,24.4 L480.6,28.8 M480.6,24.4 L476.2,28.8" stroke="{COL_PRIOR}" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Clean off-target miss icon: small emerald target circle + crisp terracotta X cleanly OUTSIDE the ring -->
+  <circle cx="466.5" cy="34.0" r="5.5" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.78" stroke-dasharray="1.6,1.2"/>
+  <circle cx="466.5" cy="34.0" r="1.2" fill="{COL_GREEN}" opacity="0.65"/>
+  <line x1="468.2" y1="32.3" x2="474.5" y2="26.0" stroke="{COL_PRIOR}" stroke-width="0.75" stroke-dasharray="1.3,1.1"/>
+  <path d="M474.6,22.4 L478.6,26.4 M478.6,22.4 L474.6,26.4" stroke="{COL_PRIOR}" stroke-width="1.5" stroke-linecap="round"/>
   <text x="471" y="48.2" text-anchor="middle" font-size="5.9" font-weight="700" fill="{COL_PRIOR}">Misses</text>
 
   <!-- Bottom Strip: SelfAim (ours) (y=62..162, h=100) -->
@@ -554,16 +552,16 @@ def build_fig1_teaser():
   <!-- Supporting Offline Capsule feeding up into Shift Command -->
   <rect x="299" y="124" width="182" height="31.5" rx="4" fill="#F2FBF7" stroke="#8BC8B1" stroke-width="0.8" stroke-dasharray="2.6,1.9"/>
 
-  <rect x="303.5" y="128.2" width="93" height="23" rx="3" fill="#FFFFFF" stroke="{COL_OURS}" stroke-width="0.8"/>
-  <text x="350" y="138.0" text-anchor="middle" font-size="6.4" font-weight="700" fill="{COL_OURS}">Learned Self-Model</text>
-  <text x="350" y="147.2" text-anchor="middle" font-size="5.2" fill="{COL_MUTED}">empty-room reaches (offline)</text>
+  <rect x="303.5" y="128.2" width="87" height="23" rx="3" fill="#FFFFFF" stroke="{COL_OURS}" stroke-width="0.8"/>
+  <text x="347" y="138.0" text-anchor="middle" font-size="6.3" font-weight="700" fill="{COL_OURS}">Learned Self-Model</text>
+  <text x="347" y="147.2" text-anchor="middle" font-size="5.1" fill="{COL_MUTED}">empty-room reaches</text>
 
-  <circle cx="404" cy="139.7" r="4.5" fill="#FFFFFF" stroke="#8BC8B1" stroke-width="0.8"/>
-  <text x="404" y="142.0" text-anchor="middle" font-size="7.0" font-weight="700" fill="#059669">+</text>
+  <circle cx="397.5" cy="139.7" r="4.3" fill="#FFFFFF" stroke="#8BC8B1" stroke-width="0.8"/>
+  <text x="397.5" y="141.9" text-anchor="middle" font-size="6.8" font-weight="700" fill="#059669">+</text>
 
-  <rect x="411" y="128.2" width="66" height="23" rx="3" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.8"/>
-  <text x="444" y="138.0" text-anchor="middle" font-size="6.4" font-weight="700" fill="#047857">Tool Geometry</text>
-  <text x="444" y="147.2" text-anchor="middle" font-size="5.2" fill="{COL_MUTED}">palm-to-tip offset</text>
+  <rect x="404.5" y="128.2" width="72.5" height="23" rx="3" fill="#FFFFFF" stroke="{COL_GREEN}" stroke-width="0.8"/>
+  <text x="440.75" y="138.0" text-anchor="middle" font-size="6.0" font-weight="700" fill="#047857">Working-Point Offset</text>
+  <text x="440.75" y="147.2" text-anchor="middle" font-size="5.1" fill="{COL_MUTED}">known palm-to-tip</text>
 
   <line x1="367.25" y1="124" x2="367.25" y2="109.8" stroke="{COL_OURS}" stroke-width="1.1" marker-end="url(#arrBlue)"/>
 
