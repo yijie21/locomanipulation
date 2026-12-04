@@ -317,9 +317,9 @@ def build_fig1_teaser():
     sx_t, sy_t = gx(t_slf[0]), gy(t_slf[1])
 
     # ---- Panel (c): Cross-Controller Headline Bar Chart (x=502..716, y=6..162) ----
-    # Exact verified numbers from Table I (SIMPLE, 4 tasks) & Table II (Precision, 3 tasks):
-    # ScaleBFM: SIMPLE 66.7->100.0, Precision 15.0->92.2
-    # SONIC:    SIMPLE 57.5->77.5,  Precision 21.1->60.6
+    # Exact verified numbers from Table I (SIMPLE, 4 tasks) & Table II (6-task Precision Benchmark, 270 eps):
+    # ScaleBFM: SIMPLE 66.7->100.0, Precision 13.3->90.0
+    # SONIC:    SIMPLE 57.5->77.5,  Precision 21.5->67.8
     cx0, cx1 = 526.0, 709.0
     cy_top, cy_bot = 35.0, 131.0  # 96 px for 0..100%
 
@@ -328,9 +328,9 @@ def build_fig1_teaser():
 
     bar_items = [
         (550.0, "SIMPLE", 66.7, 100.0),
-        (593.0, "Precision", 15.0, 92.2),
+        (593.0, "Precision", 13.3, 90.0),
         (642.0, "SIMPLE", 57.5, 77.5),
-        (685.0, "Precision", 21.1, 60.6),
+        (685.0, "Precision", 21.5, 67.8),
     ]
     c_bars = []
     for pct in (0, 50, 100):
@@ -1024,153 +1024,174 @@ def build_fig3_h1():
 
 
 def build_fig5_cdf():
-    """Gradient-shaded Empirical CDFs for in-place Piano & Buttons from episodes_targeted.csv (88.5 mm x 40 mm; viewBox 354 x 160)."""
+    """Five-task open-loop lateral contact error (median + IQR) across ScaleBFM and SONIC (88.5 mm x 46.5 mm; viewBox 354 x 186)."""
     csv_path = os.path.join(PAPER_INPUTS, "results", "episodes_targeted.csv")
     all_rows = list(csv.DictReader(open(csv_path, encoding="utf-8")))
 
-    def load_lat(task, arm):
-        vals = [
+    tasks = [
+        ("PianoPress", "Piano"),
+        ("ButtonPress", "Button"),
+        ("PegBox", "PegBox"),
+        ("BreakerToggle", "Breaker"),
+        ("JengaPush", "Jenga"),
+    ]
+
+    def load_stats(ctrl, task, arm):
+        vals = np.array([
             float(r["press_tip_sideways_cm"])
             for r in all_rows
-            if r["controller"] == "ScaleBFM"
+            if r["controller"] == ctrl
             and r["setting"] == "in_place"
             and r["task"] == task
             and r["arm"] == arm
             and r["press_tip_sideways_cm"] != ""
-        ]
-        assert len(vals) == 60, (task, arm, len(vals))
-        return np.sort(np.array(vals))
+        ])
+        assert len(vals) in (30, 60), (ctrl, task, arm, len(vals))
+        q25, med, q75 = np.percentile(vals, [25, 50, 75])
+        return float(q25), float(med), float(q75)
 
-    xmax = 5.5
+    xmax = 6.8
+    y_top, y_bot = 32.0, 152.0
+    row_h = (y_bot - y_top) / len(tasks)  # 24.0 px per task
+    panels = [
+        ("ScaleBFM", 50.0, 194.0),
+        ("SONIC", 206.0, 350.0),
+    ]
 
-    def step_path(vals, x0, x1, y_top, y_bot, close_area=False):
-        n = len(vals)
+    body = []
+    # Alternating soft zebra rows + shared Y task labels
+    for ti, (_, tlabel) in enumerate(tasks):
+        ry0 = y_top + ti * row_h
+        yc = ry0 + row_h / 2.0
+        if ti % 2 == 1:
+            body.append(
+                f'<rect x="50.0" y="{ry0:.1f}" width="144.0" height="{row_h:.1f}" fill="#F8FAFC"/>'
+                f'<rect x="206.0" y="{ry0:.1f}" width="144.0" height="{row_h:.1f}" fill="#F8FAFC"/>'
+            )
+        body.append(
+            f'<text x="45.5" y="{yc + 2.4:.1f}" text-anchor="end" font-size="6.9" font-weight="600" fill="{COL_SLATE}">{tlabel}</text>'
+        )
+
+    for ctrl, x0, x1 in panels:
+        pw = x1 - x0
 
         def px(v):
-            return x0 + (min(v, xmax) / xmax) * (x1 - x0)
+            return x0 + (min(v, xmax) / xmax) * pw
 
-        def py(f):
-            return y_bot - f * (y_bot - y_top)
-
-        pts = [(px(vals[0]), py(0.0))]
-        for i, v in enumerate(vals):
-            if v > xmax:
-                pts.append((px(xmax), py(i / n)))
-                break
-            pts.append((px(v), py(i / n)))
-            pts.append((px(v), py((i + 1) / n)))
-        else:
-            pts.append((px(xmax), py(1.0)))
-        d = f"M {pts[0][0]:.2f},{pts[0][1]:.2f} " + " ".join(f"L {x:.2f},{y:.2f}" for x, y in pts[1:])
-        if close_area:
-            d += f" L {pts[-1][0]:.2f},{y_bot:.2f} L {pts[0][0]:.2f},{y_bot:.2f} Z"
-        return d
-
-    y_top, y_bot = 30.0, 130.0
-    panels = [
-        ("Piano keys", "PianoPress", 30.0, 178.0, (1.69, 2.25), "1.7–2.25", (102, 108)),
-        ("Wall buttons", "ButtonPress", 198.0, 346.0, (1.0, 2.5), "1.0–2.5", (270, 108)),
-    ]
-    body = []
-    # Shared y-axis ticks on left panel
-    for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
-        yt = y_bot - frac * (y_bot - y_top)
-        body.append(
-            f'<text x="25.5" y="{yt + 2.4:.1f}" text-anchor="end" font-size="6.8" fill="{COL_MUTED}">{frac:.2f}</text>'
-        )
-
-    for title, task, x0, x1, tol, tol_lbl, (px_s, py_s) in panels:
-        # Gridlines
-        for frac in (0.25, 0.5, 0.75, 1.0):
-            yt = y_bot - frac * (y_bot - y_top)
+        # Subtle vertical gridlines at 2, 4, 6 cm + emerald 1 cm precision guide
+        for xv in (2, 4, 6):
+            xp = px(xv)
             body.append(
-                f'<line x1="{x0}" y1="{yt:.1f}" x2="{x1}" y2="{yt:.1f}" stroke="{COL_GRID}" stroke-width="0.65" stroke-dasharray="2,2"/>'
+                f'<line x1="{xp:.1f}" y1="{y_top}" x2="{xp:.1f}" y2="{y_bot}" stroke="{COL_GRID}" stroke-width="0.65" stroke-dasharray="2,2"/>'
             )
-        # Tolerance band (emerald tint) + crisp numeric range label
-        tx0 = x0 + (tol[0] / xmax) * (x1 - x0)
-        tx1 = x0 + (tol[1] / xmax) * (x1 - x0)
+        x1cm = px(1.0)
         body.append(
-            f'<rect x="{tx0:.1f}" y="{y_top}" width="{tx1 - tx0:.1f}" height="{y_bot - y_top}" fill="{COL_GREEN}" fill-opacity="0.14"/>'
-        )
-        body.append(
-            f'<line x1="{tx0:.1f}" y1="{y_top}" x2="{tx0:.1f}" y2="{y_bot}" stroke="{COL_GREEN}" stroke-width="0.65" stroke-opacity="0.50" stroke-dasharray="2,2"/>'
-        )
-        body.append(
-            f'<line x1="{tx1:.1f}" y1="{y_top}" x2="{tx1:.1f}" y2="{y_bot}" stroke="{COL_GREEN}" stroke-width="0.65" stroke-opacity="0.50" stroke-dasharray="2,2"/>'
-        )
-        # Place tolerance range pill cleanly in open band (zero overlap with blue SelfAim curve!)
-        if task == "PianoPress":
-            tol_x, tol_y = (tx0 + tx1) / 2.0, y_top + 20.0
-        else:
-            # Right subplot: x=2.05, frac=0.72 sits completely clear of blue curve (at x<=1.5) & red curve (at frac<=0.10)
-            tol_x = x0 + (2.02 / xmax) * (x1 - x0)
-            tol_y = y_top + 28.0
-        body.append(
-            f'<rect x="{tol_x - 16.5:.1f}" y="{tol_y - 6.2:.1f}" width="33.0" height="8.6" rx="2.2" fill="#FFFFFF" fill-opacity="0.88"/>'
-            f'<text x="{tol_x:.1f}" y="{tol_y:.1f}" text-anchor="middle" font-size="5.6" font-weight="700" fill="#147D5D">{tol_lbl} cm</text>'
+            f'<line x1="{x1cm:.1f}" y1="{y_top}" x2="{x1cm:.1f}" y2="{y_bot}" stroke="{COL_GREEN}" stroke-width="0.8" stroke-opacity="0.55" stroke-dasharray="2.4,1.8"/>'
         )
 
-        # Paired in-place curves: direct vs SelfAim (D2x)
-        vA = load_lat(task, "direct")
-        vS = load_lat(task, "selfmodel")
-        med_a = float(np.median(vA))
-        pct_a = int(round(float(np.mean(vA <= 2.0)) * 100))
-        med_s = float(np.median(vS))
-        pct_s = int(round(float(np.mean(vS <= 2.0)) * 100))
+        # Paired horizontal median bars + IQR whiskers (Direct top coral, SelfAim bottom cobalt)
+        bh = 6.2
+        for ti, (tkey, _) in enumerate(tasks):
+            yc = y_top + (ti + 0.5) * row_h
+            for arm, dy, col, fill_bar, fw in (
+                ("direct", -3.9, COL_PRIOR, "#F5B5A6", "600"),
+                ("selfmodel", 3.9, COL_OURS, "url(#errBlue)", "700"),
+            ):
+                q25, med, q75 = load_stats(ctrl, tkey, arm)
+                yb = yc + dy
+                xm = px(med)
+                x25 = px(q25)
+                x75 = px(q75)
+                body.append(
+                    f'<rect x="{x0:.1f}" y="{yb - bh / 2:.1f}" width="{max(xm - x0, 1.5):.1f}" height="{bh:.1f}" rx="1.6" fill="{fill_bar}" stroke="{col}" stroke-width="0.6"/>'
+                    f'<line x1="{x25:.1f}" y1="{yb:.1f}" x2="{x75:.1f}" y2="{yb:.1f}" stroke="{col}" stroke-width="1.25" stroke-linecap="round"/>'
+                    f'<line x1="{x25:.1f}" y1="{yb - 1.9:.1f}" x2="{x25:.1f}" y2="{yb + 1.9:.1f}" stroke="{col}" stroke-width="0.9"/>'
+                    f'<line x1="{x75:.1f}" y1="{yb - 1.9:.1f}" x2="{x75:.1f}" y2="{yb + 1.9:.1f}" stroke="{col}" stroke-width="0.9"/>'
+                    f'<circle cx="{xm:.1f}" cy="{yb:.1f}" r="1.55" fill="#FFFFFF" stroke="{col}" stroke-width="0.95"/>'
+                    f'<text x="{max(xm, x75) + 2.8:.1f}" y="{yb + 2.0:.1f}" font-size="5.6" font-weight="{fw}" fill="{col}" stroke="#FFFFFF" stroke-width="2.2" paint-order="stroke">{med:.2f}</text>'
+                )
 
-        body.append(f'<path d="{step_path(vS, x0, x1, y_top, y_bot, close_area=True)}" fill="url(#cdfArea)"/>')
-        body.append(
-            f'<path d="{step_path(vA, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_PRIOR}" stroke-width="1.65" stroke-dasharray="3.6,2.0"/>'
-        )
-        body.append(
-            f'<path d="{step_path(vS, x0, x1, y_top, y_bot)}" fill="none" stroke="{COL_OURS}" stroke-width="2.15"/>'
-        )
-
-        # Axes
+        # Panel axes & ticks
         body.append(f'<line x1="{x0}" y1="{y_bot}" x2="{x1}" y2="{y_bot}" stroke="#94A3B8" stroke-width="0.85"/>')
         body.append(f'<line x1="{x0}" y1="{y_top}" x2="{x0}" y2="{y_bot}" stroke="#94A3B8" stroke-width="0.85"/>')
-        for xt_val in (0, 1, 2, 3, 4, 5):
-            xp = x0 + (xt_val / xmax) * (x1 - x0)
+        for xv in (0, 2, 4, 6):
+            xp = px(xv)
             body.append(
                 f'<line x1="{xp:.1f}" y1="{y_bot}" x2="{xp:.1f}" y2="{y_bot + 2.6}" stroke="#94A3B8" stroke-width="0.7"/>'
-            )
-            body.append(
-                f'<text x="{xp:.1f}" y="{y_bot + 10.5}" text-anchor="middle" font-size="6.8" fill="{COL_MUTED}">{xt_val}</text>'
+                f'<text x="{xp:.1f}" y="{y_bot + 10.6}" text-anchor="middle" font-size="6.7" fill="{COL_MUTED}">{xv}</text>'
             )
         body.append(
-            f'<text x="{(x0 + x1) / 2:.1f}" y="{y_bot + 21.5}" text-anchor="middle" font-size="7.3" fill="{COL_SLATE}">lateral fingertip error (cm)</text>'
-        )
-        body.append(
-            f'<text x="{(x0 + x1) / 2:.1f}" y="23.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="{COL_SLATE}">{title}</text>'
+            f'<text x="{(x0 + x1) / 2:.1f}" y="25.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="{COL_SLATE}">{ctrl}</text>'
         )
 
-        # Clean SelfAim vs Direct summary card (median + <=2 cm fraction; bumped font to 6.0 for print legibility)
-        body.append(
-            f'<rect x="{px_s - 4}" y="{py_s - 5}" width="78.5" height="23.5" rx="4" fill="#FFFFFF" fill-opacity="0.95" stroke="{COL_OURS}" stroke-width="0.65"/>'
-            f'<text x="{px_s + 35.25}" y="{py_s + 4.8}" text-anchor="middle" font-size="6.0" font-weight="700" fill="{COL_OURS}">SelfAim: {med_s + 1e-9:.2f} cm ({pct_s}%≤2)</text>'
-            f'<text x="{px_s + 35.25}" y="{py_s + 14.2}" text-anchor="middle" font-size="6.0" fill="{COL_PRIOR}">Direct: {med_a + 1e-9:.2f} cm ({pct_a}%≤2)</text>'
-        )
-
-    svg = f"""<svg viewBox="0 0 354 160" xmlns="http://www.w3.org/2000/svg">
+    svg = f"""<svg viewBox="0 0 354 180" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="cdfArea" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="{COL_OURS}" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="{COL_OURS}" stop-opacity="0.02"/>
+    <linearGradient id="errBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="{COL_OURS}" stop-opacity="0.88"/>
     </linearGradient>
   </defs>
 
   <!-- Clean 1-row centered top legend -->
-  <line x1="86" y1="8.5" x2="100" y2="8.5" stroke="{COL_PRIOR}" stroke-width="1.65" stroke-dasharray="3.6,2.0"/>
-  <text x="104" y="11" font-size="6.9" font-weight="600" fill="{COL_SLATE}">Direct</text>
-  <line x1="142" y1="8.5" x2="156" y2="8.5" stroke="{COL_OURS}" stroke-width="2.15"/>
-  <text x="160" y="11" font-size="6.9" font-weight="700" fill="{COL_OURS}">SelfAim</text>
-  <rect x="206" y="5" width="9.0" height="7.0" rx="1.2" fill="{COL_GREEN}" fill-opacity="0.22" stroke="{COL_GREEN}" stroke-width="0.55"/>
-  <text x="218" y="11" font-size="6.9" fill="#147D5D">target tol.</text>
+  <rect x="66" y="5.5" width="9.5" height="6.0" rx="1.3" fill="#F5B5A6" stroke="{COL_PRIOR}" stroke-width="0.65"/>
+  <text x="79" y="10.8" font-size="6.8" font-weight="600" fill="{COL_SLATE}">Direct (med., IQR)</text>
+  <rect x="166" y="5.5" width="9.5" height="6.0" rx="1.3" fill="url(#errBlue)" stroke="{COL_OURS}" stroke-width="0.65"/>
+  <text x="179" y="10.8" font-size="6.8" font-weight="700" fill="{COL_OURS}">SelfAim</text>
+  <line x1="226" y1="8.5" x2="238" y2="8.5" stroke="{COL_GREEN}" stroke-width="0.95" stroke-dasharray="2.4,1.8"/>
+  <text x="242" y="10.8" font-size="6.8" fill="#147D5D">1 cm guide</text>
 
-  <text x="8.5" y="80" text-anchor="middle" font-size="7.3" fill="{COL_MUTED}" transform="rotate(-90 8.5 80)">fraction of episodes</text>
   {"".join(body)}
+  <text x="200" y="174.5" text-anchor="middle" font-size="7.2" fill="{COL_SLATE}">open-loop lateral contact error (cm)</text>
 </svg>"""
-    return render_svg_pdf(svg, 88.5, 40.0, "tip_cdf.pdf")
+    return render_svg_pdf(svg, 88.5, 45.0, "tip_cdf.pdf")
+
+
+def build_fig_precision_bench():
+    """Full-width 1x6 Six-Task Precision Manipulation Benchmark gallery (180.0 mm x 36.0 mm; viewBox 720 x 144)."""
+    tasks = [
+        ("bench/piano.jpg",   "(a) Piano Key",      "Fingertip · 1.5×/2× keys",   "60 episodes · in-place",  False),
+        ("bench/button.jpg",  "(b) Wall Button",    "Fingertip · Ø2/3/5 cm",      "60 episodes · in-place",  False),
+        ("bench/shelf.jpg",   "(c) Shelf Pick",     "Jaw grasp · 3-tier cells",   "60 episodes · walk-in",   False),
+        ("bench/pegbox.jpg",  "(d) Peg Insertion",  "Ø19 mm peg · Ø40–60 mm",     "30 episodes · zero-shot", True),
+        ("bench/breaker.jpg", "(e) Breaker Toggle", "Fingertip · 3.0–4.4 cm",     "30 episodes · in-place",  False),
+        ("bench/jenga.jpg",   "(f) Jenga Push",     "Ø10 mm peg · 8-layer tower", "30 episodes · zero-shot", True),
+    ]
+    w = 113.0
+    img_h = 84.75  # exact 4:3
+    foot_h = 46.25
+    card_h = img_h + foot_h  # 131.0
+    gap = 7.6
+    x0 = 2.0
+    y0 = 9.0
+
+    clips, cards = [], []
+    for i, (rel, title, spec, tag, is_zs) in enumerate(tasks):
+        cx = x0 + i * (w + gap)
+        uri = img_data_uri(rel)
+        cid = f"pbClip{i}"
+        clips.append(f'<clipPath id="{cid}"><rect x="{cx:.2f}" y="{y0:.1f}" width="{w:.1f}" height="{img_h:.2f}" rx="4.5"/></clipPath>')
+        bcol = "#93C5FD" if is_zs else COL_BORDER
+        tag_col = COL_OURS if is_zs else "#147D5D"
+        tag_bg = "#EFF6FF" if is_zs else "#ECFDF5"
+        tag_bd = "#BFDBFE" if is_zs else "#A7F3D0"
+        cards.append(f"""
+  <g>
+    <rect x="{cx:.2f}" y="{y0:.1f}" width="{w:.1f}" height="{img_h:.2f}" rx="4.5" fill="#F1F5F9"/>
+    <image href="{uri}" x="{cx:.2f}" y="{y0:.1f}" width="{w:.1f}" height="{img_h:.2f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#{cid})"/>
+    <rect x="{cx:.2f}" y="{y0:.1f}" width="{w:.1f}" height="{img_h:.2f}" rx="4.5" fill="none" stroke="{bcol}" stroke-width="0.9"/>
+    <text x="{cx + w / 2:.2f}" y="{y0 + img_h + 13.0:.1f}" text-anchor="middle" font-size="7.4" font-weight="700" fill="{COL_SLATE}">{title}</text>
+    <text x="{cx + w / 2:.2f}" y="{y0 + img_h + 24.0:.1f}" text-anchor="middle" font-size="6.0" fill="{COL_MUTED}">{spec}</text>
+    <rect x="{cx + 8.5:.2f}" y="{y0 + img_h + 29.0:.1f}" width="{w - 17.0:.1f}" height="12.5" rx="6.25" fill="{tag_bg}" stroke="{tag_bd}" stroke-width="0.6"/>
+    <text x="{cx + w / 2:.2f}" y="{y0 + img_h + 37.3:.1f}" text-anchor="middle" font-size="5.6" font-weight="700" fill="{tag_col}">{tag}</text>
+  </g>""")
+
+    svg = f"""<svg viewBox="0 0 720 144" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    {"".join(clips)}
+  </defs>
+  {"".join(cards)}
+</svg>"""
+    return render_svg_pdf(svg, 180.0, 36.0, "fig_precision_bench.pdf")
 
 
 def build_fig4_simple():
@@ -1687,6 +1708,7 @@ if __name__ == "__main__":
     build_fig2_overview()
     build_fig3_h1()
     build_fig4_simple()
-    build_fig5_cdf()
+    build_fig_precision_bench()
     build_fig_shelf_process()
+    build_fig5_cdf()
     build_fig6_dex1_qual()

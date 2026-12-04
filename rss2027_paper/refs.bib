@@ -1,5 +1,7 @@
-% refs.bib -- curated, compact bibliography for SelfAim (RSS 2027, 6 pages incl. refs).
-% Every entry verified against official venues / Crossref / arXiv; full archive kept in refs_full.bib.
+% refs.bib -- verified bibliography for SelfAim (RSS 2027, 6 pages incl. refs).
+% Every entry verified against Crossref / OpenAlex / arXiv APIs; full metadata archive in refs_full.bib.
+
+% ---------------- Humanoid WBCs & Motion Tracking ----------------
 
 @misc{scalebfm,
   author       = {Weishuai Zeng and others},
@@ -18,19 +20,49 @@
   year         = {2026}
 }
 
+@inproceedings{supermimic,
+  author       = {Qiayuan Liao and others},
+  title        = {{SuperMimic}: Scaling Humanoid Whole-Body Control with One Differentiable World Model},
+  booktitle    = {CoRL},
+  year         = {2026}
+}
+
+@inproceedings{amo,
+  author       = {Jialong Li and others},
+  title        = {{AMO}: Adaptive Motion Optimization for Hyper-Dexterous Humanoid Whole-Body Control},
+  booktitle    = {RSS},
+  year         = {2025}
+}
+
+@inproceedings{cheng2024exbody,
+  author       = {Xuxin Cheng and others},
+  title        = {Expressive Whole-Body Control for Humanoid Robots},
+  booktitle    = {RSS},
+  year         = {2024}
+}
+
+@inproceedings{he2024h2o,
+  author       = {Tairan He and others},
+  title        = {Learning Human-to-Humanoid Real-Time Whole-Body Teleoperation},
+  booktitle    = {IEEE/RSJ IROS},
+  pages        = {8944--8951},
+  year         = {2024}
+}
+
+@misc{heft,
+  author       = {Chenxin Liu and others},
+  title        = {{HEFT}: Heavy-Payload Full-Size Humanoid Teleoperation with Privileged Motion Guidance and Windowed Payload Curriculum},
+  howpublished = {arXiv:2607.02332},
+  year         = {2026}
+}
+
+% ---------------- Benchmarks & Simulators ----------------
+
 @inproceedings{simple,
   author       = {Songlin Wei and others},
   title        = {{SIMPLE}: Simulation-Based Policy Learning and Evaluation for Humanoid Loco-Manipulation},
   booktitle    = {CoRL},
   year         = {2026}
-}
-
-@inproceedings{curobo,
-  author       = {Balakumar Sundaralingam and others},
-  title        = {{cuRobo}: Parallelized Collision-Free Robot Motion Generation},
-  booktitle    = {IEEE ICRA},
-  pages        = {8112--8119},
-  year         = {2023}
 }
 
 @inproceedings{robopianist,
@@ -40,9 +72,177 @@
   year         = {2023}
 }
 
-@inproceedings{supermimic,
-  author       = {Qiayuan Liao and others},
-  title        = {{SuperMimic}: Scaling Humanoid Whole-Body Control with One Differentiable World Model},
+@inproceedings{mujoco,
+  author       = {Emanuel Todorov and Tom Erez and Yuval Tassa},
+  title        = {{MuJoCo}: A Physics Engine for Model-Based Control},
+  booktitle    = {IEEE/RSJ IROS},
+  pages        = {5026--5033},
+  year         = {2012}
+}
+
+@misc{isaaclab,
+  author       = {{NVIDIA} and Mayank Mittal and others},
+  title        = {{Isaac Lab}: A {GPU}-Accelerated Simulation Framework for Multi-Modal Robot Learning},
+  howpublished = {arXiv:2511.04831},
+  year         = {2025}
+}
+
+@misc{bigym1,
+  author       = {Nikita Chernyadev and others},
+  title        = {{BiGym}: A Demo-Driven Mobile Bi-Manual Manipulation Benchmark},
+  howpublished = {arXiv:2407.07788},
+  year         = {2024}
+}
+
+@misc{humanoidarena,
+  author       = {Taowen Wang and others},
+  title        = {{HumanoidArena}: Benchmarking Egocentric Hierarchical Whole-Body Learning},
+  howpublished = {arXiv:2606.17833},
+  year         = {2026}
+}
+
+@misc{locomanilab,
+  author       = {Dewei Wang and others},
+  title        = {{LocoManiLab}: A Unified Testbed for Data, Policies, Controllers, and Deployment in Humanoid Loco-Manipulation},
+  howpublished = {arXiv:2610.30876},
+  year         = {2026}
+}
+
+@inproceedings{narang2022factory,
+  author       = {Yashraj Narang and others},
+  title        = {{Factory}: Fast Contact for Robotic Assembly},
+  booktitle    = {RSS},
+  year         = {2022}
+}
+
+@inproceedings{tang2023industreal,
+  author       = {Bingjie Tang and others},
+  title        = {{IndustReal}: Transferring Contact-Rich Assembly Tasks from Simulation to Reality},
+  booktitle    = {RSS},
+  year         = {2023}
+}
+
+@inproceedings{heo2023furniturebench,
+  author       = {Minho Heo and others},
+  title        = {{FurnitureBench}: Reproducible Real-World Benchmark for Long-Horizon Complex Manipulation},
+  booktitle    = {RSS},
+  year         = {2023}
+}
+
+@article{james2020rlbench,
+  author       = {Stephen James and others},
+  title        = {{RLBench}: The Robot Learning Benchmark \& Learning Environment},
+  journal      = {IEEE RA-L},
+  volume       = {5},
+  number       = {2},
+  pages        = {3019--3026},
+  year         = {2020}
+}
+
+% ---------------- Self-Modeling & Add-On Command Models ----------------
+
+@article{bongard2006,
+  author       = {Josh Bongard and Victor Zykov and Hod Lipson},
+  title        = {Resilient Machines Through Continuous Self-Modeling},
+  journal      = {Science},
+  volume       = {314},
+  number       = {5802},
+  pages        = {1118--1121},
+  year         = {2006}
+}
+
+@article{jordan1992,
+  author       = {Michael I. Jordan and David E. Rumelhart},
+  title        = {Forward Models: Supervised Learning with a Distal Teacher},
+  journal      = {Cognitive Science},
+  volume       = {16},
+  number       = {3},
+  pages        = {307--354},
+  year         = {1992}
+}
+
+@article{rolf2010,
+  author       = {Matthias Rolf and Jochen J. Steil and Michael Gienger},
+  title        = {Goal Babbling Permits Direct Learning of Inverse Kinematics},
+  journal      = {IEEE TAMD},
+  volume       = {2},
+  number       = {3},
+  pages        = {216--229},
+  year         = {2010}
+}
+
+@article{saggriac,
+  author       = {Adrien Baranes and Pierre-Yves Oudeyer},
+  title        = {Active Learning of Inverse Models with Intrinsically Motivated Goal Exploration in Robots},
+  journal      = {Robotics and Autonomous Systems},
+  volume       = {61},
+  number       = {1},
+  pages        = {49--73},
+  year         = {2013}
+}
+
+@inproceedings{zhou2017dnn,
+  author       = {Siqi Zhou and Mohamed K. Helwa and Angela P. Schoellig},
+  title        = {Design of Deep Neural Networks as Add-On Blocks for Improving Impromptu Trajectory Tracking},
+  booktitle    = {IEEE CDC},
+  year         = {2017}
+}
+
+@inproceedings{taouil2023,
+  author       = {Ilyass Taouil and others},
+  title        = {Quadrupedal Footstep Planning using Learned Motion Models of a Black-Box Controller},
+  booktitle    = {IEEE/RSJ IROS},
+  pages        = {800--806},
+  year         = {2023}
+}
+
+@misc{osram,
+  author       = {Yuhao Huang and Samuel A. Moore and Boyuan Chen},
+  title        = {Online Sim-to-Real Adaptation via Closed-Loop System Modeling},
+  howpublished = {arXiv:2609.28878},
+  year         = {2026}
+}
+
+@misc{li2026audit,
+  author       = {Zongtan Li},
+  title        = {When Is a Learned Command Adapter Worth It? Closed-Loop Identification and Counterfactual Auditing of Frozen Locomotion Policies},
+  howpublished = {arXiv:2607.21867},
+  year         = {2026}
+}
+
+% ---------------- Adapting Frozen Humanoid Controllers ----------------
+
+@misc{ttco,
+  author       = {Weiji Xie and others},
+  title        = {Test-Time Compute for Humanoid Behavior Foundation Models},
+  howpublished = {arXiv:2610.14896},
+  year         = {2026}
+}
+
+@misc{s3,
+  author       = {Raphael Memmesheimer and Sven Behnke},
+  title        = {Sample, Simulate, Select: Physics-in-the-Loop Text-to-Motion for Humanoids Without Training},
+  howpublished = {arXiv:2609.26420},
+  year         = {2026}
+}
+
+@misc{texedo,
+  author       = {Jianuo Cao and others},
+  title        = {{TEXEDO}: Test-Time Scaling for Controller-Aware Language-Conditioned Humanoid Motion Generation},
+  howpublished = {arXiv:2606.22998},
+  year         = {2026}
+}
+
+@misc{egohumanoidv2,
+  author       = {Jin Chen and others},
+  title        = {{EgoHumanoid-V2}: Human-to-Humanoid Transfer of Coordinated Whole-Body Skills for Loco-Manipulation},
+  howpublished = {arXiv:2609.37181},
+  year         = {2026}
+}
+
+@inproceedings{humanoidndm,
+  author       = {Chao Chen and others},
+  title        = {{HumanoidNDM}: Closing the Training-Deployment Gap of Motion Tracking via Humanoid Neural Dynamics Model},
   booktitle    = {CoRL},
   year         = {2026}
 }
@@ -61,39 +261,37 @@
   year         = {2026}
 }
 
-@misc{ttco,
-  author       = {Weiji Xie and others},
-  title        = {Test-Time Compute for Humanoid Behavior Foundation Models},
-  howpublished = {arXiv:2610.14896},
+@misc{graft,
+  author       = {Liang Li and others},
+  title        = {{GRAFT}: Geometry-Aware Residual Adaptation for Foundation Trackers},
+  howpublished = {arXiv:2610.36507},
   year         = {2026}
 }
 
-@misc{osram,
-  author       = {Yuhao Huang and Samuel A. Moore and Boyuan Chen},
-  title        = {Online Sim-to-Real Adaptation via Closed-Loop System Modeling},
-  howpublished = {arXiv:2609.28878},
+@misc{ila,
+  author       = {ZhuoChang Cai and others},
+  title        = {{ILA}: A Transferable Interface-Level Adapter for Compliant Humanoid Motion Tracking},
+  howpublished = {arXiv:2611.14985},
   year         = {2026}
 }
 
-@misc{egohumanoidv2,
-  author       = {Jin Chen and others},
-  title        = {{EgoHumanoid-V2}: Human-to-Humanoid Transfer of Coordinated Whole-Body Skills for Loco-Manipulation},
-  howpublished = {arXiv:2609.37181},
-  year         = {2026}
+% ---------------- Calibration, Visual Servoing, Perception & ML Primitives ----------------
+
+@book{mooring1991,
+  author       = {Benjamin W. Mooring and Zvi S. Roth and Morris R. Driels},
+  title        = {Fundamentals of Manipulator Calibration},
+  publisher    = {Wiley},
+  year         = {1991}
 }
 
-@inproceedings{humanoidndm,
-  author       = {Chao Chen and others},
-  title        = {{HumanoidNDM}: Closing the Training-Deployment Gap of Motion Tracking via Humanoid Neural Dynamics Model},
-  booktitle    = {CoRL},
-  year         = {2026}
-}
-
-@misc{texedo,
-  author       = {Jianuo Cao and others},
-  title        = {{TEXEDO}: Test-Time Scaling for Controller-Aware Language-Conditioned Humanoid Motion Generation},
-  howpublished = {arXiv:2606.22998},
-  year         = {2026}
+@article{hollerbach1996calibration,
+  author       = {John M. Hollerbach and Charles W. Wampler},
+  title        = {The Calibration Index and Taxonomy for Robot Kinematic Calibration Methods},
+  journal      = {IJRR},
+  volume       = {15},
+  number       = {6},
+  pages        = {573--591},
+  year         = {1996}
 }
 
 @article{kawaharazuka2021tooltip,
@@ -106,38 +304,36 @@
   year         = {2021}
 }
 
-@book{mooring1991,
-  author       = {Benjamin W. Mooring and Zvi S. Roth and Morris R. Driels},
-  title        = {Fundamentals of Manipulator Calibration},
-  publisher    = {Wiley},
-  year         = {1991}
-}
-
-@article{jordan1992,
-  author       = {Michael I. Jordan and David E. Rumelhart},
-  title        = {Forward Models: Supervised Learning with a Distal Teacher},
-  journal      = {Cognitive Science},
-  volume       = {16},
-  number       = {3},
-  pages        = {307--354},
-  year         = {1992}
-}
-
-@article{bongard2006,
-  author       = {Josh Bongard and Victor Zykov and Hod Lipson},
-  title        = {Resilient Machines Through Continuous Self-Modeling},
-  journal      = {Science},
-  volume       = {314},
-  number       = {5802},
-  pages        = {1118--1121},
+@article{chaumette2006vs,
+  author       = {Fran{\c{c}}ois Chaumette and Seth Hutchinson},
+  title        = {Visual Servo Control. {I}. Basic Approaches},
+  journal      = {IEEE RAM},
+  volume       = {13},
+  number       = {4},
+  pages        = {82--90},
   year         = {2006}
 }
 
-@inproceedings{taouil2023,
-  author       = {Ilyass Taouil and others},
-  title        = {Quadrupedal Footstep Planning using Learned Motion Models of a Black-Box Controller},
-  booktitle    = {IEEE/RSJ IROS},
-  pages        = {800--806},
+@inproceedings{zhou2019continuity,
+  author       = {Yi Zhou and others},
+  title        = {On the Continuity of Rotation Representations in Neural Networks},
+  booktitle    = {IEEE/CVF CVPR},
+  pages        = {5738--5746},
+  year         = {2019}
+}
+
+@inproceedings{lakshminarayanan2017ensembles,
+  author       = {Balaji Lakshminarayanan and Alexander Pritzel and Charles Blundell},
+  title        = {Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles},
+  booktitle    = {NeurIPS},
+  year         = {2017}
+}
+
+@inproceedings{curobo,
+  author       = {Balakumar Sundaralingam and others},
+  title        = {{cuRobo}: Parallelized Collision-Free Robot Motion Generation},
+  booktitle    = {IEEE ICRA},
+  pages        = {8112--8119},
   year         = {2023}
 }
 

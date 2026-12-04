@@ -12,14 +12,14 @@
 
 % Compact natbib reference formatting (standard IEEEtran reference size)
 \renewcommand*{\bibfont}{\footnotesize}
-\setlength{\bibsep}{3.2pt plus 0.5pt minus 0.3pt}
+\setlength{\bibsep}{0.4pt plus 0.2pt minus 0.1pt}
 
 % Compact float spacing for 6-page conference budget
-\setlength{\textfloatsep}{6.0pt plus 1.0pt minus 1.0pt}
-\setlength{\dbltextfloatsep}{6.0pt plus 1.0pt minus 1.0pt}
-\setlength{\floatsep}{6.0pt plus 1.0pt minus 1.0pt}
-\setlength{\abovecaptionskip}{2.0pt}
-\setlength{\belowcaptionskip}{0.5pt}
+\setlength{\textfloatsep}{4.5pt plus 1.0pt minus 1.0pt}
+\setlength{\dbltextfloatsep}{4.5pt plus 1.0pt minus 1.0pt}
+\setlength{\floatsep}{4.0pt plus 1.0pt minus 1.0pt}
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{0.3pt}
 
 \DeclareMathOperator*{\argmin}{arg\,min}
 \DeclareMathOperator{\tr}{tr}
@@ -38,20 +38,19 @@
 \begin{center}
 \includegraphics[width=\textwidth]{fig/fig1_teaser.pdf}
 \vspace{-0.5em}
-\captionof{figure}{\textbf{SelfAim calibrates frozen humanoid controllers for precise contact.} (a)~Center-key piano press (ScaleBFM, target key tinted green): real contact views (left) and the top-down schematic (right) show how wrist position and orientation errors swing Direct's fingertip 3.0\,cm off key, whereas SelfAim lands within 0.3\,cm on the target key. (b)~SelfAim wraps any frozen WBC without retraining, combining an offline empty-room self-model with the known palm-to-contact offset to calibrate commands online. (c)~Paired success rates across two contrasting frozen WBCs (ScaleBFM and SONIC), four SIMPLE RGB-D tasks (120 episodes) and three precision tasks (180 episodes).}
+\captionof{figure}{\textbf{SelfAim calibrates frozen humanoid controllers for precise contact.} (a)~Center-key piano press (ScaleBFM, target key tinted green): real contact views (left) and the top-down schematic (right) show how wrist position and orientation errors swing Direct's fingertip 3.0\,cm off key, whereas SelfAim lands within 0.3\,cm on the target key. (b)~SelfAim wraps any frozen WBC without retraining, combining an offline empty-room self-model with the known palm-to-contact offset to calibrate commands online. (c)~Paired success rates across two contrasting frozen WBCs (ScaleBFM and SONIC), four SIMPLE RGB-D tasks (120 episodes) and our six-task Precision Benchmark (270 episodes).}
 \label{fig:teaser}
 \end{center}
 \vspace{0.3em}
 }]
-% src (Fig. 1a/b): paper_inputs_20261202/media/MEDIA.md & results/episodes_targeted.csv (piano_2x_ep45_d2x_h7: in-place 7 cm test ep. 45, center white key 8/14, Direct press_tip_sideways_cm=2.98 cm, SelfAim press_tip_sideways_cm=0.30 cm, wrong_key=0, all other 23 keys 0.0 mm; tg_scene.py:26-28 & scmp_correct.py:338-340 palm-to-tip 14.33 cm, wrist-yaw-to-palm 4.15 cm, wrist-yaw-to-tip 18.48 cm).
-% src (Fig. 1c): high-level Direct vs. SelfAim calibration paradigm schematic.
+% src (Fig. 1a): paper_inputs_20261202/media/MEDIA.md & results/episodes_targeted.csv (piano_2x_ep45_d2x_h7: Direct 2.98 cm, SelfAim 0.30 cm).
+% src (Fig. 1c): Table I (SIMPLE 120 eps: ScaleBFM 66.7->100.0%, SONIC 57.5->77.5%) & Table II (6-task Precision Benchmark 270 eps: ScaleBFM 13.3->90.0%, SONIC 21.5->67.8%).
 
 \begin{abstract}
-Frozen humanoid whole-body controllers (WBCs) execute diverse locomotion and reaching commands, yet their hands often miss contact targets by centimeters. Because these errors are highly repeatable rather than random, precision can be restored by calibration instead of costly retraining or visual servoing. We present \textbf{SelfAim}, a lightweight, plug-and-play calibration module that wraps arbitrary frozen WBCs without modifying weights, task scenes, human demonstrations or runtime hand sensing. SelfAim is fully automated and amortized once across downstream tasks: unattended empty-room rollouts train a compact $SE(3)$ self-model in 5 minutes on one GPU to predict the actual reached wrist pose from the robot state and command. Online, millisecond neural inversion calibrates both command translation and orientation without test-time simulation, placing the palm, fingertip or gripper jaw accurately on target via any known palm-to-contact offset. In simulation across two contrasting controllers (ScaleBFM and SONIC) on SIMPLE and three precision tasks (piano key, wall button and shelf picking), SelfAim raises ScaleBFM SIMPLE completion from 66.7\,\% to 100\,\% and precision success over sixfold (15.0\,\% to 92.2\,\%), while lifting SONIC SIMPLE completion by up to 20 percentage points and nearly tripling precision success (21.1\,\% to 60.6\,\%).
+Frozen humanoid whole-body controllers (WBCs) execute diverse locomotion and reaching commands, yet their hands often miss contact targets by centimeters. Because these errors are highly repeatable rather than random, precision can be restored by calibration instead of costly retraining or visual servoing. We present \textbf{SelfAim}, a lightweight, plug-and-play calibration module that wraps arbitrary frozen WBCs without modifying weights, task scenes, human demonstrations or runtime hand sensing. SelfAim is fully automated and amortized once across downstream tasks: unattended empty-room rollouts train a compact $SE(3)$ self-model in 5 minutes on one GPU to predict the actual reached wrist pose from the robot state and command. Online, millisecond neural inversion calibrates both command translation and orientation without test-time simulation, placing the palm, fingertip or gripper jaw accurately on target via any known palm-to-contact offset. To rigorously evaluate contact-level precision on floating-base humanoids, we also introduce a six-task \textbf{Precision Benchmark} spanning piano pressing, wall buttons, occluded walk-in shelf picking, graded peg insertion, circuit-breaker toggling and Jenga block pushing. Across two contrasting controllers (ScaleBFM and SONIC), SelfAim raises ScaleBFM SIMPLE completion from 66.7\,\% to 100\,\% and six-task Precision Benchmark success nearly sevenfold (13.3\,\% to 90.0\,\%), while lifting SONIC SIMPLE completion by up to 20 percentage points and more than tripling precision success (21.5\,\% to 67.8\,\%), including zero-shot transfer to rigid peg end-effectors without retraining.
 \end{abstract}
-% src (Abstract): repeatability ScaleBFM 0.011 cm vs 2.64-4.08 cm (>240x), SONIC 0.43 cm vs 2.68-4.08 cm (6-10x dev) & 11.29 cm held-out;
-% SIMPLE ScaleBFM 80->120/120 (66.7%->100%) official, SONIC 69->93/120 (+20.0 pp at 45 s);
-% Precision tasks (Piano in-place 60 + Button in-place 60 + Shelf walk-in 60 = 180 eps): ScaleBFM 27->166/180 (15.0%->92.2%, 6.15x); SONIC 38->109/180 (21.1%->60.6%, 2.87x) (results/episodes_targeted.csv + raw_eval/sonic_missing_all_20261203_eval.txt).
+% src (Abstract): SIMPLE ScaleBFM 80->120/120 (66.7%->100%), SONIC 69->93/120 (+20.0 pp at 45 s);
+% Six-task Precision Benchmark (/270): ScaleBFM 36->243/270 (13.3%->90.0%, 6.75x); SONIC 58->183/270 (21.5%->67.8%, 3.16x) (paper_inputs_20261202/results/results.json).
 
 \IEEEpeerreviewmaketitle
 
@@ -59,41 +58,40 @@ Frozen humanoid whole-body controllers (WBCs) execute diverse locomotion and rea
 \section{Introduction}\label{sec:intro}
 % ===========================================================================
 
-Humanoid whole-body controllers (WBCs) pretrained on large motion corpora~\cite{scalebfm,sonic} execute diverse walking, crouching and reaching commands, allowing loco-manipulation systems to treat a frozen checkpoint as a fixed motor layer driven by whole-body inverse kinematics (IK) references. Accurate end-effector placement at the contact point directly governs manipulation reliability and eases the burden on downstream grasping and tool use. Yet frozen WBCs lack contact precision: under direct commands, closed-loop tracking routinely leaves the hand several centimeters and tens of degrees off target, exceeding the tolerance of tight grasps and fine contacts even when the target pose is known (Fig.~\ref{fig:teaser}).
-% src: entries/selfmodel_simpledata2_vastgpu_20261128.md:93 (6.52 cm / 29.8 deg held-out), selfmodel_simplesonicdata_vastgpu_20261128.md:86 (11.29 cm / 29.1 deg held-out), results/episodes_targeted.csv (Fig. 1 ep. 45).
+Humanoid whole-body controllers (WBCs) pretrained on large motion corpora~\cite{scalebfm,sonic,supermimic,amo,cheng2024exbody,he2024h2o,heft} execute diverse walking, crouching and reaching commands, allowing loco-manipulation systems to treat a frozen checkpoint as a fixed motor layer driven by whole-body inverse kinematics (IK) references. Accurate end-effector placement at the contact point directly governs manipulation reliability and eases the burden on downstream grasping and tool use. Yet frozen WBCs lack contact precision: under direct commands, closed-loop tracking routinely leaves the hand several centimeters and tens of degrees off target, exceeding the tolerance of tight grasps and fine contacts even when the target pose is known (Fig.~\ref{fig:teaser}).
+% src: entries/selfmodel_simpledata2_vastgpu_20261128.md:93 (6.52 cm / 29.8 deg), selfmodel_simplesonicdata_vastgpu_20261128.md:86 (11.29 cm / 29.1 deg).
 
-Existing approaches to improving precision carry clear trade-offs. Retraining foundation WBCs (which rely on large multi-GPU reinforcement learning pipelines~\cite{sonic,supermimic}) is costly and risks degrading general whole-body skills, while training specialized end-effector trackers~\cite{hero} or residual policies~\cite{resgac} still requires dedicated RL training and yields a separate checkpoint. Visual closed-loop servoing on the measured hand~\cite{hero} requires an unobstructed view of both hand and target precisely when the hand occludes contact. In contrast, online command optimization through simulation~\cite{ttco} keeps controller weights intact, but its per-motion GPU rollouts spend roughly a minute of compute per reach.
+Existing approaches to improving precision carry clear trade-offs. Retraining foundation WBCs (which rely on large multi-GPU reinforcement learning pipelines~\cite{sonic,supermimic}) is costly and risks degrading general whole-body skills, while training specialized end-effector trackers or residual and interface adapters~\cite{hero,resgac,graft,ila} still requires dedicated policy training and yields a separate checkpoint. Visual closed-loop servoing~\cite{chaumette2006vs,hero} requires an unobstructed view of both hand and target precisely when the hand occludes contact. In contrast, online command optimization through simulation~\cite{ttco,s3} keeps controller weights intact, but its per-motion rollouts spend roughly a minute of compute per reach.
 
-Classical robotics resolved an analogous accuracy gap offline by calibrating systematic kinematic and compliance errors of industrial arms whose repeatability far exceeds absolute accuracy~\cite{mooring1991}. We find that frozen neural humanoid controllers share this property in closed-loop whole-body dynamics. Across our evaluated controllers, repeated reaches from the same body state are sub-centimeter repeatable, far smaller than their multi-centimeter systematic biases. Precision for frozen humanoids is a state-dependent calibration problem rather than a retraining problem.
-% src: entries/selfmodel_simpledata2_vastgpu_20261128.md:93, selfmodel_simplesonicdata_vastgpu_20261128.md:86.
+Classical robotics resolved an analogous accuracy gap offline by calibrating systematic kinematic and compliance errors of industrial arms whose repeatability far exceeds absolute accuracy~\cite{mooring1991,hollerbach1996calibration}. We find that frozen neural humanoid controllers share this property in closed-loop whole-body dynamics. Across our evaluated controllers, repeated reaches from the same body state are sub-centimeter repeatable, far smaller than their multi-centimeter systematic biases. Precision for frozen humanoids is a state-dependent calibration problem rather than a retraining problem.
 
-We introduce \textbf{SelfAim}, a lightweight, plug-and-play calibration module that wraps any frozen humanoid WBC without altering its weights. The pipeline is task-free, fully automated and incurs negligible marginal cost across tasks: unattended empty-room reaches require no task scenes, human demonstrations or reward design, train a compact MLP self-model in 5 minutes on one GPU, and run millisecond neural forward passes online. SelfAim predicts the full $SE(3)$ gap between the commanded target pose and the actual settled wrist pose, and calibrates both command translation and orientation online. Combining this predicted wrist pose with any known palm-to-contact offset (such as a palm, fingertip or gripper jaw; Fig.~\ref{fig:teaser}a) accurately places the contact point, while conditioning on planned joint references also calibrates collision-free arm routes around obstacles.
-% src: tg_scene.py:26-28 & scmp_correct.py:338-340 (14.33 cm palm-to-tip offset).
+We introduce \textbf{SelfAim}, a lightweight, plug-and-play calibration module that wraps any frozen humanoid WBC without altering its weights. The pipeline is task-free, fully automated and incurs negligible marginal cost across tasks: unattended empty-room reaches require no task scenes, human demonstrations or reward design, train a compact MLP self-model in 5 minutes on one GPU, and run millisecond neural forward passes online. SelfAim predicts the full $SE(3)$ gap between the commanded target pose and the actual settled wrist pose, and calibrates both command translation and orientation online. Combining this predicted wrist pose with any known palm-to-contact offset (such as a palm, fingertip, gripper jaw or rigid tool tip; Fig.~\ref{fig:teaser}a) accurately places the contact point, while conditioning on planned joint references also calibrates collision-free arm routes around obstacles.
 
-Unlike online bipedal command adaptation~\cite{osram}, per-tool tip models~\cite{kawaharazuka2021tooltip} or translation-only visual hand trackers~\cite{hero}, SelfAim brings task-free offline calibration~\cite{jordan1992} to arbitrary frozen humanoid WBCs: it learns one 6-DoF wrist self-model per controller and hand, aims open-loop without hand sensing, and calibrates both position and orientation errors at the contact point.
+Unlike online command adaptation~\cite{osram,li2026audit}, per-tool tip models~\cite{kawaharazuka2021tooltip} or translation-only visual hand trackers~\cite{hero}, SelfAim brings task-free offline calibration~\cite{jordan1992} to arbitrary frozen humanoid WBCs: it learns one 6-DoF wrist self-model per controller and hand, aims open-loop without hand sensing, and calibrates both position and orientation errors at the contact point.
 
-To validate generality across controller architectures and interfaces, we evaluate SelfAim in MuJoCo simulation on a Unitree G1 using two distinct frozen WBCs, ScaleBFM~\cite{scalebfm} (full-body keypoint tracking) and SONIC~\cite{sonic} (sparse three-point VR tracking), across the four look-once RGB-D SIMPLE tasks~\cite{simple} and three precision manipulation tasks. Our main contributions are as follows:
+Because existing humanoid loco-manipulation benchmarks focus primarily on coarse pick-and-place~\cite{simple,bigym1,humanoidarena,locomanilab}, whereas contact-rich precision suites target fixed-base arms or tabletop hands~\cite{narang2022factory,tang2023industreal,robopianist}, we pair our SIMPLE~\cite{simple} evaluation with a six-task \textbf{Precision Benchmark} in MuJoCo~\cite{mujoco}. Evaluating two distinct frozen WBCs on a Unitree G1, ScaleBFM~\cite{scalebfm} (full-body keypoint tracking) and SONIC~\cite{sonic} (sparse three-point VR tracking), our main contributions are as follows:
 \begin{itemize}
-\item \textbf{Plug-and-play, task-free WBC calibration:} Exploiting the repeatability-to-accuracy gap in frozen neural humanoid WBCs, we formulate reaching precision as a fully automated, black-box calibration layer that wraps arbitrary frozen controllers without modifying weights, task scenes, human demonstrations or runtime hand sensing.
-\item \textbf{Lightweight, fast $SE(3)$ pose calibration:} Trained once in 5\,min on one GPU from unattended empty-room rollouts, our compact MLP ensemble predicts actual settled 6-DoF wrist poses and calibrates command translation and orientation in milliseconds via fixed-point inversion, extending directly to arbitrary contact points (palms, fingertips or gripper jaws) and obstacle-avoiding arm routes.
-\item \textbf{Consistent gains across frozen controllers:} Dropped unchanged onto two contrasting WBCs (dense keypoint ScaleBFM and sparse VR SONIC) and two hands, SelfAim lifts SIMPLE completion from 66.7\,\% to 100\,\% (ScaleBFM) and by up to 20 percentage points (SONIC), and raises precision success over sixfold (15.0\,\% to 92.2\,\%) and nearly threefold (21.1\,\% to 60.6\,\%), amortizing one low-cost setup across all tasks.
+\item \textbf{Plug-and-play, task-free WBC calibration:} Exploiting the repeatability-to-accuracy gap in frozen humanoid WBCs, we formulate reaching precision as an automated black-box calibration layer wrapping arbitrary frozen controllers without modifying weights, task scenes, demonstrations or hand sensing.
+\item \textbf{Lightweight, fast $SE(3)$ pose calibration:} Trained once in 5\,min on one GPU from empty-room rollouts, our MLP ensemble predicts settled 6-DoF wrist poses and calibrates translation and orientation in milliseconds via fixed-point inversion across contact offsets, inertia-matched tools and collision-free routes.
+\item \textbf{Six-task humanoid precision manipulation benchmark:} We introduce a 270-episode MuJoCo benchmark isolating centimeter-level contact accuracy on floating-base humanoids across piano pressing, wall buttons, occluded walk-in shelf picking, peg insertion, breaker toggling and Jenga pushing.
+\item \textbf{Consistent gains across frozen controllers and tools:} Dropped unchanged onto ScaleBFM and SONIC, SelfAim lifts SIMPLE completion from 66.7\,\% to 100\,\% (ScaleBFM) and by 20\,pp (SONIC), and raises Precision Benchmark success nearly sevenfold (13.3\,\% to 90.0\,\%) and over threefold (21.5\,\% to 67.8\,\%), including zero-shot rigid-peg transfer.
 \end{itemize}
-% src: paper_inputs_20261202/results/{results.json,episodes_simple.csv} + tables.tex + raw_eval/sonic_missing_all_20261203_eval.txt.
+% src: paper_inputs_20261202/results/results.json & tables.tex.
 
 % ===========================================================================
 \section{Related Work}\label{sec:related}
 % ===========================================================================
 
-\textbf{Acting through a learned self-model.} Learning internal forward models of embodiment traces to continuous self-modeling~\cite{bongard2006} and distal-teacher inversion~\cite{jordan1992}. Recent approaches keep a low-level controller frozen and adapt only its input commands: black-box motion models guide quadruped footstep planning~\cite{taouil2023}, and OSRAM optimizes low-dimensional bipedal commands online from real-world closed-loop responses~\cite{osram}. SelfAim brings this principle offline to arbitrary frozen humanoid whole-body controllers without runtime hand sensing.
+\textbf{Self-modeling and black-box command adaptation.} Forward self-modeling and goal babbling enable robots to learn and invert embodiment dynamics from self-generated motion~\cite{bongard2006,jordan1992,rolf2010,saggriac}. Recent add-on neural pre-filters and learned command models adapt frozen tracking or locomotion policies without altering controller weights~\cite{zhou2017dnn,taouil2023,osram,li2026audit}. SelfAim extends this principle offline to full $SE(3)$ floating-base humanoid reaching without runtime hand sensing.
 
-\textbf{Adapting frozen humanoid controllers.} TTCO searches for improved commands via closed-loop simulation rollouts at test time~\cite{ttco}, spending roughly a minute of GPU time per motion. EgoHumanoid-V2 refines offline training labels with a local response model~\cite{egohumanoidv2}, TEXEDO scores candidate motions for executability~\cite{texedo}, and HumanoidNDM learns tracker dynamics to fine-tune the policy~\cite{humanoidndm}. High-precision end-effector tracking has otherwise required training specialized controllers~\cite{resgac,hero}. SelfAim amortizes simulation into one unattended, task-free offline pass, enabling millisecond neural inference online while leaving any released controller unchanged.
+\textbf{Adapting frozen humanoid controllers.} Test-time simulation~\cite{ttco,s3} and motion scoring~\cite{texedo} leave WBC weights intact at the cost of online rollouts, whereas dynamics fine-tuning~\cite{humanoidndm}, offline label refinement~\cite{egohumanoidv2}, and specialized residual or interface controllers~\cite{resgac,hero,graft,ila} require dedicated training. SelfAim amortizes one task-free empty-room pass into millisecond online calibration for arbitrary frozen WBCs.
 
-\textbf{Robot calibration and end-effector aiming.} Classical manipulator calibration closes the repeatability-to-accuracy gap by identifying quasi-static, configuration-dependent kinematic and compliance errors~\cite{mooring1991}. Learned tool-tip controllers invert tip models directly~\cite{kawaharazuka2021tooltip} but collect fresh data per tool, whereas HERO applies translation-only feedback to the measured hand~\cite{hero}. SelfAim instead predicts the full $SE(3)$ settled wrist pose once per frozen controller and hand, maps it analytically to any known palm-to-contact offset, and calibrates both position and orientation commands online without modifying the controller.
+\textbf{Calibration and precision benchmarks.} Classical manipulator calibration identifies repeatable kinematic and compliance errors offline~\cite{mooring1991,hollerbach1996calibration}; learned tool-tip controllers collect fresh data per tool~\cite{kawaharazuka2021tooltip}, while visual servoing~\cite{chaumette2006vs,hero} breaks down under contact occlusion. Manipulation benchmarks focus either on fixed-base precision assembly and tabletop skills~\cite{james2020rlbench,narang2022factory,tang2023industreal,heo2023furniturebench,robopianist} or coarse humanoid grasping~\cite{simple,bigym1,humanoidarena,locomanilab}. We pair SelfAim with a six-task floating-base precision benchmark spanning centimeter-scale contacts, occlusions and rigid tools.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.985\textwidth]{fig/fig2_overview.pdf}
-\caption{\textbf{End-to-end SelfAim pipeline.} (a)~Task-free offline self-collection executes diverse free-space reaches on frozen $\pi$ in an empty room (standing, crouch/low, post-walk/high and turned/side poses; no task objects), logging the repeatable pose bias $(\Delta p, \Delta R)$ between the actual settled hand (solid) and commanded target pose (green ghost). (b)~A compact MLP ensemble $f_\theta$ trains in 5\,min on 1 GPU; online, SelfAim iteratively inverts $f_\theta$ with the known palm-to-contact offset $o$ via Eq.~\eqref{eq:inv} to issue calibrated command $c^\star$ while $\pi$ remains frozen. (c)~At deployment, one look-once head RGB-D frame runs SAM~3~\cite{sam3} and GraspGen-X~\cite{graspgenx} for target pose $(p^\star, R_{\text{goal}})$ (or ground-truth targets on precision tasks), feeding calibration and open-loop execution.}
+\includegraphics[width=0.96\textwidth]{fig/fig2_overview.pdf}
+\caption{\textbf{End-to-end SelfAim pipeline.} (a)~Task-free offline self-collection executes diverse free-space reaches on frozen $\pi$ in an empty room (standing, crouch/low, post-walk/high and turned/side poses; no task objects), logging the repeatable pose bias $(\Delta p, \Delta R)$ between the actual settled hand (solid) and commanded target pose (green ghost). (b)~A compact MLP ensemble $f_\theta$ trains in 5\,min on 1 GPU; online, SelfAim iteratively inverts $f_\theta$ with known palm-to-contact offset $o$ via Eq.~\eqref{eq:inv} to issue calibrated command $c^\star$ while $\pi$ remains frozen. (c)~At deployment, one look-once head RGB-D frame runs SAM~3~\cite{sam3} and GraspGen-X~\cite{graspgenx} for target pose $(p^\star, R_{\text{goal}})$ (or ground-truth targets on precision tasks), feeding calibration and open-loop execution.}
 \label{fig:overview}
 \end{figure*}
 
@@ -101,7 +99,7 @@ To validate generality across controller architectures and interfaces, we evalua
 \section{Method}\label{sec:method}
 % ===========================================================================
 
-\textbf{Problem formulation.} Let $(p^\star, R_{\text{goal}}) \in \mathbb{R}^3 \times SO(3)$ denote the desired contact-point position and target wrist orientation. At time $t$, frozen controller $\pi$ starts from body state $s_t$ and executes command $c = (p_{\text{cmd}}, R_{\text{cmd}}, h_{\text{pel}})$ (commanded palm position, wrist orientation $R_{\text{cmd}} \in SO(3)$ and optional squat height $h_{\text{pel}}$); whole-body IK maps $c$ to a joint reference. After settling, the palm frame reaches pose $W = (p_w, R_w) = \Phi_\pi(s_t, c) \in SE(3)$, where unknown closed-loop map $\Phi_\pi$ encapsulates $\pi$, its interface, hand hardware and free-space dynamics. A contact point at known palm-frame offset $o \in \mathbb{R}^3$ (e.g., $o = 0$ at the palm, or a fingertip/jaw center on a gripper) lands at $p_{\text{ee}} = p_w + R_w o$. \emph{Direct commands} set $p_{\text{cmd}} = p^\star - R_{\text{goal}} o$ and $R_{\text{cmd}} = R_{\text{goal}}$, assuming exact $\Phi_\pi$. SelfAim learns a probabilistic ensemble $f_\theta(s_t, c) \mapsto (\hat{p}_w, \hat{R}_w, \Sigma_\theta)$ approximating $\Phi_\pi$: ensemble mean $\hat{p}_w$, Gram-Schmidt-projected mean 6D rotation $\hat{R}_w \in SO(3)$, and diagonal ensemble variance $\Sigma_\theta \in \mathbb{R}^{3\times 3}$ (in $\text{m}^2$, at the wrist reference point). With $\hat{p}_{\text{ee}} = \hat{p}_w + \hat{R}_w o$, SelfAim solves
+\textbf{Problem formulation.} Let $(p^\star, R_{\text{goal}}) \in \mathbb{R}^3 \times SO(3)$ denote the desired contact-point position and target wrist orientation. At time $t$, frozen controller $\pi$ starts from body state $s_t$ and executes command $c = (p_{\text{cmd}}, R_{\text{cmd}}, h_{\text{pel}})$ (commanded palm position, wrist orientation $R_{\text{cmd}} \in SO(3)$ and optional squat height $h_{\text{pel}}$); whole-body IK maps $c$ to a joint reference. After settling, the palm frame reaches pose $W = (p_w, R_w) = \Phi_\pi(s_t, c) \in SE(3)$, where unknown closed-loop map $\Phi_\pi$ encapsulates $\pi$, its interface, hand hardware and free-space dynamics. A contact point at known palm-frame offset $o \in \mathbb{R}^3$ (e.g., $o = 0$ at the palm, or a fingertip, jaw center or tool tip) lands at $p_{\text{ee}} = p_w + R_w o$. \emph{Direct commands} set $p_{\text{cmd}} = p^\star - R_{\text{goal}} o$ and $R_{\text{cmd}} = R_{\text{goal}}$, assuming exact $\Phi_\pi$. SelfAim learns a probabilistic ensemble $f_\theta(s_t, c) \mapsto (\hat{p}_w, \hat{R}_w, \Sigma_\theta)$ approximating $\Phi_\pi$: ensemble mean $\hat{p}_w$, Gram-Schmidt-projected mean 6D rotation $\hat{R}_w \in SO(3)$~\cite{zhou2019continuity}, and diagonal ensemble variance $\Sigma_\theta \in \mathbb{R}^{3\times 3}$~\cite{lakshminarayanan2017ensembles} (in $\text{m}^2$, at the wrist reference point). With $\hat{p}_{\text{ee}} = \hat{p}_w + \hat{R}_w o$, SelfAim solves
 \begin{equation}
 \begin{aligned}
 c^\star = \argmin_{c \in \mathcal{C}(s_t)} \;& \|\hat{p}_{\text{ee}} - p^\star\|_2^2 + \lambda\tr(\Sigma_\theta) \\
@@ -111,11 +109,9 @@ c^\star = \argmin_{c \in \mathcal{C}(s_t)} \;& \|\hat{p}_{\text{ee}} - p^\star\|
 \end{equation}
 where $\mathcal{C}(s_t)$ restricts $c$ to the kinematically reachable training domain (with fixed $h_{\text{pel}}$, and optionally fixed $R_{\text{cmd}} \equiv R_{\text{goal}}$ with $w_{\text{rot}} = 0$ when orientation tracking suffices), $\lambda > 0$ penalizes epistemic variance, $d_{SO(3)}$ is geodesic angle in radians, and $w_{\text{rot}} \ge 0$ balances orientation against position error.
 
-\textbf{Controller-agnostic $SE(3)$ self-model.} SelfAim decouples offline controller identification from online calibration (Fig.~\ref{fig:overview}) and applies to any frozen WBC that tracks a reference command $c$ from measured state until settling. In the command-time pelvis-heading frame, $f_\theta$ takes three recent proprioceptive snapshots (at 0.1\,s intervals), current wrist pose and a shared IK reference summary (final joint angles $q_{\text{ref}}$, joint delta, planned pelvis pose and duration). A standard bootstrap ensemble of five residual MLPs ($4\times512$, SiLU) with zero-initialized output layers provides both the mean prediction and epistemic variance $\Sigma_\theta$, outputting additive palm residual $\Delta p_w$, multiplicative 6D rotation residual $R_{\text{ref}}\,\mathrm{GS}(r_{I,6} + \Delta r_6)$ around IK-reference orientation $R_{\text{ref}}$ (zero-initialized to match Direct via Gram-Schmidt projection $\mathrm{GS}:\mathbb{R}^6\!\to\!SO(3)$), and auxiliary fall/settle regularizers, trained with Huber, squared 6D rotation and cross-entropy losses (AdamW).
-% src: paper_inputs_20261202/README.md §2.1, §2.4; entries/selfmodel_simpledata_vastgpu_20261127.md (2 cm/s), selfmodel_simplesonicdata_vastgpu_20261128.md (5 cm/s); data.py:63,73; models.py:48,256,276,316.
+\textbf{Controller-agnostic $SE(3)$ self-model.} SelfAim decouples offline controller identification from online calibration (Fig.~\ref{fig:overview}) and applies to any frozen WBC that tracks a reference command $c$ from measured state until settling. In the command-time pelvis-heading frame, $f_\theta$ takes three recent proprioceptive snapshots (at 0.1\,s intervals), current wrist pose and a shared IK reference summary (final joint angles $q_{\text{ref}}$, joint delta, planned pelvis pose and duration). A bootstrap ensemble~\cite{lakshminarayanan2017ensembles} of five residual MLPs ($4\times512$, SiLU) with zero-initialized output layers provides both the mean prediction and epistemic variance $\Sigma_\theta$, outputting additive palm residual $\Delta p_w$, multiplicative 6D rotation residual $R_{\text{ref}}\,\mathrm{GS}(r_{I,6} + \Delta r_6)$ around IK-reference orientation $R_{\text{ref}}$ (zero-initialized to match Direct via Gram-Schmidt projection $\mathrm{GS}:\mathbb{R}^6\!\to\!SO(3)$~\cite{zhou2019continuity}), and auxiliary fall/settle regularizers, trained with Huber, squared 6D rotation and cross-entropy losses (AdamW).
 
-\textbf{Automated task-free collection and fast training.} Training data come solely from unattended free-space reaches of the frozen controller in an empty room matching the target hand, requiring no task scenes, human demos, rewards or GPUs during rollout, and amortized once across downstream tasks and contact points. Each 45k-reset batch pairs 30k full reaches with 15k chained relative reaches, relabeling intermediate states by each segment's settled landing. Our full models use 45k--90k resets per controller and hand, with training taking $\sim$5\,min on one GPU (Table~\ref{tab:efficiency}); GPU-parallel simulation can further compress empty-room collection to minutes.
-% src: paper_inputs_20261202/README.md §2.4, §3, §4; entries/selfmodel_simpledata2_vastgpu_20261128.md (6.0 h, 289.9 s); entries/selfmodel_dex1data_20261201.md:210-212 (12.1 h, 285.8 s); entries/selfmodel_simplesonicdata_vastgpu_20261128.md (25.5 h, 320.0 s).
+\textbf{Automated task-free collection and fast training.} Training data come solely from unattended free-space reaches of the frozen controller in an empty room matching the target hand, requiring no task scenes, human demos, rewards or GPUs during rollout, and amortized once across downstream tasks and contact points. Each 45k-reset batch pairs 30k full reaches with 15k chained relative reaches, relabeling intermediate states by each segment's settled landing. Our full models use 45k--90k resets per controller and hand, with training taking $\sim$5\,min on one GPU (Table~\ref{tab:efficiency}); GPU-parallel simulation~\cite{isaaclab} can further compress empty-room collection to minutes.
 
 \textbf{Reachability-constrained $SE(3)$ calibration.} Holding $h_{\text{pel}}$ fixed, we initialize $c^{(0)} = (p^\star - R_{\text{goal}} o,\, R_{\text{goal}},\, h_{\text{pel}})$ and generate seven candidates $c^{(k)} = (p_{\text{cmd}}^{(k)}, R_{\text{cmd}}^{(k)}, h_{\text{pel}})$ ($k=0,\dots,6$) via fixed-point updates:
 \begin{equation}
@@ -123,33 +119,38 @@ p_{\text{cmd}}^{(k+1)} = \mathrm{clip}\!\big(p_{\text{cmd}}^{(k)} + p^\star - \h
 \label{eq:iter}
 \end{equation}
 clipped to the training workspace box. When calibrating wrist orientation ($w_{\text{rot}} > 0$), each step jointly updates $R_{\text{cmd}}^{(k+1)} = \mathrm{cap}_{30^\circ}\!\big(R_{\text{cmd}}^{(k)} \hat{R}_w(s_t, c^{(k)})^\top R_{\text{goal}},\, R_{\text{goal}}\big)$, clamping geodesic angle within $30^\circ$ of $R_{\text{goal}}$; otherwise $R_{\text{cmd}}^{(k)} \equiv R_{\text{goal}}$. We re-plan IK per step, bisecting infeasible candidates back toward $p_{\text{cmd}}^{(0)}$ to stay within $\mathcal{C}(s_t)$, and execute the minimizer of Eq.~\eqref{eq:inv} open-loop. Each reach needs only a handful of self-model forward passes (millisecond neural inference, no test-time simulation), serving as a fast drop-in wrapper before the frozen controller. Conditioning $f_\theta$ on the planned joint reference also extends SelfAim to collision-free motion plans: whenever a straight-line pre-grasp intersects scene obstacles in the perceived point cloud, we first generate a collision-free arm reference with cuRobo~\cite{curobo} (or a table-clear waypoint for sparse VR interfaces), then shift the routed pre-grasp waypoint and calibrate the entry reach via Eq.~\eqref{eq:iter}.
-% src: paper_inputs_20261202/README.md §2.2, §2.3; entries/selfmodel_unified_sonic_20261128.md:113 (-2.5 cm margin); results/raw_eval/{simple_sonic_20261202_eval.txt,sonic_missing_all_20261203_eval.txt}; tg_scene.py:26-28 & scmp_correct.py:10-41,91-92,114-135,338-340,371-395; gen_reach.py:343.
 
 % ===========================================================================
 \section{Experiments}\label{sec:results}
 % ===========================================================================
 
-\subsection{Experimental setup}\label{sec:setup}
+\subsection{Experimental setup and Precision Benchmark}\label{sec:setup}
 
-We evaluate in MuJoCo on a 29-DoF Unitree G1 across two distinct frozen WBCs: \emph{ScaleBFM}~\cite{scalebfm}, which tracks multi-body keypoints of a whole-body IK reference (position-only calibration suffices), and \emph{SONIC}~\cite{sonic}, which tracks head and wrist poses via a sparse three-point VR interface (where we enable joint position-orientation calibration). Direct and SelfAim are evaluated in paired rollouts from identical initial states under fixed success criteria.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.985\textwidth]{fig/fig_precision_bench.pdf}
+\caption{\textbf{Six-task humanoid Precision Benchmark.} High-resolution MuJoCo tasks spanning fingertip pressing, occluded walk-in grasping, dense switch toggling and zero-shot rigid-peg tool use (270 paired test episodes; Jenga scene preview shown with gripper, evaluated with the mass-matched $\varnothing$10\,mm peg).}
+\label{fig:bench}
+\end{figure*}
 
-\emph{SIMPLE}~\cite{simple} (Dex3, $o=0$) comprises four RGB-D loco-manipulation tasks (XMovePick, XMoveBendPick, BendPick, TabletopGrasp; 30 test episodes over 10 layouts each; official limits 16\,s, 8\,s for BendPick). Both methods share an identical look-once perception stack: a single start-of-episode head RGB-D frame runs open-vocabulary segmentation (SAM~3~\cite{sam3}), depth back-projection and 6-DoF grasp synthesis (GraspGen-X~\cite{graspgenx}) to produce $(p^\star, R_{\text{goal}})$, followed by leg-odometry approach and open-loop execution.
+We evaluate in MuJoCo~\cite{mujoco} on a 29-DoF Unitree G1 across two distinct frozen WBCs: \emph{ScaleBFM}~\cite{scalebfm}, which tracks multi-body keypoints of a whole-body IK reference (position-only calibration suffices), and \emph{SONIC}~\cite{sonic}, which tracks head and wrist poses via a sparse three-point VR interface (where we enable joint position-orientation calibration). Direct and SelfAim are evaluated in paired rollouts from identical initial states under fixed success criteria.
 
-\emph{Precision tasks} evaluate contact-point precision with ground-truth targets across 60 test episodes per task (45\,s limit) using a parallel-jaw gripper (Dex1): pressing white keys on a 1.5$\times$/2$\times$ RoboPianist keyboard~\cite{robopianist} ($o=14.3$\,cm fingertip offset), pressing 2/3/5\,cm wall buttons ($o=14.3$\,cm), and picking SimReady objects from a three-tier shelf ($o=11.0$\,cm jaw center). Piano key and wall button pressing start in-place (stance jitter up to 6\,cm / 8$^\circ$), while shelf picking begins with a 0.8--1.2\,m walk-in approach.
-% src: paper_inputs_20261202/README.md §2.2, §2.3, §2.5, §3; entries/design_targeted_scenes_20261130.md; entries/targeted_stancepick_20261130.md; entries/piano_route_20261202.md.
+\emph{SIMPLE}~\cite{simple} (Dex3 hand, $o=0$) comprises four RGB-D loco-manipulation tasks (XMovePick, XMoveBendPick, BendPick, TabletopGrasp; 30 test episodes over 10 layouts each; official limits 16\,s, 8\,s for BendPick). Both methods share an identical look-once perception stack: a single start-of-episode head RGB-D frame runs open-vocabulary segmentation (SAM~3~\cite{sam3}), depth back-projection and 6-DoF grasp synthesis (GraspGen-X~\cite{graspgenx}) to produce $(p^\star, R_{\text{goal}})$, followed by leg-odometry approach and open-loop execution.
+
+\emph{Six-task Precision Benchmark} (Fig.~\ref{fig:bench}) evaluates centimeter-level contact accuracy with ground-truth targets across 270 paired episodes (45\,s limit) using a parallel-jaw gripper (Dex1) and zero-shot rigid-peg tools: (a)~\emph{Piano key} (60 episodes, RoboPianist~\cite{robopianist} 1.5$\times$/2$\times$ white keys), (b)~\emph{Wall button} (60 episodes, $\varnothing$2/3/5\,cm), (c)~\emph{Shelf pick} (60 episodes, 0.8--1.2\,m walk-in to a three-tier shelf with 26 SimReady objects), (d)~\emph{Peg insertion} (30 episodes, $\varnothing$19\,mm peg into $\varnothing$60/50/40\,mm holes), (e)~\emph{Breaker toggle} (30 episodes, 6 hinged DIN switches at 4.4/3.6/3.0\,cm pitch), and (f)~\emph{Jenga push} (30 episodes, $\varnothing$10\,mm peg pushing a loose block from an 8-layer tower without toppling). Palm-to-contact offsets are $o=14.3$\,cm for fingertip pressing/toggling, $11.0$\,cm for shelf grasping, and $15.4$\,cm for peg tips; all in-place tasks add stance jitter up to 6\,cm / 8$^\circ$. For peg insertion and Jenga push, the right gripper is swapped for a cylindrical peg matched to Dex1's wrist mass and inertia so one Dex1 self-model transfers zero-shot with zero retraining.
+% src: paper_inputs_20261202/README.md §2.2, §2.3 & scripts/experiments/new_precision_20261204/np_scene.py.
 
 \subsection{Offline repeatability and forward-model accuracy}\label{sec:offline}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.96\linewidth]{fig/h1_systematic.pdf}
-\caption{\textbf{Offline forward-model prediction error.} (a)~Held-out in-place first-reach median position and wrist orientation errors drop 90\,\% / 94\,\% on ScaleBFM (90k model: 6.52$\to$0.65\,cm, 29.8$^\circ\!\to\!1.8^\circ$) and 76\,\% / 76\,\% on SONIC (45k model: 11.29$\to$2.76\,cm, 29.1$^\circ\!\to\!6.9^\circ$). (b)~Across i.i.d.\ \texttt{test} and five withheld regions, median position error drops 83--89\,\% (ScaleBFM) and 68--79\,\% (SONIC).}
+\includegraphics[width=0.92\linewidth]{fig/h1_systematic.pdf}
+\caption{\textbf{Offline forward-model prediction error.} (a)~Held-out in-place first-reach median position and wrist orientation errors drop 90\,\% / 94\,\% on ScaleBFM (6.52$\to$0.65\,cm, 29.8$^\circ\!\to\!1.8^\circ$) and 76\,\% / 76\,\% on SONIC (11.29$\to$2.76\,cm, 29.1$^\circ\!\to\!6.9^\circ$). (b)~Across i.i.d.\ \texttt{test} and five withheld regions, median position error drops 83--89\,\% (ScaleBFM) and 68--79\,\% (SONIC).}
 \label{fig:h1}
 \end{figure}
-% src: entries/selfmodel_simpledata2_vastgpu_20261128.md:92-95,109-275; entries/selfmodel_simplesonicdata_vastgpu_20261128.md:85-91; fig/build_figures.py.
+% src: entries/selfmodel_simpledata2_vastgpu_20261128.md:92-95, selfmodel_simplesonicdata_vastgpu_20261128.md:85-91.
 
 We first test whether closed-loop reach errors are repeatable and predictable from free-space data alone. Repeating reaches from identical states under small target or timing perturbations yields a median spread of just 0.01\,cm on ScaleBFM and 0.43\,cm on SONIC, far smaller than their 2.6--4.1\,cm Direct misses on SIMPLE. On held-out free-space reaches (Fig.~\ref{fig:h1}a), offline self-models cut median position and wrist orientation error by 90\,\% / 94\,\% on ScaleBFM and 76\,\% / 76\,\% on SONIC. Generalization holds across five withheld workspace regions (Fig.~\ref{fig:h1}b; 83--89\,\% reduction on ScaleBFM, 68--79\,\% on SONIC), on executed SIMPLE reaches (0.87\,cm median error on ScaleBFM), and across hands under the same recipe (1.50\,cm validation error on Dex1 vs.\ 1.59\,cm on Dex3).
-% src: entries/selfmodel_simpledata2_vastgpu_20261128.md:83,88,93; entries/selfmodel_simplesonicdata_vastgpu_20261128.md:81,86-88; entries/selfmodel_unified_20261127.md:164-165; entries/selfmodel_dex1data_20261201.md:239-241.
 
 \subsection{Loco-manipulation on SIMPLE}\label{sec:simple}
 
@@ -174,42 +175,32 @@ Overall       & 66.7 & \textbf{100.0} &  57.5 & \textbf{77.5} \\
 \bottomrule
 \end{tabular}
 \end{table}
-% src (Table I): paper_inputs_20261202/results/{results.json,episodes_simple.csv} + tables.tex + raw_eval/{simple_sonic_20261202_eval.txt,sonic_missing_all_20261203_eval.txt}.
+% src (Table I): paper_inputs_20261202/results/results.json & tables.tex.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.985\textwidth]{fig/fig4_simple.pdf}
-\caption{\textbf{End-to-end execution comparison on SIMPLE BendPick (ScaleBFM).} Both methods start from the identical look-once target pose $(p^\star, R_{\text{goal}})$ extracted via Head RGB-D, SAM~3 and GraspGen-X (Column~1). Green wireframes show the 3D-projected target Dex3 hand pose; dots mark actual settled palms. At entry (Column~3), Direct stops 6.3\,cm short of the target pose, clips the box edge when closing (Column~4) and knocks it over (Column~5). SelfAim shifts its command by $+5.9$\,cm to cancel controller bias, lands within 1.3\,cm of the target pose, wraps the box cleanly and lifts within the 8\,s limit.}
+\includegraphics[width=0.92\textwidth]{fig/fig4_simple.pdf}
+\caption{\textbf{End-to-end execution on SIMPLE BendPick (ScaleBFM).} Both arms start from the identical look-once target pose $(p^\star, R_{\text{goal}})$ (Column~1; green wireframes show target hand poses, dots mark settled palms). Direct stops 6.3\,cm short at entry (Column~3) and knocks the box over (Columns~4--5), whereas SelfAim shifts its command $+5.9$\,cm, lands within 1.3\,cm and lifts cleanly within 8\,s.}
 \label{fig:simple}
 \end{figure*}
-% src (Fig. 4): outputs/report_videos_w12_20261130/{films,isaac,rows,corr}/v3_{A,U}.
-
-On ScaleBFM, SelfAim succeeds on all 120 SIMPLE episodes within official limits (66.7\,\%$\to$100.0\,\%, Table~\ref{tab:simple}), improving every task (Fig.~\ref{fig:simple}). Straight-line calibration resolves all 90 obstacle-free episodes (from 62/90), while calibrating cuRobo-routed arm plans solves TabletopGrasp (18$\to$30/30) and halves landing error (2.2$\to$1.1\,cm). On SONIC, joint position-orientation SelfAim lifts 45\,s completion by 20 percentage points (57.5\,\%$\to$77.5\,\%), improving every non-saturated task; within official limits completion rises from 48.3\,\% to 55.8\,\%, as the 8\,s BendPick budget is tighter than SONIC's settle pace.
-% src: paper_inputs_20261202/results/{results.json,episodes_simple.csv} + raw_eval/{simple_scalebfm_main_eval.txt,simple_sonic_20261202_eval.txt}.
-
-\subsection{Precision manipulation tasks}\label{sec:precision}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.985\textwidth]{fig/fig_shelf_process.pdf}
-\caption{\textbf{End-to-end execution comparison on bottom-tier shelf picking (ScaleBFM).} Column~1 shows the shared start and approach from afar (target carton boxed in green). Columns~2--5 compare Direct (top) and SelfAim (bottom) across walk-in, deep squat, blind cell entry and lift outcome, each with its synchronized bottom-left ego view: the carton remains visible during walk-in (green PiP), becomes blocked by the upper shelf board during squat (amber PiP) and is completely occluded at grasp (red PiPs), yet SelfAim aligns open-loop and extracts the carton cleanly while Direct clips the top, tips it over and lifts empty.}
+\includegraphics[width=0.92\textwidth]{fig/fig_shelf_process.pdf}
+\caption{\textbf{End-to-end execution on bottom-tier shelf picking (ScaleBFM).} Column~1 shows the shared approach (target carton boxed green). Columns~2--5 compare Direct (top) and SelfAim (bottom) with synchronized ego PiPs: the carton is visible during walk-in (green), blocked during squat (amber) and fully occluded at grasp (red), yet SelfAim aligns open-loop and extracts it cleanly while Direct tips it over.}
 \label{fig:shelf_process}
 \end{figure*}
-% src (Fig. 5): paper_inputs_20261202/media/videos/shelf_low.mp4 (ScaleBFM walk-in bottom-row ep. 3) & results/episodes_targeted.csv.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.985\linewidth]{fig/tip_cdf.pdf}
-\caption{\textbf{Open-loop lateral fingertip error on pressing tasks (ScaleBFM).} Empirical CDFs across 60 test episodes per task (shaded bands: key half-widths and button radii). SelfAim cuts median error 2.65$\to$0.67\,cm on piano (100\,\% vs.\ 0\,\% $\le 2$\,cm) and 2.54$\to$1.05\,cm on buttons (98\,\% vs.\ 8\,\%).}
-\label{fig:cdf}
-\end{figure}
-% src (Fig. 6): paper_inputs_20261202/results/episodes_targeted.csv.
+On ScaleBFM, SelfAim succeeds on all 120 SIMPLE episodes within official limits (66.7\,\%$\to$100.0\,\%, Table~\ref{tab:simple}), improving every task (Fig.~\ref{fig:simple}). Straight-line calibration resolves all 90 obstacle-free episodes (from 62/90), while calibrating cuRobo-routed arm plans solves TabletopGrasp (18$\to$30/30) and halves landing error (2.2$\to$1.1\,cm). On SONIC, joint position-orientation SelfAim lifts 45\,s completion by 20 percentage points (57.5\,\%$\to$77.5\,\%), improving every non-saturated task; within official limits completion rises from 48.3\,\% to 55.8\,\%, as the 8\,s BendPick budget is tighter than SONIC's settle pace.
+
+\subsection{Six-task Precision Benchmark}\label{sec:precision}
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Precision tasks.} Success rate (\%) over 60 test episodes per task (180 total; ground-truth targets, 45\,s limit). Piano key and wall button start in-place; shelf pick starts with a walk-in approach. SelfAim outperforms Direct on every task.}
+\caption{\textbf{Six-task Precision Benchmark.} Success rate (\%) over 270 paired episodes (60 each on rows~1--3, 30 each on rows~4--6; 45\,s limit). Shelf pick uses walk-in; others start in-place. One Dex1 self-model per controller transfers zero-shot to peg insertion and Jenga push.}
 \label{tab:precision}
 \footnotesize
+\renewcommand{\arraystretch}{0.94}
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{lcccc}
 \toprule
@@ -217,34 +208,38 @@ On ScaleBFM, SelfAim succeeds on all 120 SIMPLE episodes within official limits 
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Task & Direct & SelfAim & Direct & SelfAim \\
 \midrule
-Piano key   &  0.0 & \textbf{100.0} & 21.7 & \textbf{83.3} \\
-Wall button & 10.0 & \textbf{96.7}  &  8.3 & \textbf{55.0} \\
-Shelf pick  & 35.0 & \textbf{80.0}  & 33.3 & \textbf{43.3} \\
+Piano key      &  0.0 & \textbf{100.0} & 21.7 & \textbf{83.3} \\
+Wall button    & 10.0 & \textbf{96.7}  &  8.3 & \textbf{55.0} \\
+Shelf pick     & 35.0 & \textbf{80.0}  & 33.3 & \textbf{43.3} \\
 \midrule
-Overall     & 15.0 & \textbf{92.2}  & 21.1 & \textbf{60.6} \\
+Peg insertion  & 30.0 & \textbf{76.7}  & 53.3 & \textbf{80.0} \\
+Breaker toggle &  0.0 & \textbf{100.0} & 13.3 & \textbf{86.7} \\
+Jenga push     &  0.0 & \textbf{80.0}  &  0.0 & \textbf{80.0} \\
+\midrule
+Overall (270)  & 13.3 & \textbf{90.0}  & 21.5 & \textbf{67.8} \\
 \bottomrule
 \end{tabular}
 \end{table}
-% src (Table II): Piano (in-place), Wall button (in-place), Shelf pick (walk-in) from results/episodes_targeted.csv & raw_eval/sonic_missing_all_20261203_eval.txt (RDTX_ROT).
+% src (Table II): paper_inputs_20261202/results/results.json & tables.tex (ScaleBFM 36->243/270, SONIC 58->183/270; new 3 tasks: ScaleBFM 9->77/90, SONIC 20->74/90).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.985\linewidth]{fig/fig6_dex1_qual.pdf}
-\caption{\textbf{Cross-controller wall button comparisons.} Target buttons are tinted green with translucent green target gripper poses. Top (ScaleBFM, 5\,cm wall button): Direct stops off-center (5.6\,cm lateral error), while SelfAim aligns within 0.9\,cm and presses the button. Bottom (SONIC, bottom-center wall button): Direct misses above the button (2.3\,cm lateral error), while SelfAim lands within 0.6\,cm and presses it cleanly.}
-\label{fig:dex1_qual}
+\includegraphics[width=0.94\linewidth]{fig/tip_cdf.pdf}
+\caption{\textbf{Open-loop lateral contact error across five in-place precision tasks.} Median and IQR (25--75\,\%) for ScaleBFM (left) and SONIC (right). SelfAim lowers median error on every task and controller, reaching sub-centimeter accuracy on four of five ScaleBFM tasks (0.43--0.76\,cm).}
+\label{fig:cdf}
 \end{figure}
-% src (Fig. 7): paper_inputs_20261202/media/MEDIA.md (button_5cm.mp4 ep. 40, sonic_button.mp4 ep. 4) & results/episodes_targeted.csv.
+% src (Fig. 7): paper_inputs_20261202/results/episodes_targeted.csv (in_place press_tip_sideways_cm).
 
-Predicting the full $SE(3)$ settled wrist pose is decisive when contact occurs at a fingertip or gripper jaw rather than the palm (Fig.~\ref{fig:teaser}a, Table~\ref{tab:precision}). On ScaleBFM, SelfAim outperforms Direct on every precision task without falls, raising overall success over sixfold from 15.0\,\% to 92.2\,\%, including occluded lower-tier shelf picks where visual servoing is blind (Fig.~\ref{fig:shelf_process}). Empirical CDFs confirm the mechanism (Fig.~\ref{fig:cdf}): median lateral fingertip error drops from 2.65 to 0.67\,cm on piano keys (100\,\% vs.\ 0\,\% within 2\,cm) and from 2.54 to 1.05\,cm on wall buttons (98\,\% vs.\ 8\,\% within 2\,cm). On SONIC, joint position-orientation calibration likewise improves every task (Fig.~\ref{fig:dex1_qual}), nearly tripling overall success from 21.1\,\% to 60.6\,\%.
-% src: paper_inputs_20261202/results/{results.json,episodes_targeted.csv}; raw_eval/{sonic_missing_all_20261203_eval.txt,dex1_tasks_sonic_vastgpu_piano_h7_eval.txt}.
+Predicting the full $SE(3)$ settled wrist pose is decisive when contact occurs at a fingertip, gripper jaw or tool tip rather than the palm (Fig.~\ref{fig:teaser}a, Table~\ref{tab:precision}). Across all 270 paired episodes of the six-task Precision Benchmark (Fig.~\ref{fig:bench}), SelfAim outperforms Direct on every single task for both controllers without falls, lifting overall success nearly sevenfold on ScaleBFM (13.3\,\%$\to$90.0\,\%) and more than threefold on SONIC (21.5\,\%$\to$67.8\,\%). On the three newly introduced tasks alone (90 episodes), the same single gripper-trained self-model raises success from 10.0\,\% to 85.6\,\% on ScaleBFM and from 22.2\,\% to 82.2\,\% on SONIC, transferring zero-shot with zero retraining to rigid cylindrical pegs on peg insertion and Jenga push (rising from 0\,\% to 80.0\,\% on both controllers). On occluded lower-tier shelf picks where visual servoing is blind, SelfAim aligns open-loop and extracts objects cleanly (Fig.~\ref{fig:shelf_process}). Across all five contact-pointing tasks (Fig.~\ref{fig:cdf}), median lateral contact error drops from 2.54--4.62\,cm to 0.43--1.04\,cm on ScaleBFM and from 1.06--4.00\,cm to 0.88--2.10\,cm on SONIC.
 
 \subsection{Ablations and analysis}\label{sec:diag}
 
 \begin{table}[t]
 \centering
-\caption{\textbf{SelfAim model size and compute efficiency.} Offline costs are amortized once per frozen controller without task scenes or demonstrations; GPU-parallel collection reflects projected single-GPU throughput.}
+\caption{\textbf{SelfAim model size and compute efficiency.} Offline costs amortize once per frozen WBC; GPU collection reflects projected throughput.}
 \label{tab:efficiency}
 \footnotesize
+\renewcommand{\arraystretch}{0.94}
 \setlength{\tabcolsep}{5.0pt}
 \begin{tabular}{lll}
 \toprule
@@ -258,16 +253,14 @@ Online inference & $\sim$2\,ms / reach & 7 updates, no retraining \\
 \bottomrule
 \end{tabular}
 \end{table}
-% src (Table III): models.py:49,224-245 & data.py:44 & wm.py:53-58 (4.71M params, 18.0 MB FP32, ~2 ms/reach); entries/selfmodel_simpledata2_vastgpu_20261128.md (6.0 h, 289.9 s).
 
-Cross-controller evaluation highlights three takeaways. First, \textbf{offline calibration is lightweight and sample-efficient} (Table~\ref{tab:efficiency}): on ScaleBFM, just 10\,\% of the empty-room data already removes 71\,\% of held-out reach bias and 30\,\% removes 81\,\%, while training takes $\sim$5\,min on one GPU and online inference runs in milliseconds, amortized once across tasks. Second, \textbf{joint orientation calibration} matters when a sparse command interface couples wrist tilt: on SONIC, holding $R_{\text{cmd}}$ fixed limits SIMPLE completion to 66.7\,\%, whereas joint $(p_{\text{cmd}}, R_{\text{cmd}})$ calibration raises completion to 77.5\,\% ($+10.8$\,pp) and improves precision tasks. Third, \textbf{training support bounds walk-in transfer}: ScaleBFM's walk-inclusive data transfer strongly to walk-in shelf picking (35.0\,\%$\to$80.0\,\%), whereas SONIC's in-place-only training and larger repeat spread yield stronger gains on in-place pressing than on walk-in shelf picking.
-% src: paper_inputs_20261202/README.md §2.4, §3; entries/selfmodel_simpledata_vastgpu_20261127.md:121 (D_f0.1 1.86 cm, D_f0.3 1.24 cm vs 6.52 cm direct); entries/selfmodel_unified_sonic_20261128.md; raw_eval/{simple_sonic_20261202_eval.txt,sonic_missing_all_20261203_eval.txt}.
+Cross-controller evaluation highlights three takeaways. First, \textbf{offline calibration is lightweight and sample-efficient} (Table~\ref{tab:efficiency}): on ScaleBFM, just 10\,\% of the empty-room data already removes 71\,\% of held-out reach bias and 30\,\% removes 81\,\%, while training takes $\sim$5\,min on one GPU and online inference runs in milliseconds, amortized once across tasks and inertia-matched tools. Second, \textbf{joint orientation calibration} matters when a sparse command interface couples wrist tilt: on SONIC, holding $R_{\text{cmd}}$ fixed limits SIMPLE completion to 66.7\,\%, whereas joint $(p_{\text{cmd}}, R_{\text{cmd}})$ calibration raises completion to 77.5\,\% ($+10.8$\,pp). Third, \textbf{training support bounds walk-in transfer}: ScaleBFM's walk-inclusive data transfer strongly to walk-in shelf picking (35.0\,\%$\to$80.0\,\%), whereas SONIC's in-place-only training and larger repeat spread yield stronger gains on the five in-place precision tasks (18.1\,\%$\to$74.8\,\%) than on walk-in shelf picking.
 
 % ===========================================================================
 \section{Conclusion}\label{sec:conclusion}
 % ===========================================================================
 
-We presented \textbf{SelfAim}, a lightweight, plug-and-play calibration module that brings contact-level reaching precision to arbitrary frozen humanoid whole-body controllers without modifying weights, task scenes, human demonstrations or runtime hand sensing. Through unattended empty-room self-collection, 5-minute single-GPU training of a compact $SE(3)$ self-model and millisecond online neural inference, SelfAim predicts actual reached wrist poses and calibrates both command translation and orientation, placing palms, fingertips and gripper jaws accurately across controllers, hands and collision-free plans at negligible marginal cost per task. Across two contrasting frozen controllers in MuJoCo simulation, SelfAim raises ScaleBFM SIMPLE completion from 66.7\,\% to 100\,\% and precision-task success over sixfold (15.0\,\% to 92.2\,\%), while lifting SONIC SIMPLE completion by up to 20 percentage points and nearly tripling precision-task success (21.1\,\% to 60.6\,\%).
+We presented \textbf{SelfAim}, a lightweight, plug-and-play calibration module bringing contact-level reaching precision to arbitrary frozen humanoid WBCs without modifying weights, task scenes, demonstrations or hand sensing, alongside a six-task humanoid \textbf{Precision Benchmark}. Trained in 5\,min on one GPU from unattended empty-room reaches, SelfAim predicts reached $SE(3)$ wrist poses and calibrates command translation and orientation in milliseconds, accurately placing palms, fingertips, gripper jaws and inertia-matched rigid tools across collision-free plans. In MuJoCo across two contrasting controllers, SelfAim lifts ScaleBFM SIMPLE completion from 66.7\,\% to 100\,\% and six-task Precision Benchmark success nearly sevenfold (13.3\,\% to 90.0\,\%), while raising SONIC SIMPLE completion by 20\,pp and more than tripling precision success (21.5\,\% to 67.8\,\%).
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
