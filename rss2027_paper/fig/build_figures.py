@@ -533,36 +533,50 @@ def build_fig1_teaser():
 
 
 def build_fig2_overview():
-    """SuperMimic-style clean full-width SelfAim pipeline figure (180 mm x 63 mm; viewBox 720 x 252).
-    Left (a): Real 45-deg Dex3 Unitree G1 (settled solid) + realistic translucent emerald target ghost (idx=42236: 7.9 cm, 19.1 deg).
-    Top-Right (b): Minimal 3-node flow (Self-Model f_theta -> Calibrate Command c* -> Frozen pi WBC Controller).
-    Bottom-Right (c): Real same-episode XMoveBendPick (Dex3) perception-to-execution strip
-                      (Head Stereo RGB-D + LingBot-Depth -> SAM 3 Mask -> real 3D Cloud + GraspGen-X -> Open-Loop Execution).
+    """Two-band full-width SelfAim architecture diagram (180 mm x 74 mm; viewBox 720 x 296).
+    Top Band (OFFLINE · ONCE):
+      (a) Task-Free Self-Collection: 3 real Cycles double-ghost Unitree G1 poses on a unified studio floor
+          (Standing reach idx=42236, Crouch / low reach idx=32264, Post-walk / high reach idx=20227).
+      (b) Offline Self-Model f_theta (stacked MLP ensemble, trains in 5 min on 1 GPU).
+    Orthogonal rounded blue bus carries predicted (p_hat_w, R_hat_w) cleanly down into Online Calibration.
+    Bottom Band (ONLINE · PLUG-AND-PLAY):
+      (c) Left-to-right flow: Head Stereo RGB-D -> SAM 3 Mask -> 3D Cloud + GraspGen-X ->
+          Calibrate Command c* -> Frozen pi (WBC Controller) -> Open-Loop Execution.
     """
     pipe_dir = os.path.join(HERE, "pipeline")
-    uri_g1 = img_data_uri(os.path.join(pipe_dir, "g1_dex3_ghost.jpg"))
+    uri_g1_stand = img_data_uri(os.path.join(pipe_dir, "g1_dex3_ghost.jpg"))
+    uri_g1_crouch = img_data_uri(os.path.join(pipe_dir, "g1_dex3_ghost_crouch.png"))
+    uri_g1_walk = img_data_uri(os.path.join(pipe_dir, "g1_dex3_ghost_walk.png"))
     uri_rgb = img_data_uri(os.path.join(pipe_dir, "xmb6_rgb.jpg"))
     uri_depth = img_data_uri(os.path.join(pipe_dir, "xmb6_depth.jpg"))
     uri_sam3 = img_data_uri(os.path.join(pipe_dir, "xmb6_sam3.jpg"))
     uri_ggx = img_data_uri(os.path.join(pipe_dir, "xmb6_graspgen.jpg"))
     uri_exec = img_data_uri(os.path.join(pipe_dir, "xmb6_exec.jpg"))
 
-    # Clean 3-column tiny MLP node-and-edge glyph inside Self-Model f_theta (x=271..302, y=52..88)
-    mlp_cols = [(273, [56, 65, 74, 83]), (286, [53, 61.5, 70, 78.5, 87]), (299, [61, 70, 79])]
+    # Clean 3-layer MLP glyph inside Self-Model f_theta (x=564..596, y=64..102)
+    mlp_cols = [(566, [68, 78, 88, 98]), (581, [64, 73.5, 83, 92.5, 102]), (596, [73, 83, 93])]
     mlp_edges = []
     for ci in range(len(mlp_cols) - 1):
         x1, ys1 = mlp_cols[ci]
         x2, ys2 = mlp_cols[ci + 1]
         for y1 in ys1:
             for y2 in ys2:
-                mlp_edges.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#10B981" stroke-width="0.55" opacity="0.48"/>')
+                mlp_edges.append(
+                    f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#10B981" stroke-width="0.58" opacity="0.48"/>'
+                )
     mlp_nodes = []
     for x, ys in mlp_cols:
         for y in ys:
-            mlp_nodes.append(f'<circle cx="{x}" cy="{y}" r="2.2" fill="#FFFFFF" stroke="#059669" stroke-width="0.95"/>')
+            mlp_nodes.append(
+                f'<circle cx="{x}" cy="{y}" r="2.25" fill="#FFFFFF" stroke="#059669" stroke-width="0.95"/>'
+            )
 
-    svg = f"""<svg viewBox="0 0 720 252" xmlns="http://www.w3.org/2000/svg">
-  <rect width="720" height="252" fill="#FFFFFF"/>
+    # Physically proportioned 3-pose studio floor alignment (common foot baseline floor_y = 142.5)
+    # 1. Standing (960x1350, dark_y=0.020..0.990): H=119.0, W=84.62, y=24.69 -> head=27.1, foot=142.5
+    # 2. Crouch   (1221x1316, dark_y=0.035..0.892, pelvis_z=0.54m): H=114.5, W=106.23, y=40.37 -> head=44.4, foot=142.5
+    # 3. Post-walk(1150x1748, dark_y=0.073..0.934, walked=true): H=134.0, W=88.16, y=17.34 -> head=27.1, foot=142.5
+    svg = f"""<svg viewBox="0 0 720 296" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="296" fill="#FFFFFF"/>
   <defs>
     <linearGradient id="calGrad2" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#F0F7FF"/>
@@ -576,15 +590,24 @@ def build_fig2_overview():
       <stop offset="0%" stop-color="#F8FAFC"/>
       <stop offset="100%" stop-color="#EDF2F7"/>
     </linearGradient>
-    <clipPath id="clipRgb2"><rect x="222" y="160" width="102" height="68" rx="4"/></clipPath>
-    <clipPath id="clipDepth2"><rect x="287" y="199" width="34" height="26" rx="2.5"/></clipPath>
-    <clipPath id="clipSam2"><rect x="342" y="160" width="102" height="68" rx="4"/></clipPath>
-    <clipPath id="clipGgx2"><rect x="460" y="160" width="98" height="68" rx="4"/></clipPath>
-    <clipPath id="clipExec2"><rect x="606" y="160" width="108" height="68" rx="4"/></clipPath>
-    <marker id="arrDark2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.0" markerHeight="5.0" orient="auto">
+    <linearGradient id="fadeBot2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="fadeLeft2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="clipStage2"><rect x="6" y="18" width="436" height="128.5"/></clipPath>
+    <clipPath id="clipRgb2"><rect x="6" y="203" width="92" height="64" rx="4"/></clipPath>
+    <clipPath id="clipDepth2"><rect x="63" y="241" width="32" height="23" rx="2.5"/></clipPath>
+    <clipPath id="clipSam2"><rect x="112" y="203" width="92" height="64" rx="4"/></clipPath>
+    <clipPath id="clipGgx2"><rect x="218" y="203" width="90" height="64" rx="4"/></clipPath>
+    <clipPath id="clipExec2"><rect x="612" y="203" width="102" height="64" rx="4"/></clipPath>
+    <marker id="arrDark2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.8" markerHeight="4.8" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="#475569"/>
     </marker>
-    <marker id="arrBlue2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.2" markerHeight="5.2" orient="auto">
+    <marker id="arrBlue2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.0" markerHeight="5.0" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="{COL_OURS}"/>
     </marker>
     <marker id="arrLoop2" viewBox="0 0 8 8" refX="3.2" refY="4" markerWidth="4.0" markerHeight="4.0" orient="auto">
@@ -593,139 +616,170 @@ def build_fig2_overview():
     <marker id="arrGreen2" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.0" markerHeight="5.0" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="#059669"/>
     </marker>
-    <marker id="arrPrior2" viewBox="0 0 8 8" refX="6.4" refY="4" markerWidth="4.4" markerHeight="4.4" orient="auto">
+    <marker id="arrPrior2" viewBox="0 0 8 8" refX="6.4" refY="4" markerWidth="4.2" markerHeight="4.2" orient="auto">
       <path d="M0,1 L7,4 L0,7 z" fill="{COL_PRIOR}"/>
     </marker>
-    <marker id="arrPrior2S" viewBox="0 0 8 8" refX="1.6" refY="4" markerWidth="4.4" markerHeight="4.4" orient="auto">
+    <marker id="arrPrior2S" viewBox="0 0 8 8" refX="1.6" refY="4" markerWidth="4.2" markerHeight="4.2" orient="auto">
       <path d="M8,1 L1,4 L8,7 z" fill="{COL_PRIOR}"/>
     </marker>
   </defs>
 
-  <!-- Minimal open hairline dividers (zero heavy nested container boxes, cleanly broken around every arrow & label) -->
-  <line x1="208" y1="8" x2="208" y2="50" stroke="{COL_GRID}" stroke-width="0.9"/>
-  <line x1="208" y1="88" x2="208" y2="244" stroke="{COL_GRID}" stroke-width="0.9"/>
-  <line x1="222" y1="129" x2="496" y2="129" stroke="{COL_GRID}" stroke-width="0.9"/>
-  <line x1="598" y1="129" x2="646" y2="129" stroke="{COL_GRID}" stroke-width="0.9"/>
-
   <!-- ==================================================================================== -->
-  <!-- (a) LEFT: Offline Free-Space Self-Collection (45-deg Real Dex3 G1 + Target Ghost)    -->
+  <!-- TOP BAND (OFFLINE · ONCE): (a) 3-Pose Free-Space Collection  ->  (b) Self-Model f_th -->
   <!-- ==================================================================================== -->
-  <!-- Seamless 45-deg real Dex3 G1 render (idx=42236: 7.9 cm, 19.1 deg) placed behind titles -->
-  <image href="{uri_g1}" x="4" y="26.5" width="157.2" height="221.0" preserveAspectRatio="xMidYMid meet"/>
+  <rect x="6" y="4.5" width="35" height="11.5" rx="5.75" fill="#E8F7F2" stroke="#059669" stroke-width="0.75"/>
+  <text x="23.5" y="12.2" text-anchor="middle" font-size="5.5" font-weight="700" fill="#047857">OFFLINE</text>
+  <text x="46" y="13.0" font-size="8.4" font-weight="700" fill="{COL_SLATE}">(a) Task-Free Self-Collection</text>
+  <text x="171" y="13.0" font-size="6.0" fill="{COL_MUTED}">Empty room · diverse free-space poses, no task objects</text>
+  <text x="550" y="13.0" font-size="8.4" font-weight="700" fill="{COL_SLATE}">(b) Offline Self-Model</text>
 
-  <text x="6" y="14.0" font-size="8.6" font-weight="700" fill="{COL_SLATE}">(a) Offline Self-Collection</text>
-  <text x="6" y="23.4" font-size="6.2" fill="{COL_MUTED}">Empty room · random reaches, no objects</text>
+  <!-- 3 Cycles Studio Double-Ghost G1 Poses on common floor (clipped cleanly above captions, soft edge feathers) -->
+  <g clip-path="url(#clipStage2)">
+    <!-- Pose 1: Standing reach (idx=42236: 7.9 cm, 19.1 deg) -->
+    <image href="{uri_g1_stand}" x="10.0" y="24.69" width="84.62" height="119.0" preserveAspectRatio="xMidYMid meet"/>
+    <rect x="10.0" y="24.69" width="5.5" height="119.0" fill="url(#fadeLeft2)"/>
 
-  <!-- Minimal surgical annotations anchored to exact FK-projected Dex3 hand coordinates (idx=42236) -->
-  <!-- Translucent emerald ghost Dex3 hand (commanded target pose: jaw_ref=115.8, 58.1) -->
-  <circle cx="115.8" cy="56.5" r="2.1" fill="#059669" stroke="#FFFFFF" stroke-width="0.7"/>
-  <path d="M 117.2 54.2 L 125.5 39.5 L 131.5 39.5" fill="none" stroke="#059669" stroke-width="0.85"/>
-  <text x="134.0" y="38.5" font-size="6.8" font-weight="700" fill="#047857">Target ghost</text>
-  <text x="134.0" y="46.6" font-size="6.0" fill="{COL_MUTED}">command <tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="600" fill="#047857">c</tspan></text>
+    <!-- Pose 2: Crouch / low reach (idx=32264: pelvis_z=0.54 m, 10.1 cm, 16.0 deg) -->
+    <image href="{uri_g1_crouch}" x="198.0" y="40.37" width="106.23" height="114.5" preserveAspectRatio="xMidYMid meet"/>
+    <rect x="198.0" y="40.37" width="5.5" height="114.5" fill="url(#fadeLeft2)"/>
 
-  <!-- Double-headed coral arrow right beside the two fingertips showing realistic 7.9 cm / 19.1 deg bias -->
-  <path d="M 132.5 58.8 Q 130.0 66.2 122.0 71.2" fill="none" stroke="{COL_PRIOR}" stroke-width="1.2" marker-start="url(#arrPrior2S)" marker-end="url(#arrPrior2)"/>
-  <line x1="128.5" y1="66.5" x2="136.5" y2="70.0" stroke="{COL_PRIOR}" stroke-width="0.75" stroke-dasharray="1.6,1.2"/>
-  <text x="138.8" y="69.5" font-size="6.7" font-weight="700" fill="{COL_PRIOR}">bias (Δ<tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan>, Δ<tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan>)</text>
-  <text x="138.8" y="77.2" font-size="5.6" fill="{COL_MUTED}">repeatable miss</text>
+    <!-- Pose 3: Post-walk / high reach (idx=20227: walked=true, 8.7 cm, 29.8 deg) -->
+    <image href="{uri_g1_walk}" x="342.0" y="17.34" width="88.16" height="134.0" preserveAspectRatio="xMidYMid meet"/>
+    <rect x="342.0" y="17.34" width="5.5" height="134.0" fill="url(#fadeLeft2)"/>
 
-  <!-- Solid black Dex3 hand (settled actual pose: jaw_set=105.7, 65.8) -->
-  <circle cx="105.7" cy="66.2" r="2.1" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.7"/>
-  <path d="M 106.4 68.8 L 114.5 96.5 L 121.5 96.5" fill="none" stroke="{COL_SLATE}" stroke-width="0.85"/>
-  <text x="124.0" y="95.5" font-size="6.8" font-weight="700" fill="{COL_SLATE}">Actual pose</text>
-  <text x="124.0" y="103.8" font-size="6.2" font-family="{FONT_SERIF}" font-style="italic" fill="{COL_OURS}">(p<tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.4">w</tspan><tspan dy="-1.0">, R</tspan><tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.4">w</tspan><tspan dy="-1.0">)</tspan></text>
+    <!-- Smooth studio floor shadow fade across bottom 5.5 px so zero hard image boundary appears -->
+    <rect x="6" y="140.5" width="436" height="6.2" fill="url(#fadeBot2)"/>
+  </g>
+  <!-- Subtle shared studio floor hairline unifying all 3 poses -->
+  <line x1="12" y1="146.5" x2="434" y2="146.5" stroke="#E2E8F0" stroke-width="0.75"/>
 
-  <!-- Clean straight horizontal arrow from (a) -> (b) Self-Model -->
-  <line x1="191" y1="70" x2="255" y2="70" stroke="#059669" stroke-width="1.35" marker-end="url(#arrGreen2)"/>
-  <text x="223" y="62.2" text-anchor="middle" font-size="6.3" font-weight="700" fill="#047857">(<tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="0.9" font-size="4.4">t</tspan><tspan dy="-0.9">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">c</tspan>) → (Δ<tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan>, Δ<tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan>)</text>
-  <text x="223" y="79.5" text-anchor="middle" font-size="5.7" fill="{COL_MUTED}">logged pairs</text>
+  <!-- Surgical annotations on Pose 1 (exact FK-projected Dex3 hands: ref=70.2,40.9; set=64.8,46.1) -->
+  <circle cx="70.2" cy="40.9" r="1.9" fill="#059669" stroke="#FFFFFF" stroke-width="0.65"/>
+  <path d="M 71.6 39.2 L 82.0 30.0 L 90.0 30.0" fill="none" stroke="#059669" stroke-width="0.82"/>
+  <text x="92.5" y="29.4" font-size="6.6" font-weight="700" fill="#047857">Target ghost</text>
+  <text x="92.5" y="37.2" font-size="5.8" fill="{COL_MUTED}">command <tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="600" fill="#047857">c</tspan></text>
 
-  <!-- ==================================================================================== -->
-  <!-- (b) TOP-RIGHT: Self-Model & Online Calibration (3 airy visual nodes)                 -->
-  <!-- ==================================================================================== -->
-  <text x="222" y="14.5" font-size="8.6" font-weight="700" fill="{COL_SLATE}">(b) Self-Model &amp; Online Calibration</text>
+  <path d="M 81.2 43.2 Q 79.4 49.0 73.2 52.8" fill="none" stroke="{COL_PRIOR}" stroke-width="1.15" marker-start="url(#arrPrior2S)" marker-end="url(#arrPrior2)"/>
+  <line x1="78.8" y1="49.2" x2="90.0" y2="57.8" stroke="{COL_PRIOR}" stroke-width="0.72" stroke-dasharray="1.5,1.2"/>
+  <text x="92.5" y="57.4" font-size="6.5" font-weight="700" fill="{COL_PRIOR}">bias (Δ<tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan>, Δ<tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan>)</text>
+  <text x="92.5" y="64.8" font-size="5.5" fill="{COL_MUTED}">repeatable miss</text>
 
-  <!-- Node 1: Stacked 5-MLP Self-Model f_theta (x=258..370, y=36..104) -->
-  <rect x="264" y="32" width="112" height="68" rx="6" fill="#F0FDF4" stroke="#A7F3D0" stroke-width="0.8"/>
-  <rect x="261" y="34" width="112" height="68" rx="6" fill="#E6FAF0" stroke="#6EE7B7" stroke-width="0.85"/>
-  <rect x="258" y="36" width="112" height="68" rx="6" fill="url(#smGrad2)" stroke="#059669" stroke-width="1.2"/>
+  <circle cx="64.8" cy="46.1" r="1.9" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.65"/>
+  <path d="M 65.5 48.3 L 78.5 85.0 L 90.0 85.0" fill="none" stroke="{COL_SLATE}" stroke-width="0.82"/>
+  <text x="92.5" y="84.4" font-size="6.6" font-weight="700" fill="{COL_SLATE}">Actual pose</text>
+  <text x="92.5" y="92.4" font-size="6.1" font-family="{FONT_SERIF}" font-style="italic" fill="{COL_OURS}">(p<tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.3">w</tspan><tspan dy="-1.0">, R</tspan><tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.3">w</tspan><tspan dy="-1.0">)</tspan></text>
+
+  <!-- Minimal visual bias markers echoing Pose 1 on Pose 2 (Crouch) & Pose 3 (Post-walk) -->
+  <!-- Pose 2 exact FK hands: set=(274.1, 95.0), ref=(287.0, 95.2) -->
+  <circle cx="274.1" cy="95.0" r="1.75" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.6"/>
+  <circle cx="287.0" cy="95.2" r="1.75" fill="#059669" stroke="#FFFFFF" stroke-width="0.6"/>
+  <path d="M 274.0 105.8 Q 281.8 110.8 289.6 107.0" fill="none" stroke="{COL_PRIOR}" stroke-width="1.05" marker-start="url(#arrPrior2S)" marker-end="url(#arrPrior2)"/>
+
+  <!-- Pose 3 exact FK hands: set=(398.9, 34.5), ref=(407.2, 32.4) -->
+  <circle cx="398.9" cy="34.5" r="1.75" fill="{COL_OURS}" stroke="#FFFFFF" stroke-width="0.6"/>
+  <circle cx="407.2" cy="32.4" r="1.75" fill="#059669" stroke="#FFFFFF" stroke-width="0.6"/>
+  <path d="M 401.2 40.8 Q 408.8 41.2 413.5 36.2" fill="none" stroke="{COL_PRIOR}" stroke-width="1.05" marker-start="url(#arrPrior2S)" marker-end="url(#arrPrior2)"/>
+
+  <!-- Clean pose labels beneath shared floor baseline -->
+  <text x="52" y="156.5" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_SLATE}">Standing reach</text>
+  <text x="246" y="156.5" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_SLATE}">Crouch / low reach</text>
+  <text x="385" y="156.5" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_SLATE}">Post-walk / high reach</text>
+
+  <!-- Straight horizontal green arrow (a) -> (b) Self-Model -->
+  <line x1="448" y1="83" x2="544" y2="83" stroke="#059669" stroke-width="1.4" marker-end="url(#arrGreen2)"/>
+  <text x="496" y="74.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#047857">(<tspan font-family="{FONT_SERIF}" font-style="italic">s</tspan><tspan dy="0.9" font-size="4.4">t</tspan><tspan dy="-0.9">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">c</tspan>) → (Δ<tspan font-family="{FONT_SERIF}" font-style="italic">p</tspan>, Δ<tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan>)</text>
+  <text x="496" y="93.0" text-anchor="middle" font-size="5.6" fill="{COL_MUTED}">logged free-space pairs</text>
+
+  <!-- (b) Stacked MLP Ensemble Self-Model Card (x=550..706, y=42..124, center x=628) -->
+  <rect x="556" y="36" width="156" height="82" rx="6" fill="#F0FDF4" stroke="#A7F3D0" stroke-width="0.8"/>
+  <rect x="553" y="39" width="156" height="82" rx="6" fill="#E6FAF0" stroke="#6EE7B7" stroke-width="0.85"/>
+  <rect x="550" y="42" width="156" height="82" rx="6" fill="url(#smGrad2)" stroke="#059669" stroke-width="1.25"/>
   {"".join(mlp_edges)}
   {"".join(mlp_nodes)}
-  <text x="336" y="61.5" text-anchor="middle" font-size="7.6" font-weight="700" fill="#047857">Self-Model <tspan font-family="{FONT_SERIF}" font-style="italic">f</tspan><tspan dy="1.1" font-size="5.0">θ</tspan></text>
-  <text x="336" y="73.2" text-anchor="middle" font-size="6.0" fill="{COL_SLATE}">MLP ensemble</text>
-  <text x="336" y="83.8" text-anchor="middle" font-size="5.6" fill="{COL_MUTED}">trains in 5 min</text>
-
-  <!-- Arrow 1 -> 2 -->
-  <line x1="376" y1="70" x2="436" y2="70" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
-  <text x="406" y="62.2" text-anchor="middle" font-size="6.9" font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_OURS}">(p̂<tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.6">w</tspan><tspan dy="-1.0">, R̂</tspan><tspan dy="1.0" font-family="{FONT_SANS}" font-style="normal" font-size="4.6">w</tspan><tspan dy="-1.0">)</tspan></text>
-  <text x="406" y="79.5" text-anchor="middle" font-size="5.7" fill="{COL_MUTED}">predicted</text>
-
-  <!-- Node 2: Online Calibration / Invert f_theta (x=438..580, y=34..106, center=509) -->
-  <rect x="438" y="34" width="142" height="72" rx="6.5" fill="url(#calGrad2)" stroke="{COL_OURS}" stroke-width="1.25"/>
-  <!-- Continuous symmetric dual-arc iteration icon (exact tangent marker-end, zero gap) -->
-  <path d="M 449.2 45.6 A 5.1 5.1 0 0 1 458.1 47.4" fill="none" stroke="{COL_OURS}" stroke-width="1.2" stroke-linecap="round" marker-end="url(#arrLoop2)"/>
-  <path d="M 457.6 51.6 A 5.1 5.1 0 0 1 448.7 49.8" fill="none" stroke="{COL_OURS}" stroke-width="1.2" stroke-linecap="round" marker-end="url(#arrLoop2)"/>
-  <text x="516" y="51.2" text-anchor="middle" font-size="7.8" font-weight="700" fill="{COL_OURS}">Calibrate Command <tspan font-family="{FONT_SERIF}" font-style="italic">c*</tspan></text>
-  <!-- Central working-point equation inset -->
-  <rect x="451" y="58.5" width="116" height="21" rx="4" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="0.8"/>
-  <text x="509" y="71.8" text-anchor="middle" font-size="7.6" fill="{COL_SLATE}"><tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_OURS}">p̂</tspan><tspan dy="1.1" font-size="4.9" fill="{COL_OURS}">w</tspan><tspan dy="-1.1"> + </tspan><tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_OURS}">R̂</tspan><tspan dy="1.1" font-size="4.9" fill="{COL_OURS}">w</tspan><tspan dy="-1.1" font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="#047857"> o</tspan><tspan>  →  </tspan><tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="#047857">p*</tspan></text>
-  <text x="509" y="94.5" text-anchor="middle" font-size="5.9" fill="{COL_MUTED}">iterate <tspan font-family="{FONT_SERIF}" font-style="italic" fill="{COL_SLATE}">c</tspan> to invert <tspan font-family="{FONT_SERIF}" font-style="italic" fill="{COL_SLATE}">f</tspan><tspan dy="0.9" font-size="4.2" fill="{COL_SLATE}">θ</tspan><tspan dy="-0.9"> · Eq. (1)</tspan></text>
-
-  <!-- Arrow 2 -> 3 -->
-  <line x1="580" y1="70" x2="614" y2="70" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
-  <text x="597" y="62.2" text-anchor="middle" font-size="7.6" font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_OURS}">c*</text>
-
-  <!-- Node 3: Clean Pure-Typography Frozen WBC Controller Card (top-venue SuperMimic/SONIC style) -->
-  <rect x="616" y="42" width="88" height="56" rx="6.5" fill="url(#wbcGrad2)" stroke="#64748B" stroke-width="1.15"/>
-  <text x="660" y="64.5" text-anchor="middle" font-size="8.8" font-weight="700" fill="{COL_SLATE}">Frozen <tspan font-family="{FONT_SERIF}" font-style="italic">π</tspan></text>
-  <line x1="638" y1="71.2" x2="682" y2="71.2" stroke="#CBD5E1" stroke-width="0.8"/>
-  <text x="660" y="83.0" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_MUTED}">WBC Controller</text>
+  <text x="653" y="68.5" text-anchor="middle" font-size="8.1" font-weight="700" fill="#047857">Self-Model <tspan font-family="{FONT_SERIF}" font-style="italic">f</tspan><tspan dy="1.1" font-size="5.3">θ</tspan></text>
+  <text x="653" y="81.0" text-anchor="middle" font-size="6.4" font-weight="600" fill="{COL_SLATE}">MLP ensemble</text>
+  <text x="653" y="92.0" text-anchor="middle" font-size="5.8" fill="{COL_MUTED}">trains in 5 min · 1 GPU</text>
+  <rect x="609" y="101.5" width="88" height="13.5" rx="6.75" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="0.75"/>
+  <text x="653" y="110.3" text-anchor="middle" font-size="5.3" font-weight="600" fill="#047857">once per WBC · frozen</text>
 
   <!-- ==================================================================================== -->
-  <!-- (c) BOTTOM-RIGHT: Look-Once Perception & Open-Loop Execution (XMoveBendPick ep. 6)   -->
+  <!-- BAND DIVIDER + ORTHOGONAL ROUNDED BLUE BUS (f_theta -> Calibrate Command c*)         -->
   <!-- ==================================================================================== -->
-  <text x="222" y="148.5" font-size="8.6" font-weight="700" fill="{COL_SLATE}">(c) Look-Once Perception &amp; Open-Loop Execution</text>
+  <line x1="6" y1="168" x2="423" y2="168" stroke="#CBD5E1" stroke-width="0.85" stroke-dasharray="3.5,2.5"/>
+  <line x1="638" y1="168" x2="714" y2="168" stroke="#CBD5E1" stroke-width="0.85" stroke-dasharray="3.5,2.5"/>
 
-  <!-- Straight vertical upward arrow: GraspGen-X (center 509) -> Calibrate c* (center 509) -->
-  <line x1="509" y1="160" x2="509" y2="108" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
-  <text x="515" y="124.5" font-size="6.4" font-weight="700" fill="{COL_OURS}">target (<tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan>, <tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="0.9" font-size="4.4">goal</tspan><tspan dy="-0.9">)</tspan></text>
-  <text x="515" y="134.5" font-size="5.6" fill="{COL_MUTED}">or GT targets (precision)</text>
+  <path d="M 628 124 L 628 160 Q 628 168 620 168 L 441 168 Q 433 168 433 176 L 433 198"
+        fill="none" stroke="{COL_OURS}" stroke-width="1.45" marker-end="url(#arrBlue2)"/>
+  <rect x="482" y="160.8" width="98" height="14.4" rx="7.2" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="0.85"/>
+  <text x="531" y="170.3" text-anchor="middle" font-size="6.4" font-weight="700" fill="{COL_OURS}">predicted (<tspan font-family="{FONT_SERIF}" font-style="italic">p̂</tspan><tspan dy="0.9" font-size="4.4">w</tspan><tspan dy="-0.9">, </tspan><tspan font-family="{FONT_SERIF}" font-style="italic">R̂</tspan><tspan dy="0.9" font-size="4.4">w</tspan><tspan dy="-0.9">)</tspan></text>
 
-  <!-- Straight vertical downward arrow: Frozen pi (center 660) -> Open-Loop Execution (center 660) -->
-  <line x1="660" y1="98" x2="660" y2="158" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
-  <text x="666" y="129.0" font-size="6.4" font-weight="700" fill="{COL_OURS}">execute <tspan font-family="{FONT_SERIF}" font-style="italic">c*</tspan></text>
+  <!-- ==================================================================================== -->
+  <!-- BOTTOM BAND (ONLINE · PLUG-AND-PLAY): Single Left-to-Right Perception -> Execution   -->
+  <!-- ==================================================================================== -->
+  <rect x="6" y="178.5" width="33" height="11.5" rx="5.75" fill="#EBF3FA" stroke="{COL_OURS}" stroke-width="0.75"/>
+  <text x="22.5" y="186.2" text-anchor="middle" font-size="5.5" font-weight="700" fill="{COL_OURS}">ONLINE</text>
+  <text x="44" y="187.0" font-size="8.4" font-weight="700" fill="{COL_SLATE}">(c) Working-Point Calibration &amp; Plug-and-Play Execution</text>
 
-  <!-- Frame 1: Head Stereo RGB-D (XMoveBendPick ep. 6 + real LingBot-Depth turbo inset) -->
-  <image href="{uri_rgb}" x="222" y="160" width="102" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipRgb2)"/>
-  <image href="{uri_depth}" x="287" y="199" width="34" height="26" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipDepth2)"/>
-  <rect x="287" y="199" width="34" height="26" rx="2.5" fill="none" stroke="#FFFFFF" stroke-width="0.95"/>
-  <rect x="292" y="216.2" width="24" height="7.5" rx="1.8" fill="#0F172A" fill-opacity="0.72"/>
-  <text x="304" y="221.8" text-anchor="middle" font-size="4.9" font-weight="700" fill="#FFFFFF">Depth</text>
-  <rect x="222" y="160" width="102" height="68" rx="4" fill="none" stroke="{COL_BORDER}" stroke-width="0.85"/>
-  <text x="273" y="241.5" text-anchor="middle" font-size="6.7" font-weight="700" fill="{COL_SLATE}">Head Stereo RGB-D</text>
+  <!-- 1. Head Stereo RGB-D + Depth inset (x=6..98, y=203..267) -->
+  <image href="{uri_rgb}" x="6" y="203" width="92" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipRgb2)"/>
+  <image href="{uri_depth}" x="63" y="241" width="32" height="23" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipDepth2)"/>
+  <rect x="63" y="241" width="32" height="23" rx="2.5" fill="none" stroke="#FFFFFF" stroke-width="0.9"/>
+  <rect x="68" y="255.8" width="22" height="7.0" rx="1.6" fill="#0F172A" fill-opacity="0.74"/>
+  <text x="79" y="261.0" text-anchor="middle" font-size="4.6" font-weight="700" fill="#FFFFFF">Depth</text>
+  <rect x="6" y="203" width="92" height="64" rx="4" fill="none" stroke="{COL_BORDER}" stroke-width="0.85"/>
+  <text x="52" y="281.5" text-anchor="middle" font-size="6.4" font-weight="700" fill="{COL_SLATE}">Head Stereo RGB-D</text>
 
-  <line x1="324" y1="194" x2="340" y2="194" stroke="#475569" stroke-width="1.2" marker-end="url(#arrDark2)"/>
+  <line x1="98" y1="235" x2="110" y2="235" stroke="#475569" stroke-width="1.2" marker-end="url(#arrDark2)"/>
 
-  <!-- Frame 2: SAM 3 Segmentation (XMoveBendPick ep. 6 cracker box mask) -->
-  <image href="{uri_sam3}" x="342" y="160" width="102" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipSam2)"/>
-  <rect x="342" y="160" width="102" height="68" rx="4" fill="none" stroke="#059669" stroke-width="0.95"/>
-  <text x="393" y="241.5" text-anchor="middle" font-size="6.7" font-weight="700" fill="#047857">SAM 3 Mask</text>
+  <!-- 2. SAM 3 Mask (x=112..204, y=203..267) -->
+  <image href="{uri_sam3}" x="112" y="203" width="92" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipSam2)"/>
+  <rect x="112" y="203" width="92" height="64" rx="4" fill="none" stroke="#059669" stroke-width="0.95"/>
+  <text x="158" y="281.5" text-anchor="middle" font-size="6.4" font-weight="700" fill="#047857">SAM 3 Mask</text>
 
-  <line x1="444" y1="194" x2="458" y2="194" stroke="#059669" stroke-width="1.2" marker-end="url(#arrGreen2)"/>
+  <line x1="204" y1="235" x2="216" y2="235" stroke="#059669" stroke-width="1.2" marker-end="url(#arrGreen2)"/>
 
-  <!-- Frame 3: Real 3D Textured Point Cloud + GraspGen-X Candidates + Selected 6-DoF Grasp (XMoveBendPick ep. 6) -->
-  <image href="{uri_ggx}" x="460" y="160" width="98" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipGgx2)"/>
-  <rect x="524" y="163" width="31" height="10.5" rx="2.5" fill="#0F172A" fill-opacity="0.78"/>
-  <text x="539.5" y="170.3" text-anchor="middle" font-size="5.6" font-weight="700" fill="#FDE047">(<tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan>, <tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="0.8" font-size="3.9">goal</tspan><tspan dy="-0.8">)</tspan></text>
-  <rect x="460" y="160" width="98" height="68" rx="4" fill="none" stroke="#059669" stroke-width="0.95"/>
-  <text x="509" y="241.5" text-anchor="middle" font-size="6.7" font-weight="700" fill="#047857">3D Cloud + GraspGen-X</text>
+  <!-- 3. 3D Cloud + GraspGen-X (x=218..308, y=203..267) -->
+  <image href="{uri_ggx}" x="218" y="203" width="90" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipGgx2)"/>
+  <rect x="275.5" y="206" width="29.5" height="10.2" rx="2.4" fill="#0F172A" fill-opacity="0.78"/>
+  <text x="290.25" y="213.1" text-anchor="middle" font-size="5.3" font-weight="700" fill="#FDE047">(<tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan>, <tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="0.8" font-size="3.7">goal</tspan><tspan dy="-0.8">)</tspan></text>
+  <rect x="218" y="203" width="90" height="64" rx="4" fill="none" stroke="#059669" stroke-width="0.95"/>
+  <text x="263" y="281.5" text-anchor="middle" font-size="6.4" font-weight="700" fill="#047857">3D Cloud + GraspGen-X</text>
 
-  <!-- Frame 4: Open-Loop Execution (Real Isaac Sim XMoveBendPick ep. 6 SelfAim Lift) -->
-  <image href="{uri_exec}" x="606" y="160" width="108" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipExec2)"/>
-  <rect x="606" y="160" width="108" height="68" rx="4" fill="none" stroke="{COL_OURS}" stroke-width="1.15"/>
-  <text x="660" y="241.5" text-anchor="middle" font-size="6.7" font-weight="700" fill="{COL_OURS}">Open-Loop Execution</text>
+  <!-- Arrow 3 -> 4: Target pose (or GT target on precision tasks) -->
+  <line x1="308" y1="235" x2="364" y2="235" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
+  <text x="336" y="228.0" text-anchor="middle" font-size="6.2" font-weight="700" fill="{COL_OURS}">(<tspan font-family="{FONT_SERIF}" font-style="italic">p*</tspan>, <tspan font-family="{FONT_SERIF}" font-style="italic">R</tspan><tspan dy="0.8" font-size="4.2">goal</tspan><tspan dy="-0.8">)</tspan></text>
+  <text x="336" y="244.8" text-anchor="middle" font-size="5.3" fill="{COL_MUTED}">or GT targets</text>
+
+  <!-- 4. HERO Node: Calibrate Command c* (x=366..500, y=200..270, center x=433, y=235) -->
+  <rect x="366" y="200" width="134" height="70" rx="6.5" fill="url(#calGrad2)" stroke="{COL_OURS}" stroke-width="1.3"/>
+  <path d="M 376.2 211.0 A 4.9 4.9 0 0 1 384.8 212.7" fill="none" stroke="{COL_OURS}" stroke-width="1.15" stroke-linecap="round" marker-end="url(#arrLoop2)"/>
+  <path d="M 384.3 216.8 A 4.9 4.9 0 0 1 375.7 215.1" fill="none" stroke="{COL_OURS}" stroke-width="1.15" stroke-linecap="round" marker-end="url(#arrLoop2)"/>
+  <text x="440" y="216.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="{COL_OURS}">Calibrate Command <tspan font-family="{FONT_SERIF}" font-style="italic">c*</tspan></text>
+  <rect x="376" y="223.5" width="114" height="21" rx="4" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="0.8"/>
+  <text x="433" y="236.7" text-anchor="middle" font-size="7.4" fill="{COL_SLATE}"><tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_OURS}">p̂</tspan><tspan dy="1.1" font-size="4.8" fill="{COL_OURS}">w</tspan><tspan dy="-1.1"> + </tspan><tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_OURS}">R̂</tspan><tspan dy="1.1" font-size="4.8" fill="{COL_OURS}">w</tspan><tspan dy="-1.1" font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="#047857"> o</tspan><tspan>  →  </tspan><tspan font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="#047857">p*</tspan></text>
+  <text x="433" y="259.0" text-anchor="middle" font-size="5.7" fill="{COL_MUTED}">iterate <tspan font-family="{FONT_SERIF}" font-style="italic" fill="{COL_SLATE}">c</tspan> to invert <tspan font-family="{FONT_SERIF}" font-style="italic" fill="{COL_SLATE}">f</tspan><tspan dy="0.9" font-size="4.1" fill="{COL_SLATE}">θ</tspan><tspan dy="-0.9"> · Eq. (1)</tspan></text>
+  <text x="433" y="281.5" text-anchor="middle" font-size="5.7" font-weight="600" fill="{COL_OURS}">7 updates · ms inference</text>
+
+  <!-- Arrow 4 -> 5: calibrated command c* -->
+  <line x1="500" y1="235" x2="520" y2="235" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
+  <text x="510" y="227.5" text-anchor="middle" font-size="7.3" font-family="{FONT_SERIF}" font-style="italic" font-weight="700" fill="{COL_OURS}">c*</text>
+
+  <!-- 5. Frozen pi WBC Controller (x=522..588, y=206..264, center x=555, y=235) -->
+  <rect x="522" y="206" width="66" height="58" rx="6" fill="url(#wbcGrad2)" stroke="#64748B" stroke-width="1.15"/>
+  <text x="555" y="229.0" text-anchor="middle" font-size="8.2" font-weight="700" fill="{COL_SLATE}">Frozen <tspan font-family="{FONT_SERIF}" font-style="italic">π</tspan></text>
+  <line x1="535" y1="235.5" x2="575" y2="235.5" stroke="#CBD5E1" stroke-width="0.8"/>
+  <text x="555" y="247.5" text-anchor="middle" font-size="5.9" font-weight="600" fill="{COL_MUTED}">WBC Controller</text>
+  <text x="555" y="281.5" text-anchor="middle" font-size="5.7" fill="{COL_MUTED}">unchanged weights</text>
+
+  <!-- Arrow 5 -> 6 -->
+  <line x1="588" y1="235" x2="610" y2="235" stroke="{COL_OURS}" stroke-width="1.35" marker-end="url(#arrBlue2)"/>
+
+  <!-- 6. Open-Loop Execution (x=612..714, y=203..267) -->
+  <image href="{uri_exec}" x="612" y="203" width="102" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipExec2)"/>
+  <rect x="612" y="203" width="102" height="64" rx="4" fill="none" stroke="{COL_OURS}" stroke-width="1.15"/>
+  <text x="663" y="281.5" text-anchor="middle" font-size="6.4" font-weight="700" fill="{COL_OURS}">Open-Loop Execution</text>
 </svg>"""
-    return render_svg_pdf(svg, 180.0, 63.0, "fig2_overview.pdf")
+    return render_svg_pdf(svg, 180.0, 74.0, "fig2_overview.pdf")
 
 
 def build_fig3_h1():
@@ -1263,8 +1317,8 @@ def build_fig_shelf_process():
               Blind Cell Entry (16.0 s, ego blind) -> Lift Outcome (21.5 s, ego blind), EACH with bottom-left ego PiP.
     Matches Fig. 4 exact dimensions and visual grammar (180 mm x 58 mm; viewBox 720 x 232).
     """
-    u_h_afar = img_data_uri("dex1/shelf_head_afar.jpg")
-    u_h_app = img_data_uri("dex1/shelf_ego_approach20.png")
+    u_h_afar = img_data_uri("dex1/hr_shelf_afar.jpg")
+    u_h_app = img_data_uri("dex1/hr_shelf_approach20.jpg")
 
     col_xs = [186, 320, 454, 588]
     cw, img_h, foot_h = 124, 83, 12.5
@@ -1324,8 +1378,8 @@ def build_fig_shelf_process():
             py = ry + img_h - pip_h - 3.2
             clips.append(f'<clipPath id="{cid}"><rect x="{cx}" y="{ry:.1f}" width="{cw}" height="{ch:.1f}" rx="4.5"/></clipPath>')
             clips.append(f'<clipPath id="{cid_pip}"><rect x="{px:.1f}" y="{py:.1f}" width="{pip_w:.1f}" height="{pip_h:.1f}" rx="2.4"/></clipPath>')
-            uri_tp = img_data_uri(f"dex1/shelf_proc_{arm}_{st}.png")
-            uri_ego = img_data_uri(f"dex1/shelf_ego_{arm}_{st}.png")
+            uri_tp = img_data_uri(f"dex1/hr_shelf_proc_{arm}_{st}.jpg")
+            uri_ego = img_data_uri(f"dex1/hr_shelf_ego_{arm}_{st}.jpg")
             t_val = times[st]
             note_txt = notes[arm][st]
             est = ego_state[st]
@@ -1470,10 +1524,10 @@ def build_fig6_dex1_qual():
     Row 2: SONIC Wall Button (ep. 4, bottom-center button tinted green + target shadow gripper).
     (88.5 mm x 44.5 mm; viewBox 354 x 178).
     """
-    u_bd = img_data_uri("dex1/button_direct.jpg")
-    u_bs = img_data_uri("dex1/button_selfaim.jpg")
-    u_sd = img_data_uri("dex1/sonic_button_direct.png")
-    u_ss = img_data_uri("dex1/sonic_button_selfaim.png")
+    u_bd = img_data_uri("dex1/hr_button_direct.jpg")
+    u_bs = img_data_uri("dex1/hr_button_selfaim.jpg")
+    u_sd = img_data_uri("dex1/hr_sonic_button_direct.jpg")
+    u_ss = img_data_uri("dex1/hr_sonic_button_selfaim.jpg")
 
     def button_shadow_overlay(ctrl: str, card_x: float, card_y: float, cw: float, ch: float, is_direct: bool) -> str:
         """Overlay translucent emerald target shadow Dex1 gripper (matching Fig. 1a style) in exact image coordinates."""
