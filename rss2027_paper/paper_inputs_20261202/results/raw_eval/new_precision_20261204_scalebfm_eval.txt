@@ -1,0 +1,34 @@
+# new_precision_20261204 — ScaleBFM (Direct A vs. SelfAim D2x, In-Place Stance ±6cm/±8deg)
+# Tasks: PegBox (Ø60/50/40mm, exact Dex1-mass-matched Ø19mm peg, zero retraining),
+#        BreakerToggle (6 hinged DIN breakers, pitch 4.4/3.6/3.0cm, closed Dex1),
+#        JengaPush (8-layer Giant Jenga 50x36/45x32/40x28mm, exact Dex1-mass-matched Ø10mm peg, zero retraining).
+
+== PegBox (in-place, n=30) ==
+  Direct A :  9/30 ( 30.0%) | med pre_lat=3.19 cm, ent_lat=4.62 cm
+  SelfAim  : 23/30 ( 76.7%) | med pre_lat=0.57 cm, ent_lat=0.43 cm
+  Paired   : +14 / -0, exact sign p = 1.221e-04
+    hole 60 mm (+20.5 mm)     :  9 ->  9 / 10
+    hole 50 mm (+15.5 mm)     :  0 ->  7 / 10
+    hole 40 mm (+10.5 mm)     :  0 ->  7 / 10
+
+== BreakerToggle (in-place, n=30) ==
+  Direct A :  0/30 (  0.0%) | med pre_lat=3.12 cm, ent_lat=4.08 cm
+  SelfAim  : 30/30 (100.0%) | med pre_lat=0.50 cm, ent_lat=0.76 cm
+  Paired   : +30 / -0, exact sign p = 1.863e-09
+    pitch 4.4 cm              :  0 -> 10 / 10
+    pitch 3.6 cm              :  0 -> 10 / 10
+    pitch 3.0 cm              :  0 -> 10 / 10
+
+== JengaPush (in-place, n=30) ==
+  Direct A :  0/30 (  0.0%) | med pre_lat=3.10 cm, ent_lat=4.02 cm
+  SelfAim  : 24/30 ( 80.0%) | med pre_lat=0.46 cm, ent_lat=0.58 cm
+  Paired   : +24 / -0, exact sign p = 1.192e-07
+    block 50x36 mm (center)   :  0 ->  8 / 10
+    block 45x32 mm (any)      :  0 ->  7 / 10
+    block 40x28 mm (any)      :  0 ->  9 / 10
+  Strict (<2cm neighbor dxy): 0/30 -> 17/30 (+17/-0, p = 1.526e-05)
+
+POOLED precision_6_unified             :  36 -> 243 / 270 ( 13.3% ->  90.0%) | +209/-2, p = 1.359e-59
+POOLED precision_6_unified_jenga_strict:  36 -> 236 / 270 ( 13.3% ->  87.4%) | +202/-2, p = 1.627e-57
+POOLED precision_6_in_place            :  46 -> 242 / 270 ( 17.0% ->  89.6%) | +196/-0, p = 1.991e-59
+POOLED new_3_in_place                  :   9 ->  77 / 90 ( 10.0% ->  85.6%) | +68/-0, p = 6.776e-21

@@ -1,9 +1,7 @@
 # Paper inputs, 2026-12-02: what goes into the paper, with its data and media
 
 **中文摘要。** 用户 2026-12-02 把论文的实验范围限定为两项，都是"直接发命令"对"自身模型"的对比：
-(1) SIMPLE 上的 ScaleBFM 和 SONIC；(2) 我们自建的三个 Dex1 任务（按琴键、按按钮、书架取物）上的 ScaleBFM 和 SONIC，
-自身模型用 Dex1 手上采的数据训练。别的实验都不进论文。这个文件夹放了写论文要用的全部数字、逐局数据、视频和出处；
-从本文件读起即可开始写。2026-12-03 已补齐全部 SONIC 终版数据（均在 4090 冻结副本跑完，另有 vastgpu 同机 7 cm 钢琴复现）：表 A SONIC SIMPLE 更新为四任务 69 -> 93 / 120（p = 3.88e-4），BendPickTeleop 14 -> 23 / 30（16 s，p = 0.022；45 s 24/30，p = 0.013），五任务官方时限 72 -> 90 / 150（p = 0.0051）；表 B SONIC Dex1（D_Sx，统一 pos+rot + goal lift）更新为 in-place 59 -> 127 / 180（50/33/44，p = 5.02e-15）与 walk-in 29 -> 62 / 180（25/11/26，p = 3.39e-6），零缺失格子。
+(1) SIMPLE 上的 ScaleBFM 和 SONIC；(2) 我们自建的精密操作基准（Precision Benchmark）上的 ScaleBFM 和 SONIC，自身模型用 Dex1 手上采的数据训练（`D2x` / `D_Sx`）。2026-12-03 已补齐全部原有 3 任务（按琴键、按按钮、书架取物）的 SONIC 终版数据；**2026-12-04 新增并合入 3 个默认 in-place 的精密任务**——**PegBox**（右手替换为与 Dex1 严格等重/等质心/等惯量的 `Ø 19 mm` 柱子手，插桌面 `Ø 60/50/40 mm` 分级圆孔箱）、**BreakerToggle**（配电箱 6 路铰链空开拨闸，间距 `4.4/3.6/3.0 cm`）和 **JengaPush**（等重 `Ø 10 mm` 细柱子手推 8 层 Giant Jenga 积木，每任务 30 局，直接复用已有 `D2x`/`D_Sx` 零重训）：新 3 任务合计 ScaleBFM `9 -> 77 / 90`（`10.0% -> 85.6%`, `p = 6.78e-21`），SONIC `20 -> 74 / 90`（`22.2% -> 82.2%`, `p = 1.58e-15`）；合并为 **6 任务精密操作基准（270 局，统一主协议）**后，ScaleBFM `36 -> 243 / 270`（`13.3% -> 90.0%`, `p = 1.36e-59`），SONIC `58 -> 183 / 270`（`21.5% -> 67.8%`, `p = 5.17e-31`）。
 
 Start here. This folder is self-contained: an agent that reads this file can continue the paper without the experiment machine.
 
@@ -15,8 +13,7 @@ The user's words: "我们做的实验只有 scalebfm/sonic 本身和自身模型
 So the paper reports exactly two comparisons, each **direct command** against **self model**:
 
 1. **SIMPLE** (public benchmark), controllers **ScaleBFM** and **SONIC**.
-2. **Three self-built tasks with the Dex1 gripper** (piano key, wall button, shelf pick), controllers **ScaleBFM** and **SONIC**,
-   with the self model trained on data collected with the Dex1 hands.
+2. **Six-task Precision Benchmark** (original 3 Dex1 tasks: piano key, wall button, shelf pick; expanded on 2026-12-04 with 3 default in-place precision tasks: `PegBox`, `BreakerToggle`, `JengaPush`), controllers **ScaleBFM** and **SONIC**, with the self model trained once on data collected with the Dex1 hands (`D2x` / `D_Sx`) and transferred zero-shot to exact Dex1-mass-matched peg end-effectors for `PegBox` and `JengaPush`.
 
 Nothing else goes in (the list of what is out is in section 5).
 
@@ -59,7 +56,29 @@ LaTeX: `tables.tex`.
 - SONIC: success within 45 s (`sonic_simple_test_20261202`, `AC_F1` vs `UQC_F1`, same protocol fixes in both arms: lift from target height, walk in `reference` frame, `--clear` table-edge waypoint, plus position+attitude self-model inversion `--correct-rot`, zero cuRobo `via` routes, same `D_S` model). **Significant**: four-task 45 s exact McNemar `p = 3.88e-4`; 40-layout sign test `+18 / -5`, `+20.0 pp [+8.3, +31.7]`, `p = 0.0106`. Five-task pooled: `83 -> 117 / 150` at 45 s (`+46/-12`, `p = 8.22e-6`) and `72 -> 90 / 150` within official limits (`+28/-10`, `p = 0.0051`). BendPick 8 s is 0/30 at F1 pace; in `bend8s` fast-pace W5N check, BendPick 8 s reaches `8 -> 10/30` (45 s `9 -> 19/30`, `p = 0.0063`).
 - BendPickTeleop is a SIMPLE task added later; it is reported beside the four-task total, not inside it.
 
-### Table B. The three Dex1 tasks: successes out of 60 test episodes, direct / self model
+### Table B. Six-Task Precision Benchmark (270 test episodes, direct / self model)
+
+#### B1. Unified Precision Benchmark Table (main protocol: 5 in-place tasks + walk-in shelf pick)
+
+| task ($n$, default setting) | ScaleBFM (direct / self model) | SONIC (direct / self model) | ScaleBFM exact p | SONIC exact p |
+|---|---|---|---|---|
+| piano key (60, in-place, 7 cm route) | 0 / **60** (0.0 / **100.0%**) | 13 / **50** (21.7 / **83.3%**) | 1.73e-18 | 1.46e-11 |
+| wall button (60, in-place) | 6 / **58** (10.0 / **96.7%**) | 5 / **33** (8.3 / **55.0%**) | 4.44e-16 | 7.45e-09 |
+| shelf pick (60, walk-in) | 21 / **48** (35.0 / **80.0%**) | 20 / **26** (33.3 / **43.3%**) | 4.63e-07 | 0.238 |
+| peg insertion / `PegBox` (30, in-place, Ø60/50/40 mm) | 9 / **23** (30.0 / **76.7%**) | 16 / **24** (53.3 / **80.0%**) | 1.22e-04 | 7.81e-03 |
+| breaker toggle / `BreakerToggle` (30, in-place, 4.4/3.6/3.0 cm) | 0 / **30** (0.0 / **100.0%**) | 4 / **26** (13.3 / **86.7%**) | 1.86e-09 | 2.98e-06 |
+| Jenga push / `JengaPush` (30, in-place, 50×36/45×32/40×28 mm) | 0 / **24** (0.0 / **80.0%**) | 0 / **24** (0.0 / **80.0%**) | 1.19e-07 | 1.19e-07 |
+| **new 3 tasks subtotal (/90, in-place)** | 9 / **77** (10.0 / **85.6%**) | 20 / **74** (22.2 / **82.2%**) | **6.78e-21** | **1.58e-15** |
+| **all 6 precision tasks (/270, unified)** | 36 / **243** (13.3 / **90.0%**) | 58 / **183** (21.5 / **67.8%**) | **1.36e-59** | **5.17e-31** |
+| **all 6 precision tasks (/270, all in-place)** | 46 / **242** (17.0 / **89.6%**) | 79 / **201** (29.3 / **74.4%**) | **1.99e-59** | **6.74e-29** |
+
+- **New 3 tasks (`new_precision_20261204`, default in-place, zero retraining)**:
+  - All 3 new tasks default to in-place stance (`±6 cm / ±8°` jitter, 30 test episodes = 10 per difficulty tier) using the exact same Dex1 self models (**D2x** for ScaleBFM, **D_Sx** for SONIC, `rule R`, `--correct-point tip`), zero falls (`0/180` per controller).
+  - **Zero-shot end-effector transfer (`PegBox` & `JengaPush`)**: Right Dex1 is replaced on `right_wrist_yaw_link` by a rigid cylindrical CNC peg (`Ø 19 mm` for `PegBox`, `Ø 10 mm` slim peg for `JengaPush`, tip at `x = 0.195 m`, `tip_off = [0.1535, 0, 0]`) matching stock Dex1's exact wrist subtree mass (`0.630981 kg`), CoM (`[0.09581, -0.00154, 0.00042] m`), and 3×3 inertia tensor to `< 0.01 g / < 0.01 mm`. Because dynamics are identical, the Dex1 self models transfer zero-shot with zero data recollection or retraining.
+  - **`JengaPush` secondary strict metric**: Standard Jenga success counts pushing the target block `≥ 3.5 cm` while keeping the tower standing (`max other |dz| < 1.5 cm`, `0 → 24/30 = 80.0%` on both controllers). Under an additional strict zero-neighbor-nudge constraint (`max other |dxy| < 2.0 cm`), success is `0 → 17/30` (`56.7%`, `p = 1.53e-5`) on ScaleBFM and `0 → 20/30` (`66.7%`, `p = 1.91e-6`) on SONIC (giving 6-task unified totals of `36 → 236/270 = 87.4%` and `58 → 179/270 = 66.3%`).
+  - Median `pregrasp` lateral fingertip/peg error drops sharply across all 3 new tasks: ScaleBFM `3.19 → 0.57 cm` (`PegBox`), `3.12 → 0.50 cm` (`BreakerToggle`), `3.10 → 0.46 cm` (`JengaPush`); SONIC `1.97 → 1.17 cm` (`PegBox`), `1.69 → 0.84 cm` (`BreakerToggle`), `1.56 → 1.15 cm` (`JengaPush`).
+
+#### B2. Original 3 Dex1 Tasks — Full Walk-In vs. In-Place Breakdown (60 episodes each)
 
 | task | ScaleBFM, walk-in | ScaleBFM, in place | SONIC, walk-in | SONIC, in place |
 |---|---|---|---|---|
@@ -81,7 +100,7 @@ Each fact has its source in `entries/` (copies of the experiment notebook entrie
 
 ### 2.1 Robot and controllers
 - Unitree G1 in simulation (MuJoCo). Two frozen whole-body controllers, used as they are: **ScaleBFM** and **SONIC**.
-- SIMPLE uses the G1 with Dex3 hands. The three Dex1 tasks use the G1 with Dex1 parallel grippers.
+- SIMPLE uses the G1 with Dex3 hands. The precision benchmark uses the G1 with Dex1 parallel grippers (and for `PegBox` / `JengaPush`, an exact Dex1-mass/CoM/inertia-matched cylindrical peg mounted on `right_wrist_yaw_link` so the Dex1 self models `D2x`/`D_Sx` transfer zero-shot).
 
 ### 2.2 SIMPLE
 - Public humanoid grasping benchmark. The robot looks at the table once with its head camera, walks over and grasps the named
@@ -94,8 +113,8 @@ Each fact has its source in `entries/` (copies of the experiment notebook entrie
   lifting are faster than in the data collection). BendPickTeleop was run at the earlier, slower pace in both arms.
 - Both SONIC arms also share one pace.
 
-### 2.3 The three Dex1 tasks
-Scene definitions: `entries/design_targeted_scenes_20261130.md`; verbatim extracts in `../numbers_20261201/targeted.md`, section 1.
+### 2.3 The six Precision Benchmark tasks
+Scene definitions: `entries/design_targeted_scenes_20261130.md` (original 3 tasks), verbatim extracts in `../numbers_20261201/targeted.md`, section 1; new 3 tasks in `scripts/experiments/new_precision_20261204/`.
 - A living room with the furniture removed, one scene per task. Target positions are given by the simulator (ground truth): the
   tasks test reaching accuracy only.
 - **Piano key**: RoboPianist's piano (Zakka et al., CoRL 2023), two octaves, scaled x1.5 (30 episodes) or x2 (30 episodes); press
@@ -104,7 +123,10 @@ Scene definitions: `entries/design_targeted_scenes_20261130.md`; verbatim extrac
 - **Wall button**: buttons of diameter 2, 3 or 5 cm (20 episodes each) on a wall panel; press the named one, no other.
 - **Shelf pick**: a three-row shelf (bottom, middle, top row: 20 episodes each); pick the named object (26 object types from
   NVIDIA SimReady, CC-BY-4.0) out of its cell.
-- 60 test episodes per task; success is counted within 45 s. Dev episodes (30 per task) were used for every design choice.
+- **Peg insertion (`PegBox`, default in-place, 30 episodes)**: tabletop hole-board box with graded circular holes of diameter `60 / 50 / 40 mm` (10 episodes each, 45° chamfer lip, internal depth plunger); the right Dex1 gripper is replaced by an exact Dex1-mass/CoM/inertia-matched (`0.630981 kg`) `Ø 19 mm` cylindrical peg (`tip_off = [0.1535, 0, 0]`). Two reaches: pre-hole alignment (`pregrasp`) then straight insertion (`entry`). Success: target hole plunger depressed `≥ 3.5 cm` (clear peg entry without jamming on the face).
+- **Breaker toggle (`BreakerToggle`, default in-place, 30 episodes)**: wall-mounted electrical distribution panel with 6 hinged DIN-rail circuit breakers spaced at `4.4 / 3.6 / 3.0 cm` pitch (10 episodes each), operated with the closed Dex1 fingertip. Two reaches: pre-toggle stance (`pregrasp`) then upward flip (`entry`). Success: target breaker flips `≥ 0.45 rad` and no adjacent breaker flips `≥ 0.25 rad`.
+- **Jenga push (`JengaPush`, default in-place, 30 episodes)**: 8-layer tabletop Giant Jenga tower (24 free-body wooden blocks) at three block scales (`50×36 / 45×32 / 40×28 mm`, 10 episodes each); the right Dex1 is replaced by an exact Dex1-mass/CoM/inertia-matched `Ø 10 mm` slim cylindrical peg. Two reaches: align behind the named loose block (`pregrasp`) then push through (`entry`). Standard success: target block pushed `≥ 3.5 cm` while the tower remains standing (`max other |dz| < 1.5 cm`); strict zero-neighbor-drift metric (`max other |dxy| < 2.0 cm`) is also recorded.
+- Original 3 tasks: 60 test episodes per task (walk-in and in-place); new 3 tasks: 30 test episodes per task (default in-place, `±6 cm / ±8°` stance jitter). Success is counted within 45 s.
 - The tool point: with the Dex1 gripper closed, the fingertip is 14 cm in front of the palm. The self model corrects the tool
   point (fingertip for the two press tasks, gripper centre for the shelf), using its predicted wrist orientation.
 - Two reaches per episode: to a point in front of / above the target, then the press or the grasp.
@@ -177,9 +199,9 @@ The three Dex1 tasks, SONIC (final, D_Sx)
 - Primary-machine (`vastgpu`) 7 cm piano replication confirms the gain: Direct `13/60`, `D_Sx` `48/60`, `D_S` `59/60`.
 - Remaining gap between SONIC walk-in (`62/180`) and in-place (`127/180`) reflects `D_Sx`'s in-place-only training data.
 
-## 4. Status: COMPLETE (2026-12-03)
+## 4. Status: COMPLETE (2026-12-04)
 
-- All planned ScaleBFM and SONIC cells in Table A (all 5 SIMPLE tasks) and Table B (all 3 Dex1 tasks, both walk-in and in-place, with gripper-matched `D2x` and `D_Sx` self models and 7 cm piano route) are complete, verified against raw logs, and integrated into `../main.tex`, `tables.tex`, and `results/results.json`. No pending cells remain.
+- All planned ScaleBFM and SONIC cells in Table A (all 5 SIMPLE tasks) and Table B (all 6 Precision Benchmark tasks: original 3 Dex1 tasks in both walk-in and in-place + 3 new default in-place tasks `PegBox`, `BreakerToggle`, `JengaPush`, 270 episodes unified, using gripper-matched `D2x` and `D_Sx` self models with zero retraining) are complete, verified against raw logs, and integrated into `tables.tex`, `results/results.json`, `results/episodes_targeted.csv`, and `results/raw_eval/`. No pending cells remain.
 
 ## 5. Out of scope: do not add to the paper
 
@@ -202,7 +224,7 @@ of the paper unless the user says so.
 | `tables.tex` | the two tables in LaTeX (booktabs) |
 | `results/results.json` | every cell: counts, paired counts, exact p, self model, route, status, paths of the raw rows |
 | `results/episodes_simple.csv` | SIMPLE, one line per episode and arm: success within the official limit and within 45 s, time of success |
-| `results/episodes_targeted.csv` | the three Dex1 tasks, one line per episode and arm: success, level, wrong key / button, tip errors |
+| `results/episodes_targeted.csv` | all 6 precision benchmark tasks, one line per episode and arm (1,440 rows: 1,080 original walk-in/in-place + 360 new in-place): success, level, wrong key / button, tip errors |
 | `results/raw_eval/` | the evaluation scripts' original outputs (the numbers above can be checked against them) |
 | `media/videos/`, `media/posters/` | 17 clips with poster frames; `media/MEDIA.md` says what each shows and whether it matches the current numbers |
 | `entries/` | copies of the experiment notebook entries (pre-registration, raw output, conclusions, independent review; Chinese) |
@@ -236,3 +258,4 @@ Raw rows (per-episode JSON with full state) are not in git; they stay on the exp
 | Table B, ScaleBFM button and shelf | `selfmodel_dex1data_20261201` (self model), `targeted_dex1_20261130` and `targeted_stancepick_20261130` (direct, scenes, stances) | `dex1_tasks_scalebfm_eval.txt` (A = direct, RDTX = D2x; RDT = the older D2, out of scope) |
 | Table B, ScaleBFM piano | `piano_route_20261202` (and `piano_edge_lift_20261202` for the cause) | `dex1_tasks_scalebfm_piano_new_route_eval.txt`, `dex1_tasks_scalebfm_piano_route_choice_dev.txt` |
 | Table B, SONIC final (walk-in + in-place, D_Sx) | `selfmodel_sonicdex1data_20261201` + 4090 completion 2026-12-03 | `sonic_missing_all_20261203_eval.txt` (`A`, `RDTX`, `RDTX_ROT`), `dex1_tasks_sonic_vastgpu_piano_h7_eval.txt` (vastgpu 7 cm piano replication) |
+| Table B, 3 new in-place precision tasks (`PegBox`, `BreakerToggle`, `JengaPush`) | `scripts/experiments/new_precision_20261204/` (ScaleBFM `D2x`, SONIC `D_Sx`, vastgpu 2026-12-04) | `new_precision_20261204_scalebfm_eval.txt`, `new_precision_20261204_sonic_eval.txt` |
