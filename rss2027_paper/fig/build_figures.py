@@ -655,7 +655,7 @@ def build_fig2_overview():
   {"".join(mlp_edges)}
   {"".join(mlp_nodes)}
   <text x="336" y="61.5" text-anchor="middle" font-size="7.6" font-weight="700" fill="#047857">Self-Model <tspan font-family="{FONT_SERIF}" font-style="italic">f</tspan><tspan dy="1.1" font-size="5.0">θ</tspan></text>
-  <text x="336" y="73.2" text-anchor="middle" font-size="6.0" fill="{COL_SLATE}">5-MLP ensemble</text>
+  <text x="336" y="73.2" text-anchor="middle" font-size="6.0" fill="{COL_SLATE}">MLP ensemble</text>
   <text x="336" y="83.8" text-anchor="middle" font-size="5.6" fill="{COL_MUTED}">trains in 5 min</text>
 
   <!-- Arrow 1 -> 2 -->
