@@ -484,6 +484,20 @@ python3 -I $E/bench_via_clips.py grid $B/film_stage $B/film_clips $B/film_grid  
 
 得到什么：每个输出目录下 `rows/<做法>_<任务>.jsonl` 每局一行，`films_<做法>/` 是录下的状态，`via/` 是路线，`table.out` 和 `controls.out` 是两张汇总表的原始输出。2026-11-24 的结果：ScaleBFM 120 局 45 秒内抓起，直线 80、路线原样发 92、先挪命令 103、固定后撤 104；模型对终点偏差的预期和实际差 11 cm，增益来自后撤而不是模型。SONIC 是 21、25、25，分不出。全文在[方案条目](handoff/notebook-20261120/selfmodel_bench_20261123.md)，接下来的任务在 TODO 38.10。
 
+**用 MuJoCo Warp 单卡 GPU 并行采集 9 万次自身模型数据（ScaleBFM 与 SONIC，2026-12-05）。**
+
+```bash
+PY=/workspace/envs/mjwarp/bin/python
+G=scripts/experiments/selfmodel_gpucollect_20261205
+CUDA_VISIBLE_DEVICES=0 $PY $G/gpu_stream_collect.py --out outputs/gpu_collect_20261205 --batch-size 8192
+CUDA_VISIBLE_DEVICES=0 $PY $G/gpu_stream_sonic.py --out outputs/gpu_collect_sonic_20261205 --batch-size 8192 --planner-chunk 512
+CUDA_VISIBLE_DEVICES=0 $PY $G/test_gpu_ik_parity.py && CUDA_VISIBLE_DEVICES=0 $PY $G/test_gpu_sim_parity.py
+```
+
+做什么：把 Dex1 空地 9 万次重置（6 万 `data3` 加 3 万 `data3b`）的数据采集搬到单张 RTX 5090 上，用 8192 个并行环境流式自动重置，产出和 CPU 采集同格式的 `all.npz`。`gpu_stream_collect.py` 跑 ScaleBFM（`bf16`），用融合 Warp 内核做正运动学、批量 GPU 全身逆解、GPU 腿部里程计和行走参考；`gpu_stream_sonic.py` 跑 SONIC v1.1（原地配方），直接解析 ONNX 权重在 GPU 上跑编码器、解码器和常量折叠编译后的 774 MB 规划器（`fp16`）。最后两条核对 FK/IK 和 16 次重置的闭环一致性。
+
+得到什么：单张 RTX 5090 上 ScaleBFM 9 万次实测 10.06 分钟（对比 12 进程 CPU 12.1 小时提速 72 倍），产出 181783 条片段，按同样配方训出的模型在 CPU 冻结留出集上只差 0.7 到 2.6 mm、在 6 个精密任务 360 局 CPU 闭环评测上拿到 298 / 360（82.8 %，0 摔倒，对比直接发命令 80 / 360 与 CPU 训练模型 317 / 360）。SONIC 9 万次实测 22.10 分钟（对比 12 进程 CPU 约 53.2 小时提速约 144 倍），产出 152852 条片段，同种子分布与 CPU 基线吻合。完整计时、误差表和核对记录见[实验条目](handoff/notebook-20261120/selfmodel_gpucollect_20261205.md)。
+
 ## 8. 常见错误
 
 - 视觉那几步报找不到 `sam3`：`sam3d` 环境里的安装指向一个已经不存在的目录，要像上面那样把 `third_party/sam3` 加进 `PYTHONPATH`。
