@@ -1424,7 +1424,7 @@
   - 起点（每任务 20 个种子）：`gso_single_place` 20 个任务都是 20 / 20；`gso_bimanual_place` 9、11、9、8、10、11、8 / 20。
   - 主库放入冒烟 61 局：单手 40 局 9 局成立（箱口够得到，从最近的台边和隔着平台都放进去过）；双手 21 局 0 局成立，15 局抱起后在走向纸箱途中掉了，走到箱边的 16 局放入计划都有站位，1 局两手伸到箱口上方并放低但没松开。没有改纸箱的摆法。
   - `gso_pack_check.py` 的记录加了 `failure_class`、`stage_name`、`release_height_m`。
-- [ ] 62.5a 冒烟里发现的主库的错：`skills/clearance.py` 的 `sweep` 在没有静态物体的场景里报 `ValueError: operands could not be broadcast together`（`static_boxes` 为空）。只在单手放入失败后放回物体时触发（单手 40 局里 10 局），报错前这一局已经失败。修法是没有静态物体时返回 `None`；由用户定修不修。
+- [x] 62.5a 冒烟里发现的主库的错：`skills/clearance.py` 的 `sweep` 在没有静态物体的场景里报 `ValueError: operands could not be broadcast together`（`static_boxes` 为空）。只在单手放入失败后放回物体时触发（单手 40 局里 10 局），报错前这一局已经失败。修法是没有静态物体时返回 `None`；由用户定修不修。12-10 修了（用户：“并且修复62.5a 那个主库的错”）：`sweep` 在 `static_boxes` 为空时返回 `None`，测试 `src/locomani/tasks/scene/skills/test_clearance.py`（修前 1 个失败，修后 3 个通过）；原来报错的一局（`place_gso_0016` 种子 3）重跑，不再报错，物体放回了平台，这一局照旧失败在抬起后的交接。种子包 `seeds/gso_picked_start` 里的那份没改。
 - 第二期，N 族一起进化（用户确认第一期之后）：
 - [ ] 62.6 `alternate.py`：`init` 接受 2 个以上任务族，沙盒 `a`、`b`、`c`、`d`……，一个迭代每族一个回合，“所有族都停了”才停，`--sync` 只支持两族；两族运行的行为不变，旧状态文件能读。
 - [ ] 62.7 `knowledge.py`：条目的 `task` 字段（`grasp` / `place`），`KNOWLEDGE.md` 按任务 × 手型分节，特征列写明哪几族有，`STAGES` 加 carry、place、release（`FORMAT` 3）；迁移测试仍每轮一条，从其余所有族里挑。

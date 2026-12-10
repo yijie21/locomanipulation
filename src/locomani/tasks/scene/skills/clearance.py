@@ -69,11 +69,14 @@ def gripper_points(wrist, rot) -> np.ndarray:
 def sweep(world, m, side: str, k0: int) -> dict | None:
     """The gripper's (`gripper_points`) least distance to `static_boxes` over the motor trace from row `k0` (every
     SWEEP_EVERY-th row and the last): dict(cm, near, t). The trace keeps wrist positions only, so the wrist attitude is
-    the one measured now, turned with the pelvis yaw. Logged, never refused on. None for an empty stretch."""
+    the one measured now, turned with the pelvis yaw. Logged, never refused on. None for an empty stretch, and for a
+    scene with no static box to measure to (the hand-picked logistics scenes: TODO 62.5a)."""
     rows = m.trace[k0:]
     if not rows:
         return None
     keys, centres, rots, halves = static_boxes(world.meta)
+    if not keys:
+        return None
     i = SIDES.index(side)
     _, rot_now = m.jaw_centre(side)
     on_body = R.rot_z(-m.yaw()) @ rot_now
