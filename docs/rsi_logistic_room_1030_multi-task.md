@@ -1,21 +1,24 @@
-# 场景 RSI 在物流间 1030：人工挑选的单手 / 双手测试场景
+# 场景 RSI 在物流间 1030：多任务（单手 / 双手的抓取和放置）
 
-[物流间 1030](rsi_logistic_room_1030.md)那条线的三个固定场景、四个任务族。物体由用户在网页上挑选，挑好后固定不变，专门用来测 RSI。
+[物流间 1030](rsi_logistic_room_1030.md)那条线的三个固定场景、四个任务族：单手抓、双手抬、单手放、双手放。物体由用户在网页上挑选，挑好后固定不变，专门用来测 RSI。两个抓取族可以各自单独跑或交替跑，四个族可以轮流跑、共享一个知识库（第 7 节的六种模式）。本页原名 `rsi_logistic_room_1030_single_bimanual.md`（2026-12-10 改名），最初只有两个抓取族。
 
-| 场景 | 平台上的物体 | 任务族 | 目标 |
-|---|---|---|---|
-| `logistics_room_gso_single` | 20 件单手物体，没有纸箱 | `gso_single_grasp`，每件一个 `pick_<键>` | `held(X)` + `lifted(X, 0.20, 60)` |
-| `logistics_room_gso_bimanual` | 7 件双手物体加纸箱（纸箱 0.3 kg） | `gso_bimanual_lift`，每件一个 `lift_<键>`，纸箱也有一个 | 同上，用双手 |
-| 同上 | 同上 | `gso_bimanual_place`，每件一个 `place_<键>`（纸箱没有） | `in(X, nor_cal_box)` + `released(X)` + `on(nor_cal_box, A)`，用双手 |
-| `logistics_room_gso_single_place` | 15–20 件单手物体加纸箱（现在 20 件） | `gso_single_place`，每件一个 `place_<键>` | 同上一行，用单手 |
+| 任务族 | 场景 | 平台上的物体 | 任务 | 目标 | 池（诊断 / 验收 / 封存） |
+|---|---|---|---|---|---|
+| `gso_single_grasp` | `logistics_room_gso_single` | 20 件单手物体，没有纸箱 | 20 个 `pick_<键>` | `held(X)` + `lifted(X, 0.20, 60)`，用单手 | 60 / 200 / 200 局 |
+| `gso_bimanual_lift` | `logistics_room_gso_bimanual` | 7 件双手物体加纸箱（纸箱 0.3 kg） | 8 个 `lift_<键>`，纸箱也算一个 | 同上，用双手 | 24 / 80 / 80 局 |
+| `gso_single_place` | `logistics_room_gso_single_place` | 15–20 件单手物体加纸箱（现在 20 件） | 20 个 `place_<键>` | `in(X, nor_cal_box)` + `released(X)` + `on(nor_cal_box, A)`，用单手 | 60 / 200 / 200 局 |
+| `gso_bimanual_place` | `logistics_room_gso_bimanual`（和双手抬同一个场景） | 同双手抬 | 7 个 `place_<键>`，纸箱没有 | 同上一行，用双手 | 21 / 70 / 70 局 |
+
+下文把 `gso_single_grasp` 和 `gso_bimanual_lift` 叫**抓取族**，把 `gso_single_place` 和 `gso_bimanual_place` 叫 **place 族**。第 1–6 节和第 8 节建场景、做检查，第 7 节跑 RSI，第 9、10 节是改动和排错。
 
 - **判定**：每局最后 5 秒内每 0.1 s 检查一次，每次都要成立（`hold_s` 2 / `judge_s` 5）。
 - **每局的起点**：平台上所有物体重新随机摆放（`shuffle_others`），目标中心离最近台边不超过 0.35 m；机器人离目标 0.5–4 m，朝向是正对目标再加 −80° 到 80° 的随机偏角。同一个种子的起点总是一样。
 - **place 的目标**：物体在纸箱里、没有手碰着它、纸箱还在平台上，三条在最后 5 秒都成立。怎么放进去不限，松手时物体离箱底的高度只记在局记录的 `release_height_m`。
 - **place 的起点**：纸箱中心离最近台边 0.18–0.31 m、长边顺着台边，纸箱和这条台边之间不放别的物体（`front_clear`）；双手族另要求抱的两侧各空出 0.18 m。
-- **起点技能**：前两个族在模式 1–3 是主技能库（`sandbox.seed` null），模式 4、5 是空的 `scripts/rsi/seeds/atomic`。两个 place 族的族文件直接写 `sandbox.seed` 为 `scripts/rsi/seeds/atomic`，从空的技能包开始。加 `--seed` 建沙盒时（`sandbox.py` 或 `alternate.py init`），沙盒里族文件的 `skills_note`、`about` 和方案第 2 节 **The seed** 一条会改成这个种子的说明，主仓库的文件不动（2026-12-10）。
+- **池**：每个任务诊断 3 局、验收 10 局、封存 10 局，上表是各族的总数；角色只看得到诊断池。
+- **起点技能**：两个抓取族的族文件写的是主技能库（`sandbox.seed` null），模式 1–3 不加 `--seed` 时从它起步；模式 4、5 用自己的族文件，从空的 `scripts/rsi/seeds/atomic` 起步；模式 6 给 `init` 加 `--seed`，四族都从空的技能包起步。两个 place 族的族文件直接写 `sandbox.seed` 为 `scripts/rsi/seeds/atomic`，从空的技能包开始。加 `--seed` 建沙盒时（`sandbox.py` 或 `alternate.py init`），沙盒里族文件的 `skills_note`、`about` 和方案第 2 节 **The seed** 一条会改成这个种子的说明，主仓库的文件不动（2026-12-10）。
 - **方案文件**：`scripts/rsi/plans/gso_single_grasp.md` 和 `gso_bimanual_lift.md`，只写和 `gso_grasp.md` / `gso_bimanual.md` 不同的地方；place 是 `gso_single_place.md` 和 `gso_bimanual_place.md`。
-- **现状（2026-12-10）**：两个 place 族做了场景、任务族、起点检查和冒烟（第 2–6、8 节）。四族轮流的驱动、知识库和两个报告页已写完，做过四族的桩冒烟（7.9，模式 6）；真实的四族 RSI 没有跑过。第 7 节的模式 1–5 只用前两个族。
+- **现状（2026-12-10）**：两个 place 族做了场景、任务族、起点检查和冒烟（第 2–6、8 节）。四族轮流的驱动、知识库和两个报告页已写完，做过四族的桩冒烟（7.9，模式 6）；真实的四族 RSI 没有跑过。第 7 节的模式 1–5 只用两个抓取族；两个 place 族只在模式 6 里跑。
 
 ## 0. 每个新终端先执行
 
@@ -100,7 +103,7 @@ $PY scripts/gso_pack_check.py --family gso_bimanual_place --task place_gso_0889 
 
 做什么：按任务族建世界，按池的方式抽一个起点，跑主库 `plan_for(task)` 的计划，按最后 5 s 判定。不进沙盒、不建池、不过验收门。每局 4–12 s，另加约 15 s 载入。
 
-得到什么：`outputs/gso_pack_check/<族>/<任务>_s<seed>.json` 和 `.npz`；最后一行带 `failure_class=`，目标里有容器时带 `stage_name=`，place 局带 `release_height_m=`。前两个族：链能跑通，但目标不成立，主库单手只抬 0.10 m、双手只抬 0.15 m，抬到 20 cm 要靠内环学。
+得到什么：`outputs/gso_pack_check/<族>/<任务>_s<seed>.json` 和 `.npz`；最后一行带 `failure_class=`，目标里有容器时带 `stage_name=`，place 局带 `release_height_m=`。两个抓取族：链能跑通，但目标不成立，主库单手只抬 0.10 m、双手只抬 0.15 m，抬到 20 cm 要靠内环学。
 
 两个 place 族的主库冒烟（2026-12-09；主库的放入只用来回答“箱口够不够得到”，place 族跑 RSI 是从空的技能包开始）：
 
@@ -119,10 +122,12 @@ $PY scripts/gso_pack_check.py --family gso_bimanual_place --task place_gso_0889 
 |---|---|---|---|
 | 1 | 单手 `gso_single_grasp` 单独跑（7.1） | 开跑前不带知识，跑完建库 | 自己的沙盒 |
 | 2 | 双手 `gso_bimanual_lift` 单独跑（7.2） | 同上 | 同上 |
-| 3 | 两族交替，一个迭代是单手一轮加双手一轮（7.3） | 一个共享知识文件 | 各自的沙盒；`init --sync` 时互相合并代码 |
-| 4 | 只选一件物体的任务族 `gso_one_<键>`（7.7） | 不带知识，跑完不建库 | 从空的 `seeds/atomic` 开始 |
-| 5 | 28 件一起的任务族 `gso_joint`，每批先单手后双手（7.8） | 同模式 4 | 一个技能包，从空的 `seeds/atomic` 开始 |
+| 3 | 两个抓取族交替，一个迭代是单手一轮加双手一轮（7.3） | 一个共享知识文件 | 各自的沙盒；`init --sync` 时互相合并代码 |
+| 4 | 只选一件物体的抓取任务族 `gso_one_<键>`（7.7） | 不带知识，跑完不建库 | 从空的 `seeds/atomic` 开始 |
+| 5 | 两个抓取族的 28 件物体一起的任务族 `gso_joint`，每批先单手后双手（7.8） | 同模式 4 | 一个技能包，从空的 `seeds/atomic` 开始 |
 | 6 | 四个任务族轮流：单手抓、双手抬、单手放、双手放，一个迭代每族一个回合（7.9） | 一个共享知识文件，条目带任务和手型 | 各自的沙盒，都从空的 `seeds/atomic` 开始；不同步代码 |
+
+选哪一种：只看一个抓取族用模式 1 或 2；看两个抓取族互相借知识用模式 3；模式 4、5 是给模式 1–3 作对照的基线；四个任务一起进化、共享知识用模式 6。模式 1–5 都只跑抓取族，place 族没有单独跑的小节：要单独跑一个 place 族，按 7.1 把任务族换成它（它的族文件自己从空的技能包起步）；这样单独跑还没有试过，模式 6 里每族的回合用的是同一条 `loop.py run`。
 
 知识库：条目都在 `knowledge.jsonl`，每条带 `tag`（`single` 或 `bimanual`）和 `task`（`grasp` 或 `place`，取族文件的 `knowledge_task`，没写就是 `grasp`）。内环每轮在 Reviewer 之前把整个库写成 `KNOWLEDGE.md`，每条下面标出条件在现任哪些诊断局上成立；Reviewer 和 Engineer 读它，技能代码不能读。条目状态按引用记录 `usage.jsonl` 算出 `tested`、`candidate`、`doubtful`；条件只在本方已做成的局上成立的是 `resolved`。只更新引用记录用 `knowledge.py usage <沙盒> <任务族>`（不调用模型）。模式 3 和 6 另有：只翻一局的机制以 `thin` 进库；现任一局没赢而验收门接受了候选时多写一条设计说明（`kind: design`）；每轮在 Prober 之前挑一条别的族的条目移植进自己的包试一次，结论是 `transfers`、`not_transferable` 或 `port_failed`。库里有 place 条目或读的族是 place 族时，`KNOWLEDGE.md` 按任务和手型分节，离读的族近的排在前面：自己这一组、同手型的另一种任务、同任务的另一种手型、其余。
 
@@ -143,7 +148,7 @@ cd $S1 && $PY scripts/rsi/loop.py status gso_single_grasp; cd -      # 看进度
 ```
 
 做什么：建沙盒、抽池，在后台跑内环直到终止。`--fresh` 让沙盒不带知识库和经验库。场景目录必须在本机 `outputs/scene_discovery/` 下；技能代码里不能出现物体名字（规则第 30 条）。
-- **池**：每个任务诊断 3 局、验收 10 局、封存 10 局，单手是 60 / 200 / 200 局，双手是 24 / 80 / 80 局。池种子：单手 9000000 / 9100000 / 9200000，双手 9500000 / 9600000 / 9700000。要改局数就重写任务族（可以只给其中几项），提交后再建沙盒：
+- **池**：每个任务诊断 3 局、验收 10 局、封存 10 局，各族的总数见页首的表。池种子（诊断 / 验收 / 封存）：单手抓 9000000 / 9100000 / 9200000，双手抬 9500000 / 9600000 / 9700000，单手放 11000000 / 11100000 / 11200000，双手放 11500000 / 11600000 / 11700000。要改局数就重写任务族（可以只给其中几项），提交后再建沙盒：
 
 ```bash
 PYTHONPATH=src $PY scripts/rsi/gso_family.py outputs/scene_discovery/logistics_room_gso_single --per-task diag=3 accept=10 sealed=10
@@ -171,7 +176,7 @@ cd $S1 && $PY scripts/rsi/sealed.py gso_single_grasp; cd -
 
 把 7.1 里的 `gso_single_grasp` 都换成 `gso_bimanual_lift`，沙盒目录换成 `gso-bimanual-a`。
 
-**7.3 模式 3：单手和双手交替**
+**7.3 模式 3：单手抓和双手抬交替**
 
 先冒烟一个迭代（可选，不调用模型，但占一张 GPU，约 5–10 分钟）：
 
@@ -299,9 +304,9 @@ xdg-open outputs/scene_rsi_20261016/past_view/gso_single_grasp_sealed_final/inde
 
 得到什么：`--out` 下每局一个 `<局名>.en.html` 和 `index.html`。单手 100 局约 3 分钟、70 MB。
 
-**7.5 两个任务族共享的代码：`skills/grasp_common.py`**
+**7.5 两个抓取族共享的代码：`skills/grasp_common.py`**
 
-`src/locomani/tasks/scene/skills/grasp_common.py` 放两族共用的纯函数：按目标判抬升和补抬，以及从碰撞壳体截面量抓取宽度；策略常数留在 pick.py / grasp_program.py / bimanual.py 里传进去。Engineer 可以改它、加纯函数，但整个包的 `skills/test_*.py`（含另一方的）必须过（规则第 41 条）。
+`src/locomani/tasks/scene/skills/grasp_common.py` 放两族共用的纯函数：按目标判抬升和补抬，以及从碰撞壳体截面量抓取宽度；策略常数留在 pick.py / grasp_program.py / bimanual.py 里传进去。Engineer 可以改它、加纯函数，但整个包的 `skills/test_*.py`（含另一方的）必须过（规则第 41 条）。这个文件只在主技能库里有：从 `scripts/rsi/seeds/gso_picked_start` 或空的 `scripts/rsi/seeds/atomic` 起步的沙盒一开始没有它，模式 4、5、6 起步时也就没有这一节说的共享代码。
 
 **7.6 跑完之后：HTML 报告**
 
@@ -324,7 +329,7 @@ pgrep -af 'rsi/(alternate|loop|sealed)\.py'                    # 应当没有输
 
 还在跑时不要做第 3 步。`blocked: yes` 或 `run.log` 最后一行是错误，说明运行中途停了，按第 10 节查完再跑同一条 `run` 命令。
 
-第 3 步，封存集：`alternate.py status $R` 的 `sealed:` 行有两族的结果就跳到第 4 步；没有或 `missing` 非空时补跑：
+第 3 步，封存集：`alternate.py status $R` 的 `sealed:` 行有每一族的结果就跳到第 4 步；没有或 `missing` 非空时补跑：
 
 ```bash
 (cd $R/a && nohup setsid $PY scripts/rsi/sealed.py gso_single_grasp --all > sealed.log 2>&1 &)
@@ -365,7 +370,7 @@ xdg-open $R/rsi_knowledge_sharing.html
 
 **7.7 模式 4：只选一件物体的基线（`scripts/rsi/gso_one.py`）**
 
-只学、只测一件物体，技能包从空的 `scripts/rsi/seeds/atomic` 开始（只有原子技能），跑完不建库；拿来和模式 1 / 2 里这件物体的成绩比。物体只能从本页两个场景里选，其余物体照样留在平台上当障碍；单手场景的物体按 `gso_single_grasp` 判，双手场景的按 `gso_bimanual_lift` 判。
+只学、只测一件物体，技能包从空的 `scripts/rsi/seeds/atomic` 开始（只有原子技能），跑完不建库；拿来和模式 1 / 2 里这件物体的成绩比。物体只能从两个抓取族的场景（`logistics_room_gso_single`、`logistics_room_gso_bimanual`）里选，只做抓取，不做放置；其余物体照样留在平台上当障碍；单手场景的物体按 `gso_single_grasp` 判，双手场景的按 `gso_bimanual_lift` 判。
 
 第 1 步，看候选：
 
@@ -417,7 +422,7 @@ xdg-open $S4/rsi_report.html
 
 **7.8 模式 5：28 件一起、一个技能包的基线（任务族 `gso_joint`）**
 
-两个场景的 28 件物体放进一个任务族跑标准内环，技能包从空的 `scripts/rsi/seeds/atomic` 开始，不带知识、跑完不建库。和模式 3 不同：没有知识库；单手和双手共用一套技能代码（`plan_for` 按目标和场景几何选流程，不能按物体名）；每一批先跑单手的起点、再跑双手的，合成一份诊断，验收门在全部起点上判。
+两个抓取族的 28 件物体（单手场景 20 件、双手场景 8 件）放进一个任务族跑标准内环，技能包从空的 `scripts/rsi/seeds/atomic` 开始，不带知识、跑完不建库。和模式 3 不同：没有知识库；单手和双手共用一套技能代码（`plan_for` 按目标和场景几何选流程，不能按物体名）；每一批先跑单手的起点、再跑双手的，合成一份诊断，验收门在全部起点上判。
 
 任务族文件 `scripts/rsi/families/gso_joint.json` 已在仓库里：
 - `parts` 是 `gso_single_grasp` 和 `gso_bimanual_lift`，每个任务的目标、摆放和判定时间都从父任务族读，并在父任务族的场景上跑。
@@ -467,7 +472,7 @@ rm -rf $R0
 
 得到什么（2026-12-10 实跑）：
 - `init` 最后一行打印 `"tags": ["single", "bimanual", "single", "bimanual"]`、`"tasks": ["grasp", "grasp", "place", "place"]`、`"sync": false`。
-- `status`：`blocked: no`、`code sync off`，最后一条事件 `"why": "3 iterations done"`；前两个族在第 3 个迭代开头以 `no progress:` 停（`stop_no_progress` 2），两个 place 族跑满 3 个迭代（它们是 3）；四条 `sealed` 事件按 a、b、c、d 的顺序，都是 `"skipped": "stub"`。
+- `status`：`blocked: no`、`code sync off`，最后一条事件 `"why": "3 iterations done"`；两个抓取族在第 3 个迭代开头以 `no progress:` 停（`stop_no_progress` 2），两个 place 族跑满 3 个迭代（它们是 3）；四条 `sealed` 事件按 a、b、c、d 的顺序，都是 `"skipped": "stub"`。
 - 两个报告页都能出：`rsi_report.html` 的 Mode 是 `alternating, 4 families (mode 6)`，有 Table 5；`rsi_knowledge_sharing.html` 有 Table 7。桩没有验收局和条目，表里都是横线。
 - 桩的库是空的，看不到 `KNOWLEDGE.md` 的分节。要看，在 `init` 之后、`run` 之前按 7.3 复制一份旧运行的 `knowledge.jsonl` 进 `$R0/knowledge/`，并把两个 place 族放在 `init` 的前面（先跑的族建库时会把自己那一族的旧条目换掉）：place 族沙盒里知识目录下的 `KNOWLEDGE.md` 先列同手型的抓取条目，标题是 `## One-hand pick (task grasp, tag single)` 这种写法。空技能包的局没有步骤，不算命中，所以这样也没有迁移测试。
 
@@ -485,7 +490,7 @@ $PY scripts/rsi/alternate.py status $R                                  # 看进
 - `init` 建四个 `--fresh` 沙盒和空的共享知识目录 `$R/knowledge`，并检查四个沙盒的起点技能包相同（不同就报错）。池：单手抓 60 / 200 / 200 局，双手抬 24 / 80 / 80，单手放 60 / 200 / 200，双手放 21 / 70 / 70（诊断 / 验收 / 封存）。
 - `run` 每个迭代按顺序给每族一个回合：把共享知识复制进这一族的沙盒，跑一轮内环（`loop.py run --max-iters 1`），再用整本账本重建这一族的条目，建库时读其余三族的诊断局，把每个特征列标成 `all`（其余各族都有）、`some: <族>` 或 `own`。条件优先用别的族也有的列，这样别的族才能在自己的局上试它。
 - **知识**：条目带 `task` 和 `tag`。每族读到的 `KNOWLEDGE.md` 按任务和手型分节，自己这一组在最前，然后是同手型的另一种任务、同任务的另一种手型、其余（例如单手放先看单手抓的条目，再看双手放的）。每个回合在 Prober 之前最多做一次迁移测试，从其余所有族的条目里挑条件在现任失败局上成立最多的一条。
-- **终止条件**，满足任一条就停：跑完 `--iters` 个迭代；跑满 `--max-hours`；四族都停了。一族赢到 95 % 或连续无进展（前两个族 2 轮，两个 place 族 3 轮）时只是这一族停，它的条目留在库里，其余的族接着跑。
+- **终止条件**，满足任一条就停：跑完 `--iters` 个迭代；跑满 `--max-hours`；四族都停了。一族赢到 95 % 或连续无进展（两个抓取族 2 轮，两个 place 族 3 轮）时只是这一族停，它的条目留在库里，其余的族接着跑。
 - place 族的验收门按进度阶段比较两个版本（没拿起、拿起、到过箱口上方、进过箱、目标成立），所以还没有一局成立时也能接受把起点带得更远的改动。
 - 出错、续跑、`--loop-args` 同 7.3。
 
@@ -507,7 +512,7 @@ $PY scripts/rsi/alternate.py status $R                                  # 看进
 
 时间和费用（估计，从两族的实测推的，没有量过）：一个迭代 3–4 小时、80–100 USD；8 个迭代的上限是 24–32 小时、640–800 USD。`--max-hours 40` 留了余量。
 
-起点说明：前两个族的族文件和方案文件在主仓库里写的是“从主库技能开始”。`init --seed` 建沙盒时会把 `$R/a`、`$R/b` 里的这几处改成空技能包的说明：族文件的 `skills_note`（角色提示词里 The code 那一行）和 `about`，方案第 2 节的 **The seed** 一条；主仓库的文件不动。两个 place 族的文件本来就按空技能包写，不改。2026-12-10 的桩冒烟里，这两族第 0 轮的 Reviewer 提示词写的是 `the seed was empty (scripts/rsi/seeds/atomic: ...)`，没有 `main skill library`。建好沙盒后可以自己看一眼：
+起点说明：两个抓取族的族文件和方案文件在主仓库里写的是“从主库技能开始”。`init --seed` 建沙盒时会把 `$R/a`、`$R/b` 里的这几处改成空技能包的说明：族文件的 `skills_note`（角色提示词里 The code 那一行）和 `about`，方案第 2 节的 **The seed** 一条；主仓库的文件不动。两个 place 族的文件本来就按空技能包写，不改。2026-12-10 的桩冒烟里，这两族第 0 轮的 Reviewer 提示词写的是 `the seed was empty (scripts/rsi/seeds/atomic: ...)`，没有 `main skill library`。建好沙盒后可以自己看一眼：
 
 ```bash
 grep -h '"skills_note"' $R/a/scripts/rsi/families/gso_single_grasp.json $R/b/scripts/rsi/families/gso_bimanual_lift.json

@@ -40,7 +40,7 @@
 | `scripts/rsi/report/knowledge_report.py` | N 个沙盒；措辞；知识流向表 |
 | `tests/test_rsi_report_multi.py`（新） | 四族的两个报告页 |
 | `scripts/rsi/plans/gso_single_place.md`、`gso_bimanual_place.md` | 第 2 节加一条 Knowledge |
-| `docs/rsi_logistic_room_1030_single_bimanual.md` | 7.9 节模式 6、第 5 节、现状、62.5a 那一句 |
+| `docs/rsi_logistic_room_1030_multi-task.md` | 7.9 节模式 6、第 5 节、现状、62.5a 那一句 |
 | `docs/handoff/multi-family-rsi-plan-20261209.md` | 第 13 节：第二期的结果 |
 | `TODO.md` | 62.6–62.9 |
 
@@ -438,7 +438,7 @@ MSG
 ### Task 4: 方案文件、runbook
 
 **Files:**
-- Modify: `scripts/rsi/plans/gso_single_place.md`、`scripts/rsi/plans/gso_bimanual_place.md`、`docs/rsi_logistic_room_1030_single_bimanual.md`
+- Modify: `scripts/rsi/plans/gso_single_place.md`、`scripts/rsi/plans/gso_bimanual_place.md`、`docs/rsi_logistic_room_1030_multi-task.md`
 
 - [ ] **Step 1: 两份 place 方案第 2 节各加一条 Knowledge**
 
@@ -470,7 +470,7 @@ Run: `python3 scripts/lint_repository.py --navigation-only --changed-docs` → P
 - [ ] **Step 4: 提交**
 
 ```bash
-git add scripts/rsi/plans/gso_single_place.md scripts/rsi/plans/gso_bimanual_place.md docs/rsi_logistic_room_1030_single_bimanual.md
+git add scripts/rsi/plans/gso_single_place.md scripts/rsi/plans/gso_bimanual_place.md docs/rsi_logistic_room_1030_multi-task.md
 git commit -F - <<'MSG'
 docs: mode 6 in the single / bimanual runbook; the place plans say how the library is grouped (user 2026-12-09, TODO 62.9)
 MSG

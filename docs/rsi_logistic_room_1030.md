@@ -217,4 +217,4 @@ $PY scripts/prepare_logistics_scene.py $SC --robot mars --rsi --gso-seed 100 --p
 - 起点采样打印 `seed N: skipped (no spot on A ...)`：这个 seed 摆不下，纸箱的抱取带、两手留空的通道或其余物体找不到位置，跳过它是正常的，池也这样跳。每局开始时平台上的其余物体也会重新随机摆放（任务行的 `shuffle_others`，11-06）；关掉它，s0 的 21 个任务里有 13 个一个起点也抽不到。
 - 内环第一行就崩、`loop.log` 里找不到任务族或场景：沙盒看不到没提交的文件，先提交任务族文件；场景目录要在 `outputs/scene_discovery/` 下。
 
-人工挑选物体的两个测试场景 `logistics_room_gso_single`（20 件单手物体、无纸箱）和 `logistics_room_gso_bimanual`（7 件双手物体加纸箱），见 [单手 / 双手测试场景 runbook](rsi_logistic_room_1030_single_bimanual.md)。
+人工挑选物体的两个测试场景 `logistics_room_gso_single`（20 件单手物体、无纸箱）和 `logistics_room_gso_bimanual`（7 件双手物体加纸箱），和 2026-12-09 加的 `logistics_room_gso_single_place`（单手物体加纸箱，放置任务），见 [物流间 1030 多任务 runbook](rsi_logistic_room_1030_multi-task.md)。

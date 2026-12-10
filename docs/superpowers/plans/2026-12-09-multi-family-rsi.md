@@ -39,7 +39,7 @@
 | `scripts/rsi/families/gso_single_place*.json*`、`gso_bimanual_place*.json*` | 生成的族文件和任务文件 |
 | `tests/test_gso_place.py`（新） | 谓词、松手高度、`front_strip`、place 的任务行 |
 | `tests/test_gso_family.py`、`tests/test_gso_scene_pick.py`、`tests/test_rsi_failure_class.py`、`src/locomani/tasks/scene/skills/test_plan_for.py` | 各自补测试 |
-| `docs/rsi_logistic_room_1030_single_bimanual.md` | 第 2–4、6、8 节加新场景和 place 族 |
+| `docs/rsi_logistic_room_1030_multi-task.md` | 第 2–4、6、8 节加新场景和 place 族 |
 
 ---
 
@@ -752,7 +752,7 @@ def test_regenerating_the_two_tracked_picked_families_changes_no_byte(tmp_path):
                          ("logistics_room_gso_bimanual", ["gso_bimanual_lift"])):  # fmt: skip
         d = ROOT / "outputs/scene_discovery" / scene
         if not (d / "scene_meta.json").is_file():
-            pytest.skip(f"{scene} not built (docs/rsi_logistic_room_1030_single_bimanual.md section 3)")
+            pytest.skip(f"{scene} not built (docs/rsi_logistic_room_1030_multi-task.md section 3)")
         GF.write(d, tmp_path)
         for n in names:
             for f in (f"{n}.json", f"{n}_tasks.jsonl"):
@@ -916,7 +916,7 @@ def test_the_place_families_starts_keep_the_cartons_front_clear():
             pytest.skip(f"no {name} family")
         raw = json.loads((ROOT / f"scripts/rsi/families/{name}.json").read_text())
         if not (ROOT / raw["scene"] / "scene_meta.json").is_file():
-            pytest.skip(f"{raw['scene']} not built (docs/rsi_logistic_room_1030_single_bimanual.md section 3)")
+            pytest.skip(f"{raw['scene']} not built (docs/rsi_logistic_room_1030_multi-task.md section 3)")
         fam = F.load(name)
         meta = fam["meta"]
         occ, nav = build(meta, body_radius=BODY_RADIUS_M)
@@ -1002,7 +1002,7 @@ done
 ### Task 10: runbook、设计文档、TODO，然后停下汇报
 
 **Files:**
-- Modify: `docs/rsi_logistic_room_1030_single_bimanual.md`（第 2、3、4、6、8 节）
+- Modify: `docs/rsi_logistic_room_1030_multi-task.md`（第 2、3、4、6、8 节）
 - Modify: `docs/handoff/multi-family-rsi-plan-20261209.md`（实施中查到的四处修正，见下）
 - Modify: `TODO.md`（62.1–62.5 打勾，写结果；只暂存自己的那一段）
 
@@ -1023,7 +1023,7 @@ Expected: `PASS: 0 issues`。
 - [x] **Step 3: TODO 62.1–62.5，提交**
 
 ```bash
-git add docs/rsi_logistic_room_1030_single_bimanual.md docs/handoff/multi-family-rsi-plan-20261209.md
+git add docs/rsi_logistic_room_1030_multi-task.md docs/handoff/multi-family-rsi-plan-20261209.md
 # TODO.md 有别的会话的未提交改动：只把自己的那一段放进暂存区（HEAD 的内容加自己的改动，git update-index --cacheinfo）
 git commit -F - <<'MSG'
 docs: the place scene and families in the single / bimanual runbook; phase 1 results (user 2026-12-09, TODO 62.5)

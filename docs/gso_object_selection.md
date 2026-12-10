@@ -118,7 +118,7 @@ $PY scripts/gso_catalog.py
 ## 5. 场景怎么用这份目录
 
 - **随机抽取的实例** `logistics_room_1030_s<seed>`：每个实例按种子抽 10 件（默认 6 件单手、4 件双手），只抽训练划分、放得进纸箱的。见[物流间 1030 runbook](rsi_logistic_room_1030.md)。
-- **人工挑选的两个测试场景** `logistics_room_gso_single`（20 件单手，无纸箱）和 `logistics_room_gso_bimanual`（7 件双手加纸箱）：在 `gso_gallery.py --pick --serve` 的挑选页上从目录里这一种类、训练划分的物体中挑，不要求放得进纸箱，存进 `assets/mujoco_scanned_objects/scene_picks.json`。见[单手 / 双手测试场景 runbook](rsi_logistic_room_1030_single_bimanual.md)。
+- **人工挑选的两个测试场景** `logistics_room_gso_single`（20 件单手，无纸箱）和 `logistics_room_gso_bimanual`（7 件双手加纸箱）：在 `gso_gallery.py --pick --serve` 的挑选页上从目录里这一种类、训练划分的物体中挑，不要求放得进纸箱，存进 `assets/mujoco_scanned_objects/scene_picks.json`。见[物流间 1030 多任务 runbook](rsi_logistic_room_1030_multi-task.md)，那里还有第三个场景 `logistics_room_gso_single_place`（单手物体加纸箱，2026-12-09）。
 
 两种场景都会把选中物体的网格复制到场景目录里，场景文件的 `gso` 块记着目录和挑选文件的哈希。
 

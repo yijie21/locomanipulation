@@ -318,7 +318,7 @@ def test_regenerating_the_two_tracked_picked_families_changes_no_byte(tmp_path):
                          ("logistics_room_gso_bimanual", ["gso_bimanual_lift"])):  # fmt: skip
         d = ROOT / "outputs/scene_discovery" / scene
         if not (d / "scene_meta.json").is_file():
-            pytest.skip(f"{scene} not built (docs/rsi_logistic_room_1030_single_bimanual.md section 3)")
+            pytest.skip(f"{scene} not built (docs/rsi_logistic_room_1030_multi-task.md section 3)")
         GF.write(d, tmp_path)
         for n in names:
             for f in (f"{n}.json", f"{n}_tasks.jsonl"):
@@ -337,7 +337,7 @@ def test_the_place_families_starts_keep_the_cartons_front_clear():
             pytest.skip(f"no {name} family")
         raw = json.loads((ROOT / f"scripts/rsi/families/{name}.json").read_text())
         if not (ROOT / raw["scene"] / "scene_meta.json").is_file():
-            pytest.skip(f"{raw['scene']} not built (docs/rsi_logistic_room_1030_single_bimanual.md section 3)")
+            pytest.skip(f"{raw['scene']} not built (docs/rsi_logistic_room_1030_multi-task.md section 3)")
         fam = F.load(name)
         meta = fam["meta"]
         occ, nav = build(meta, body_radius=BODY_RADIUS_M)
@@ -375,7 +375,7 @@ def test_the_picked_scenes_start_the_robot_within_4_m_turned_towards_the_task_ob
         fam = json.loads((ROOT / f"scripts/rsi/families/{name}.json").read_text())
         scene = ROOT / fam["scene"]
         if not (scene / "scene_meta.json").is_file():
-            pytest.skip(f"{fam['scene']} not built (docs/rsi_logistic_room_1030_single_bimanual.md section 3)")
+            pytest.skip(f"{fam['scene']} not built (docs/rsi_logistic_room_1030_multi-task.md section 3)")
         fam = F.load(name)
         occ, nav = build(fam["meta"], body_radius=BODY_RADIUS_M)
         got, offs = 0, []

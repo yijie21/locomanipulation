@@ -289,7 +289,7 @@ PYTHONPATH=src $PY scripts/rsi/knowledge.py build <沙盒> <任务族> --iters 0
 PYTHONPATH=src $PY scripts/rsi/knowledge.py eval <沙盒> <沙盒>/outputs/scene_rsi_20261016/<任务族>/diag/incumbent_<hash> <任务族> --out /tmp/hits
 ```
 
-做什么：把库里每条条目在这版现任的诊断局上求值，写 `/tmp/hits/knowledge_hits.json` 和沙盒里的 `<沙盒>/scripts/rsi/knowledge/KNOWLEDGE.md`（整个库，每条下面标出条件成立的局）；打印命中失败局的条目数。内环每轮 Reviewer 之前自动做这一步。`sandbox.py --fresh` 建的沙盒不带知识库和经验库；两个任务族交替跑、共享知识和代码见 `scripts/rsi/alternate.py` 和[单手 / 双手测试场景 runbook](rsi_logistic_room_1030_single_bimanual.md) 第 7 节。
+做什么：把库里每条条目在这版现任的诊断局上求值，写 `/tmp/hits/knowledge_hits.json` 和沙盒里的 `<沙盒>/scripts/rsi/knowledge/KNOWLEDGE.md`（整个库，每条下面标出条件成立的局）；打印命中失败局的条目数。内环每轮 Reviewer 之前自动做这一步。`sandbox.py --fresh` 建的沙盒不带知识库和经验库；两个任务族交替跑、共享知识和代码见 `scripts/rsi/alternate.py` 和[物流间 1030 多任务 runbook](rsi_logistic_room_1030_multi-task.md) 第 7 节。
 
 
 ## 6. L2：一轮外环
