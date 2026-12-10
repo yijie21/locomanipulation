@@ -24,7 +24,10 @@ drawn uniformly (user 2026-11-17; the family's `spawn.face_target_deg`).
 
 ## 2. Structure
 
-As `gso_bimanual.md` section 2; the start is the main skill library (`sandbox.seed` null).
+As `gso_bimanual.md` section 2, with this start:
+- **The seed**: none (`sandbox.seed` null): the run starts from the main skill library as it stands, with its two-hand
+  hug pick `src/locomani/tasks/scene/skills/bimanual.py`. A sandbox built with `--seed` says here what it starts from
+  instead.
 
 ## 3. What exists below the skills
 

@@ -1430,5 +1430,6 @@
 - [x] 62.7 `knowledge.py`：条目的 `task` 字段（`grasp` / `place`），`KNOWLEDGE.md` 按任务 × 手型分节，特征列写明哪几族有，`STAGES` 加 carry、place、release（`FORMAT` 3）；迁移测试仍每轮一条，从其余所有族里挑。12-10 做完（630d9b51）：库和读的族都是 grasp 时 `KNOWLEDGE.md` 版式不变；`rules.md` 版本 36；`tests/test_rsi_knowledge_multi.py`，`tests/test_rsi_knowledge_transfer.py` 里三处当作非法阶段的 `carry` 换成 `fly`。
 - [x] 62.8 报告：两个报告页支持 N 族，`run_report.py` 加逐件物体的 grasp 对 place 对比，`knowledge_report.py` 加知识流向表。12-10 做完（8132d837、895a1c1d）：Table 5（有 place 族时）和 Table 7（三族以上时）；三族以上时并排的表改成每族一张；两族的页面不变，`tests/test_rsi_report_multi.py`。
 - [x] 62.9 runbook 7.9 节“模式 6”（`--iters 8 --max-hours 40`）和第 5 节测试清单；四族桩冒烟。12-10 做完（a89313c0）：桩冒烟三个迭代约 2 分钟，退出码 0，四族都走完回合，封存按 a–d 的顺序跳过，两个报告页都生成；带旧库的补充冒烟里 place 族的 `KNOWLEDGE.md` 按任务和手型分节。冒烟没有覆盖迁移测试、真实建库和有成绩的报告（设计文档第 13 节）。
-- [ ] 62.10 真实的四族运行（估计上限 24–32 h、640–800 USD，没有实测）：由用户定。开跑前可以先定一件事：前两个族从 `seeds/atomic` 起步时，说明和计划仍写“从主库技能开始”（runbook 7.9 最后一段）。
+- [x] 62.9a 起点说明（用户 2026-12-10：“修复这个问题”）：前两个族从 `seeds/atomic` 起步时，说明和方案仍写“从主库技能开始”。`sandbox.py --seed` 建沙盒时把沙盒里族文件的 `skills_note`、`about` 和方案第 2 节 The seed 一条改成这个种子的说明，主仓库的文件不动；两份 lift 方案的起点改成 The seed 一条。`tests/test_rsi_sandbox_fixes.py` 的 `SeedTexts`；四族 `init` 加一轮桩运行里 `a`、`b` 的族文件、方案和 Reviewer 提示词都是空技能包的说明，`c`、`d` 没变。
+- [ ] 62.10 真实的四族运行（估计上限 24–32 h、640–800 USD，没有实测）：由用户定。
 - [ ] 62.11 C 基线：四类任务一个包、不共享知识，用同样的池跑一次，看共享知识带来多少。等 62.10 之后，由用户定。

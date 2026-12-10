@@ -11,7 +11,8 @@ builds its two sandboxes this way and installs the shared library itself.
 
 A family file's `sandbox` block (TODO 31, user 2026-10-20: the loop starts from the motor layer and must not find the
 earlier skill catalog, the scene RSI records or the earlier grasp programs) changes what the sandbox holds:
-- `seed`: a directory that replaces the skills package;
+- `seed`: a directory that replaces the skills package. `--seed DIR` puts another one in its place, and the sandbox's
+  family file and plan then say what the package starts from (seed_texts; user 2026-12-10);
 - `keep`: the only paths kept outside src/ (files or directories); everything else in the archive is removed;
 - `closure`: modules whose imports (traced with `python -X importtime`) decide which src/ modules stay; the skills
   package and the data files beside a kept module stay too;
@@ -46,6 +47,7 @@ import json
 import shutil
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -81,11 +83,77 @@ def closure(dest: Path, entries: list[str]) -> set[str]:
     return {n for n in names if n == "locomani" or n.startswith("locomani.")}
 
 
+SEED_BULLET = "- **The seed**:"  # the bullet of a plan's section 2 that says what the skills package starts from
+PLAN_WIDTH = 118  # the plans' line length
+
+
+def seed_modules(seed_dir: Path) -> list[str]:
+    """What a seed package holds beside `__init__.py` and its tests: the modules, and the directories as `name/`."""
+    names = [
+        f.name + "/" * f.is_dir()
+        for f in seed_dir.iterdir()
+        if (f.is_dir() and f.name != "__pycache__")
+        or (f.suffix == ".py" and f.name != "__init__.py" and not f.name.startswith("test_"))
+    ]
+    return sorted(names)
+
+
+def seed_texts(seed: str, modules: list[str]) -> dict:
+    """What a sandbox says about a skills package put in with `--seed`, in the words of the families whose own seed is
+    the empty one (gso_family.EMPTY_NOTE, the place plans): `note`, the family file's `skills_note` (the role prompts'
+    code line); `about`, added to its `about` (rules.md 24 reads the new skills there); `plan`, the plan's seed bullet.
+    `modules` (seed_modules) empty: the package has no skill."""
+    if not modules:
+        return dict(
+            note=f"the incumbent's skills; the seed was empty ({seed}: `__init__.py` only, no skill module), "
+            "everything else in it this run wrote",
+            about=f"the skills package starts empty ({seed}: the motor layer only, no skill module); new skills: all "
+            "this goal needs",
+            plan=f"this run starts from `{seed}`, an empty skills package (`__init__.py` only, no skill module), not "
+            "from the main skill library. What this plan and the plans it names say about a pick or a hug the start "
+            "already has does not apply here. The motor layer below the skills is complete (section 3). Building the "
+            "skills the goal of section 0 needs on it is this loop's job (rules.md 24), starting from a plain "
+            "end-to-end version.",
+        )
+    have = ", ".join(modules)
+    return dict(
+        note=f"the incumbent's skills; the seed was {seed} ({have}), not the main skill library as it stands; "
+        "everything else in it this run wrote",
+        about=f"the skills package starts from {seed} ({have}), not from the main skill library as it stands",
+        plan=f"this run starts from `{seed}` ({have}), a skills package committed earlier, not from the main skill "
+        "library as it stands. What this plan and the plans it names say about the main library's skills holds only "
+        "where that package has them: read the package.",
+    )
+
+
+def reseed_plan(plan: Path, text: str) -> bool:
+    """The plan's seed bullet (SEED_BULLET and its indented continuation lines) replaced by one saying `text`; False,
+    and the plan untouched, when it has no such bullet."""
+    lines = plan.read_text().splitlines(keepends=True)
+    start = next((i for i, line in enumerate(lines) if line.startswith(SEED_BULLET)), None)
+    if start is None:
+        return False
+    end = start + 1
+    while end < len(lines) and lines[end].startswith((" ", "\t")) and lines[end].strip():
+        end += 1
+    bullet = textwrap.fill(
+        f"{SEED_BULLET} {text}", PLAN_WIDTH, subsequent_indent="  ", break_long_words=False, break_on_hyphens=False
+    )
+    plan.write_text("".join(lines[:start]) + bullet + "\n" + "".join(lines[end:]))
+    return True
+
+
 def seed_skills(dest: Path, family: str, seed: str) -> None:
     """The skills package of the extracted archive replaced by the directory `seed` (repository-relative, committed at
     the exported ref), and the sandbox's family file told (`sandbox.seed`), so the run's record says where its package
     came from. `--seed` (user 2026-11-24: a run from scratch, not from what an earlier run wrote back) overrides the
-    family file's own `sandbox.seed`; null there means the main library as it is (the pack families, 2026-11-05)."""
+    family file's own `sandbox.seed`; null there means the main library as it is (the pack families, 2026-11-05).
+
+    When it does override, the family's texts on the start follow (user 2026-12-10; seed_texts): the family file's
+    `skills_note` and `about`, and the seed bullet of its plan. gso_single_grasp and gso_bimanual_lift say "the main
+    skill library" for themselves and run from the empty seed in modes 3 and 6: the roles read that over an empty
+    package unless someone rewrote the sandbox by hand, as the two runs of 11-30 and 12-02 had it. A plan without
+    the bullet is left as it is and the build says so. The repository's own files are not changed."""
     skills = dest / "src" / "locomani" / "tasks" / "scene" / "skills"
     if not (dest / seed / "__init__.py").is_file():
         raise SystemExit(f"{seed}: not a skills package in the exported commit (no __init__.py)")
@@ -95,7 +163,13 @@ def seed_skills(dest: Path, family: str, seed: str) -> None:
     fam = json.loads(fam_file.read_text())
     if fam.get("sandbox", {}).get("seed") != seed:
         fam.setdefault("sandbox", {})["seed"] = seed
+        texts = seed_texts(seed, seed_modules(dest / seed))
+        fam["skills_note"] = texts["note"]
+        fam["about"] = "; ".join(x for x in (fam.get("about"), texts["about"]) if x)
         fam_file.write_text(json.dumps(fam, indent=1) + "\n")
+        plan = fam.get("plan")
+        if plan and (dest / plan).is_file() and not reseed_plan(dest / plan, texts["plan"]):
+            print(f"sandbox seed: {plan} has no `{SEED_BULLET}` bullet; what it says about the start is unchanged")
 
 
 def apply_spec(dest: Path, family: str, seed: str | None = None) -> dict:

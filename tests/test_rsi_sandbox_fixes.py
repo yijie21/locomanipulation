@@ -136,6 +136,143 @@ class SeedOverride(unittest.TestCase):
             self.sb.apply_spec(self.dest, "bare", "scripts/rsi/seeds/start")
 
 
+PLAN = """# A plan
+
+## 0. Goal
+
+Lift it.
+
+## 2. Structure
+
+As `base.md` section 2, with this start:
+- **The seed**: none (`sandbox.seed` null): the run starts from the main skill library as it stands, with its
+  one-hand pick `src/locomani/tasks/scene/skills/pick.py`.
+- **Stops**: five iterations.
+
+## 3. What exists below the skills
+
+As `base.md` section 3.
+"""
+MAIN = "the main skill library as it stands: its one-hand pick (skills/pick.py); sandbox.seed null"
+
+
+class SeedTexts(unittest.TestCase):
+    """--seed over a family whose own start is another package (user 2026-12-10): the sandbox's family file and plan
+    say what the package starts from. Until then they kept the family's own text, "the main skill library", over an
+    empty package, and the two runs from the empty seed had it rewritten by hand in the sandbox (11-30, 12-02)."""
+
+    def setUp(self):
+        self.sb = _fresh("rsi_sandbox_seed_texts", "sandbox.py")
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dest = Path(self.tmp.name)
+        _write(self.dest / "src/locomani/tasks/scene/skills/__init__.py", "library = 1\n")
+        _write(self.dest / "scripts/rsi/seeds/empty/__init__.py", "def plan_for(task): return None\n")
+        _write(self.dest / "scripts/rsi/seeds/empty/__pycache__/x.pyc", "")
+        for name in ("__init__.py", "pick.py", "hug.py", "test_pick.py"):
+            _write(self.dest / "scripts/rsi/seeds/full" / name, "x = 1\n")
+        _write(self.dest / "scripts/rsi/seeds/full/recipes/a.json", "{}")
+        self.plan = _write(self.dest / "scripts/rsi/plans/fam.md", PLAN)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def family(self, seed=None, **extra):
+        spec = dict(about="lifts with one hand", skills_note=MAIN, plan="scripts/rsi/plans/fam.md")
+        _family_file(self.dest, "fam", **{**spec, **extra}, sandbox=dict(seed=seed, keep=[], closure=[], strip=[]))
+
+    def read(self):
+        return json.loads((self.dest / "scripts/rsi/families/fam.json").read_text())
+
+    def test_an_empty_seed_is_said_in_the_note_the_about_and_the_plan(self):
+        self.family()
+        self.sb.seed_skills(self.dest, "fam", "scripts/rsi/seeds/empty")
+        fam, plan = self.read(), self.plan.read_text()
+        self.assertIn("the seed was empty (scripts/rsi/seeds/empty", fam["skills_note"])
+        self.assertNotIn("main skill library", fam["skills_note"])
+        self.assertTrue(fam["about"].startswith("lifts with one hand; the skills package starts empty"))
+        self.assertIn("new skills:", fam["about"])  # rules.md 24 reads the new skills there
+        bullet = plan.split("- **The seed**:")[1].split("- **Stops**")[0]
+        self.assertIn("`scripts/rsi/seeds/empty`, an empty skills package", " ".join(bullet.split()))
+        self.assertIn("rules.md 24", bullet)
+        self.assertNotIn("pick.py", plan)
+        self.assertNotIn("the run starts from the main skill library", " ".join(plan.split()))
+
+    def test_the_rest_of_the_plan_stays_and_the_bullet_is_wrapped_like_the_plans(self):
+        self.family()
+        self.sb.seed_skills(self.dest, "fam", "scripts/rsi/seeds/empty")
+        plan = self.plan.read_text()
+        head, tail = PLAN.split("- **The seed**:")[0], "- **Stops**" + PLAN.split("- **Stops**")[1]
+        self.assertTrue(plan.startswith(head + "- **The seed**: this run starts from"))
+        self.assertTrue(plan.endswith(tail))
+        bullet = plan[len(head) : -len(tail)].splitlines()
+        self.assertTrue(all(len(x) <= 118 for x in bullet), bullet)
+        self.assertTrue(all(x.startswith("  ") for x in bullet[1:]), bullet)  # continuation lines of the bullet
+
+    def test_a_seed_with_skill_modules_is_named_with_them(self):
+        self.family()
+        self.sb.seed_skills(self.dest, "fam", "scripts/rsi/seeds/full")
+        fam, plan = self.read(), " ".join(self.plan.read_text().split())
+        self.assertIn("the seed was scripts/rsi/seeds/full (hug.py, pick.py, recipes/)", fam["skills_note"])
+        self.assertNotIn("test_pick.py", fam["skills_note"])
+        self.assertNotIn("empty", fam["skills_note"] + fam["about"])
+        self.assertIn("starts from scripts/rsi/seeds/full (hug.py, pick.py, recipes/)", fam["about"])
+        self.assertIn("- **The seed**: this run starts from `scripts/rsi/seeds/full` (hug.py, pick.py, recipes/)", plan)
+        self.assertNotIn("sandbox.seed` null", plan)
+
+    def test_the_familys_own_seed_keeps_its_own_words(self):
+        self.family(seed="scripts/rsi/seeds/empty", skills_note="the seed was empty, as this family says it")
+        before = (self.dest / "scripts/rsi/families/fam.json").read_text()
+        self.sb.seed_skills(self.dest, "fam", "scripts/rsi/seeds/empty")
+        self.assertEqual((self.dest / "scripts/rsi/families/fam.json").read_text(), before)
+        self.assertEqual(self.plan.read_text(), PLAN)
+
+    def test_a_plan_without_the_seed_bullet_is_left_and_the_build_says_so(self):
+        import contextlib
+        import io
+
+        self.plan.write_text(PLAN.replace("- **The seed**:", "The start:"))
+        self.family()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.sb.seed_skills(self.dest, "fam", "scripts/rsi/seeds/empty")
+        self.assertEqual(self.plan.read_text(), PLAN.replace("- **The seed**:", "The start:"))
+        self.assertIn("scripts/rsi/plans/fam.md", out.getvalue())
+        self.assertIn("no `- **The seed**:` bullet", out.getvalue())
+        self.assertIn("the seed was empty", self.read()["skills_note"])  # the family file is still rewritten
+
+    def test_a_family_without_a_plan_or_a_note_gets_the_note(self):
+        _family_file(self.dest, "fam", sandbox=dict(seed=None, keep=[], closure=[], strip=[]))
+        self.sb.seed_skills(self.dest, "fam", "scripts/rsi/seeds/empty")
+        fam = self.read()
+        self.assertIn("the seed was empty", fam["skills_note"])
+        self.assertTrue(fam["about"].startswith("the skills package starts empty"))
+
+    def test_the_two_lift_families_of_the_picked_scenes_have_the_bullet(self):
+        """gso_single_grasp and gso_bimanual_lift start from the main library by their own files and from the empty
+        seed in modes 3 and 6 (`--seed scripts/rsi/seeds/atomic`): their plans carry the bullet the build rewrites."""
+        for name in ("gso_single_grasp", "gso_bimanual_lift"):
+            fam = json.loads((HERE / "families" / f"{name}.json").read_text())
+            self.assertIsNone(fam["sandbox"]["seed"], name)
+            dest = self.dest / name
+            for rel in (f"scripts/rsi/families/{name}.json", fam["plan"]):
+                _write(dest / rel, (REPO / rel).read_text())
+            _write(dest / "src/locomani/tasks/scene/skills/__init__.py", "library = 1\n")
+            _write(dest / "scripts/rsi/seeds/atomic/__init__.py", (HERE / "seeds/atomic/__init__.py").read_text())
+            self.sb.seed_skills(dest, name, "scripts/rsi/seeds/atomic")
+            got = json.loads((dest / f"scripts/rsi/families/{name}.json").read_text())
+            plan = " ".join((dest / fam["plan"]).read_text().split())
+            self.assertIn("the seed was empty (scripts/rsi/seeds/atomic", got["skills_note"], name)
+            self.assertIn("the skills package starts empty (scripts/rsi/seeds/atomic", got["about"], name)
+            self.assertIn("starts from `scripts/rsi/seeds/atomic`, an empty skills package", plan, name)
+            for old in (
+                "main skill library as it stands",
+                "sandbox.seed` null",
+                "skills/pick.py",
+                "skills/bimanual.py",
+            ):
+                self.assertNotIn(old, got["skills_note"] + plan, f"{name}: {old}")
+
+
 class SandboxLibrary(unittest.TestCase):
     """S2 / S3: no earlier grasp code in a sandbox with a `sandbox` block; no CLAUDE.md / AGENTS.md / tools anywhere."""
 

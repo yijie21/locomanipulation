@@ -24,8 +24,10 @@ Every start moves the other objects of the platform too (`shuffle_others`); the 
 
 ## 2. Structure
 
-As `gso_grasp.md` section 2. The start is the main skill library (`sandbox.seed` null): its one-hand pick
-`src/locomani/tasks/scene/skills/pick.py`, not the empty seed of `gso_grasp`.
+As `gso_grasp.md` section 2, with this start:
+- **The seed**: none (`sandbox.seed` null): the run starts from the main skill library as it stands, with its one-hand
+  pick `src/locomani/tasks/scene/skills/pick.py`, not from the empty seed of `gso_grasp`. A sandbox built with
+  `--seed` says here what it starts from instead.
 
 ## 3. What exists below the skills
 

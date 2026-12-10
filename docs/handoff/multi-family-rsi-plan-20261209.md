@@ -121,7 +121,7 @@
 
 - `gso_family.py` 的 `PICKED` 从“一个场景一个族”改成“一个场景一组族”：`single` 一个族，`bimanual` 两个族（`gso_bimanual_lift`、`gso_bimanual_place`），`single_place` 一个族。每个族的说明多一项目标类型（抬起或放入）。`write_picked` 把一个场景的每个族都写出来。
 - 新增两份计划：`scripts/rsi/plans/gso_single_place.md` 和 `gso_bimanual_place.md`。写法和现有两份手挑族的计划一样：自己只写目标、场景、起点和进度阶段，结构、动作层和测量指向同手型的基础计划（`gso_grasp.md`、`gso_bimanual.md`）。计划里写明放入的方式不限制。
-- 原设计这里写“从 `seeds/atomic` 起步时，`sandbox.py` 会改写族说明和计划里‘主库技能’的那几句”，这句是错的：`sandbox.py --seed` 只改沙盒里族文件的 `sandbox.seed`，不改说明和计划。所以两个 place 族的族文件直接写 `sandbox.seed` 为 `scripts/rsi/seeds/atomic`，`about`、`skills_note` 和计划本身就按空技能包写。前两个族的文件不动，它们从 `seeds/atomic` 起步时说明里仍是“主库技能”那几句（模式 4、5 现在就是这样），第二期再处理。
+- 原设计这里写“从 `seeds/atomic` 起步时，`sandbox.py` 会改写族说明和计划里‘主库技能’的那几句”，这句是错的：`sandbox.py --seed` 只改沙盒里族文件的 `sandbox.seed`，不改说明和计划。所以两个 place 族的族文件直接写 `sandbox.seed` 为 `scripts/rsi/seeds/atomic`，`about`、`skills_note` 和计划本身就按空技能包写。前两个族在主仓库里的文件不动。2026-12-10 用户要求修：`sandbox.py --seed` 现在会把沙盒里的 `skills_note`、`about` 和方案第 2 节 The seed 一条改成这个种子的说明（第 13 节）。
 - 族文件里还有三项以前是手工加的（`compose`、`stop_no_progress`、`sandbox.keep` 里的 `verdict.py` / `merge.py` / `hit_rate.py`），这次写进了生成器，重新生成的前两个族和仓库里的文件逐字节相同。
 
 ## 4. N 族驱动
@@ -268,7 +268,7 @@ CUDA_VISIBLE_DEVICES=0 nohup setsid $PY scripts/rsi/alternate.py run $R --iters 
 - **双手的问题不在箱口**：21 局里 15 局是抱起后在走向纸箱的途中掉的，和第 11 节写的风险一样。四族运行从空的技能包开始，不用主库这段代码，但这说明双手 place 最难的一段是搬运。
 - **对设计的更正**（都已改在上文原处）：松手高度在 `episode.py` 里算（2.4）；失败分类补了三类（2.3）；`gso_bimanual_place` 的 `hands_clear_m` 写在 `placement` 这一层（3.3）；`sandbox.py --seed` 不改说明和计划，place 族的族文件自己写空技能包的起点和说明（3.4）；生成器补上了以前手工加的三项（3.4）。
 - **留给第二期或用户定的**：
-  - 前两个族从 `seeds/atomic` 起步时，说明和计划里仍写着“主库技能”（3.4）。第二期没有改，见第 13 节。
+  - 前两个族从 `seeds/atomic` 起步时，说明和计划里仍写着“主库技能”（3.4）。2026-12-10 修了，见第 13 节。
   - 两份 place 计划里没有写知识库怎么用，因为 `knowledge_task` 第二期才有代码读它；第二期补上了（两份计划第 2 节的 Knowledge 一条）。
   - 主库 `skills/clearance.py` 的 `sweep` 在没有静态物体的场景里报错（`static_boxes` 为空时数组形状不对）。只在单手放入失败后放回物体时触发，不影响判定。2026-12-10 按用户的要求修了（`a87d99ce`：没有静态物体时返回 `None`）。
   - 三个给抓取任务写的工具（`choose_check.py`、`capability_write.py`、`report/grasp_backtest.py`）只认 `pick_` / `lift_` 前缀的任务名。第二期没有改，见第 13 节。
@@ -291,7 +291,7 @@ CUDA_VISIBLE_DEVICES=0 nohup setsid $PY scripts/rsi/alternate.py run $R --iters 
   - 迁移测试。空技能包的局没有步骤，不进命中统计，所以四族都没有条目命中，也就没有 `port` 这一步。N 族下的挑选只由单元测试覆盖（三族的 `port_pick`）。
   - 真实的建库。桩建库不产生条目，`columns.txt` 的 `all` / `some` / `own` 标记只由单元测试覆盖。
   - 封存集和有成绩的报告。桩的验收门不记成绩，Table 5 和 Table 7 在冒烟里都是横线；有数字的版面只在合成数据的测试里看过。
-- **没有改的两处，由用户定**：
-  - 前两个族从 `seeds/atomic` 起步时，族文件的 `skills_note` 和计划文件仍写“从主库技能开始”，和实际的空技能包不一致。12-02 的模式 3 重跑也是这样跑的。可以在正式运行前给这两族各写一份从空包起步的说明。
+- **起点说明（2026-12-10 用户要求修）**：前两个族从 `seeds/atomic` 起步时，族文件的 `skills_note` 和计划文件写的是“从主库技能开始”，和实际的空技能包不一致。现在 `sandbox.py --seed` 建沙盒时把沙盒里的 `skills_note`、`about` 和计划第 2 节 The seed 一条改成这个种子的说明，文字按种子目录里有什么生成（空包，或列出包里的模块），主仓库的文件不动；两份 lift 计划的起点改成 The seed 一条，供改写。四族 `init` 加一轮桩运行验证过：`a`、`b` 两个沙盒的族文件、计划和 Reviewer 提示词都是空技能包的说明，`c`、`d` 没变。更正：这里原来写“12-02 的模式 3 重跑也是这样跑的”，不对，那次和 11-30 一样在沙盒里手工改写过（DECISIONS 2026-12-02）。
+- **没有改的一处，由用户定**：
   - 三个抓取工具 `choose_check.py`、`capability_write.py`、`report/grasp_backtest.py` 只认 `pick_` / `lift_` 的任务名。它们是抓取任务的离线工具，四族运行和两个报告页都不调用，所以没动。
 - **下一步**（TODO 62.10、62.11）：真实的四族运行和 C 基线，都等用户定。

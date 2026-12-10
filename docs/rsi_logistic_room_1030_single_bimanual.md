@@ -13,7 +13,7 @@
 - **每局的起点**：平台上所有物体重新随机摆放（`shuffle_others`），目标中心离最近台边不超过 0.35 m；机器人离目标 0.5–4 m，朝向是正对目标再加 −80° 到 80° 的随机偏角。同一个种子的起点总是一样。
 - **place 的目标**：物体在纸箱里、没有手碰着它、纸箱还在平台上，三条在最后 5 秒都成立。怎么放进去不限，松手时物体离箱底的高度只记在局记录的 `release_height_m`。
 - **place 的起点**：纸箱中心离最近台边 0.18–0.31 m、长边顺着台边，纸箱和这条台边之间不放别的物体（`front_clear`）；双手族另要求抱的两侧各空出 0.18 m。
-- **起点技能**：前两个族在模式 1–3 是主技能库（`sandbox.seed` null），模式 4、5 是空的 `scripts/rsi/seeds/atomic`。两个 place 族的族文件直接写 `sandbox.seed` 为 `scripts/rsi/seeds/atomic`，从空的技能包开始。
+- **起点技能**：前两个族在模式 1–3 是主技能库（`sandbox.seed` null），模式 4、5 是空的 `scripts/rsi/seeds/atomic`。两个 place 族的族文件直接写 `sandbox.seed` 为 `scripts/rsi/seeds/atomic`，从空的技能包开始。加 `--seed` 建沙盒时（`sandbox.py` 或 `alternate.py init`），沙盒里族文件的 `skills_note`、`about` 和方案第 2 节 **The seed** 一条会改成这个种子的说明，主仓库的文件不动（2026-12-10）。
 - **方案文件**：`scripts/rsi/plans/gso_single_grasp.md` 和 `gso_bimanual_lift.md`，只写和 `gso_grasp.md` / `gso_bimanual.md` 不同的地方；place 是 `gso_single_place.md` 和 `gso_bimanual_place.md`。
 - **现状（2026-12-10）**：两个 place 族做了场景、任务族、起点检查和冒烟（第 2–6、8 节）。四族轮流的驱动、知识库和两个报告页已写完，做过四族的桩冒烟（7.9，模式 6）；真实的四族 RSI 没有跑过。第 7 节的模式 1–5 只用前两个族。
 
@@ -84,10 +84,10 @@ place 族（2026-12-09 实测）：`gso_single_place` 20 个任务都是 20 / 20
 ## 5. 检查代码
 
 ```bash
-make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_family.py tests/test_gso_place.py tests/test_gso_catalog.py tests/test_gso_gallery.py tests/test_gso_preview.py tests/test_rsi_knowledge.py tests/test_rsi_knowledge_transfer.py tests/test_rsi_alternate.py tests/test_rsi_alternate_multi.py tests/test_rsi_knowledge_multi.py tests/test_rsi_report_multi.py tests/test_rsi_verdict.py tests/test_rsi_merge.py tests/test_rsi_compose_program.py tests/test_rsi_no_progress.py tests/test_rsi_hit_rate.py tests/test_gso_one.py tests/test_rsi_joint.py"; echo "exit $?"
+make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_family.py tests/test_gso_place.py tests/test_gso_catalog.py tests/test_gso_gallery.py tests/test_gso_preview.py tests/test_rsi_knowledge.py tests/test_rsi_knowledge_transfer.py tests/test_rsi_alternate.py tests/test_rsi_alternate_multi.py tests/test_rsi_knowledge_multi.py tests/test_rsi_report_multi.py tests/test_rsi_verdict.py tests/test_rsi_merge.py tests/test_rsi_compose_program.py tests/test_rsi_no_progress.py tests/test_rsi_hit_rate.py tests/test_gso_one.py tests/test_rsi_joint.py tests/test_rsi_sandbox_fixes.py"; echo "exit $?"
 ```
 
-做什么：跑这条线的单元测试（挑选和试摆、任务族、知识库和跨族迁移、交替驱动、三族以上的驱动 / 知识库 / 报告、合并和判决、模式 4 / 5）。约 1 分钟，退出码 0。
+做什么：跑这条线的单元测试（挑选和试摆、任务族、知识库和跨族迁移、交替驱动、三族以上的驱动 / 知识库 / 报告、合并和判决、模式 4 / 5、沙盒和 `--seed` 的起点说明）。约 1 分钟，退出码 0。
 
 ## 6. 冒烟一局（不是 RSI）
 
@@ -507,7 +507,14 @@ $PY scripts/rsi/alternate.py status $R                                  # 看进
 
 时间和费用（估计，从两族的实测推的，没有量过）：一个迭代 3–4 小时、80–100 USD；8 个迭代的上限是 24–32 小时、640–800 USD。`--max-hours 40` 留了余量。
 
-已知的一处不准：前两个族的族文件说明（`skills_note`）和方案文件写的是“从主库技能开始”，`--seed` 只换技能包和族文件里的 `sandbox.seed`，不改这两段文字，所以这两族的角色读到的说明和实际的空技能包不一致。2026-12-02 的模式 3 重跑（`gso-alt-atomic-20261202`）也是带着同样的文字跑的。要不要在正式运行前改，由你定。
+起点说明：前两个族的族文件和方案文件在主仓库里写的是“从主库技能开始”。`init --seed` 建沙盒时会把 `$R/a`、`$R/b` 里的这几处改成空技能包的说明：族文件的 `skills_note`（角色提示词里 The code 那一行）和 `about`，方案第 2 节的 **The seed** 一条；主仓库的文件不动。两个 place 族的文件本来就按空技能包写，不改。2026-12-10 的桩冒烟里，这两族第 0 轮的 Reviewer 提示词写的是 `the seed was empty (scripts/rsi/seeds/atomic: ...)`，没有 `main skill library`。建好沙盒后可以自己看一眼：
+
+```bash
+grep -h '"skills_note"' $R/a/scripts/rsi/families/gso_single_grasp.json $R/b/scripts/rsi/families/gso_bimanual_lift.json
+grep -A 4 'The seed' $R/a/scripts/rsi/plans/gso_single_grasp.md $R/b/scripts/rsi/plans/gso_bimanual_lift.md
+```
+
+方案文件里没有 **The seed** 这一条的任务族，建沙盒时会打印一行 `sandbox seed: ... has no ... bullet`，方案里讲起点的文字不变，要自己改。11-30 和 12-02 两次从空技能包起跑，沙盒里的这几处是手工改的。
 
 ## 8. Unreal 关卡与预览图
 
