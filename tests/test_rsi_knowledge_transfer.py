@@ -165,6 +165,63 @@ class DesignNotes(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(KN.design_gates(design_loop(Path(d), incumbent_ok=3)), [])
 
+    def test_the_note_reads_the_package_the_gate_judged(self):
+        # bug check 2026-12-10: only iter_NN/candidate/ was read -- no note for an adopted draft, the rejected merge
+        # after a second shot
+        def loop_of(root, dirs, gate_hash):
+            loop = root / "outputs/scene_rsi_20261016/fam/loop"
+            it = loop / "iter_00"
+            for name, body in dirs.items():
+                (it / name / "skills").mkdir(parents=True)
+                (it / name / "skills" / "__init__.py").write_text(f"# {body}\n")
+            (it / "candidates.json").write_text(json.dumps([
+                dict(number="1", hash="h1", dir=str(Path("/moved/away/iter_00/candidate_1")), mechanism="m1"),
+                dict(number="2", hash="h2", dir=str(it / "candidate_2"), mechanism="m2")]))  # fmt: skip
+            res = dict(n=20, candidate_ok=9, incumbent_ok=0, b=9, c=0, per_task={})
+            (loop / "ledger.jsonl").write_text(json.dumps(dict(step="gate", iter=0, hash=gate_hash, accepted=True,
+                                                               result=res)) + "\n")  # fmt: skip
+            return loop
+
+        def package(loop, ctx):
+            [g] = KN.design_gates(loop)
+            return (ctx / "package" / "__init__.py").read_text().strip() if KN.design_context(g, loop, ctx) else None
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            adopted = loop_of(root / "adopt", {"candidate_1": "draft 1", "candidate_2": "draft 2"}, "h1")
+            self.assertEqual(package(adopted, root / "c1"), "# draft 1")  # no candidate/: the Composer adopted draft 1
+            shot = loop_of(root / "shot", {"candidate": "the merge", "candidate_1": "draft 1",
+                                           "candidate_2": "draft 2"}, "h2")  # fmt: skip
+            self.assertEqual(package(shot, root / "c2"), "# draft 2")  # the second shot's draft, not the rejected merge
+            merged = loop_of(root / "merge", {"candidate": "the merge", "candidate_1": "draft 1"}, "hm")
+            self.assertEqual(package(merged, root / "c3"), "# the merge")
+            gone = loop_of(root / "gone", {"candidate": "the merge"}, "h2")  # draft 2 was gated and is not there
+            self.assertIsNone(package(gone, root / "c4"))
+            [g] = KN.design_gates(adopted)
+            entry, why, _, _ = KN.design_entry(g, adopted, NAMES, root / "ctx", "in a room", "single", "fam", root,
+                                               True, {})  # fmt: skip
+            self.assertEqual(entry["kind"], "design", why)
+
+    def test_a_family_judged_by_stages_gets_one_note_at_its_first_success(self):
+        # bug check 2026-12-10: every accepted gate before the first goal success was a "first package"
+        with tempfile.TemporaryDirectory() as d:
+            loop = Path(d) / "outputs/scene_rsi_20261016/fam/loop"
+            (loop / "iter_01" / "candidate" / "skills").mkdir(parents=True)
+            stage = dict(wins=5, losses=0)
+            gates = [(0, True, 0, 0), (1, True, 3, 0), (2, False, 4, 3), (3, True, 4, 3)]
+            rows = [dict(step="gate", iter=n, hash=f"h{n}", accepted=acc,
+                         result=dict(n=40, candidate_ok=ok, incumbent_ok=inc, b=5, c=0, stage=stage,
+                                     per_task={"place_Wolf_1": dict(n=10, b=4)}))
+                    for n, acc, ok, inc in gates]  # fmt: skip
+            (loop / "ledger.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+            self.assertEqual([(g["iter"], g["hash"]) for g in KN.design_gates(loop)], [(1, "h1")])
+            self.assertEqual(KN.design_gates(loop, {0}), [])  # the one note's iteration is not among those asked for
+            self.assertEqual(len(KN.design_gates(loop, {1, 2})), 1)
+            self.assertTrue(KN.design_context(KN.design_gates(loop)[0], loop, Path(d) / "ctx"))
+            results = (Path(d) / "ctx" / "results.md").read_text()
+        self.assertIn("acceptance pool: 3 of 40 rounds succeed", results)
+        self.assertIn("| task | rounds | rounds carried a stage further |", results)
+
     def test_a_stub_design_note_and_its_context(self):
         with tempfile.TemporaryDirectory() as d:
             loop = design_loop(Path(d))

@@ -1432,5 +1432,15 @@
 - [x] 62.9 runbook 7.9 节“模式 6”（`--iters 8 --max-hours 40`）和第 5 节测试清单；四族桩冒烟。12-10 做完（a89313c0）：桩冒烟三个迭代约 2 分钟，退出码 0，四族都走完回合，封存按 a–d 的顺序跳过，两个报告页都生成；带旧库的补充冒烟里 place 族的 `KNOWLEDGE.md` 按任务和手型分节。冒烟没有覆盖迁移测试、真实建库和有成绩的报告（设计文档第 13 节）。
 - [x] 62.9a 起点说明（用户 2026-12-10：“修复这个问题”）：前两个族从 `seeds/atomic` 起步时，说明和方案仍写“从主库技能开始”。`sandbox.py --seed` 建沙盒时把沙盒里族文件的 `skills_note`、`about` 和方案第 2 节 The seed 一条改成这个种子的说明，主仓库的文件不动；两份 lift 方案的起点改成 The seed 一条。`tests/test_rsi_sandbox_fixes.py` 的 `SeedTexts`；四族 `init` 加一轮桩运行里 `a`、`b` 的族文件、方案和 Reviewer 提示词都是空技能包的说明，`c`、`d` 没变。
 - [x] 62.9b runbook 改名并更新（用户 2026-12-10）：`docs/rsi_logistic_room_1030_multi-task.md`，原名 `rsi_logistic_room_1030_single_bimanual.md`。页首换成四个任务族的表（场景、任务数、目标、池），正文把“前两个族”改成“抓取族”，补了四族的池种子、怎么选模式、`grasp_common.py` 只在主库里有；README 那一行重写，其余文件里的链接和 lint 的清单跟着改。
+- [x] 62.9c 模式 6 的 bug 检查和修复（用户 2026-12-10：“检查模式6的代码是否有bug”、“按照你的建议逐条修复bug”）。查出 12 处，都改了，各有测试：
+  - 驱动（`alternate.py`）：出错或被停的回合续跑后，这一族不再因为出错那次的 `stop` 行被记成已停（`abnormal_stop`）；`--max-hours` 只在一族的回合开始前检查；`status` 把没到过验收门的族写成 `no version`。
+  - 角色临时目录：`alternate.py` 新建的运行是 `rsi_scene_<运行目录名>-<沙盒>`（`alternate.json` 的 `scratch: run`，`records.scratch_name`），旧运行不变；`try.py` 的额度账本每个角色一份；`init` 发现目录非空打警告。旧的 `~/workspace/tmp/rsi_scene_a`、`_b` 没有动。
+  - 知识库（`knowledge.py`）：别的族多出一个列值不再重写本族全部条目（证据键不含各族的列，命中缓存时只更新 `own_only`，`fingerprint` 不含它）；没有诊断局的族算“未知”，不算“没有列”；`build` 给一个 `--other` 不再报错；设计笔记读验收门判过的那个包（`gated_package`），按阶段比较的族只在第一次有局成立的那个包上写一份。
+  - place 族（按阶段比较，rules.md 第 37 版，25 条）：现任还没有成立局时，掉落上限是候选带得更远的起点数的一半、摔倒上限是十分之一（`verdict.gained` / `fall_limit`，`loop.pool_ok` 同）；成立局数比现任少的候选不接受；`try.py --ref`、`reflect.py` 的对照按阶段算（`verdict.stage_of`）；`records.judge` 在两边都没有成立局时不判“已否定”；Engineer / Porter 的加载检查用本族的真实任务；`release_height_m` 只记带着物体移动过的那次松手；PAST 的 release 期望只看被松开的物体自己的目标。
+  - `sealed.py`：验收门没被调用过的族打一行说明后正常退出。
+  - 有意不改：全池被拒仍算有进展（56.3 的规则）；现任有成立局之后上限仍是现任 + 1；`on(box, A)` 的 0.30 m 容差。
+  - 验证：相关测试文件通过；`tests/` 全量 135 个失败加 1 个收集错误，和上一次提交的失败集合相同（旧族的 keep 列表缺 `past.py`、环境缺 `pyarrow` 等）；四族桩冒烟 3 个迭代退出码 0，再停掉 `gso_single_place` 的内环后续跑，这一族没有被记成已停；冒烟目录已删。
+  - 验证时另外发现并修了（用户 2026-12-10：“try.py 的 --gpus 默认是 0”）：`try.py` 的 `--gpus` 原来默认 `0,1`，不读 `RSI_GPUS`，在 SRA0889 上分到第二张卡的局会丢（`torch.cuda.is_available() is False`）。现在默认是 0，设了 `RSI_GPUS` 就用它（和 `gate.py`、`sealed.py` 一样），`--gpus` 照旧可以另给。`tests/test_rsi_try.py` 的 `Devices`；临时沙盒里实跑 3 局：默认 3 局都完成，`RSI_GPUS=0,1` 时丢 1 局。
+  - runbook 跟着改了（用户 2026-12-10：“更新文档rsi_logistic_room_1030_multi-task.md，然后commit and push into henry-dev branch”）：现状、第 0 节 `try.py` 用的 GPU、第 5 节测试清单加 5 个文件（25 个文件 428 个通过、约 30 秒）、`release_height_m` 记哪一次松手、设计说明什么时候写、`--max-hours` 什么时候检查（7.3、7.9）、别的族的列怎么算、模式 3 的临时目录。
 - [ ] 62.10 真实的四族运行（估计上限 24–32 h、640–800 USD，没有实测）：由用户定。
 - [ ] 62.11 C 基线：四类任务一个包、不共享知识，用同样的池跑一次，看共享知识带来多少。等 62.10 之后，由用户定。

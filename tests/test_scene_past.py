@@ -287,6 +287,18 @@ class Expected(unittest.TestCase):
         self.assertIn({"edge": ["Mug", "gripped", "right_hand"], "to": False}, ex)
         self.assertIn({"edge": ["Mug", "supported_by", "T"], "to": True}, ex)
 
+    def test_a_place_goals_release_expects_the_container_not_the_cartons_platform(self):
+        """Bug check 2026-12-10: the place goal also says on(Box, A) -- where the carton stays. Every release of the
+        object into the carton was held against "Mug supported_by A" and flagged."""
+        task = dict(id="place", objects=["Mug", "Box"], goal=["in(Mug, Box)", "released(Mug)", "on(Box, A)"])
+        ex = P.expected_of("release", dict(target="Mug", effector="right_hand", carried="Mug"), task, dict(edges=[]))
+        self.assertIn({"edge": ["Mug", "in", "Box"], "to": True}, ex)
+        self.assertNotIn("supported_by", [e["edge"][1] for e in ex])
+        ex = P.expected_of("release", dict(target="Box", effector="both_hands", carried="Box"), task, dict(edges=[]))
+        self.assertIn({"edge": ["Box", "supported_by", "A"], "to": True}, ex)  # the carton set down: on its platform
+        self.assertNotIn("in", [e["edge"][1] for e in ex])
+        self.assertEqual(P._goal_targets(task["goal"]), ("A", "Box"))  # the round's scope still takes both
+
     def test_walk(self):
         ex = P.expected_of("walk", dict(target="Mug", effector=None, carried=None), TASK, dict(edges=[]))
         self.assertEqual([e["edge"][1] for e in ex], ["at", "blocking"])

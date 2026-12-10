@@ -75,6 +75,18 @@ def test_the_three_verdicts():
     assert RC.judge(clear, dict(m, op="~"), V, "h")["verdict"] == "hypothesis"
 
 
+def test_no_success_on_either_side_refutes_nothing():
+    """Bug check 2026-12-10: a place or pack package before its first success fails every round. 0 of n against 0 of
+    m read as "the rates differ by less than NO_EFFECT": every measure the Reviewer gave came back refuted."""
+    m = dict(feature="events.gap_cm", op=">=", value=5.0, expect="fails")
+    q = RC.judge(rows([(20, 0, 9.0), (40, 0, 1.0)]), m, V, "h")
+    assert (q["verdict"], q["ok_in"], q["ok_out"]) == ("hypothesis", 0, 0) and "no success" in q["why"]
+    one = rows([(20, 0, 9.0), (39, 0, 1.0), (1, 1, 1.0)])  # one success: the usual rule again
+    assert RC.judge(one, m, V, "h")["verdict"] == "refuted"
+    every = rows([(20, 1, 9.0), (40, 1, 1.0)])  # every round succeeds: the condition makes nothing fail
+    assert RC.judge(every, m, V, "h")["verdict"] == "refuted"
+
+
 def _round(d: Path, label: str, ok: bool, skills="abc", **events):
     d.mkdir(parents=True, exist_ok=True)
     rec = dict(label=label, task="pick_Mug_2", ok=ok, steps=[dict(step="pregrasp", ok=ok, jaw_err_cm=2.0 if ok else 9.0)],

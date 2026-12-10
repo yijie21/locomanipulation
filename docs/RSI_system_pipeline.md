@@ -65,7 +65,7 @@ scripts/rsi/                驱动程序（人写；report/ 和仓库的 rsi_kit
 | 每轮迭代 | `…/loop/iter_NN/`（`diag_digest.md`、`reviewer_context.json`、`hypotheses.json`、`probe/`、`manager.json`、候选、验收结论） |
 | 账本 | `…/loop/ledger.jsonl`、`meta.json`、`parked.json`、`candidates_pool.json` |
 | 隐藏池（角色读不到） | `<沙盒>/outputs/scene_rsi_20261016_hidden/<任务族>/{pool_accept/, pool_sealed/, gate/}` |
-| 角色临时目录 | `<WORKSPACE>/tmp/rsi_scene_<沙盒名>/` |
+| 角色临时目录 | `<WORKSPACE>/tmp/rsi_scene_<沙盒名>/`；`alternate.py` 的运行（2026-12-10 起新建的）是 `rsi_scene_<运行目录名>-<沙盒名>/` |
 | 登记表、能力表、记录库 | 主仓库 `outputs/scene_rsi_20261016/outer/registry.json`、`configs/scene_discovery/capability_mars_scalebfm.yaml`、`outputs/scene_rsi_20261016/records/library.jsonl` |
 
 ### 1.1 ADT 场景从哪来（离线一次，人跑）

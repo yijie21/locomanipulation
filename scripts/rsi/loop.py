@@ -85,7 +85,7 @@ import family as F  # noqa: E402
 import hit_rate as HR  # noqa: E402
 import merge as MG  # noqa: E402
 import records as RC  # noqa: E402
-from gate import GATE_RULE, candidate_hash, drop_limit, overrides, stage_of  # noqa: E402
+from gate import GATE_RULE, candidate_hash, drop_limit, fall_limit, overrides, stage_of  # noqa: E402
 
 from locomani import paths  # noqa: E402
 
@@ -949,13 +949,22 @@ class RoleLate(RoleFailed):
 
 
 def role_tmp() -> Path:
-    return SCRATCH_ROOT / f"rsi_scene_{REPO.name}"
+    """The roles' scratch directory: per sandbox, and per run for an alternating run's sandboxes (RC.scratch_name)."""
+    return SCRATCH_ROOT / RC.scratch_name(REPO)
 
 
 def role_dir(role: str) -> Path:
     """TODO 36 (review 2026-10-22, L5): a role that runs beside others (engineer_2, reviewer_P) gets its own scratch
     directory under role_tmp(), so same-named scripts and output directories do not collide."""
     return role_tmp() / role if "_" in role else role_tmp()
+
+
+def try_ledger(role: str, it_dir: Path) -> Path:
+    """try.py's budget ledger of one role in one iteration (rules.md 18). The roles that share role_tmp() (the
+    Reviewer, the Composer, the Porter) get a file each: with one file the Reviewer's rounds came off the Composer's
+    budget (bug check 2026-12-10). A role with its own directory keeps `try_<iteration>.jsonl`."""
+    name = f"try_{it_dir.name}.jsonl" if "_" in role else f"try_{role}_{it_dir.name}.jsonl"
+    return role_dir(role) / name
 
 
 _HID = dict(n=0, mode=None)  # reference-counted lock on the hidden tree (L9)
@@ -1059,7 +1068,7 @@ def claude(
     # or the operator's home reaches a role; tested with one session
     env.update(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", CLAUDE_CODE_DISABLE_CLAUDE_MDS="1", TMPDIR=str(role_dir(role)),
                # TODO 37.1: try.py's round budget is per role and iteration (rules.md 18)
-               RSI_TRY_LEDGER=str(role_dir(role) / f"try_{it_dir.name}.jsonl"))  # fmt: skip
+               RSI_TRY_LEDGER=str(try_ledger(role, it_dir)))  # fmt: skip
     cmd = [
         "claude", "-p", "--model", MODEL, "--output-format", "json", "--json-schema", json.dumps(schema),
         "--settings", json.dumps({"disableAllHooks": True}), "--strict-mcp-config",
@@ -2198,8 +2207,7 @@ def pool_ok(r: dict | None) -> bool:
     """A rejected full-pool tally the pool keeps: more wins than losses, falls and drops within the gate's limits."""
     if not r or "b" not in r:
         return False
-    falls_ok = r["candidate_fell"] <= r["incumbent_fell"] + 1
-    return r["b"] > r["c"] and falls_ok and r["candidate_dropped"] <= drop_limit(r)
+    return r["b"] > r["c"] and r["candidate_fell"] <= fall_limit(r) and r["candidate_dropped"] <= drop_limit(r)
 
 
 def iter_of(path: str) -> int | None:

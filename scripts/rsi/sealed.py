@@ -36,9 +36,14 @@ BUCKET1_RATE = 0.50
 
 
 def versions(gate: Path) -> list[tuple[str, Path]]:
-    """[(name, candidate dir)]: the seed, then every accepted incumbent in gate order."""
+    """[(name, candidate dir)]: the seed, then every accepted incumbent in gate order. Empty when the gate was never
+    called (it is the gate's first call that copies the seed in): a family of an alternating run whose turn never
+    came, or whose iterations sent nothing to the gate."""
+    if not (gate / "incumbent_seed").exists():
+        return []
     out = [("seed", gate / "incumbent_seed")]
-    for line in (gate / "ledger.jsonl").read_text().splitlines():
+    ledger = gate / "ledger.jsonl"
+    for line in ledger.read_text().splitlines() if ledger.exists() else []:
         v = json.loads(line)
         if v.get("accepted") and not v.get("dry_run"):
             out.append((f"{v['call']:02d}_{v['hash']}", gate / f"{v['call']:02d}_{v['hash']}" / "cand"))
@@ -66,10 +71,13 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     hidden = REPO / "outputs" / "scene_rsi_20261016_hidden" / a.family
     pool, out = hidden / "pool_sealed", hidden / "sealed"
+    vs = versions(hidden / "gate")
+    if not vs:  # (until 2026-12-10 a traceback and exit 1, which the alternating run recorded as a failed sealed set)
+        print(f"{a.family}: the gate was never called here ({hidden / 'gate'} holds no seed): no version to run")
+        return 0
     if not pool.exists():
         res = F.draw(F.load(a.family), "sealed", pool)
         print(f"sealed pool: {res['written']} starts, unavailable {res['unavailable']}")
-    vs = versions(hidden / "gate")
     # TODO 36 (review 2026-10-22): nothing accepted -> vs[-1] is the seed; it ran twice as [seed, seed]
     order = list(dict.fromkeys([vs[-1], vs[0]] + (vs[1:-1] if a.all else [])))
     # with traces (npz): the final video replays the sealed rounds (evolution_media.py --rounds; user 2026-11-07)

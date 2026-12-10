@@ -81,14 +81,44 @@ class Columns(unittest.TestCase):
         self.assertEqual(KN.column_mark("start.obj_min_width_m", s), " both")
         self.assertEqual(KN.column_mark("posture.slipped", s), " own")
 
-    def test_the_evidence_key_follows_the_task_and_the_owners(self):
+    def test_the_evidence_key_follows_the_task(self):
         m = dict(key="k", slug="k", ids=[[0, "H1"]], claims=[], insteads=[], flips={}, gate=None)
         with mock.patch.object(KN, "render_evidence", lambda *a: "t"):
-            key = lambda shared, task: KN.evidence_key(m, [], [], "note", "single", True, shared, task=task)  # noqa: E731
-            two, one = self.shared("fa", "fc"), self.shared("fc")
-            self.assertNotEqual(key(two, "grasp"), key(two, "place"))
-            self.assertNotEqual(key(two, "grasp"), key(one, "grasp"))
-            self.assertEqual(key(two, "grasp"), key(self.shared("fa", "fc"), "grasp"))
+            key = lambda task: KN.evidence_key(m, [], [], "note", "single", True, task=task)  # noqa: E731
+            self.assertNotEqual(key("grasp"), key("place"))
+            self.assertEqual(key("grasp"), key("grasp"))
+
+    def test_a_family_without_rounds_is_unknown_not_one_without_columns(self):
+        # bug check 2026-12-10: the first family's first build marked every column `own`
+        rows = dict(self.ROWS, fb=[], fd=[])
+        with mock.patch.object(KN, "diag_rows", lambda sb, f: rows[f]):
+            self.assertIsNone(KN.shared_of([(Path("x"), "fb"), (Path("x"), "fd")]))
+            s = KN.shared_of([(Path("x"), "fb"), (Path("x"), "fa"), (Path("x"), "fd")])
+        self.assertEqual(s.families, ["fa"])
+        self.assertEqual(KN.column_mark("failure_class", s), " both (other family's values: fell)")
+        self.assertEqual(KN.own_only({"all": [{"feature": "walk.blocking.role", "op": "==", "value": "x"}]}, None), [])
+
+    def test_a_kept_entry_follows_the_other_families_columns_without_a_new_text(self):
+        # bug check 2026-12-10: the other families' columns were in the cache key and rebuilt every entry
+        slip = {"feature": "failure_class", "op": "==", "value": "slip"}
+        role = {"feature": "walk.blocking.role", "op": "==", "value": "x"}
+        e = dict(id="fp/m", condition={"all": [slip, role]}, signature=dict(reads_as="s"), repair=dict(text="r"),
+                 audit=dict(warnings=["kept after a retry: x"]))  # fmt: skip
+        self.assertIs(KN.keep_reach(e, None), e)  # the others are unknown: as it is
+        self.assertIsNone(KN.keep_reach(e, self.shared("fa")))  # built before they had rounds: two own-only clauses
+        both = dict(e, condition=dict(e["condition"], own_only=["failure_class == slip", "walk.blocking.role == x"]))
+        self.assertIs(KN.keep_reach(both, self.shared("fa")), both)  # as when it was built
+        got = KN.keep_reach(both, self.shared("fa", "fc"))  # fc's rounds take `slip` now: one clause less
+        self.assertEqual(got["condition"]["own_only"], ["walk.blocking.role == x"])
+        self.assertEqual(got["audit"]["warnings"], ["kept after a retry: x",
+                                                    "own-only clauses without own_only_why: walk.blocking.role == x"])  # fmt: skip
+        self.assertEqual(KN.fingerprint(got), KN.fingerprint(both))  # the same entry for a transfer test
+        self.assertEqual(KN.fingerprint(got), KN.fingerprint(e))
+        self.assertNotEqual(KN.fingerprint(dict(e, repair=dict(text="other"))), KN.fingerprint(e))
+        one = dict(e, condition={"all": [slip], "own_only": ["failure_class == slip"]},
+                   audit=dict(warnings=["own-only clauses without own_only_why: failure_class == slip"]))  # fmt: skip
+        free = KN.keep_reach(one, self.shared("fc"))
+        self.assertEqual((free["condition"], free["audit"]["warnings"]), ({"all": [slip]}, []))
 
 
 class Build(unittest.TestCase):
@@ -120,6 +150,41 @@ class Build(unittest.TestCase):
         self.assertEqual(seen["shared"].families, ["fa", "fc"])
         self.assertIn("| task | id | tag |", index)
         self.assertIn("| place | fp/i00_H1 | mixed |", index)
+
+    def test_another_familys_new_value_keeps_the_entries_and_their_fingerprints(self):
+        # bug check 2026-12-10: fd's rounds show a new failure class; fp's build must not call the Consolidator again
+        calls = []
+
+        def consolidate(mech, table, ranked, ctx, scene_note, stub=None, problems=None, shared=None):
+            calls.append(sorted(shared["failure_class"]) if shared is not None else None)
+            return {}, dict(cost_usd=0.0, outside=[])
+
+        def validate(so, table, flips, names, shared, last=False):
+            cond = {"all": [{"feature": "failure_class", "op": "==", "value": "fell"}]}
+            return dict(body, condition=cond, signature=dict(reads_as=f"text {len(calls)}"), warnings=[]), []
+
+        body = dict(E("x", "single", None), generality_why="w", evidence=dict(by_object={}, separation=dict(p=1.0)))
+        del body["id"], body["tag"]
+        m = dict(key="i00_H1", slug="H1", ids=[(0, "H1")], claims=[], insteads=[], flips={}, gate=None, drafts=[])
+        rows = {"fa": [dict(label="a", failure_class="fell")], "fd": []}
+        with tempfile.TemporaryDirectory() as d:
+            root = family_file(Path(d) / "sb", "fp")
+            out = Path(d) / "lib"
+            patches = dict(mechanisms=lambda loop, iters=None: [m], evidence_table=lambda m, rows: [dict(label="r")],
+                           rank_columns=lambda t, allowed=None: [], render_evidence=lambda *a: "t",
+                           consolidate=consolidate, validate=validate,
+                           design_gates=lambda loop, iters=None: [], usage_rows=lambda *a: [],
+                           _stub_output=lambda table: {}, diag_rows=lambda sb, f: rows.get(f, []))  # fmt: skip
+            prints = []
+            with mock.patch.multiple(KN, **patches):
+                for new in (None, "slip", "tipped"):
+                    if new:
+                        rows["fd"] = rows["fd"] + [dict(label=new, failure_class=new)]
+                    KN.build(root, "fp", out, stub=True, ctx_root=Path(d) / "ctx",
+                             other=[(Path(d) / "a", "fa"), (Path(d) / "d", "fd")])  # fmt: skip
+                    prints.append(KN.fingerprint(KN.entries(out)[0]))
+        self.assertEqual(calls, [["fell"]])  # one model call in three builds
+        self.assertEqual(len(set(prints)), 1)
 
     def test_the_cli_takes_other_more_than_once(self):
         with tempfile.TemporaryDirectory() as d:

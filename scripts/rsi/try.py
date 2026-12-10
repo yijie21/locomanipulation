@@ -33,6 +33,7 @@ REPO = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(REPO / "src")]
 
 import batch as B  # noqa: E402
+import verdict as V  # noqa: E402
 
 MAX_PER_CALL = 40
 BUDGET = int(os.environ.get("RSI_TRY_BUDGET", "240"))  # rounds per role per iteration
@@ -94,7 +95,9 @@ def pick_labels(pool: Path, labels: str, task: str | None, all_: bool) -> list[s
 def table(out: Path, ref: Path | None, steps: bool, fam: dict | None = None) -> str:
     """The rounds' outcomes, per task and per round; the flips against `ref` where both ran a start. `steps`: every
     step's numbers per round (digest.round_line), with the trace's lift / knock / slip when the round has an .npz and
-    `fam` (family.load) is given."""
+    `fam` (family.load) is given. Rounds that carry a progress stage (a pack or place family) are compared by it, as
+    the gate does (verdict.stage_of), and each line names its stage: before such a family's first success every round
+    fails, and a comparison of ok / fail read "fixed 0" whatever the package did."""
     import digest as D
 
     rows = B.outcomes(out)
@@ -104,13 +107,23 @@ def table(out: Path, ref: Path | None, steps: bool, fam: dict | None = None) -> 
         per[r["task"]][1] += 1
     lines = [f"{sum(bool(r['ok']) for r in rows.values())}/{len(rows)} succeed: "
              + ", ".join(f"{t} {a}/{b}" for t, (a, b) in sorted(per.items()))]  # fmt: skip
+    staged = any(r.get("stage") is not None for r in rows.values())
+    if staged:
+        lines.append("stage (0 none .. 4 the goal): " + ", ".join(
+            f"{st} x {n}" for st, n in sorted(collections.Counter(V.stage_of(r) for r in rows.values()).items())))  # fmt: skip
     if ref is not None:
-        before = {k: bool(r["ok"]) for k, r in B.outcomes(ref).items()}
+        old = B.outcomes(ref)
+        before = {k: V.stage_of(r) for k, r in old.items()}
         both = sorted(k for k in rows if k in before)
-        fixed = [k for k in both if rows[k]["ok"] and not before[k]]
-        broken = [k for k in both if before[k] and not rows[k]["ok"]]
-        lines.append(f"against {ref.name} on {len(both)} shared starts: fixed {len(fixed)} {fixed}, "
-                     f"broken {len(broken)} {broken}")  # fmt: skip
+        fixed = [k for k in both if V.stage_of(rows[k]) > before[k]]
+        broken = [k for k in both if V.stage_of(rows[k]) < before[k]]
+        if staged or any(old[k].get("stage") is not None for k in both):
+            moved = lambda ks: [f"{k} {before[k]}->{V.stage_of(rows[k])}" for k in ks]  # noqa: E731
+            lines.append(f"against {ref.name} on {len(both)} shared starts, by stage as the gate counts: "
+                         f"further {len(fixed)} {moved(fixed)}, back {len(broken)} {moved(broken)}")  # fmt: skip
+        else:
+            lines.append(f"against {ref.name} on {len(both)} shared starts: fixed {len(fixed)} {fixed}, "
+                         f"broken {len(broken)} {broken}")  # fmt: skip
     for k in sorted(rows):
         r = rows[k]
         if steps:
@@ -127,8 +140,10 @@ def table(out: Path, ref: Path | None, steps: bool, fam: dict | None = None) -> 
             f" | first fail {step}: {why[:90]}" if step else (f" | {(r.get('why') or '')[:90]}" if not r["ok"] else "")
         )
         flags = "".join(f for f, on in (("F", r.get("fell")), ("D", r.get("dropped"))) if on)
+        stage = f" stage {r['stage']}" if r.get("stage") is not None and not r["ok"] else ""
         lines.append(
-            f"{k} {'OK  ' if r['ok'] else 'fail'}{(' ' + flags) if flags else ''}{cls} t {r.get('t_end', 0):.0f}s{tail}"
+            f"{k} {'OK  ' if r['ok'] else 'fail'}{stage}{(' ' + flags) if flags else ''}{cls} "
+            f"t {r.get('t_end', 0):.0f}s{tail}"
         )
     return "\n".join(lines)
 
@@ -147,7 +162,9 @@ def main(argv=None) -> int:
     ap.add_argument("--npz", action="store_true", help="also save each round's motor trace")
     ap.add_argument("--steps", action="store_true", help="print every step's numbers per round (digest.round_line)")
     ap.add_argument("--procs", type=int, default=6, help="queue workers for this call (<= 12; the slots are shared)")
-    ap.add_argument("--gpus", default="0,1")
+    # device 0 unless RSI_GPUS names others, as the loop, the gate and the sealed set read it (user 2026-12-10): the
+    # default was "0,1" whatever RSI_GPUS said, and on a machine with one CUDA device every shard on device 1 died
+    ap.add_argument("--gpus", default=os.environ.get("RSI_GPUS", "0"), help="CUDA devices the shards rotate over")
     a = ap.parse_args(argv)
     from scene_round import parse_set
 

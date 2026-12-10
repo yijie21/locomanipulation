@@ -407,11 +407,14 @@ def _entity_furniture(meta: dict, key: str) -> dict:
     return dict(type="furniture", box_m=o.get("box"), fixed=True)
 
 
-def _goal_targets(goal: list[str]) -> tuple[str | None, str | None]:
-    """(surface of on(X, S), container of in(X, C)) named by the goal."""
+def _goal_targets(goal: list[str], obj: str | None = None) -> tuple[str | None, str | None]:
+    """(surface of on(X, S), container of in(X, C)) named by the goal; with `obj`, only where X is `obj`. A place goal
+    reads in(X, C), released(X), on(C, A): A is where the carton stays, not where X ends when a hand lets go of it."""
     surface = container = None
     for g in goal or ():
         p = PR.parse(g)
+        if obj is not None and (not p.args or p.args[0] != obj):
+            continue
         if p.name == "on":
             surface = p.args[1]
         elif p.name == "in":
@@ -736,7 +739,7 @@ def expected_of(kind: str, roles: dict, task: dict, g_before: dict, *, rising: b
     """Spec section 4.5: the transitions the primitive kind is for -- by primitive, never by object or step name. A
     fixed table, not a judgement (rules.md 38)."""
     tgt, eff, carried = roles.get("target"), roles.get("effector"), roles.get("carried")
-    g_surface, g_container = _goal_targets(task.get("goal") or [])
+    g_surface, g_container = _goal_targets(task.get("goal") or [], tgt)  # where the goal puts the target itself
     out: list[dict] = []
     support_now = [e["o"] for e in g_before.get("edges", []) if e["r"] == "supported_by" and e["s"] == tgt and e["v"]]
     if kind == "walk":

@@ -54,7 +54,9 @@ given. One turn of family F:
 When it stops (user 2026-11-18), whichever comes first:
 - `--iters` iterations are done (5: five turns of each family);
 - the run has been running `--max-hours` (default 20), all families together: the time the driver ran, summed over
-  its runs (the time it stood stopped does not count), checked before each phase, so a phase under way finishes;
+  its runs (the time it stood stopped does not count), checked before each family's turn, so a turn under way
+  finishes with its build (2026-12-10; before each phase until then, which could end a run between a loop and the
+  build of its entries);
 - every family has stopped: at the stop rate (`--stop-rate`, default 0.95 since 2026-11-24, 0.8 before: the
   incumbent wins that share of the family's acceptance pool), or for no progress (the family file's
   `stop_no_progress` iterations in a row without a gate call judged on the full pool; TODO 56.3, user 2026-11-27, the
@@ -62,7 +64,8 @@ When it stops (user 2026-11-18), whichever comes first:
   clock, no iteration cap, no Manager stop). A family that stopped -- its turns are skipped, nothing is merged into
   it, its entries stay -- and the others go on.
 A loop that stops abnormally (exit 3: a role call failed, the audit voided two iterations in a row, a crash) or a
-gate error blocks the run: `run` exits and says why; fix it and run again. A build that keeps no entry or fails is
+gate error blocks the run: `run` exits and says why; fix it and run again (the failed call's stop row does not stop
+the family: abnormal_stop). A build that keeps no entry or fails is
 recorded and the run goes on. The state (`alternate.json`: iteration, turn, phase, hours) is saved after every phase,
 so `run` resumes where it stopped.
 Once the run has ended for any reason but a block, each family's sealed set runs in its sandbox, a, b, c, ... in turn
@@ -473,9 +476,15 @@ def init(run: Path, families: list[str], ref: str = "HEAD", seed: str | None = N
             commit(run / side, [str(fam_file.relative_to(run / side))], "alternate.py: shares_skills_with")
         copy_skills(first, run / "sync" / "base" / "skills")
     (run / "knowledge").mkdir()
-    st = dict(families=fams, tags=tags, tasks=tasks, ref=sha, seed=seed, sync=sync, created=now(), iter=0, turn=0,
-              phase="loop", loop_mark=None, stopped={}, blocked=None, events=[])  # fmt: skip
+    # scratch="run": the roles' scratch directories carry the run's name (records.scratch_name; bug check 2026-12-10)
+    st = dict(families=fams, tags=tags, tasks=tasks, ref=sha, seed=seed, sync=sync, scratch="run", created=now(),
+              iter=0, turn=0, phase="loop", loop_mark=None, stopped={}, blocked=None, events=[])  # fmt: skip
     jdump(run / STATE_FILE, st)
+    for side in names:  # a run name used before: WARN, the run is still usable
+        d = KN.RC.SCRATCH_ROOT / KN.RC.scratch_name(run / side)
+        if d.is_dir() and any(d.iterdir()):
+            print(f"warning: {d} is not empty (an earlier run named {run.name}?): its try.py budgets and scratch "
+                  "files carry over to this run -- move it away before `run`", file=sys.stderr)  # fmt: skip
     return st
 
 
@@ -502,8 +511,11 @@ def step(run: Path, st: dict, runner) -> None:
                 st["loop_mark"] = len(loop_rows(sb, fam))
                 jdump(run / STATE_FILE, st)
             rc = runner.loop(sb, fam, tag)
-            new = loop_rows(sb, fam)[st["loop_mark"] :]
-            stop = next((r for r in reversed(new) if r.get("step") == "stop"), None)
+            stops = [r for r in loop_rows(sb, fam)[st["loop_mark"] :] if r.get("step") == "stop"]
+            # a turn taken up again after a block or a kill still has the failed call's stop row behind its mark:
+            # only a stop that is a finish stops the family (bug check 2026-12-10)
+            done_rows = stops if rc not in (0,) else [r for r in stops if not abnormal_stop(r.get("reason"))]
+            stop = done_rows[-1] if done_rows else None
             event(st, family=fam, step="loop", rc=rc, stop=(stop or {}).get("reason"))
             if rc not in (0,):
                 st["blocked"] = (
@@ -562,6 +574,16 @@ def step(run: Path, st: dict, runner) -> None:
     jdump(run / STATE_FILE, st)
 
 
+ABNORMAL_STOPS = ("role call failed", "gate error", "audit:", "terminated", "crashed:")
+
+
+def abnormal_stop(reason) -> bool:
+    """A stop row the loop wrote because it failed and exited 3, not because the family is finished: loop.py's
+    is_abnormal reasons, and cmd_run's `terminated` and `crashed: ...`."""
+    why = str(reason or "")
+    return why.startswith(ABNORMAL_STOPS) or "named off-limits" in why
+
+
 def done(st: dict, iters: int, max_hours: float | None = None) -> str | None:
     """Why the run stops now, or None (module docstring)."""
     if st["blocked"]:
@@ -573,7 +595,8 @@ def done(st: dict, iters: int, max_hours: float | None = None) -> str | None:
     if st["iter"] >= iters:
         return f"{st['iter']} iterations done"
     hours = st.get("active_s", 0.0) / 3600
-    if max_hours is not None and hours >= max_hours:
+    # only before a family's turn: a turn that began also rebuilds its entries (bug check 2026-12-10)
+    if max_hours is not None and hours >= max_hours and st["phase"] == "loop":
         return f"time limit: the run has run {hours:.1f} h >= {max_hours:g} h"
     return None
 
@@ -677,6 +700,7 @@ def status(run: Path) -> str:
              f"library: {len(KN.entries(run / 'knowledge'))} entries; syncs: {len(KN.jl(run / 'knowledge' / KN.SYNCS))}"]  # fmt: skip
     if st.get("sealed"):  # TODO 55.4
         lines.append("sealed: " + "; ".join(
+            f"{f}: no version (the gate was never called)" if r.get("rc") == 0 and r.get("final") is None else
             f"{f}: {r.get('final')} {r.get('ok')}/{r.get('n')} (exit {r.get('rc')}"
             + (f", missing {r['missing']}" if r.get("missing") else "") + ")" for f, r in st["sealed"].items()))  # fmt: skip
     # TODO 56.4: each family's roles' funnel from its loop's ledger

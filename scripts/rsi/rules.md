@@ -1,4 +1,4 @@
-# Rules for the scene RSI loop (TODO 27, version 36, 2026-12-10)
+# Rules for the scene RSI loop (TODO 27, version 37, 2026-12-10)
 
 With the family's plan (the sections of its file's `plan` the prompts include), the only human knowledge the loop
 reads (plan D11). It is distilled from the project's notes and the warehouse loop's rules. Every rule says where it is
@@ -65,8 +65,10 @@ file; it, or a change to a family plan's text, is committed and counted as one h
     through `scripts/rsi/try.py` (version 16, TODO 37.1): the starts it names (`--labels`, `--task`, `--all`; at most
     40 per call), one skills package with its `--set`, run in parallel through the same queue and machine-wide slots,
     a table back (the outcome, the failure class, the first failing step, and against `--ref <the incumbent's
-    diagnostic rounds>` the starts that flip). 240 rounds per role per iteration (code: the driver's ledger file; a
-    call past it is refused). Do not run `scene_round.py` yourself, write loops around it, or wait on background
+    diagnostic rounds>` the starts that flip; where the rounds carry a progress stage, rule 25, the starts carried
+    further or back with their stages, as the gate counts, and each round's stage -- version 37). 240 rounds per
+    role per iteration (code: the driver's ledger file, one per role since version 37 -- the Reviewer, the Composer
+    and the Porter shared one; a call past it is refused). Do not run `scene_round.py` yourself, write loops around it, or wait on background
     work with `until` / `sleep` polls: run C's roles spent 10-minute waits on one-process runs while the queue stood
     idle. The Prober's probes and the gate remain the evidence (rules 3, 7); `try.py` is for looking.
 19. Long jobs run under `nohup setsid` with a log; a foreground call that times out loses its children. A `try.py`
@@ -116,7 +118,13 @@ file; it, or a change to a family plan's text, is committed and counted as one h
     win is a start the candidate reaches a higher stage on than the incumbent and a loss a lower one, the same stage a
     tie; b and c are judged by the same rule, so a change that carries three starts further along the chain is
     accepted before any start completes it. The verdict reports the stages behind b and c (`stage`). The 80 % stop,
-    `candidate_ok` and the sealed pool count stage 4 (the goal) alone. The verdict's `per_task` (version 30, TODO
+    `candidate_ok` and the sealed pool count stage 4 (the goal) alone. On such a family (version 37, user
+    2026-12-10, the bug check of the four-family run): against an incumbent with no success the half of the drop
+    limit is of the starts the candidate gets further on, not of its successes, and it may fall on a tenth of them
+    when that is more than the incumbent's falls + 1 -- its seed does nothing, so it never falls or drops, and no
+    start completes the chain at first, which left both limits at 1 for every package that picked anything up; and
+    a candidate with fewer successes than the incumbent is rejected whatever its stage wins. Families without
+    stages are judged as before. The verdict's `per_task` (version 30, TODO
     56.1, user 2026-11-27) gives each task's wins, losses and the Holm-corrected one-sided p that the candidate is
     worse on it (`regress` when significant at 0.05); it is a report for the roles and the human, never a reason to
     reject -- a candidate that lifts the pool while a task regresses is still accepted, and the Reviewer's next
@@ -219,7 +227,9 @@ file; it, or a change to a family plan's text, is committed and counted as one h
 
 33. Each hypothesis gets a `status` from its probe: verified (it fixed a diagnostic start and broke none), refuted (it
     fixed none), mixed, or hypothesis (not probed: its test needs code); fixed and broken are counted as the gate
-    counts wins and losses (rule 25: a higher or lower stage on a pack family, ok / fail elsewhere; version 24). A mechanism Reviewers proposed in two or more
+    counts wins and losses (rule 25: a higher or lower stage on a pack family, ok / fail elsewhere; version 24). A
+    hypothesis's `measure` is not refuted while neither side of its split has a success (version 37: 0 of n on both
+    sides says nothing about the condition). A mechanism Reviewers proposed in two or more
     iterations, given to no Engineer and not refuted takes one Engineer slot, unless the Manager's `skip` names the
     check that fails: interface_kept, safety_checks_kept, changed_code_reached or evidence_not_refuting. After a
     rejection the Manager reads the failure classes, the gate's per-class tally and a standing suggestion per class
@@ -342,7 +352,9 @@ file; it, or a change to a family plan's text, is committed and counted as one h
     condition prefers columns the other families' rounds have, those every one of them has first, and says why
     when it needs one only its own family has
     (code: a warning, not a drop). A mechanism with one flipped round, fixed, gives a `thin` entry; the first
-    package accepted from an incumbent that won nothing gives a `design` note: its routes, the stages and calls each
+    package accepted from an incumbent that won nothing that itself wins a start gives a `design` note (one per
+    family; version 37: a family judged by stages gave one for every package accepted before its first success, and
+    none for the package that reached it): its routes, the stages and calls each
     goes through and what chooses it, never ported and never resolved (code). Once per iteration, before the
     Prober, the driver ports one other family's entry whose condition holds on at least two of the incumbent's
     failed diagnostic rounds and that no hypothesis of the iteration cites (code: loop.py port_step): the Porter

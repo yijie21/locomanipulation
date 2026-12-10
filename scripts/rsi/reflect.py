@@ -21,12 +21,17 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 import uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+
+import verdict as V  # noqa: E402
+
 MODEL = "claude-opus-5-5"
 VISIBLE, HIDDEN = "outputs/scene_rsi_20261016", "outputs/scene_rsi_20261016_hidden"
 SCHEMA = {
@@ -129,9 +134,11 @@ def gather(src: Path, family: str, ctx: Path) -> None:
         (ctx / "flips" / f"iter_{r['iter']:02d}_{r['hash']}.json").write_text(json.dumps(dict(
             iteration=r["iter"], candidate=r["hash"], incumbent=inc, accepted=r.get("accepted"), n=len(both),
             candidate_ok=sum(bool(Bo[x]["ok"]) for x in both), incumbent_ok=sum(bool(A[x]["ok"]) for x in both),
-            fixed=[x for x in both if Bo[x]["ok"] and not A[x]["ok"]],
-            broken=[x for x in both if A[x]["ok"] and not Bo[x]["ok"]],
-            note="the candidate's diagnostic rounds stop when the gate rejects it: n may be short"), indent=1))  # fmt: skip
+            fixed=[x for x in both if V.stage_of(Bo[x]) > V.stage_of(A[x])],
+            broken=[x for x in both if V.stage_of(Bo[x]) < V.stage_of(A[x])],
+            note="the candidate's diagnostic rounds stop when the gate rejects it: n may be short; fixed / broken "
+                 "are the starts it reaches a higher / lower progress stage on (a success against a failure where "
+                 "the rounds carry no stage), as the gate counts"), indent=1))  # fmt: skip
         if r.get("accepted"):
             inc = r["hash"]
     final = loop / "incumbents" / inc

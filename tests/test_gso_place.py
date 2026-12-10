@@ -57,21 +57,39 @@ def test_the_place_goal_is_in_released_and_the_carton_still_on_the_platform():
     assert not ok and why.startswith("[goal] on(C, A)")
 
 
-def test_the_release_height_is_the_underside_above_the_cartons_floor_when_the_last_hand_left():
+def test_the_release_height_is_the_underside_above_the_cartons_floor_when_the_carrying_hand_left():
     from locomani.tasks.scene.episode import ReleaseHeight
 
     floor = 0.371 + 0.01  # the carton stands on the platform: its inner floor is one wall above the top
-    rel = ReleaseHeight(["in(X, C)", "released(X)", "on(C, A)"], META)
+    goal = ["in(X, C)", "released(X)", "on(C, A)"]
+    rel = ReleaseHeight(goal, META)
     assert (rel.key, rel.box, rel.value) == ("X", "C", None)
     rel.feed(1.0, state((0.5, 0.0, 0.42)))  # never touched yet
+    rel.feed(1.1, state((0.5, 0.0, 0.42), touching=["right"]))  # a grasp that misses: X stays where it stood
+    rel.feed(1.2, state((0.5, 0.0, 0.42)))
+    rel.feed(1.3, state((0.5, 0.0, 0.42)))
+    assert rel.value is None  # (until 2026-12-10 this wrote a height for an object never picked up)
     rel.feed(2.0, state((0.5, 0.0, 0.60), touching=["right"]))
+    rel.feed(2.5, state((0.2, 0.0, 0.80)))  # one sample without contact in the carry: still the same hold
     rel.feed(3.0, state((0.0, 0.0, floor + 0.30 + 0.05), touching=["right"]))  # 30 cm above the floor, still held
     assert rel.value is None
     rel.feed(3.1, state((0.0, 0.0, floor + 0.20 + 0.05)))  # let go: the height is the last touched sample's
+    rel.feed(3.2, state((0.0, 0.0, floor + 0.05)))
     assert rel.t == 3.0 and rel.value == pytest.approx(0.30, abs=1e-6)
-    rel.feed(5.0, state((0.0, 0.0, floor + 0.05), touching=["left"]))  # touched again and let go again: the last one
+    rel.feed(5.0, state((0.0, 0.0, floor + 0.05), touching=["left"]))  # the hand brushes X on its way out
     rel.feed(5.1, state((0.0, 0.0, floor + 0.05)))
-    assert rel.t == 5.0 and rel.value == pytest.approx(0.0, abs=1e-6)
+    rel.feed(5.2, state((0.0, 0.0, floor + 0.05)))
+    assert rel.t == 3.0 and rel.value == pytest.approx(0.30, abs=1e-6)  # (until 2026-12-10: 0, the brush's)
+    rel.feed(6.0, state((0.0, 0.0, floor + 0.05), touching=["left"]))  # picked again and put down elsewhere in it
+    rel.feed(6.5, state((0.1, 0.0, floor + 0.10 + 0.05), touching=["left"]))
+    rel.feed(6.6, state((0.1, 0.0, floor + 0.05)))
+    rel.feed(6.7, state((0.1, 0.0, floor + 0.05)))
+    assert rel.t == 6.5 and rel.value == pytest.approx(0.10, abs=1e-6)  # a second carry is the round's release
+    held = ReleaseHeight(goal, META)  # carried and never let go: nothing to record
+    held.feed(1.0, state((0.5, 0.0, 0.60), touching=["right"]))
+    held.feed(1.1, state((0.3, 0.0, 0.70)))
+    held.feed(1.2, state((0.0, 0.0, floor + 0.30 + 0.05), touching=["right"]))
+    assert held.value is None
     other = ReleaseHeight(["held(X)", "lifted(X, 0.20, 60)"], META)  # not a place goal: nothing recorded
     other.feed(1.0, state((0.0, 0.0, 0.5), touching=["right"]))
     assert other.key is None and other.value is None

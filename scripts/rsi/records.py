@@ -9,7 +9,9 @@ VALUE fail more" (expect "fails") or "succeed more" (expect "succeeds"). When th
 needs code), the driver splits the library's rows by the condition and writes the verdict into the hypothesis's
 `status` (rules.md 33): verified -- both groups have at least MIN_GROUP rounds, Fisher's exact p <= 0.05, and the
 difference points the way the hypothesis says; refuted -- both groups have at least MIN_REFUTE rounds and the success
-rates differ by less than NO_EFFECT or the other way at p <= 0.05; otherwise it stays a hypothesis (too few rounds). By
+rates differ by less than NO_EFFECT or the other way at p <= 0.05; otherwise it stays a hypothesis (too few rounds,
+or no success on either side: a place or pack package before its first success fails every round, which says nothing
+about the condition). By
 default (`scope` "incumbent") only the incumbent's own version counts, because rounds of different skills differ for
 other reasons; `scope` "all" takes every version with the same motor signature on this machine. A correlation is not
 evidence a change works (rule 7): it decides what to build first (33.17), the gate decides what stays.
@@ -389,6 +391,19 @@ def in_sandbox(root: Path = REPO) -> bool:
     return (root / "third_party").is_symlink()
 
 
+def scratch_name(sandbox: Path) -> str:
+    """The name of a sandbox's role scratch directory under SCRATCH_ROOT (loop.role_tmp; bug check 2026-12-10). The
+    sandboxes of every alternating run are named a, b, ... (alternate.py), so one whose run says `"scratch": "run"` in
+    its alternate.json puts the run's name in front: a run no longer inherits the try.py budgets and the scratch
+    files of the runs before it. A run made before that key, and a sandbox outside an alternating run, keep
+    `rsi_scene_<the sandbox's name>`, so their scratch rounds are still found."""
+    try:
+        per_run = json.loads((sandbox.parent / "alternate.json").read_text()).get("scratch") == "run"
+    except (OSError, ValueError, AttributeError):
+        per_run = False
+    return f"rsi_scene_{sandbox.parent.name}-{sandbox.name}" if per_run else f"rsi_scene_{sandbox.name}"
+
+
 def load(root: Path = REPO, scratch_root: Path = SCRATCH_ROOT) -> list[dict]:
     """The library a sandbox's driver and roles query: the origin's library file copied in at build, plus this
     sandbox's own visible rounds and its roles' scratch rounds. Outside a sandbox: the library file only (the origin's
@@ -399,7 +414,7 @@ def load(root: Path = REPO, scratch_root: Path = SCRATCH_ROOT) -> list[dict]:
         base = root / "outputs" / "scene_rsi_20261016"
         dirs = [(d, d.name) for d in sorted(base.iterdir()) if d.is_dir() and d.name not in ("body", "records")]
         fam = dirs[0][1] if len(dirs) == 1 else ""
-        rows += scan(dirs + [(scratch_root / f"rsi_scene_{root.name}", fam)], machine(), scene_meta(root, fam))
+        rows += scan(dirs + [(scratch_root / scratch_name(root), fam)], machine(), scene_meta(root, fam))
     return dedupe(rows)
 
 
@@ -453,6 +468,8 @@ def judge(rows: list[dict], measure: dict, version: tuple | None = None, host: s
     p = fisher(a, n1 - a, c, n2 - c)
     right_way = r1 < r2 if expect == "fails" else r1 > r2
     out.update(rate_in=round(r1, 3), rate_out=round(r2, 3), p=round(p, 4))
+    if not a and not c:  # 0 of n on both sides is not "no relation": a place or pack package before its first success
+        return dict(out, verdict="hypothesis", why="no success on either side: success cannot tell the sides apart")
     if n1 >= MIN_GROUP and n2 >= MIN_GROUP and p <= 0.05 and right_way:
         return dict(out, verdict="verified")
     if n1 >= MIN_REFUTE and n2 >= MIN_REFUTE and (abs(r1 - r2) < NO_EFFECT or (p <= 0.05 and not right_way)):
@@ -486,7 +503,7 @@ def build(sandboxes: list[Path], out: Path, scratch_root: Path = SCRATCH_ROOT) -
         base = sb / "outputs" / "scene_rsi_20261016"
         dirs = [(d, d.name) for d in sorted(base.iterdir()) if d.is_dir() and d.name not in ("body", "records")]
         fam = dirs[0][1] if len(dirs) == 1 else ""
-        rows += scan(dirs + [(scratch_root / f"rsi_scene_{sb.name}", fam)], host, scene_meta(sb, fam))
+        rows += scan(dirs + [(scratch_root / scratch_name(sb), fam)], host, scene_meta(sb, fam))
     kept = [r for r in dedupe(rows) if not any(a <= seed_of(r) < b for a, b in ranges.get(r["family"], []))]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("".join(json.dumps(r) + "\n" for r in kept))

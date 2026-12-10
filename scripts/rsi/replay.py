@@ -33,6 +33,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path[:0] = [str(HERE)]
 
+import records as RC  # noqa: E402
 import sandbox as SB  # noqa: E402
 
 VISIBLE, HIDDEN = "outputs/scene_rsi_20261016", "outputs/scene_rsi_20261016_hidden"
@@ -194,7 +195,7 @@ def setup(src: Path, family: str, n: int, dst: Path, ref: str = "HEAD", knowledg
     (d_state / "meta.json").write_text(json.dumps(meta, indent=1))
     # paths of the finished sandbox and of its roles' scratch (loop.role_tmp) -> this one's: a role that opens a path
     # from the history must stay inside its own sandbox, or the transcript audit voids it
-    subs = [(str(src), str(dst)), (f"rsi_scene_{src.name}", f"rsi_scene_{dst.name}")]
+    subs = [(str(src), str(dst)), (RC.scratch_name(src), RC.scratch_name(dst))]
     for root in (d_loop, d_hid):
         for f in root.rglob("*"):
             if f.is_file() and f.suffix in TEXT:

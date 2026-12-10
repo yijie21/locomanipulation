@@ -83,26 +83,46 @@ def judge_window(samples: list, t_end: float, judge_s: float) -> dict:
     )
 
 
+CARRIED_M = 0.05  # a hold that moved the object less than this is a touch (a missed grasp, a brush), not a carry
+
+
 class ReleaseHeight:
     """TODO 62 (user 2026-12-09, Q5: the put-in is free, the drop is only recorded): for a goal with `released(X)` and
-    `in(X, C)`, X's underside above C's inner floor at the last judged sample a hand touched X before none did. The
-    samples are JUDGE_DT apart, so up to that much of a free fall is inside the number. `key` is None for any other
-    goal; `value` stays None while X was never let go."""
+    `in(X, C)`, X's underside above C's inner floor at the last judged sample of a hold that carried X, before no hand
+    touched it. The samples are JUDGE_DT apart, so up to that much of a free fall is inside the number. `key` is None
+    for any other goal; `value` stays None while X was never carried and let go.
+
+    A hold is the samples a hand touches X on, one untouched sample between them included (a contact that flickers in
+    the carry is not a release). It counts when X ended it CARRIED_M or more from where the hold began: until
+    2026-12-10 every touch that ended wrote the number, so a missed grasp on the platform gave a height for an object
+    never picked, and the hand brushing X on its way out of the carton replaced the drop's height with 0."""
 
     def __init__(self, goal, meta: dict):
         preds = [parse(g) for g in goal]
         freed = {p.args[0] for p in preds if p.name == "released"}
         pair = next((p.args for p in preds if p.name == "in" and p.args[0] in freed), None)
         self.key, self.box = pair if pair else (None, None)
-        self.meta, self.value, self.t, self._last = meta, None, None, None
+        self.meta, self.value, self.t = meta, None, None
+        self._from, self._last, self._gap = None, None, 0  # the hold's first position, last sample, untouched since
 
     def feed(self, t: float, state: dict) -> None:
         if self.key is None:
             return
-        if state["objects"][self.key].get("touching"):
-            self._last = (round(float(t), 2), round(height_in(self.meta, self.key, self.box, state), 4))
+        obj = state["objects"][self.key]
+        if obj.get("touching"):
+            pos = np.asarray(obj["pos"], float)
+            if self._from is None:
+                self._from = pos
+            self._last = (round(float(t), 2), round(height_in(self.meta, self.key, self.box, state), 4),
+                          float(np.linalg.norm(pos - self._from)))  # fmt: skip
+            self._gap = 0
         elif self._last is not None:
-            (self.t, self.value), self._last = self._last, None
+            self._gap += 1
+            if self._gap >= 2:
+                at, height, moved = self._last
+                if moved >= CARRIED_M:
+                    self.t, self.value = at, height
+                self._from = self._last = None
 
 
 def run_episode(world: SceneWorld, task: Task, start: Start, plan, *, hold_s: float = HOLD_S,

@@ -94,6 +94,51 @@ class GateStage(unittest.TestCase):
         inc["p_s7"] = rec(stage=3)
         self.assertEqual(gate.verdict_fails(gate.tally(cand, inc)), ["net wins 2 < 3"])
 
+    def test_before_the_first_success_the_fall_and_drop_limits_follow_the_starts_carried_further(self):
+        """Bug check 2026-12-10 (rules.md 25, version 37): a place or pack family starts from a package that does
+        nothing -- 0 falls, 0 drops, 0 successes. The limits were the incumbent's + 1 and half the candidate's
+        SUCCESSES, 0 until a start completes the whole chain: every package that picked anything up was rejected."""
+        keys = [f"p_s{i}" for i in range(200)]
+        inc = {k: rec(stage=0, task="p") for k in keys}
+        cand = {k: dict(rec(stage=3 if i < 90 else 2 if i < 120 else 1 if i < 150 else 0, task="p"),
+                        dropped=120 <= i < 150, fell=i in (150, 151, 152, 153)) for i, k in enumerate(keys)}  # fmt: skip
+        t = gate.tally(cand, inc)
+        self.assertEqual((t["b"], t["c"], t["candidate_ok"], t["candidate_dropped"], t["candidate_fell"]),
+                         (150, 0, 0, 30, 4))  # fmt: skip
+        self.assertEqual((gate.drop_limit(t), gate.fall_limit(t)), (75, 15))
+        self.assertEqual(gate.verdict_fails(t), [])  # (was: falls 4 > 0 + 1, drops 30 > 1)
+        self.assertTrue(loop.pool_ok(dict(t, c=10, candidate_fell=15)))
+        self.assertFalse(loop.pool_ok(dict(t, c=10, candidate_fell=16)))
+        worse = gate.verdict_fails(dict(t, candidate_fell=16, candidate_dropped=76))
+        self.assertEqual(worse, ["falls 16 > 15", "drops 76 > 75"])
+        # an incumbent with a success: the + 1 limits as before
+        seen = dict(t, incumbent_ok=1, candidate_ok=3)
+        self.assertEqual((gate.drop_limit(seen), gate.fall_limit(seen)), (1, 1))
+        self.assertEqual(gate.verdict_fails(seen), ["falls 4 > 0 + 1", "drops 30 > 1"])
+
+    def test_without_stages_the_limits_are_the_old_ones(self):
+        t = dict(n=200, b=150, c=0, candidate_ok=150, incumbent_ok=0, candidate_fell=2, incumbent_fell=0,
+                 candidate_dropped=75, incumbent_dropped=0, stage=None, per_task={})  # fmt: skip
+        self.assertEqual((gate.drop_limit(t), gate.fall_limit(t)), (75, 1))
+        self.assertEqual(gate.verdict_fails(t), ["falls 2 > 0 + 1"])
+        self.assertEqual(gate.drop_limit(dict(t, b=3)), 75)  # half the successes, whatever b says
+
+    def test_by_stages_a_package_with_fewer_successes_is_rejected(self):
+        """Bug check 2026-12-10: wins and losses by stage accepted a package that carried 20 failed starts further
+        and lost 5 it used to complete -- what the stops and the sealed pool count went down."""
+        keys = [f"p_s{i}" for i in range(200)]
+        inc = {k: rec(ok=i < 150, stage=4 if i < 150 else 1, task="p") for i, k in enumerate(keys)}
+        cand = {k: rec(ok=i < 145, stage=4 if i < 145 else 3 if i < 150 or i >= 180 else 1, task="p")
+                for i, k in enumerate(keys)}  # fmt: skip
+        t = gate.tally(cand, inc)
+        self.assertEqual((t["b"], t["c"], t["candidate_ok"], t["incumbent_ok"]), (20, 5, 145, 150))
+        self.assertEqual(gate.verdict_fails(t), ["successes 145 < the incumbent's 150"])
+        for k in keys[145:150]:
+            cand[k] = rec(ok=True, stage=4, task="p")
+        self.assertEqual(gate.verdict_fails(gate.tally(cand, inc)), [])  # as many successes: the stage wins decide
+        plain = dict(t, stage=None)  # a family without stages: b and c are the successes won and lost already
+        self.assertEqual(gate.verdict_fails(plain), [])
+
     def test_without_stages_the_tally_is_the_old_one(self):
         cand = {"a": rec(True), "b": rec(True), "c": rec(False), "d": rec(True)}
         inc = {"a": rec(False), "b": rec(True), "c": rec(True), "d": rec(False)}

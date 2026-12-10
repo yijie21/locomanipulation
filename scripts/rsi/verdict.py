@@ -6,8 +6,9 @@ Input: a tally `t` as gate.tally writes it (`b` wins, `c` losses over the shared
 of each arm, `per_task` {task: {n, b, c}}) or two arms' round records ({label: record}, `judge`); and `kind`:
     stage1   the screen on 30 starts: rejected iff net wins b - c <= 0 (the scene gate's rule since TODO 27; main
              rejects on < 0 only -- not changed here)
-    gate     the full pool: b - c >= MIN_NET, c <= b / LOSS_SHARE, falls <= the incumbent's + 1, drops <= drop_limit
-             (gate rule 2, TODO 33.8; `params` may set min_net / loss_share)
+    gate     the full pool: b - c >= MIN_NET, c <= b / LOSS_SHARE, falls <= fall_limit, drops <= drop_limit, and on a
+             family judged by stages no fewer successes than the incumbent (gate rule 2, TODO 33.8; `params` may set
+             min_net / loss_share)
     sync     scripts/rsi/alternate.py's non-inferior rule: c <= b
     sealed   the final incumbent against the seed on the sealed pool: the gate's net and loss-share conditions,
              reported (sealed.py judges nothing)
@@ -27,6 +28,7 @@ from math import comb
 
 MIN_NET = 3  # gate rule 2 (TODO 33.8): the candidate must win at least this many more starts than it loses
 LOSS_SHARE = 3  # and lose at most a third of what it wins (c <= b / LOSS_SHARE)
+FALL_SHARE = 10  # fall_limit: a family judged by stages, no success yet, may fall on a tenth of the starts it gains
 ALPHA_TASK = 0.05  # the per-task regression report's level (Holm across the tasks)
 
 
@@ -56,14 +58,24 @@ def task_of(label: str, rnd: dict | None = None) -> str:
 
 
 def rank_ok(r: dict) -> int:
-    """A round's rank for the paired comparison without stages: 1 a success, 0 a failure (gate.stage_of ranks a pack
-    family's rounds 0-4 instead; the gate passes it as `rank`)."""
+    """A round's rank for the paired comparison without stages: 1 a success, 0 a failure (stage_of ranks a pack or
+    place family's rounds 0-4 instead; the gate passes it as `rank`)."""
     return 1 if r["ok"] else 0
+
+
+def stage_of(r: dict) -> int:
+    """A round's progress for the paired comparison (gso_pack_all.md D15, user 2026-11-07): its `stage` (a pack or
+    place round, 0-4: none, picked, over the opening, in the container, the goal), else 4 for a success and 0 for a
+    failure, so a family without stages is judged on ok / fail as before. Here, not in gate.py, so that try.py and
+    reflect.py count a start as the gate does (they counted ok / fail: before a place family's first success every
+    comparison read "fixed 0")."""
+    st = r.get("stage")
+    return int(st) if st is not None else (4 if r["ok"] else 0)
 
 
 def per_task_counts(cand: dict, inc: dict, keys: list[str], rank=rank_ok) -> dict[str, dict]:
     """{task: {n, b, c}} over `keys`: b the starts the candidate ranks higher on, c lower (`rank`: rank_ok or
-    gate.stage_of)."""
+    stage_of)."""
     per: dict[str, dict] = {}
     for k in keys:
         v = per.setdefault(task_of(k, inc[k]), dict(n=0, b=0, c=0))
@@ -98,11 +110,29 @@ def counts(cand: dict, inc: dict, keys: list[str] | None = None, rank=rank_ok) -
                 per_task=task_tests(per))  # fmt: skip
 
 
+def gained(t: dict) -> int:
+    """What a candidate shows against an incumbent with no success: its successes; on a family judged by stages (the
+    tally's `stage`, gate.stage_tally) the starts it gets further on (`b`). Such a family has no success until a start
+    completes the whole chain, so a share of the successes was 0 and the limits below stayed at the empty seed's 0 + 1
+    for every package that picks anything up. Without stages b is the successes, so nothing changes there."""
+    return t["b"] if t.get("stage") else t["candidate_ok"]
+
+
 def drop_limit(t: dict) -> int:
     """The most drops a candidate may have on the pool: the incumbent's + 1, or, against an incumbent with no success,
-    half the candidate's successes when that is more (user 2026-10-18)."""
+    half of what the candidate gained (`gained`: its successes, by stages the starts it gets further on) when that is
+    more (user 2026-10-18)."""
     limit = t["incumbent_dropped"] + 1
-    return max(limit, t["candidate_ok"] // 2) if t["incumbent_ok"] == 0 else limit
+    return max(limit, gained(t) // 2) if t["incumbent_ok"] == 0 else limit
+
+
+def fall_limit(t: dict) -> int:
+    """The most falls a candidate may have on the pool: the incumbent's + 1. A family judged by stages, against an
+    incumbent with no success: a tenth (FALL_SHARE) of the starts the candidate gets further on when that is more --
+    a package that does nothing never falls, and the first one that walks with a load does. Families without stages
+    keep the + 1 (their first packages passed it)."""
+    limit = t["incumbent_fell"] + 1
+    return max(limit, gained(t) // FALL_SHARE) if t["incumbent_ok"] == 0 and t.get("stage") else limit
 
 
 def decide(t: dict, kind: str = "gate", params: dict | None = None) -> dict:
@@ -130,10 +160,16 @@ def decide(t: dict, kind: str = "gate", params: dict | None = None) -> dict:
         if c * share > b:
             why.append(f"losses {c} > wins {b} / {share}")
         if kind == "gate":
-            if t["candidate_fell"] > t["incumbent_fell"] + 1:
-                why.append(f"falls {t['candidate_fell']} > {t['incumbent_fell']} + 1")
+            if t["candidate_fell"] > fall_limit(t):
+                falls = fall_limit(t)
+                cap = f"{t['incumbent_fell']} + 1" if falls == t["incumbent_fell"] + 1 else str(falls)
+                why.append(f"falls {t['candidate_fell']} > {cap}")
             if t["candidate_dropped"] > drop_limit(t):
                 why.append(f"drops {t['candidate_dropped']} > {drop_limit(t)}")
+            # by stages a package can win starts it carries further and lose ones it used to complete: what the stops
+            # and the sealed pool count must not go down
+            if t.get("stage") and t["candidate_ok"] < t["incumbent_ok"]:
+                why.append(f"successes {t['candidate_ok']} < the incumbent's {t['incumbent_ok']}")
     return dict(decision=not why, reasons=why, per_task=tasks, b=b, c=c, n=t.get("n", b + c), net=net, p_one_sided=p)
 
 

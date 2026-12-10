@@ -444,9 +444,34 @@ class Shared(dict):
                 self[col] = None if vals is None or had is None else had | vals
 
 
-def shared_of(others: list[tuple[Path, str]]) -> Shared:
-    """Shared over the (sandbox, family) of every other family of an alternating run, from their diagnostic rounds."""
-    return Shared({fam: shared_columns(diag_rows(sb, fam)) for sb, fam in others})
+def shared_of(others: list[tuple[Path, str]]) -> Shared | None:
+    """Shared over the (sandbox, family) of every other family of an alternating run, from their diagnostic rounds. A
+    family with no round yet is unknown, not one that lacks every column, so it is left out; None when no other
+    family has a round (the first family's first build: every column was marked `own`, bug check 2026-12-10)."""
+    per = {fam: shared_columns(rows) for sb, fam in others if (rows := diag_rows(sb, fam))}
+    return Shared(per) if per else None
+
+
+def keep_reach(entry: dict, shared: dict | None) -> dict | None:
+    """A cached entry under the other families' columns as they are now (bug check 2026-12-10: the cache key held
+    them, so one new value in another family's rounds rebuilt every entry of this family, and a rebuilt entry is
+    untested in every family again). The entry with its `own_only` clauses as of now, or None when a clause is
+    own-only that was not when the entry was built: then the Consolidator writes the entry again with the marks in
+    front of it. The other families' rounds only grow, so that happens once, for an entry built before any of them
+    had a round. Unknown families (`shared` None) change nothing."""
+    if shared is None:
+        return entry
+    cond = {k: v for k, v in entry["condition"].items() if k != "own_only"}
+    was, now = list(entry["condition"].get("own_only") or []), own_only(cond, shared)
+    if set(now) - set(was):
+        return None
+    if now == was:
+        return entry
+    audit = dict(entry.get("audit") or {})
+    notes = [w for w in audit.get("warnings") or [] if not str(w).startswith("own-only clauses without own_only_why")]
+    if now and not str(cond.get("own_only_why", "")).strip():
+        notes.append(f"own-only clauses without own_only_why: {'; '.join(now)}")
+    return dict(entry, condition=dict(cond, own_only=now) if now else cond, audit=dict(audit, warnings=notes))
 
 
 def own_only(condition: dict, shared: dict | None) -> list[str]:
@@ -749,7 +774,9 @@ def build(
         )
     tag = tag or tag_of(sandbox, family)
     task = task_of(sandbox, family)
-    others = [tuple(other)] if other and isinstance(other[1], str) else [tuple(o) for o in other or []]
+    # one (sandbox, family) pair, or a list of pairs; a list of one pair too, which is what one `--other` gives
+    one = bool(other) and len(other) == 2 and isinstance(other[1], str)
+    others = [tuple(other)] if one else [tuple(o) for o in other or []]
     shared = shared_of(others) if others else None
     new: list[dict] = []
     log = [f"# build {family} ({task}, {tag}) from {sandbox} ({time.strftime('%Y-%m-%d %H:%M')})", ""]
@@ -764,11 +791,15 @@ def build(
             log.append(f"- {m['key']}: no diagnostic rows under its incumbent version -- skipped")
             continue
         ranked = rank_columns(table, RC.CONDITION_COLUMNS)  # the Consolidator sees only section 3.2's columns
-        key = evidence_key(m, table, ranked, scene_note, tag, stub, shared, task=task)
-        if key in cache:
-            fresh_cache[key] = hit = cache[key]
+        key = evidence_key(m, table, ranked, scene_note, tag, stub, task=task)
+        hit = cache.get(key)
+        if hit is not None and hit.get("entry"):
+            # a cache written before the rename; the other families' columns as they are now (keep_reach)
+            reach = keep_reach(modern_entry(hit["entry"]), shared)
+            hit = dict(hit, entry=reach) if reach is not None else None
+        if hit is not None:
+            fresh_cache[key] = hit
             if hit.get("entry"):
-                hit["entry"] = modern_entry(hit["entry"])  # a cache written before the rename
                 new.append(hit["entry"])
                 kept += 1
                 log.append(f"- {m['key']}: {hit['entry']['generality']} (as at the last build: same evidence)")
@@ -841,41 +872,55 @@ def build(
 
 
 def evidence_key(m: dict, table: list[dict], ranked: list[dict], scene_note: str, tag: str, stub: bool,
-                 shared: dict | None = None, task: str = "grasp") -> str:  # fmt: skip
+                 task: str = "grasp") -> str:  # fmt: skip
     """What a mechanism's entry is built from -- its hypotheses, flips, gate verdict, evidence table, the scene note,
-    the tag and the task, the other families' shared columns (and which of them has each), the entry FORMAT --,
-    hashed: the same key, the same entry."""
+    the tag and the task, the entry FORMAT --, hashed: the same key, the same entry. The other families' columns are
+    not in it (they were until 2026-12-10): what they change in a kept entry is keep_reach's."""
     import hashlib
 
-    marks = {c: sorted(v) if v else None for c, v in shared.items()} if shared is not None else None
     blob = json.dumps(dict(mech={k: m.get(k) for k in ("key", "slug", "ids", "claims", "insteads", "flips", "gate")},
                            table=render_evidence(m, table, ranked), scene_note=scene_note, tag=tag, task=task,
-                           stub=stub, shared=marks, owners=getattr(shared, "owners", None), format=FORMAT),
+                           stub=stub, format=FORMAT),
                       sort_keys=True, default=str)  # fmt: skip
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
 
 
 def design_gates(loop: Path, iters: set[int] | None = None) -> list[dict]:
-    """TODO 61 (Q17): the family's own accepted gate calls whose incumbent won nothing on the acceptance pool -- the
-    first package built from an empty or all-failing seed --, each with its iteration, hash and per-task result (the
-    ledger's gate row, in the visible tree: with no incumbent win, a task's `b` is the package's successes)."""
-    out = []
+    """TODO 61 (Q17): the family's first package that succeeds where the incumbent succeeded on nothing -- its own
+    first accepted gate call with `incumbent_ok` 0 and `candidate_ok` above 0 --, with its iteration, hash and
+    per-task result (the ledger's gate row, in the visible tree). At most one; none when that call is outside `iters`.
+    A family judged by progress stages (rules.md 25) has accepted calls before it that reach no goal; until 2026-12-10
+    each of them, and each one after until the first success, counted as a first package and got a note."""
     for r in jl(loop / "ledger.jsonl"):
         res = r.get("result") or {}
         if (r.get("step") == "gate" and r.get("accepted") and not r.get("void") and r.get("sync") is None
-                and isinstance(r.get("iter"), int) and (iters is None or r["iter"] in iters)
-                and res.get("incumbent_ok") == 0 and res.get("n")):  # fmt: skip
-            out.append(dict(iter=r["iter"], hash=r.get("hash"), result=res))
-    return out
+                and isinstance(r.get("iter"), int) and res.get("incumbent_ok") == 0 and res.get("n")
+                and (res.get("candidate_ok") or 0) > 0):  # fmt: skip
+            return [dict(iter=r["iter"], hash=r.get("hash"), result=res)] if iters is None or r["iter"] in iters else []
+    return []
+
+
+def gated_package(loop: Path, g: dict) -> Path | None:
+    """The skills package a gate row judged, in the visible tree: the draft of that iteration with the row's hash
+    (the Composer adopted it, or it had the second shot: `candidate_<k>`, `candidate_port`), else the Composer's merge
+    (`candidate/`). None when it is not there. Until 2026-12-10 only `candidate/` was read: an adopted draft's design
+    note was dropped, and after a second shot the note described the merge the gate had rejected."""
+    it = loop / f"iter_{g['iter']:02d}"
+    for c in jload(it / "candidates.json", []) or []:
+        if isinstance(c, dict) and c.get("hash") and c.get("hash") == g.get("hash"):
+            names = [Path(str(c.get("dir") or "")).name, f"candidate_{c.get('number')}"]
+            return next((it / n / "skills" for n in names if n and (it / n / "skills").is_dir()), None)
+    pkg = it / "candidate" / "skills"
+    return pkg if pkg.is_dir() else None
 
 
 def design_context(g: dict, loop: Path, ctx: Path) -> bool:
-    """The design note's context directory: the accepted package (`package/`, from the iteration's gated
-    `candidate/`), what the Engineers and the Composer said (`drafts.md`) and the per-task acceptance (`results.md`).
-    False when the package is not in the visible tree."""
+    """The design note's context directory: the accepted package (`package/`, the one the gate judged:
+    gated_package), what the Engineers and the Composer said (`drafts.md`) and the per-task acceptance
+    (`results.md`). False when the package is not in the visible tree."""
     it = loop / f"iter_{g['iter']:02d}"
-    pkg = it / "candidate" / "skills"
-    if not pkg.is_dir():
+    pkg = gated_package(loop, g)
+    if pkg is None:
         return False
     import shutil
 
@@ -894,8 +939,10 @@ def design_context(g: dict, loop: Path, ctx: Path) -> bool:
                   str(comp.get("mechanism") or comp.get("notes") or ""), ""]  # fmt: skip
     (ctx / "drafts.md").write_text("\n".join(lines) or "no draft notes\n")
     res = g["result"]
+    # with no incumbent win a task's `b` is the package's successes; with progress stages it is the stage wins
+    col = "rounds carried a stage further" if res.get("stage") else "successes"
     rows = [f"acceptance pool: {res.get('candidate_ok')} of {res.get('n')} rounds succeed (the incumbent: 0)", "",
-            "| task | rounds | successes |", "|---|---|---|"]  # fmt: skip
+            f"| task | rounds | {col} |", "|---|---|---|"]  # fmt: skip
     rows += [f"| {t} | {v.get('n')} | {v.get('b')} |" for t, v in sorted((res.get("per_task") or {}).items())]
     (ctx / "results.md").write_text("\n".join(rows) + "\n")
     return True
@@ -931,8 +978,8 @@ def design_entry(g: dict, loop: Path, names: set[str], ctx_root: Path, scene_not
     import hashlib
 
     ctx = ctx_root / f"design_i{g['iter']:02d}"
-    pkg = loop / f"iter_{g['iter']:02d}" / "candidate" / "skills"
-    files = sorted(p for p in pkg.rglob("*.py") if "__pycache__" not in p.parts) if pkg.is_dir() else []
+    pkg = gated_package(loop, g)
+    files = sorted(p for p in pkg.rglob("*.py") if "__pycache__" not in p.parts) if pkg is not None else []
     blob = json.dumps(dict(design=g, files={p.relative_to(pkg).as_posix(): p.read_text() for p in files},
                            drafts=jload(loop / f"iter_{g['iter']:02d}" / "candidates.json", []), scene_note=scene_note,
                            tag=tag, task=task, stub=stub, format=FORMAT), sort_keys=True, default=str)  # fmt: skip
@@ -1001,12 +1048,14 @@ def modern_entry(e: dict) -> dict:
 
 def fingerprint(e: dict) -> str:
     """What a transfer test tested (TODO 61 Q7): the entry's condition, signature, repair and routes, hashed. A
-    rebuilt entry with other text is untested in every family again."""
+    rebuilt entry with other text is untested in every family again. The condition's `own_only` list is left out:
+    it says which clauses the other families' rounds can meet today (keep_reach), not what the entry claims."""
     import hashlib
 
-    blob = json.dumps(
-        {k: e.get(k) for k in ("condition", "signature", "repair", "routes")}, sort_keys=True, default=str
-    )
+    body = {k: e.get(k) for k in ("condition", "signature", "repair", "routes")}
+    if isinstance(body["condition"], dict):
+        body["condition"] = {k: v for k, v in body["condition"].items() if k != "own_only"}
+    blob = json.dumps(body, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode()).hexdigest()[:12]
 
 

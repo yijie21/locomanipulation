@@ -22,6 +22,9 @@ Steps, stopping at the first rejection:
 5. verdict (`verdict_fails`): accept iff b - c >= MIN_NET and c <= b / 3 (LOSS_SHARE), falls <= incumbent + 1,
    drops <= incumbent + 1 -- or, against an incumbent with no success on the pool, drops <= half the candidate's
    successes when that is more (`drop_limit`; user 2026-10-18: a family starting from zero has no drops to compare).
+   A family judged by stages has no success until a start completes the chain, so there the half is of the starts
+   the candidate gets further on, the falls may be a tenth of them (`fall_limit`), and a candidate with fewer
+   successes than the incumbent is rejected (verdict.py; rules.md 25, version 37).
    The one-sided exact McNemar p is still computed and reported, no longer required (TODO 33.8, gate rule 2, user
    2026-10-22: early research; until then p <= 0.05 was required, which alone needs 5:0, so MIN_NET never bound and a
    change that fixes one object of a 4-start-per-object pool could never pass). Every verdict line records the gate
@@ -145,6 +148,7 @@ def incomplete(labels, *arms: dict) -> list[str]:
 
 
 drop_limit = V.drop_limit  # the most drops a candidate may have on the pool (verdict step 5)
+fall_limit = V.fall_limit  # and the most falls
 
 
 def verdict_fails(t: dict) -> list[str]:
@@ -161,12 +165,7 @@ def overrides(cand: Path) -> dict:
     return json.loads((cand / "candidate.json").read_text()).get("set") or {}
 
 
-def stage_of(r: dict) -> int:
-    """A round's progress for the paired comparison (gso_pack_all.md D15, user 2026-11-07): its `stage` (a pack
-    round, 0-4: none, picked, over the opening, in the container, the goal), else 4 for a success and 0 for a failure,
-    so a family without stages is judged on ok / fail as before."""
-    st = r.get("stage")
-    return int(st) if st is not None else (4 if r["ok"] else 0)
+stage_of = V.stage_of  # a round's progress 0-4 (its `stage`, else 4 / 0 by ok); shared with try.py and reflect.py
 
 
 def stage_tally(cand: dict, inc: dict, keys: list[str]) -> dict | None:

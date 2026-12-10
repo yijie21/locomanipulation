@@ -154,6 +154,45 @@ class Budget(unittest.TestCase):
                 T.main(["fam", "--skills", str(skills), "--all", "--out", str(out)])  # nothing missing: free
 
 
+class Devices(unittest.TestCase):
+    def test_the_rounds_go_to_device_0_unless_rsi_gpus_or_the_flag_names_others(self):
+        """User 2026-12-10: the default was "0,1" whatever RSI_GPUS said; on a machine whose second device is no CUDA
+        device a role's check lost every round of the shards sent there ("torch.cuda.is_available() is False")."""
+        T = _try_module()
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            pool = root / "outputs" / "scene_rsi_20261016" / "fam" / "pool_diag"
+            pool.mkdir(parents=True)
+            (pool / "pick_A_s0.json").write_text(json.dumps(dict(task="pick_A", start={})))
+            skills = root / "skills"
+            skills.mkdir()
+            seen = []
+
+            def fake_run_jobs(jobs, family, p, procs, log, gpus):
+                seen.append(gpus)
+                jobs[0].out.mkdir(parents=True, exist_ok=True)
+                for x in jobs[0].labels:
+                    (jobs[0].out / f"{x}.json").write_text(json.dumps(dict(_round(x, "pick_A", True), motor="sig")))
+                return {0: []}
+
+            def call(n, env, *more):
+                clean = {k: v for k, v in os.environ.items() if k != "RSI_GPUS"}
+                clean.update(env, RSI_TRY_LEDGER=str(root / "try.jsonl"), TMPDIR=d)
+                with (
+                    mock.patch.dict(os.environ, clean, clear=True),
+                    mock.patch.object(T, "REPO", root),
+                    mock.patch.object(T.B, "motor_signature", lambda *a, **k: "sig"),
+                    mock.patch.object(T.B, "run_jobs", fake_run_jobs),
+                    mock.patch("builtins.print"),
+                ):
+                    T.main(["fam", "--skills", str(skills), "--all", "--out", str(root / f"out{n}"), *more])
+
+            call(1, {})
+            call(2, {"RSI_GPUS": "0,1"})
+            call(3, {"RSI_GPUS": "0,1"}, "--gpus", "1")
+            self.assertEqual(seen, ["0", "0,1", "1"])
+
+
 class Table(unittest.TestCase):
     def test_outcomes_first_fail_and_steps(self):
         T = _try_module()
@@ -170,6 +209,29 @@ class Table(unittest.TestCase):
             self.assertIn("pick_A_s2 OK   F t 40s", t)
             t2 = T.table(out, None, True)
             self.assertIn("entry x [5.0-9.0] jaw_err_cm 4.1", t2)
+
+    def test_rounds_with_a_progress_stage_are_compared_by_it(self):
+        """Bug check 2026-12-10: a place family's package before its first success fails every round, so the flips
+        counted on ok / fail read "fixed 0, broken 0" whether the draft carried the object to the carton or did
+        nothing; the gate compares such rounds by their stage (verdict.stage_of)."""
+        T = _try_module()
+        with tempfile.TemporaryDirectory() as d:
+            out, ref = Path(d) / "out", Path(d) / "diag_incumbent"
+            out.mkdir()
+            ref.mkdir()
+            for i, (was, now) in enumerate(((0, 3), (0, 3), (0, 2), (1, 3), (0, 1), (0, 0), (3, 1))):
+                k = f"place_A_s{i}"
+                (ref / f"{k}.json").write_text(json.dumps(dict(_round(k, "place_A", False, "no_plan"), stage=was)))
+                rnd = dict(_round(k, "place_A", False, "in_not_released"), stage=now)
+                (out / f"{k}.json").write_text(json.dumps(rnd))
+            t = T.table(out, ref, False)
+            self.assertIn("0/7 succeed: place_A 0/7", t)
+            self.assertIn("stage (0 none .. 4 the goal): 0 x 1, 1 x 2, 2 x 1, 3 x 3", t)
+            self.assertIn("against diag_incumbent on 7 shared starts, by stage as the gate counts: further 5 "
+                          "['place_A_s0 0->3', 'place_A_s1 0->3', 'place_A_s2 0->2', 'place_A_s3 1->3', "
+                          "'place_A_s4 0->1'], back 1 ['place_A_s6 3->1']", t)  # fmt: skip
+            self.assertIn("place_A_s2 fail stage 2 [in_not_released] t 40s", t)
+            self.assertNotIn("fixed", t)
 
 
 class HiddenSeedsLocked(unittest.TestCase):
