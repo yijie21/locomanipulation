@@ -8,10 +8,13 @@
   a subtotal per iteration, the run's total in the last row.
 * Table 4: Table 3's subtotals alone -- per iteration each family's time, total tokens and cost side by side, then
   all families together; the run total in the last row.
+* Table 5 (a run with a place family, TODO 62.8): per hand type, each object's wins on the final incumbents of the
+  grasp family and of the place family, and how far the place rounds got (the gate's stage of a put-in round).
 
     python3 scripts/rsi/report/run_report.py <run dir | sandbox> [--family F ...] [--out FILE]
 
-A run directory is an alternate.py run (mode 3: alternate.json, sandboxes a/ and b/); a sandbox is one loop.py run's
+A run directory is an alternate.py run (alternate.json; mode 3: sandboxes a/ and b/; mode 6, three or more families:
+a/, b/, c/, ... in the order of the families); a sandbox is one loop.py run's
 checkout (modes 1, 2, 4 and 5; a mode 4 family file's `one_object` adds a header line with the object, its parent family
 and the start package, TODO 57; a mode 5 joint family's `parts` adds one with the parts and the start package, and
 Tables 1 and 2 a subtotal row per part, TODO 58). The page goes to <dir>/rsi_report.html unless --out says otherwise. Nothing is simulated
@@ -54,6 +57,10 @@ ROLE_STEP = {
 }
 PROBE_STEPS = {"probe", "design", "park"}
 GATE_STEPS = {"gate", "second_shot"}
+SIDE_NAMES = "abcdefghijklmnopqrstuvwxyz"  # alternate.py sides(): the n-th family's sandbox
+STAGE_NAMES = ("none", "picked", "over_opening", "in_container", "goal")  # failure_class.STAGES, a put-in round's
+TASK_PREFIXES = ("pick_", "lift_", "place_")  # a task id is one of these and its object's key
+HANDS = {"single": "One hand", "bimanual": "Two hands", "mixed": "Mixed hands"}
 
 
 # -- records ------------------------------------------------------------------------------------------------------------
@@ -90,6 +97,26 @@ def tally(rounds: Path) -> dict:
         if "task" in r:
             per[r["task"]][0] += bool(r.get("ok"))
             per[r["task"]][1] += 1
+    return dict(per)
+
+
+def object_key(task: str) -> str:
+    """The object's key in a task id (`pick_<key>`, `lift_<key>`, `place_<key>`): what a grasp task and a place task
+    of one object share."""
+    return next((task[len(p) :] for p in TASK_PREFIXES if task.startswith(p)), task)
+
+
+def stage_tally(rounds: Path) -> dict:
+    """{task: [rounds at each of STAGE_NAMES]} of a rounds directory, by the furthest stage a round reached
+    (failure_class.stage); only rounds that carry a `stage` (a put-in family's)."""
+    per = collections.defaultdict(lambda: [0] * len(STAGE_NAMES))
+    for p in sorted(rounds.glob("*.json")) if rounds.is_dir() else []:
+        if p.name.startswith("_"):
+            continue
+        r = json.loads(p.read_text())
+        k = r.get("stage")
+        if "task" in r and isinstance(k, int) and 0 <= k < len(STAGE_NAMES):
+            per[r["task"]][k] += 1
     return dict(per)
 
 
@@ -372,14 +399,45 @@ def family_report(sandbox: Path, family: str, alt: dict | None, syncs: list[dict
                 sealed_run=(hidden / "sealed").is_dir())  # fmt: skip
 
 
+def grasp_place(reps: list[dict], alt: dict | None) -> list[dict]:
+    """Table 5 (TODO 62.8): per hand type that has a place family in the report, each object's wins on the final
+    incumbent of the grasp family and of the place family (the first of each kind in the run's order; alternate.json's
+    `tags` and `tasks`), and the place rounds per stage. Objects are matched by object_key; an object one family
+    lacks (taken out of the place scene, or the carton itself) has None there. [] when the run has no place family."""
+    tasks = (alt or {}).get("tasks") or []
+    if "place" not in tasks:
+        return []
+    fams = alt["families"]
+    kind = dict(zip(fams, zip(alt.get("tags") or ["mixed"] * len(fams), tasks)))
+    by = {r["family"]: r for r in reps}
+    out = []
+    for tag in dict.fromkeys(t for t, _ in kind.values()):
+        g, p = (next((by[f] for f in fams if f in by and kind[f] == (tag, task)), None) for task in ("grasp", "place"))
+        if p is None:
+            continue
+        of = [{object_key(t): t for t in r["tasks"]} if r else {} for r in (g, p)]
+        stages = stage_tally(p["cols"][-1]["accept"])
+        rows = []
+        for key in sorted(set(of[0]) | set(of[1])):
+            gt, pt = of[0].get(key), of[1].get(key)
+            rows.append(dict(key=key, object=(g["objects"].get(gt) if gt else None) or p["objects"].get(pt, ""),
+                             grasp=g["cols"][-1]["acc"].get(gt) if gt else None,
+                             place=p["cols"][-1]["acc"].get(pt) if pt else None,
+                             stages=stages.get(pt) if pt else None))  # fmt: skip
+        out.append(dict(tag=tag, grasp=g["family"] if g else None, place=p["family"], rows=rows))
+    return out
+
+
 def collect(target: Path, families: list[str] | None) -> dict:
     alt_p = target / "alternate.json"
     if alt_p.exists():
         alt = json.loads(alt_p.read_text())
-        pairs = list(zip(("a", "b"), alt["families"]))
+        pairs = list(zip(SIDE_NAMES, alt["families"]))
         fams = [(target / side, f) for side, f in pairs if not families or f in families]
         builds, syncs = transcript_usage(target), jl(target / "knowledge" / "sync.jsonl")
         mode = "alternating (mode 3)" + ("" if alt.get("sync", True) else ", code sync off")  # TODO 60
+        if len(alt["families"]) > 2:  # TODO 62.6: the knowledge library is all they share
+            mode = f"alternating, {len(alt['families'])} families (mode 6)"
     else:
         alt, builds, syncs, mode = None, [], [], "single family (modes 1 and 2)"
         found = sorted(p.parent.parent.name for p in (target / OUT_REL).glob("*/loop/ledger.jsonl"))
@@ -392,7 +450,7 @@ def collect(target: Path, families: list[str] | None) -> dict:
     if not alt and any(r["parts"] for r in reps):  # TODO 58: e.g. "28 objects, one package (mode 5)"
         n = max(len(r["tasks"]) for r in reps if r["parts"])
         mode = f"{n} objects, one package (mode 5)"
-    return dict(target=target, mode=mode, alt=alt, families=reps)
+    return dict(target=target, mode=mode, alt=alt, families=reps, grasp_place=grasp_place(reps, alt))
 
 
 # -- HTML ---------------------------------------------------------------------------------------------------------------
@@ -559,6 +617,32 @@ def family_table(data: dict) -> str:
     return f'<div class="scroll"><table><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>'
 
 
+def grasp_place_table(groups: list[dict]) -> str:
+    """Table 5: one table per hand type; a cell of an object a family does not have is a dash."""
+    dash, out = '<td class="muted">&mdash;</td>', []
+    for g in groups:
+        body, tot = [], dict(grasp=[0, 0], place=[0, 0], stages=[0] * len(STAGE_NAMES))
+        for r in g["rows"]:
+            cells = "".join(rate_cells(*r[k], False) if r[k] else dash * 2 for k in ("grasp", "place"))
+            cells += "".join(f"<td>{n}</td>" for n in r["stages"]) if r["stages"] else dash * len(STAGE_NAMES)
+            body.append(f'<tr><td class="l"><code>{e(r["key"])}</code></td><td class="l name">{e(r["object"])}</td>'
+                        f"{cells}</tr>")  # fmt: skip
+            for k in ("grasp", "place", "stages"):
+                tot[k] = [a + b for a, b in zip(tot[k], r[k] or [0] * len(tot[k]))]
+        body.append('<tr class="total"><td class="l">Total</td><td class="l name"></td>'
+                    + "".join(rate_cells(*tot[k], False) for k in ("grasp", "place"))
+                    + "".join(f"<td>{n}</td>" for n in tot["stages"]) + "</tr>")  # fmt: skip
+        names = [f"<code>{e(g[k])}</code>" if g[k] else "not in this report" for k in ("grasp", "place")]
+        head = ('<tr><th class="l" rowspan="2">Object key</th><th class="l" rowspan="2">Object</th>'
+                f'<th colspan="2">Grasp: {names[0]}</th><th colspan="2">Place: {names[1]}</th>'
+                f'<th colspan="{len(STAGE_NAMES)}">Place rounds by the furthest stage reached</th></tr><tr>'
+                + "<th>Wins</th><th>Rate</th>" * 2
+                + "".join(f"<th>{e(n.replace('_', ' '))}</th>" for n in STAGE_NAMES) + "</tr>")  # fmt: skip
+        out.append(f"<h3>{e(HANDS.get(g['tag'], g['tag']))}</h3>"
+                   f'<div class="scroll"><table><thead>{head}</thead><tbody>{"".join(body)}</tbody></table></div>')  # fmt: skip
+    return "".join(out)
+
+
 def render(data: dict) -> str:
     target, alt = data["target"], data["alt"]
     m0 = data["families"][0]["meta"]
@@ -620,11 +704,20 @@ def render(data: dict) -> str:
                  "calls' usage; output includes thinking. Diagnosis, Probe and the gates are simulation only. Each "
                  "iteration's total row gives its incumbent's success rate, the last row the run's totals and the "
                  "final success rate.</p>" + steps_table(data) + "</section>")  # fmt: skip
-    both = (" The halves of mode 3 run one after the other, so All families is the run's wall time."
+    turns = "The families' turns" if alt and len(alt["families"]) > 2 else "The halves of mode 3"
+    both = (f" {turns} run one after the other, so All families is the run's wall time."
             if len(data["families"]) > 1 and alt else "")  # fmt: skip
     parts.append('<section><h2>Table 4: time, tokens and cost per iteration and family</h2><p class="muted">Each '
                  "family's iteration total from Table 3: wall-clock minutes, total tokens and cost." + both
                  + " The last row is the run total.</p>" + family_table(data) + "</section>")  # fmt: skip
+    if data.get("grasp_place"):
+        parts.append('<section><h2>Table 5: grasp and place per object</h2><p class="muted">Each object on the final '
+                     "incumbents' acceptance pools: the grasp family's wins and the place family's, object by object "
+                     "(matched by the key in the task id), one table per hand type. A place round counts once, at the "
+                     "furthest stage it reached: none, picked (the object rose), over opening (above the rim over the "
+                     "opening), in container (inside at some moment), goal (in, released, the box still on its "
+                     "support). A dash: that family has no task for the object.</p>"
+                     + grasp_place_table(data["grasp_place"]) + "</section>")  # fmt: skip
     return (f"<title>RSI report {e(target.name)}</title><meta name=\"viewport\" content=\"width=device-width,"
             f'initial-scale=1"><style>{CSS}</style><main>{"".join(parts)}</main>')  # fmt: skip
 

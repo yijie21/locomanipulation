@@ -1,5 +1,6 @@
-"""What the two families of one mode 3 run shared (user 2026-11-25): one English HTML page in run_report.py's style,
-from the run's own records. Next to rsi_report.html, which has the per-object, time and token tables.
+"""What the families of one alternating run shared (user 2026-11-25; mode 3's two families, mode 6's three or more,
+TODO 62.8): one English HTML page in run_report.py's style, from the run's own records. Next to rsi_report.html,
+which has the per-object, time and token tables.
 
 * Table 1: both families' incumbents per iteration, acceptance and sealed pools, and how each version came in.
 * Table 2: the two channels -- the knowledge library and the code sync -- and where each one is stored.
@@ -14,10 +15,14 @@ from the run's own records. Next to rsi_report.html, which has the per-object, t
 * Table 6 (TODO 61): every transfer test -- the entry, the family it was ported into, the rounds, fixed and broken,
   the verdict and whether the port's draft passed the gate (loop.py port_step); then the design notes, route by
   route. Table 3 shows each entry's kind (thin, design), stages and motor calls.
+* Table 7 (three or more families, TODO 62.8): the knowledge flow -- a row per family that read, a column per family
+  that wrote: citations, how many of them shipped in a candidate that passed the gate, transfer tests and how many
+  transferred. With two families the page is as it was: the summary's two arrows say the same.
 
     python3 scripts/rsi/report/knowledge_report.py <run dir> [--out FILE]
 
-The run directory is an alternate.py run (alternate.json, sandboxes a/ and b/, knowledge/). The page goes to
+The run directory is an alternate.py run (alternate.json, sandboxes a/, b/, ... in the families' order, knowledge/).
+The page goes to
 <run>/rsi_knowledge_sharing.html unless --out says otherwise. Nothing is simulated and no model is called. Sources:
 knowledge/knowledge.jsonl, usage.jsonl and sync.jsonl, logs/NN_<side>_<family>_sync_tests.log, and per family the
 loop's ledger and iter_NN/{hypotheses,candidates}.json; Table 1 is run_report.collect's. A citation's outcome is
@@ -41,7 +46,7 @@ import run_report as RR  # noqa: E402
 
 e = RR.e
 OUT_NAME = "rsi_knowledge_sharing.html"
-SIDES = ("a", "b")  # alternate.py: the first family's sandbox, the second's
+SIDES = RR.SIDE_NAMES  # alternate.py sides(): the first family's sandbox, the second's, ...
 TEXT_FIELDS = ("claim", "evidence", "instead", "needs_code")  # a hypothesis's fields searched for the cited entry
 READS_AS_N, CLAIM_N = 160, 320  # characters of an entry's reads_as and a hypothesis's claim shown (whole sentences)
 CSS = (
@@ -171,7 +176,7 @@ def first_error(log: Path) -> str:
 def collect(run: Path) -> dict:
     alt_p = run / "alternate.json"
     if not alt_p.exists():
-        raise SystemExit(f"{run}: no alternate.json -- knowledge sharing needs a mode 3 run (alternate.py)")
+        raise SystemExit(f"{run}: no alternate.json -- knowledge sharing needs an alternating run (alternate.py)")
     alt = json.loads(alt_p.read_text())
     lib = run / "knowledge"
     side = dict(zip(alt["families"], SIDES))
@@ -195,7 +200,31 @@ def collect(run: Path) -> dict:
             run / "logs" / f"{s['iter']:02d}_{side.get(s['from'], '?')}_{s['from']}_sync_tests.log"
         )
     return dict(run=run, alt=alt, side=side, report=RR.collect(run, None), entries=ents, stats=stats, usage=cites,
-                cross=cross, by_other=by_other, cases=cases, syncs=syncs, ports=ports)  # fmt: skip
+                cross=cross, by_other=by_other, cases=cases, syncs=syncs, ports=ports,
+                flow=flow(alt["families"], cites, ports))  # fmt: skip
+
+
+def flow(fams: list[str], usage: list[dict], ports: list[dict]) -> dict:
+    """Table 7 (TODO 62.8): {(the family that read, the family that wrote): dict(cites, accepted, ports, transfers)}
+    -- the citations of the writer's entries by the reader's hypotheses, how many of those shipped in a candidate that
+    passed the reader's gate, the reader's transfer tests of the writer's entries and how many transferred. Only the
+    run's families read; a pair with nothing has no key."""
+    out: dict[tuple[str, str], dict] = {}
+
+    def cell(reader: str, entry: str) -> dict:
+        return out.setdefault((reader, fam_of(entry)), dict(cites=0, accepted=0, ports=0, transfers=0))
+
+    for u in usage:
+        if u.get("family") in fams:
+            x = cell(u["family"], u["entry"])
+            x["cites"] += 1
+            x["accepted"] += bool(u.get("accepted"))
+    for p in ports:
+        if p.get("family") in fams:
+            x = cell(p["family"], p["entry"])
+            x["ports"] += 1
+            x["transfers"] += p.get("verdict") == "transfers"
+    return out
 
 
 def port_tests(loop: Path, family: str, ledger: list[dict]) -> list[dict]:
@@ -256,18 +285,25 @@ def synced(alt: dict) -> bool:
     return bool(alt.get("sync", True))
 
 
-def channels_table(sync: bool = True) -> str:
+def channels_table(sync: bool = True, n: int = 2) -> str:
+    """`n` families: two keep the page's first wording; three or more never sync code (alternate.py)."""
     off = "Off in this run (made without alternate.py init --sync): the two skills packages were never merged."
+    half, halves, reach = "half", "halves", "How it reaches the other family"
+    tagged = "tagged by the kind of task"
+    if n > 2:
+        off = "None: a run of three or more families shares the knowledge library only."
+        half, halves, reach = "turn", "turns", "How it reaches the other families"
+        tagged = "carry their task (pick, place) and hand type"
     return table(
-        ["Channel", "What is shared", "Where it is stored", "How it reaches the other family"],
+        ["Channel", "What is shared", "Where it is stored", reach],
         [
             ["Knowledge library",
              "One entry per failure mechanism: its condition, what it looks like (reads as), the repair, the evidence "
              "per object and the gate result of the change that carried it. A family's entries are rebuilt after each "
-             "of its halves (knowledge.py build) and tagged by the kind of task.",
+             f"of its {halves} (knowledge.py build) and {tagged}.",
              f"{c('knowledge/knowledge.jsonl')} (the entries), {c('knowledge/INDEX.md')} (an overview), "
              f"{c('knowledge/usage.jsonl')} (every citation and how it ended)",
-             f"Before each half the library is copied into the sandbox ({c('scripts/rsi/knowledge/')}). Before the "
+             f"Before each {half} the library is copied into the sandbox ({c('scripts/rsi/knowledge/')}). Before the "
              f"Reviewer the loop writes {c('KNOWLEDGE.md')} there: the whole library, each entry marked with the "
              f"incumbent's rounds it holds on ({c('loop/iter_NN/knowledge_hits.json')}). A hypothesis that builds on "
              f"an entry names it in {c('knowledge_refs')} ({c('loop/iter_NN/hypotheses.json')})."],
@@ -276,7 +312,7 @@ def channels_table(sync: bool = True) -> str:
              f"{c('sync/NN_<from>_to_<to>/cand/skills/')} (each merge), {c('sync/base/skills/')} (the merge base), "
              f"{c('knowledge/sync.jsonl')} (the verdicts), {c('logs/NN_<side>_<from>_sync_tests.log')}"
              if sync else "&mdash;",
-             "After each half. The merged package's own tests must pass; then the receiving family's gate judges it "
+             f"After each {half}. The merged package's own tests must pass; then the receiving family's gate judges it "
              "as non-inferior (no more starts lost than won)." if sync else off],
         ],
         left={0, 1, 2, 3}, text={1, 2, 3},
@@ -302,7 +338,8 @@ def library_table(data: dict) -> str:
                      str(data["by_other"].get(en["id"], 0)), tested, str(len((en.get("evidence") or {}).get("by_object") or {})),
                      e(stage_text(en)), e(own_gate(en) if en.get("kind") != "design" else "accepted (the note's package)"),
                      e(lead((en.get("signature") or {}).get("reads_as"), READS_AS_N))])  # fmt: skip
-    return table(["Entry", "From", "Kind", "Standing", "Cited (helped / no effect / unclear)", "By the other family",
+    by = "By the other family" if len(data["alt"].get("families") or []) <= 2 else "By another family"
+    return table(["Entry", "From", "Kind", "Standing", "Cited (helped / no effect / unclear)", by,
                   "Transfer tests", "Objects", "Stages / motor calls", "Its own family's gate",
                   "Reads as (its first sentences)"], rows,
                  left={0, 1, 2, 3, 6, 8, 9, 10}, text={10})  # fmt: skip
@@ -315,6 +352,26 @@ def ports_table(data: dict) -> str:
             for p in sorted(data["ports"], key=lambda p: (p["iter"] or 0, p["family"]))]  # fmt: skip
     return table(["Iteration", "Entry", "From", "Ported into", "Rounds (of them failed)", "Fixed", "Broken", "Verdict",
                   "Why", "The port's draft"], rows, left={1, 2, 3, 7, 8, 9}, text={8})  # fmt: skip
+
+
+def flow_table(data: dict) -> str:
+    """Table 7: rows the family that read, columns the family that wrote (the run's families, then any other writer
+    in the library); a pair with nothing is a dash."""
+    fams, fl = data["alt"]["families"], data["flow"]
+    writers = [*fams, *sorted({w for _, w in fl} - set(fams))]
+    rows = []
+    for r in fams:
+        row = [c(r)]
+        for w in writers:
+            x = fl.get((r, w))
+            bits = []
+            if x and x["cites"]:
+                bits.append(f"{x['cites']} cited, {x['accepted']} shipped")
+            if x and x["ports"]:
+                bits.append(f"{x['ports']} ported, {x['transfers']} transfer")
+            row.append("<br>".join(bits) or '<span class="muted">&mdash;</span>')
+        rows.append(row)
+    return table(["Read by &darr; / written by &rarr;", *(c(w) for w in writers)], rows, left={0})
 
 
 def design_html(data: dict) -> str:
@@ -406,11 +463,12 @@ def sync_table(data: dict) -> str:
 
 def summary(data: dict) -> list[str]:
     fams = data["alt"]["families"]
+    many = len(fams) > 2
     out = []
     n_by = {f: sum(1 for en in data["entries"] if fam_of(en["id"]) == f) for f in fams}
     out.append(f"<b>Library:</b> {len(data['entries'])} entries ("
                + ", ".join(f"{n_by[f]} from {c(f)}" for f in fams) + f"); {len(data['usage'])} citations, "
-               f"{len(data['cross'])} of them by the other family.")  # fmt: skip
+               f"{len(data['cross'])} of them by {'another' if many else 'the other'} family.")  # fmt: skip
     for src in fams:
         for dst in fams:
             rows = [u for u in data["cross"] if fam_of(u["entry"]) == src and u["family"] == dst]
@@ -435,7 +493,9 @@ def summary(data: dict) -> list[str]:
     acc = [s for s in syncs if s.get("accepted")]
     fails = sum("fails its tests" in (s.get("skipped") or "") for s in syncs)
     nothing = sum("changes nothing" in (s.get("skipped") or "") for s in syncs)
-    if not synced(data["alt"]):
+    if many:
+        out.append("<b>Code sync:</b> none (a run of three or more families): only the knowledge library was shared.")
+    elif not synced(data["alt"]):
         out.append(
             "<b>Code sync:</b> off in this run (alternate.py init without --sync): the two skills packages were "
             "never merged; only the knowledge library was shared."
@@ -452,7 +512,13 @@ def summary(data: dict) -> list[str]:
 
 def render(data: dict) -> str:
     run, alt = data["run"], data["alt"]
-    info = [("Run directory", c(run)), ("Mode", "alternating (mode 3), one half of each family per iteration"),
+    n = len(alt["families"])
+    many = n > 2  # mode 6 (TODO 62): three or more families, no code sync; two keep the page's first wording
+    mode = (f"alternating, {n} families (mode 6), one turn of each family per iteration" if many
+            else "alternating (mode 3), one half of each family per iteration")  # fmt: skip
+    no_sync = ("A run of three or more families has no code sync: nothing was merged." if many
+               else "Off in this run (alternate.py init without --sync): nothing was merged.")  # fmt: skip
+    info = [("Run directory", c(run)), ("Mode", mode),
             ("Families", ", ".join(f"{c(f)} (sandbox {c(s + '/')})" for f, s in data["side"].items())),
             ("Code ref", c(alt.get("ref", ""))), ("Seed package", e(alt.get("seed") or "main library")),
             ("End", e(next((x.get("why") for x in alt.get("events", [])[::-1] if x.get("step") == "end"), "not ended"))),
@@ -461,20 +527,25 @@ def render(data: dict) -> str:
     parts = [
         f"<h1>RSI knowledge sharing: {e(run.name)}</h1>{dl(info)}",
         section("Summary", ul(summary(data))),
-        section("Table 1: both families per iteration",
+        section("Table 1: the families per iteration" if many else "Table 1: both families per iteration",
                 muted("Each iteration's incumbent on the acceptance pool and on the sealed pool (sealed.py --all; "
-                      "&mdash; when a version has no sealed rounds). synced: the version came from the other family "
-                      "by the code sync; kept: nothing was accepted in that iteration. An iteration that accepted "
-                      "both is marked with both in the order they happened, and shows the later version."),
+                      "&mdash; when a version has no sealed rounds). "
+                      + ("kept: nothing was accepted in that iteration." if many else
+                         "synced: the version came from the other family "
+                         "by the code sync; kept: nothing was accepted in that iteration. An iteration that accepted "
+                         "both is marked with both in the order they happened, and shows the later version.")),
                 results_table(data)),
         section("Table 2: what is shared and where",
                 muted(f"Paths are relative to the run directory. {c('alternate.py publish')} copies the run's "
-                      f"library into the repository's {c('scripts/rsi/knowledge/')}."), channels_table(synced(data["alt"]))),
+                      f"library into the repository's {c('scripts/rsi/knowledge/')}."),
+                channels_table(synced(data["alt"]) and not many, n)),
         section(f"Table 3: the library at the end of the run ({len(data['entries'])} entries)",
                 muted("Kind: the entry's generality; thin rests on one fixed round, design is a design note "
                       "(TODO 61). Standing from every citation and transfer test (knowledge.py: tested -- helped at "
-                      "least once and at least as often as not; doubtful; else candidate). By the other family: "
-                      "citations by the family that did not write the entry. Transfer tests: Table 6. Objects: the "
+                      "least once and at least as often as not; doubtful; else candidate). "
+                      + ("By another family: citations by a family that did not write the entry. " if many else
+                         "By the other family: citations by the family that did not write the entry. ")
+                      + "Transfer tests: Table 6. Objects: the "
                       "objects in the entry's evidence. Stages / motor calls: where the repair changes the skill. Its "
                       "own family's gate: whether the change that carried the entry was accepted there."),
                 library_table(data)),
@@ -491,15 +562,22 @@ def render(data: dict) -> str:
                 muted("The files the three-way merge combined and the files only the source had (copied); the "
                       "verdict from knowledge/sync.jsonl; for a failed test run, the first error line of "
                       "logs/NN_&lt;side&gt;_&lt;from&gt;_sync_tests.log."),
-                sync_table(data) if synced(data["alt"]) else muted("Off in this run (alternate.py init without "
-                                                                   "--sync): nothing was merged.")),
+                sync_table(data) if synced(data["alt"]) and not many else muted(no_sync)),
         section("Table 6: transfer tests",
-                muted("Once per iteration a family may port one of the other family's entries whose condition holds "
+                muted(f"Once per iteration a family may port one of {'another' if many else 'the other'} family's "
+                      "entries whose condition holds "
                       "on at least two of its incumbent's failed diagnostic rounds (loop.py port_step, rules.md 42): "
                       "the Porter writes the repair into a copy of the incumbent, which plays the rounds the condition "
                       "holds on. Transfers: more fixed than broken. A port that transfers joins the Composer's drafts "
                       "when the Engineers start from the incumbent."),
                 ports_table(data) if data["ports"] else muted("No transfer test in this run.")),
+        *([section("Table 7: knowledge flow between the families",
+                   muted("A row is the family that read, a column the family that wrote the entries; the diagonal is "
+                         "a family's own entries. cited: citations by the reader's hypotheses (Table 4 lists the ones "
+                         "across families); shipped: of them, in a candidate that passed the reader's gate. ported: "
+                         "the reader's transfer tests of the writer's entries (Table 6); transfer: of them, more "
+                         "rounds fixed than broken. A dash: the reader never used that family's entries."),
+                   flow_table(data))] if many else []),
         section("Design notes", muted("How a family built its first accepted package from an incumbent that won "
                                       "nothing (knowledge.py design_entry)."), design_html(data)),
         section("Sources", muted(
