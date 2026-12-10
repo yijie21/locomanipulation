@@ -9,8 +9,9 @@ reads), the lint (scripts/scene_lint.py, which must report 0 errors), the two ta
     MUJOCO_GL=egl MUJOCO_EGL_DEVICE_ID=0 $VENV_SIM_PY scripts/gso_preview.py --seeds 10 [--out outputs/gso_preview]
         [--scenes outputs/scene_discovery] [--pool train] [--objects 10 --bimanual 4] [--families-dir ... | --no-families]
 
-`--picks single bimanual` does the same for the hand-picked scenes `logistics_room_gso_single` / `_bimanual` (user
-2026-11-17; prepare_logistics_scene.py --picks), each with its one family (gso_family.write_picked).
+`--picks single bimanual single_place` does the same for the hand-picked scenes `logistics_room_gso_single` /
+`_bimanual` / `_single_place` (user 2026-11-17 and 2026-12-09; prepare_logistics_scene.py --picks), each with its
+families (gso_family.write_picked).
 
 An instance already built under --scenes is reused as it is (delete its directory to draw it again). Writes
 `<out>/<scene>.png` per instance and `<out>/index.json` (the objects, their kinds, the lint and drop-test results).

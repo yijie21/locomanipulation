@@ -98,3 +98,24 @@ def test_the_picking_page_carries_each_pool_and_saves_what_the_builder_reads(tmp
     with pytest.raises(ValueError):
         SP.save(path, {"scenes": {"single": {"objects": ["Nope"]}}}, CATALOG)
     assert G.load_picks(path, CATALOG)["scenes"]["single"]["objects"] == ["Single_0", "Single_5"]
+
+
+def test_the_place_scene_takes_15_to_20_one_hand_objects_and_the_carton_on_a_tab_of_its_own():
+    """User 2026-12-09 (TODO 62): logistics_room_gso_single_place is the one-hand set with the carton to put them in;
+    it may hold fewer than twenty when they do not fit beside the carton."""
+    import gso_scene_pick as SP
+
+    assert G.PICK_SCENES["single_place"] == {"kind": "single", "count": (15, 20), "carton": True,
+                                             "scene": "logistics_room_gso_single_place"}  # fmt: skip
+    assert G.pick_pool(CATALOG, "single_place") == G.pick_pool(CATALOG, "single")
+    for n in (14, 21):
+        names = [f"Single_{i}" for i in range(n)]
+        with pytest.raises(ValueError, match="objects picked"):
+            G.check_picks({"scenes": {"single_place": {"objects": names}}}, CATALOG, complete=True)
+    fifteen = [f"Single_{i}" for i in range(15)]
+    out = SP.place({"scene": "single_place", "seed": 0, "objects": fifteen}, CATALOG, SURFACE)
+    assert out["ok"] and len(out["items"]) == 16 and sum(it["carton"] for it in out["items"]) == 1
+    page = SP.page(CATALOG, {"scenes": {}})
+    assert [t.split('"', 1)[0] for t in page.split('data-tab="')[1:]] == ["single", "bimanual", "single_place"]
+    data = json.loads(page.split("const D=", 1)[1].split(";\nconst $", 1)[0])
+    assert data["rules"]["single_place"]["count"] == [15, 20] and data["rules"]["single_place"]["carton"]

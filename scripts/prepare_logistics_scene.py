@@ -4,8 +4,10 @@
 N-drawn Google Scanned Objects on the platform next to the carton (the `logistics_room_1030_s<N>` scenes, 2026-11-03,
 docs/rsi_logistic_room_1030.md): the objects from `catalog.json`, the carton and every object at a random spot and
 yaw on the platform, a top-down camera `platform_top`, and the scene file's `gso` block naming the draw. `--picks
-single|bimanual` (user 2026-11-17) builds a hand-picked scene instead, `logistics_room_gso_single` (10 single-hand
-objects) or `logistics_room_gso_bimanual` (5-9 two-hand objects), from `scene_picks.json` (scripts/gso_gallery.py
+single|bimanual|single_place` (user 2026-11-17) builds a hand-picked scene instead, `logistics_room_gso_single` (20
+single-hand objects, no carton), `logistics_room_gso_bimanual` (5-9 two-hand objects) or
+`logistics_room_gso_single_place` (15-20 single-hand objects and the carton they are put into, user 2026-12-09, TODO
+62), from `scene_picks.json` (scripts/gso_gallery.py
 --pick --serve), placed the same way with the file's seed; its `gso` block carries `picks`."""
 
 from __future__ import annotations
@@ -210,7 +212,7 @@ def add_gso_objects(tree: ET.ElementTree, destination: Path, surface: dict, args
 
 
 def add_picked_objects(tree: ET.ElementTree, destination: Path, surface: dict, args, catalog: dict) -> dict:
-    """The hand-picked scene (`--picks single|bimanual`, user 2026-11-17): the objects of scene_picks.json, placed with
+    """The hand-picked scene (`--picks <one of G.PICK_SCENES>`, user 2026-11-17): the objects of scene_picks.json, placed with
     its seed (or --place-seed) on the reach band, the carton on its hug band; a set that finds no placement in
     G.PLACE_ATTEMPTS tries stops the build, naming the objects left without a spot."""
     picks = G.load_picks(args.picks_file, catalog, complete=True)
@@ -310,7 +312,7 @@ def main(argv=None) -> int:
     gso.add_argument("--catalog", type=Path, default=GSO_ASSETS / "catalog.json", help="scripts/gso_catalog.py's file")
     gso.add_argument("--gso-models", type=Path, default=GSO_ASSETS / "models", help="the models/<name>/ directories")
     gso.add_argument("--picks", choices=sorted(G.PICK_SCENES), default=None, help="build the hand-picked scene "
-                     "(user 2026-11-17): logistics_room_gso_single / _bimanual from --picks-file, placed with its seed")  # fmt: skip
+                     "(user 2026-11-17): logistics_room_gso_<name> from --picks-file, placed with its seed")  # fmt: skip
     gso.add_argument("--picks-file", type=Path, default=GSO_ASSETS / G.PICKS_FILE,
                      help="scripts/gso_gallery.py --pick --serve's file")  # fmt: skip
     gso.add_argument("--place-seed", type=int, default=None, help="--picks: place with this seed instead of the file's")

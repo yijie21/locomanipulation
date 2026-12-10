@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""The picking page for the two hand-picked test scenes (user 2026-11-17), served by `scripts/gso_gallery.py --pick
---serve` beside the gallery: `logistics_room_gso_single` gets exactly 20 single-hand objects and no carton, `logistics_room_gso_bimanual`
-5-9 two-hand objects (as many as fit) and the carton. The page offers each scene's pool (gso_objects.pick_pool: its kind
+"""The picking page for the hand-picked test scenes (user 2026-11-17), served by `scripts/gso_gallery.py --pick
+--serve` beside the gallery: `logistics_room_gso_single` gets exactly 20 single-hand objects and no carton,
+`logistics_room_gso_bimanual` 5-9 two-hand objects (as many as fit) and the carton, `logistics_room_gso_single_place`
+(user 2026-12-09, TODO 62) 15-20 single-hand objects and the carton they are put into. The page offers each scene's pool (gso_objects.pick_pool: its kind
 in the built catalog, hand choices applied, training split only), shows the pictures the gallery rendered, and on
 every click saves `assets/mujoco_scanned_objects/scene_picks.json` and asks the server to place the set on the
 platform as the scene builder will (gso_objects.place_picked: every object on the 0.35 m reach band of an edge, the
 carton on its hug band, long side along the edge) and draws the result from above, or names what found no spot.
-`scripts/prepare_logistics_scene.py --picks single|bimanual` builds the scene from the file.
+`scripts/prepare_logistics_scene.py --picks single|bimanual|single_place` builds the scene from the file.
 
 Not run on its own: `$VENV_SIM_PY scripts/gso_gallery.py --pick --serve` writes `<out>/pick.html` and serves it.
 """
@@ -79,8 +80,8 @@ def save(path: Path, body: dict, catalog: dict) -> dict:
     """The page's `api/picks` POST: the picks checked (an unfinished set is kept), written sorted, atomically."""
     doc = G.check_picks(body, catalog)
     doc = {
-        "note": "objects picked by hand for the two RSI test scenes (user 2026-11-17): written by scripts/gso_gallery.py "
-        "--pick --serve, read by scripts/prepare_logistics_scene.py --picks single|bimanual; `seed` places them",
+        "note": "objects picked by hand for the RSI test scenes (user 2026-11-17): written by scripts/gso_gallery.py "
+        "--pick --serve, read by scripts/prepare_logistics_scene.py --picks <scene>; `seed` places them",
         **doc,
     }
     tmp = path.with_suffix(".json.tmp")
@@ -111,7 +112,15 @@ def page(catalog: dict, picks: dict) -> str:
              for w, s in G.PICK_SCENES.items()}  # fmt: skip
     data = {"rows": rows(catalog), "rules": rules, "picks": picks.get("scenes", {})}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return PAGE.replace("__DATA__", blob).replace("__FILE__", html.escape(G.PICKS_FILE))
+    tabs = "".join(f'<button data-tab="{html.escape(w)}">{html.escape(TABS.get(w, w))}</button>' for w in G.PICK_SCENES)
+    return PAGE.replace("__TABS__", tabs).replace("__DATA__", blob).replace("__FILE__", html.escape(G.PICKS_FILE))
+
+
+TABS = {  # the tab of each scene of gso_objects.PICK_SCENES, in its order
+    "single": "Single-hand scene (no carton)",
+    "bimanual": "Two-hand scene (+ carton)",
+    "single_place": "Single-hand place scene (+ carton)",
+}
 
 
 PAGE = """<!doctype html>
@@ -148,8 +157,8 @@ ol{margin:8px 0 0;padding-left:22px;font-size:13px}ol li{margin:2px 0}ol button{
 button.act{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
 .hint{color:var(--mute);font-size:12px}
 </style></head><body>
-<header><h1>Pick the objects of the two RSI test scenes</h1>
-<div class="tabs"><button data-tab="single">Single-hand scene (no carton)</button><button data-tab="bimanual">Two-hand scene (+ carton)</button></div>
+<header><h1>Pick the objects of the RSI test scenes</h1>
+<div class="tabs">__TABS__</div>
 <div class="bar"><input type="search" id="q" placeholder="Search name, phrase, category">
 <select id="cat"><option value="">All categories</option></select>
 <select id="show"><option value="">All</option><option value="on">Picked</option><option value="fits">Fits the carton</option></select>
@@ -160,7 +169,7 @@ button.act{font:inherit;color:var(--ink);background:var(--card);border:1px solid
 <div class="wrap"><main id="grid"></main>
 <aside><h2 id="title"></h2><div><span class="count" id="count"></span> <span class="hint" id="want"></span></div>
 <div id="place" class="hint"></div><svg id="map" viewBox="0 0 520 400" role="img" aria-label="platform from above"></svg>
-<div class="hint">From above: the platform, the green band within reach of an edge, the carton (brown, two-hand scene) and the picked
+<div class="hint">From above: the platform, the green band within reach of an edge, the carton (brown, where the scene has one) and the picked
 objects as their bounding boxes. Every click places the set again as the scene builder will.</div><ol id="list"></ol></aside></div>
 <script>
 const D=__DATA__;

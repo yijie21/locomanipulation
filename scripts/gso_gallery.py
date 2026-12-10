@@ -18,8 +18,8 @@ it). Opened as a plain file the page keeps the choices in the browser and a Down
 put there.
 
 Picking the test scenes' objects (user 2026-11-17): `--pick` also writes `<out>/pick.html`
-(scripts/gso_scene_pick.py), the 10 single-hand objects of `logistics_room_gso_single` and the 5-9 two-hand objects
-of `logistics_room_gso_bimanual`, each click saved to `--picks` and placed on the platform as the builder will.
+(scripts/gso_scene_pick.py), the 20 single-hand objects of `logistics_room_gso_single`, the 5-9 two-hand objects
+of `logistics_room_gso_bimanual` and the 15-20 single-hand objects of `logistics_room_gso_single_place`, each click saved to `--picks` and placed on the platform as the builder will.
 Rebuild the catalog first (scripts/gso_catalog.py) so the page offers the kinds the hand choices give.
 
     MUJOCO_GL=egl MUJOCO_EGL_DEVICE_ID=0 $VENV_SIM_PY scripts/gso_gallery.py [--out outputs/gso_gallery]
@@ -480,7 +480,7 @@ def main(argv=None) -> int:
     ap.add_argument("--pick", action="store_true", help="also write and serve pick.html, the picking page of the two "
                     "test scenes (scripts/gso_scene_pick.py); its clicks save to --picks")  # fmt: skip
     ap.add_argument("--picks", type=Path, default=ASSETS / "scene_picks.json",
-                    help="the objects picked for logistics_room_gso_single / _bimanual")  # fmt: skip
+                    help="the objects picked for the logistics_room_gso_<name> scenes")  # fmt: skip
     a = ap.parse_args(argv)
     sys.path.insert(0, str(ROOT / "src"))
     from locomani.sim.gso_objects import load_hand_choices

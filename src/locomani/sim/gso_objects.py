@@ -15,8 +15,8 @@ Three things live here, each a plain function over plain data:
   `scripts/gso_catalog.py` and read by the scene builder;
 - the draw (`sample_keys`): which objects a scene instance gets, from a seed, a pool and the single / bimanual ratio;
 - the picks (`check_picks`, `picked_keys`, `place_picked`): the objects picked by hand in scripts/gso_gallery.py
-  --pick --serve for the two test scenes `logistics_room_gso_single` (20 objects, no carton) / `_bimanual` (user 2026-11-17), kept in
-  `scene_picks.json`;
+  --pick --serve for the test scenes `logistics_room_gso_single` (20 objects, no carton) / `_bimanual` (user
+  2026-11-17) / `_single_place` (15-20 one-hand objects and the carton, user 2026-12-09), kept in `scene_picks.json`;
 - the placement (`place_objects`) and the MJCF / scene-file records (`add_to_scene`, `object_record`).
 """
 
@@ -520,13 +520,16 @@ def place_objects(
     return out
 
 
-# -- objects picked by hand for the two test scenes (user 2026-11-17): scripts/gso_gallery.py --pick --serve writes
+# -- objects picked by hand for the test scenes (user 2026-11-17): scripts/gso_gallery.py --pick --serve writes
 # PICKS_FILE, scripts/prepare_logistics_scene.py --picks <scene> builds the scene from it
 PICKS_FILE = "scene_picks.json"
 PICK_SCENES = {
     # user 2026-11-17: the one-hand scene has no carton, so 20 objects fit; the two-hand one keeps it (a task of its own)
     "single": {"kind": "single", "count": (20, 20), "scene": "logistics_room_gso_single", "carton": False},
     "bimanual": {"kind": "bimanual", "count": (5, 9), "scene": "logistics_room_gso_bimanual", "carton": True},
+    # user 2026-12-09 (TODO 62): the one-hand objects again, with the carton they are put into; fewer than twenty
+    # when they do not fit beside it
+    "single_place": {"kind": "single", "count": (15, 20), "scene": "logistics_room_gso_single_place", "carton": True},
 }
 PLACE_ATTEMPTS = 20  # placements of one picked set tried, each with the next seed of the scene's seed
 

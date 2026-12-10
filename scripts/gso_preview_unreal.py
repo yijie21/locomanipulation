@@ -9,8 +9,8 @@ start). Needs the Unreal editor (bash scripts/start_unreal.sh --gpu N) and every
 
     PYTHONPATH=src "$BRIDGE_PY" scripts/gso_preview_unreal.py --seeds 10 [--build] [--out outputs/gso_preview]
         [--scenes outputs/scene_discovery] [--force] [--restart-every 5 --gpu 0]
-    PYTHONPATH=src "$BRIDGE_PY" scripts/gso_preview_unreal.py --picks single bimanual --build   # the hand-picked
-        # scenes logistics_room_gso_single / _bimanual (user 2026-11-17)
+    PYTHONPATH=src "$BRIDGE_PY" scripts/gso_preview_unreal.py --picks single bimanual single_place --build   # the
+        # hand-picked scenes logistics_room_gso_single / _bimanual / _single_place (user 2026-11-17, 2026-12-09)
 
 Writes `<out>/<scene>_unreal.png` per instance and merges its entry into `<out>/index_unreal.json` as each is done.
 An instance whose picture is newer than its level is skipped (`--force` draws it again). The editor keeps what each
@@ -171,7 +171,7 @@ def main(argv=None) -> int:
         "--restart-every", type=int, default=5, help="restart the editor after this many instances; 0 never"
     )
     ap.add_argument("--gpu", type=int, default=0, help="the card a restarted editor runs on (start_unreal.sh --gpu)")
-    ap.add_argument("--picks", nargs="+", choices=("single", "bimanual"), default=None,
+    ap.add_argument("--picks", nargs="+", choices=("single", "bimanual", "single_place"), default=None,
                     help="the hand-picked scenes logistics_room_gso_<name> instead of the drawn ones (user 2026-11-17)")  # fmt: skip
     a = ap.parse_args(argv)
     index_path = a.out / "index_unreal.json"
