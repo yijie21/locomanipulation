@@ -10,7 +10,9 @@ Loads the family (scripts/rsi/family.py), builds the world as a round does (scen
 block, the ScaleBFM controller), draws the task's start as its pools do (sample_start with the family's spawn and the
 row's placement; a seed the surface cannot place is skipped, up to --tries), runs `plan_for(task)` of the library in
 src/ with the task's hold_s / judge_s (family.timing, episode.run_episode) and writes <out>/<family>/<task>_s<seed>.json (ok, why,
-the step log, the judging window) and .npz (the trace). Prints one line per logged step and the verdict.
+the step log, the judging window; the failure class and, for a goal with a container, the progress stage a loop round
+would carry; a place round's `release_height_m`, TODO 62) and .npz (the trace). Prints one line per logged step and
+the verdict.
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path[:0] = [str(REPO / "src"), str(HERE / "rsi")]
 
+import failure_class as FC  # noqa: E402
 import family as F  # noqa: E402
 import scene_round  # noqa: E402
 
@@ -86,10 +89,20 @@ def main(argv=None) -> int:
                why=res.why, fell=ex["fell"], plan_ok=ex["plan_ok"], plan_why=ex["plan_why"], error=ex["error"],
                steps=ex["steps"], t_end=ex["t_end"], judge=ex.get("judge"), wall_s=round(time.time() - t0, 1),
                skills=scene_round.skills_hash(REPO / "src" / "locomani" / "tasks" / "scene" / "skills"))  # fmt: skip
+    if "release_height_m" in ex:  # a place round (TODO 62): the object's height in the container when let go
+        rec["release_height_m"] = ex["release_height_m"]
+    try:  # what a loop round's record carries (scene_round.run_one): the failure class, a container goal's stage
+        key = task.objects[0] if task.objects else None
+        rec["failure_class"], rec["events"] = FC.classify(rec, arrays, world, key, goal=list(task.goal))
+        if FC.container_of(list(task.goal), key, world) is not None:
+            rec["stage"], rec["stage_name"] = FC.stage(rec, rec["events"])
+    except Exception as e:
+        rec["failure_class"], rec["events"] = "unclassified", dict(error=f"{type(e).__name__}: {e}"[:300])
     (out / f"{task_id}_s{start.seed}.json").write_text(json.dumps(rec, indent=1, default=float))
     np.savez_compressed(out / f"{task_id}_s{start.seed}.npz", **arrays)
+    progress = "".join(f" {k}={rec[k]}" for k in ("failure_class", "stage_name", "release_height_m") if k in rec)
     print(f"{'OK' if res.ok else 'FAIL'} {task_id}: {res.why!r} t_end={ex['t_end']} wall={rec['wall_s']}s "
-          f"judge={ex.get('judge')} -> {out / f'{task_id}_s{start.seed}.json'}", flush=True)  # fmt: skip
+          f"judge={ex.get('judge')}{progress} -> {out / f'{task_id}_s{start.seed}.json'}", flush=True)  # fmt: skip
     return 0 if res.ok else 1
 
 
