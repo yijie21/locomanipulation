@@ -147,13 +147,21 @@ def hand_corridors(surf: dict, fp, clear: float, edge: str | None = None) -> lis
     return out
 
 
+def front_strip(surf: dict, fp, edge: str | None = None) -> list[tuple]:
+    """TODO 62 (user 2026-12-09: "the carton stands where the robot can reach it"): the strip between a box's near
+    face and its edge -- `edge` when named, else the nearest approach edge -- as wide as the box: `hand_corridors`
+    without the side strips. Empty when the box stands flush with the edge."""
+    return hand_corridors(surf, fp, 0.0, edge)[2:]
+
+
 def place_on_surface(meta: dict, key: str, rng, taken: list, placement: dict | None = None, *,
                      avoid: list = (), fixed: list | None = None):  # fmt: skip
     """A random spot and yaw for `key` on its own surface: its footprint inside the flat top (SURFACE_MARGIN_M) and
     clear of the `taken` footprints by OBJECT_GAP_M. The height is the scene file's (the object already rests on that
     surface); the yaw turns its initial attitude about the world vertical. `placement` (TODO 33.5, D5) adds the
     `depth_m` / `yaw_deg` conditions of `placement_ok`, and `hands_clear_m` the two-hand corridors (`hand_corridors`,
-    clear of the `fixed` footprints, those that stay while the hands come in). Every spot also keeps the footprint out
+    clear of the `fixed` footprints, those that stay while the hands come in), and `front_clear` the strip between
+    the box and its edge (`front_strip`, clear of the same footprints). Every spot also keeps the footprint out
     of the `avoid` corridors (those of the task objects placed before it). None when TRIES spots gave nothing."""
     obj = meta["objects"][key]
     surf = meta["surfaces"][obj["surface"]]
@@ -166,6 +174,7 @@ def place_on_surface(meta: dict, key: str, rng, taken: list, placement: dict | N
         raise KeyError(f"placement edge {want['edge']!r}: one of {sorted(NORMALS)}")
     want = {k: v for k, v in want.items() if k != "edge" or "depth_m" in want or "yaw_deg" in want}
     clear = (placement or {}).get("hands_clear_m")
+    front = bool((placement or {}).get("front_clear"))
     edge = (placement or {}).get("edge")
     for _ in range(TRIES):
         xy = top[0] + _rot2(yaw_s) @ rng.uniform(-room, room)
@@ -178,6 +187,9 @@ def place_on_surface(meta: dict, key: str, rng, taken: list, placement: dict | N
         if any(overlap(fp, a, 0.0) for a in avoid):
             continue
         if clear and any(overlap(h, t, 0.0) for h in hand_corridors(surf, fp, float(clear), edge)
+                         for t in (taken if fixed is None else fixed)):  # fmt: skip
+            continue
+        if front and any(overlap(h, t, 0.0) for h in front_strip(surf, fp, edge)
                          for t in (taken if fixed is None else fixed)):  # fmt: skip
             continue
         return np.array([xy[0], xy[1], float(obj["init_pos"][2])]), quat
@@ -254,7 +266,10 @@ def sample_start(
     {"hands_clear_m": c} (shared or an object's own, user 2026-11-06) keeps a two-hand object's corridors
     (`hand_corridors`, `c` wide beside each squeezed wall) free of every object that stays while it is hugged -- the
     task objects before it in `objects` are taken to be moved by then (the pack task's X is in the carton when the
-    carton is hugged) -- and keeps the task objects placed after it out of its corridors; a condition the surface cannot meet raises RuntimeError, so the pool skips that seed. {"shuffle_others": true}
+    carton is hugged) -- and keeps the task objects placed after it out of its corridors; {"front_clear": true} (an
+    object's own condition only; TODO 62, user 2026-12-09, the place tasks' carton) keeps the strip between that object
+    and its edge (`front_strip`) free of every object that stays, and of the objects placed after it; a condition the
+    surface cannot meet raises RuntimeError, so the pool skips that seed. {"shuffle_others": true}
     (user 2026-11-06, the logistics_room_1030 families: ten objects and the carton cover 40 % of the platform, and with
     the other nine fixed no two-hand task found a spot whose corridors were clear) moves every other free object on the
     task objects' surfaces too: the task objects are placed first as if those were absent, then the others, largest
@@ -276,7 +291,7 @@ def sample_start(
     if unknown := [k for k in own if k not in objects]:
         raise KeyError(f"placement objects {unknown}: not objects of the task")
     for k, o in own.items():
-        if bad := set(o) - {"depth_m", "yaw_deg", "edge", "hands_clear_m"}:
+        if bad := set(o) - {"depth_m", "yaw_deg", "edge", "hands_clear_m", "front_clear"}:
             raise KeyError(f"placement objects {k}: unknown {sorted(bad)}")
     d_lo, d_hi = spawn.get("distance_m") or SPAWN_DISTANCE_M
     d_hi = np.inf if d_hi is None else d_hi
@@ -315,6 +330,9 @@ def sample_start(
         if want_k.get("hands_clear_m"):
             surf = meta["surfaces"][meta["objects"][k]["surface"]]
             corridors += hand_corridors(surf, taken[-1], float(want_k["hands_clear_m"]), want_k.get("edge"))
+        if want_k.get("front_clear"):
+            surf = meta["surfaces"][meta["objects"][k]["surface"]]
+            corridors += front_strip(surf, taken[-1], want_k.get("edge"))
     for k in sorted(others, key=lambda k: -float(np.prod(meta["objects"][k]["box"]["half_extent"][:2]))):
         spot = place_on_surface(meta, k, rng, taken, None, avoid=corridors)
         if spot is None:

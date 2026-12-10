@@ -75,3 +75,44 @@ def test_the_release_height_is_the_underside_above_the_cartons_floor_when_the_la
     other = ReleaseHeight(["held(X)", "lifted(X, 0.20, 60)"], META)  # not a place goal: nothing recorded
     other.feed(1.0, state((0.0, 0.0, 0.5), touching=["right"]))
     assert other.key is None and other.value is None
+
+
+SURF = {"xy": [0.0, 0.0], "half_extent": [0.6, 0.45], "flat_half_extent": [0.6, 0.45], "yaw": 0.0, "top": 0.371}
+CARTON = {"surface": "A", "box": BOX, "init_pos": [0.0, 0.0, 0.536], "init_quat": IDENT, "free": True}
+MUG = {"surface": "A", "box": {"half_extent": [0.04, 0.04, 0.05]}, "init_pos": [0.0, 0.3, 0.42], "init_quat": IDENT,
+       "free": True}  # fmt: skip
+START_META = {"surfaces": {"A": SURF}, "objects": {"C": CARTON, "M": MUG}}
+WANT = {"depth_m": [0.18, 0.31], "yaw_deg": [85, 90], "edge": "-y", "front_clear": True}
+
+
+def test_the_front_strip_runs_from_the_cartons_near_face_to_its_edge_as_wide_as_the_carton():
+    from locomani.tasks.scene import start as S
+
+    fp = (np.array([0.1, -0.20]), np.array([0.225, 0.16]), 0.0)  # long side along the -y edge, centre 0.25 m in
+    ((c, half, yaw),) = S.front_strip(SURF, fp)
+    assert np.allclose(c, [0.1, -0.405]) and np.allclose(sorted(half), [0.045, 0.225])  # 9 cm deep, 45 cm wide
+    assert S.front_strip(SURF, (np.array([0.1, -0.29]), np.array([0.225, 0.16]), 0.0)) == []  # flush with the edge
+
+
+def test_a_carton_with_front_clear_is_never_placed_behind_an_object_that_stays():
+    from locomani.tasks.scene import start as S
+
+    blocker = (np.array([0.0, -0.44]), np.array([0.6, 0.005]), 0.0)  # a bar along the whole -y edge
+    plain_want = {k: v for k, v in WANT.items() if k != "front_clear"}
+    for seed in range(5):
+        assert S.place_on_surface(START_META, "C", np.random.default_rng(seed), [], WANT, fixed=[blocker]) is None
+        spot = S.place_on_surface(START_META, "C", np.random.default_rng(seed), [], WANT, fixed=[])
+        assert spot is not None
+        # without the option the bar does not matter
+        assert S.place_on_surface(START_META, "C", np.random.default_rng(seed), [], plain_want, fixed=[blocker])
+
+
+def test_the_sampler_takes_front_clear_only_as_an_objects_own_condition():
+    from locomani.tasks.scene import start as S
+
+    with pytest.raises(KeyError):
+        S.sample_start(START_META, None, None, ["C"], np.random.default_rng(0), seed=0,
+                       placement={"front_clear": True})  # fmt: skip
+    with pytest.raises(KeyError):
+        S.sample_start(START_META, None, None, ["C"], np.random.default_rng(0), seed=0,
+                       placement={"objects": {"C": {"front": True}}})  # fmt: skip
