@@ -23,7 +23,7 @@ from locomani.tasks.bottle.place_phase import in_container
 ROBOT = "robot"
 UPRIGHT_MAX_DEG = 15.0
 RESTING_GAP_M = 0.02  # an underside this close to a surface top under it is resting, not held
-ARITY = {"on": 2, "in": 2, "held": 1, "upright": 1, "near": 3, "in_room": 2, "lifted": 3}
+ARITY = {"on": 2, "in": 2, "held": 1, "upright": 1, "near": 3, "in_room": 2, "lifted": 3, "released": 1}
 _FORM = re.compile(r"^\s*([a-z_]+)\s*\((.*)\)\s*$")
 
 
@@ -144,6 +144,13 @@ def _held(scene: _Scene, obj: str, state: dict) -> tuple[bool, str]:
     return True, ""
 
 
+def _released(scene: _Scene, obj: str, state: dict) -> tuple[bool, str]:
+    """TODO 62 (user 2026-12-09, the place tasks: "put it in the box, then release it"): no hand touches the object --
+    the same `touching` set `held` reads."""
+    touching = sorted(state["objects"][obj].get("touching") or ())
+    return (True, "") if not touching else (False, f"the {' and '.join(touching)} hand touches it")
+
+
 def _upright(scene: _Scene, obj: str, state: dict) -> tuple[bool, str]:
     axis = (scene.objects[obj].get("semantic") or {}).get("upright_axis") or (0.0, 0.0, 1.0)
     axis = np.asarray(axis, dtype=float) / np.linalg.norm(axis)
@@ -201,7 +208,7 @@ def compile_goal(goal: list[str], meta: dict) -> Callable[[dict], tuple[bool, st
         elif p.name == "in":
             _require(scene, p, 0, "object")
             _require(scene, p, 1, "container")
-        elif p.name in ("held", "upright", "lifted"):
+        elif p.name in ("held", "upright", "lifted", "released"):
             _require(scene, p, 0, "object")
         elif p.name == "near":
             _require(scene, p, 0, "object", "robot")
@@ -217,6 +224,7 @@ def compile_goal(goal: list[str], meta: dict) -> Callable[[dict], tuple[bool, st
         "near": _near,
         "in_room": _in_room,
         "lifted": _lifted,
+        "released": _released,
     }
 
     def check(state: dict) -> tuple[bool, str]:
