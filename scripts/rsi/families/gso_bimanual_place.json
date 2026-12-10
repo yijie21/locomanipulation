@@ -1,0 +1,142 @@
+{
+ "name": "gso_bimanual_place",
+ "about": "logistics_room_gso_bimanual (user 2026-12-09, TODO 62): in(X, nor_cal_box), released(X) and on(nor_cal_box, A) with both hands, judged over the round's last 5 s, on the 7 objects picked by hand (assets/mujoco_scanned_objects/scene_picks.json, catalog.json bimanual objects of the training split) on the 0.371 m pallet platform, placed with seed 0: X is picked up, put into the 0.3 kg open carton on the same platform and let go; the carton stays on the platform and is not lifted; every task object starts within 0.35 m of a platform edge, 0.18 m free beside the walls the hug squeezes and in front, the carton 0.18-0.31 m in from an edge with its long side along it and nothing between it and that edge, the robot 0.5-4 m away where it can walk from, turned towards the task object within 80 deg; the skills package starts empty (scripts/rsi/seeds/atomic: the motor layer only, no pick, no put-in); new skills: the two-hand put-in (hug, carry, release in the carton); the gate compares two versions start by start on the round's progress stage (0 none, 1 picked, 2 over the opening, 3 in the carton, 4 the goal); objects: gso_0187 = curver storage bin black small, gso_0052 = asus x99deluxe motherboard atx lga2011v3 socket, gso_0055 = asus z97iplus motherboard mini itx lga1150 socket, gso_0261 = embark lunch cooler blue, gso_0434 = mad gab refresh card game, gso_0796 = samsung cltc406s toner cartridge cyan 1pack, gso_0889 = threshold basket natural finish fabric liner small",
+ "scene": "outputs/scene_discovery/logistics_room_gso_bimanual",
+ "scene_note": "in a simulated logistics room (a scanned warehouse room: storage racks along the walls, one 1.2 x 0.9 m pallet platform 0.371 m high with an open cardboard box and 7 scanned household objects on it)",
+ "tasks_file": "scripts/rsi/families/gso_bimanual_place_tasks.jsonl",
+ "tasks": [
+  "place_gso_0187",
+  "place_gso_0052",
+  "place_gso_0055",
+  "place_gso_0261",
+  "place_gso_0434",
+  "place_gso_0796",
+  "place_gso_0889"
+ ],
+ "spawn": {
+  "rooms": "all",
+  "distance_m": [
+   0.5,
+   4.0
+  ],
+  "face_target_deg": [
+   -80,
+   80
+  ]
+ },
+ "hold_s": 2.0,
+ "judge_s": 5.0,
+ "stop_rate": 0.95,
+ "max_wall_h": 20.0,
+ "max_run_iters": 5,
+ "compose": "program",
+ "stop_no_progress": 3,
+ "pool_per_task": {
+  "diag": 3,
+  "accept": 10,
+  "sealed": 10
+ },
+ "pools": {
+  "diag": {
+   "seed": 11500000,
+   "n": 21
+  },
+  "accept": {
+   "seed": 11600000,
+   "n": 70
+  },
+  "sealed": {
+   "seed": 11700000,
+   "n": 70
+  }
+ },
+ "plan": "scripts/rsi/plans/gso_bimanual_place.md",
+ "skills_note": "the incumbent's skills; the seed was empty (scripts/rsi/seeds/atomic: `__init__.py`, plan_for covers no goal; no pick, no put-in), everything else in it the loop wrote",
+ "knowledge_task": "place",
+ "sandbox": {
+  "seed": "scripts/rsi/seeds/atomic",
+  "keep": [
+   "Makefile",
+   "pyproject.toml",
+   ".gitignore",
+   ".gitattributes",
+   "assets",
+   "configs",
+   "scripts/paths.sh",
+   "scripts/rsi/loop.py",
+   "scripts/rsi/batch.py",
+   "scripts/rsi/digest.py",
+   "scripts/rsi/family.py",
+   "scripts/rsi/gate.py",
+   "scripts/rsi/verdict.py",
+   "scripts/rsi/merge.py",
+   "scripts/rsi/hit_rate.py",
+   "scripts/rsi/diag_pool.py",
+   "scripts/rsi/try.py",
+   "scripts/rsi/scene_round.py",
+   "scripts/rsi/sealed.py",
+   "scripts/rsi/claim_check.py",
+   "scripts/rsi/failure_class.py",
+   "scripts/rsi/graspability.py",
+   "scripts/rsi/body.py",
+   "scripts/rsi/choose.py",
+   "scripts/rsi/records.py",
+   "scripts/rsi/isolate.py",
+   "scripts/rsi/design.py",
+   "scripts/rsi/prep.py",
+   "scripts/rsi/past.py",
+   "scripts/rsi/experience",
+   "scripts/rsi/rules.md",
+   "scripts/rsi/prompts",
+   "tests/conftest.py",
+   "tests/test_scene_task_runner.py",
+   "scripts/rsi/knowledge.py",
+   "scripts/rsi/knowledge",
+   "scripts/rsi/plans/gso_bimanual_place.md",
+   "scripts/rsi/plans/gso_bimanual.md",
+   "scripts/rsi/families/gso_bimanual_place.json",
+   "scripts/rsi/families/gso_bimanual_place_tasks.jsonl"
+  ],
+  "closure": [
+   "loop",
+   "gate",
+   "digest",
+   "sealed",
+   "claim_check",
+   "family",
+   "diag_pool",
+   "batch",
+   "scene_round",
+   "locomani.tasks.scene.world",
+   "locomani.tasks.scene.episode",
+   "locomani.tasks.scene.navigate",
+   "locomani.tasks.scene.start",
+   "locomani.backends.scalebfm.runtime",
+   "locomani.backends.scalebfm.motor",
+   "locomani.tasks.scene.graspability",
+   "locomani.tasks.scene.body",
+   "locomani.tasks.scene.choose",
+   "locomani.tasks.scene.stage",
+   "locomani.tasks.scene.prep",
+   "locomani.tasks.scene.past"
+  ],
+  "strip": [
+   "configs/experiments",
+   "configs/collection",
+   "configs/deployment",
+   "configs/eval",
+   "configs/sweeps",
+   "configs/injections",
+   "configs/cases",
+   "configs/plans",
+   "configs/scene_discovery"
+  ],
+  "scene_exclude": [
+   "lint.json",
+   "settle.json",
+   "upright.json",
+   "feasibility",
+   "preview"
+  ]
+ }
+}

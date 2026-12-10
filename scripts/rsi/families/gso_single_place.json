@@ -1,0 +1,155 @@
+{
+ "name": "gso_single_place",
+ "about": "logistics_room_gso_single_place (user 2026-12-09, TODO 62): in(X, nor_cal_box), released(X) and on(nor_cal_box, A) with one hand, judged over the round's last 5 s, on the 20 objects picked by hand (assets/mujoco_scanned_objects/scene_picks.json, catalog.json single objects of the training split) on the 0.371 m pallet platform, placed with seed 0: X is picked up, put into the 0.3 kg open carton on the same platform and let go; the carton stays on the platform and is not lifted; every task object starts within 0.35 m of a platform edge, the carton 0.18-0.31 m in from an edge with its long side along it and nothing between it and that edge, the robot 0.5-4 m away where it can walk from, turned towards the task object within 80 deg; the skills package starts empty (scripts/rsi/seeds/atomic: the motor layer only, no pick, no put-in); new skills: the one-hand put-in (pick, carry, release in the carton); the gate compares two versions start by start on the round's progress stage (0 none, 1 picked, 2 over the opening, 3 in the carton, 4 the goal); objects: gso_0154 = cole hardware hammer black, gso_0138 = coq10, gso_0016 = ace coffee mug kristen 16 oz cup, gso_0289 = fisherprice make a match game thomas friends, gso_0344 = heavyduty flashlight, gso_0439 = marc anthony true professional strictly curls curl defining lotion, gso_0090 = black forest fruit snacks juicy filled centers 10 pouches 9 oz total, gso_0817 = seagate archive hdd 8 tb internal hard drive sata 6gbs 35 st8000as0002, gso_0162 = cole hardware school bell solid brass 38, gso_0513 = nestle raisinets milk chocolate 35 oz 992 g, gso_0037 = allergenfree jarrodophilus, gso_0102 = brother printing cartridge pc501, gso_0155 = cole hardware mini honey dipper, gso_0233 = ecoforms plant container qp turquoise, gso_0323 = granimals 20 wooden abc blocks wagon, gso_0377 = just for men shampooin haircolor light brown 25, gso_0436 = marc anthony skip professional oil of morocco conditioner with argan oil, gso_0608 = pass the popcorn movie guessing game, gso_1019 = wrigley orbit mint variety 18 count, gso_0830 = sony acid music studio",
+ "scene": "outputs/scene_discovery/logistics_room_gso_single_place",
+ "scene_note": "in a simulated logistics room (a scanned warehouse room: storage racks along the walls, one 1.2 x 0.9 m pallet platform 0.371 m high with an open cardboard box and 20 scanned household objects on it)",
+ "tasks_file": "scripts/rsi/families/gso_single_place_tasks.jsonl",
+ "tasks": [
+  "place_gso_0154",
+  "place_gso_0138",
+  "place_gso_0016",
+  "place_gso_0289",
+  "place_gso_0344",
+  "place_gso_0439",
+  "place_gso_0090",
+  "place_gso_0817",
+  "place_gso_0162",
+  "place_gso_0513",
+  "place_gso_0037",
+  "place_gso_0102",
+  "place_gso_0155",
+  "place_gso_0233",
+  "place_gso_0323",
+  "place_gso_0377",
+  "place_gso_0436",
+  "place_gso_0608",
+  "place_gso_1019",
+  "place_gso_0830"
+ ],
+ "spawn": {
+  "rooms": "all",
+  "distance_m": [
+   0.5,
+   4.0
+  ],
+  "face_target_deg": [
+   -80,
+   80
+  ]
+ },
+ "hold_s": 2.0,
+ "judge_s": 5.0,
+ "stop_rate": 0.95,
+ "max_wall_h": 20.0,
+ "max_run_iters": 5,
+ "compose": "program",
+ "stop_no_progress": 3,
+ "pool_per_task": {
+  "diag": 3,
+  "accept": 10,
+  "sealed": 10
+ },
+ "pools": {
+  "diag": {
+   "seed": 11000000,
+   "n": 60
+  },
+  "accept": {
+   "seed": 11100000,
+   "n": 200
+  },
+  "sealed": {
+   "seed": 11200000,
+   "n": 200
+  }
+ },
+ "plan": "scripts/rsi/plans/gso_single_place.md",
+ "skills_note": "the incumbent's skills; the seed was empty (scripts/rsi/seeds/atomic: `__init__.py`, plan_for covers no goal; no pick, no put-in), everything else in it the loop wrote",
+ "knowledge_task": "place",
+ "sandbox": {
+  "seed": "scripts/rsi/seeds/atomic",
+  "keep": [
+   "Makefile",
+   "pyproject.toml",
+   ".gitignore",
+   ".gitattributes",
+   "assets",
+   "configs",
+   "scripts/paths.sh",
+   "scripts/rsi/loop.py",
+   "scripts/rsi/batch.py",
+   "scripts/rsi/digest.py",
+   "scripts/rsi/family.py",
+   "scripts/rsi/gate.py",
+   "scripts/rsi/verdict.py",
+   "scripts/rsi/merge.py",
+   "scripts/rsi/hit_rate.py",
+   "scripts/rsi/diag_pool.py",
+   "scripts/rsi/try.py",
+   "scripts/rsi/scene_round.py",
+   "scripts/rsi/sealed.py",
+   "scripts/rsi/claim_check.py",
+   "scripts/rsi/failure_class.py",
+   "scripts/rsi/graspability.py",
+   "scripts/rsi/body.py",
+   "scripts/rsi/choose.py",
+   "scripts/rsi/records.py",
+   "scripts/rsi/isolate.py",
+   "scripts/rsi/design.py",
+   "scripts/rsi/prep.py",
+   "scripts/rsi/past.py",
+   "scripts/rsi/experience",
+   "scripts/rsi/rules.md",
+   "scripts/rsi/prompts",
+   "tests/conftest.py",
+   "tests/test_scene_task_runner.py",
+   "scripts/rsi/knowledge.py",
+   "scripts/rsi/knowledge",
+   "scripts/rsi/plans/gso_single_place.md",
+   "scripts/rsi/plans/gso_grasp.md",
+   "scripts/rsi/families/gso_single_place.json",
+   "scripts/rsi/families/gso_single_place_tasks.jsonl"
+  ],
+  "closure": [
+   "loop",
+   "gate",
+   "digest",
+   "sealed",
+   "claim_check",
+   "family",
+   "diag_pool",
+   "batch",
+   "scene_round",
+   "locomani.tasks.scene.world",
+   "locomani.tasks.scene.episode",
+   "locomani.tasks.scene.navigate",
+   "locomani.tasks.scene.start",
+   "locomani.backends.scalebfm.runtime",
+   "locomani.backends.scalebfm.motor",
+   "locomani.tasks.scene.graspability",
+   "locomani.tasks.scene.body",
+   "locomani.tasks.scene.choose",
+   "locomani.tasks.scene.stage",
+   "locomani.tasks.scene.prep",
+   "locomani.tasks.scene.past"
+  ],
+  "strip": [
+   "configs/experiments",
+   "configs/collection",
+   "configs/deployment",
+   "configs/eval",
+   "configs/sweeps",
+   "configs/injections",
+   "configs/cases",
+   "configs/plans",
+   "configs/scene_discovery"
+  ],
+  "scene_exclude": [
+   "lint.json",
+   "settle.json",
+   "upright.json",
+   "feasibility",
+   "preview"
+  ]
+ }
+}

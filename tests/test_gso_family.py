@@ -325,6 +325,43 @@ def test_regenerating_the_two_tracked_picked_families_changes_no_byte(tmp_path):
                 assert (tmp_path / f).read_bytes() == (ROOT / "scripts/rsi/families" / f).read_bytes(), f
 
 
+def test_the_place_families_starts_keep_the_cartons_front_clear():
+    """TODO 62: in every start a place family draws, the carton stands on its band and no other object's footprint
+    is in the strip between it and its edge, so the robot can stand there and reach over the near wall."""
+    from locomani.primitives.navigator import build
+    from locomani.tasks.scene import start as S
+    from locomani.tasks.scene.world import BODY_RADIUS_M
+
+    for name in ("gso_single_place", "gso_bimanual_place"):
+        if not (ROOT / f"scripts/rsi/families/{name}.json").is_file():
+            pytest.skip(f"no {name} family")
+        raw = json.loads((ROOT / f"scripts/rsi/families/{name}.json").read_text())
+        if not (ROOT / raw["scene"] / "scene_meta.json").is_file():
+            pytest.skip(f"{raw['scene']} not built (docs/rsi_logistic_room_1030_single_bimanual.md section 3)")
+        fam = F.load(name)
+        meta = fam["meta"]
+        occ, nav = build(meta, body_radius=BODY_RADIUS_M)
+        surf = meta["surfaces"][meta["objects"][GF.CARTON]["surface"]]
+        got = 0
+        for t in fam["tasks"][:4]:
+            task = F.task(fam, t)
+            assert list(task.objects) == [t.split("_", 1)[1], GF.CARTON]
+            for i in range(10):
+                try:
+                    st = S.sample_start(meta, occ, nav, list(task.objects), np.random.default_rng(i), seed=i,
+                                        spawn=fam["spawn"], placement=fam["rows"][t]["placement"])  # fmt: skip
+                except RuntimeError:
+                    continue
+                got += 1
+                fps = {k: S.footprint(meta["objects"][k], p, q) for k, (p, q) in st.placements.items()}
+                depth = min(S.edge_depths(surf, fps[GF.CARTON][0]).values())
+                assert 0.18 - 1e-6 <= depth <= 0.31 + 1e-6
+                for strip in S.front_strip(surf, fps[GF.CARTON]):
+                    for k, fp in fps.items():
+                        assert k == GF.CARTON or not S.overlap(strip, fp, 0.0), (name, t, i, k)
+        assert got >= 8, (name, got)
+
+
 def test_the_picked_scenes_start_the_robot_within_4_m_turned_towards_the_task_object():
     """User 2026-11-17: in logistics_room_gso_single / _bimanual the robot starts 0.5-4 m from the task object,
     turned towards it within +-80 deg, the angle drawn uniformly (start.sample_start's `face_target_deg`)."""
