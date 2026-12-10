@@ -93,20 +93,20 @@ class ThinEntries(unittest.TestCase):
 
 class RepairForm(unittest.TestCase):
     def test_stage_calls_and_code_names_send_a_first_attempt_back(self):
-        bad = so(THIN_COND, stage=["carry"], calls=["grasp"], works="call pick.top_axis( with a lower height")
+        bad = so(THIN_COND, stage=["fly"], calls=["grasp"], works="call pick.top_axis( with a lower height")
         entry, problems = KN.validate(bad, THIN_TABLE, THIN_FLIPS, NAMES, last=False)
         self.assertIsNone(entry)
-        self.assertTrue(any("stage 'carry'" in p for p in problems), problems)
+        self.assertTrue(any("stage 'fly'" in p for p in problems), problems)
         self.assertTrue(any("call 'grasp'" in p for p in problems), problems)
         self.assertTrue(any("names code" in p for p in problems), problems)
 
     def test_the_last_attempt_is_cleaned_and_kept_with_warnings(self):
-        bad = so(THIN_COND, stage=["carry", "grip"], calls=["grasp", "grip"])
+        bad = so(THIN_COND, stage=["fly", "grip"], calls=["grasp", "grip"])
         entry, problems = KN.validate(bad, THIN_TABLE, THIN_FLIPS, NAMES, last=True)
         self.assertEqual(problems, [])
         self.assertEqual(entry["repair"]["stage"], ["grip"])
         self.assertEqual(entry["repair"]["calls"], ["grip"])
-        self.assertTrue(any("carry" in w for w in entry["warnings"]))
+        self.assertTrue(any("fly" in w for w in entry["warnings"]))
 
     def test_code_name_spares_goals_and_plain_words(self):
         self.assertIsNone(KN.CODE_NAME.search("until lifted(X, 0.05, 2) holds, in lift change hold's duration"))
@@ -186,9 +186,9 @@ class DesignNotes(unittest.TestCase):
     def test_a_design_note_naming_an_object_or_code_is_checked(self):
         r = dict(chooses_by="the Wolf_1 width", stages=["grip"], calls=["grip"], checks="x", result="y")
         self.assertIn("names an object: Wolf_1", KN.design_problems(dict(summary="s", routes=[r]), NAMES))
-        r = dict(r, chooses_by="call top_axis(obj)", stages=["carry"])
+        r = dict(r, chooses_by="call top_axis(obj)", stages=["fly"])
         probs = KN.design_problems(dict(summary="s", routes=[r]), NAMES)
-        self.assertTrue(any("names code" in p for p in probs) and any("carry" in p for p in probs), probs)
+        self.assertTrue(any("names code" in p for p in probs) and any("fly" in p for p in probs), probs)
         self.assertEqual(KN.design_problems(dict(summary="s", routes=[]), NAMES), ["no route"])
 
 
@@ -325,6 +325,18 @@ class PortStep(unittest.TestCase):
         self.hits([ENTRY, DESIGN, own])
         e, h = LP.port_pick(self.it, dict(hypotheses=[]))
         self.assertEqual((e["id"], h["failed"]), (ENTRY["id"], 2))
+
+    def test_with_three_families_the_entry_with_the_most_failed_rounds_wins_whichever_family_wrote_it(self):
+        narrow = dict(ENTRY, id="fc/narrow", source=dict(family="fc"),
+                      condition={"all": [{"feature": "start.obj_min_width_m", "op": "<=", "value": 0.011}]})  # fmt: skip
+        wide = dict(ENTRY, id="fc/wide", source=dict(family="fc"))
+        own = dict(ENTRY, id="fb/own", source=dict(family="fb"))
+        KN.save_entries(self.lib, [ENTRY, narrow, wide, own])
+        self.hits([ENTRY, narrow, wide, own])
+        e, h = LP.port_pick(self.it, dict(hypotheses=[]))
+        self.assertEqual((e["id"], h["failed"]), ("fa/thin_grip", 2))  # fa's and fc's wide both hold on 2: the lower id
+        e, _ = LP.port_pick(self.it, dict(hypotheses=[dict(id="H1", knowledge_refs=["fa/thin_grip"])]))
+        self.assertEqual(e["id"], "fc/wide")  # fa's is cited: the next family's
 
     def test_not_picked_when_cited_tried_doubtful_or_short_of_k(self):
         KN.save_entries(self.lib, [ENTRY])

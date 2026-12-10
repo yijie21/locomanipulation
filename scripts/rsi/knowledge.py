@@ -65,10 +65,13 @@ ROLE_FILE = "KNOWLEDGE.md"  # what the Reviewer and the Engineer read, rewritten
 USAGE = "usage.jsonl"  # every citation of an entry and how the citing hypothesis ended (user 2026-11-18, usage_rows)
 STATUS_ORDER = ("tested", "candidate", "doubtful", "not_transferable", "resolved")  # full text for the first two
 TAGS = {"single": "one-hand pick", "bimanual": "two-hand pick", "mixed": "mixed tasks"}
+TASKS = {"grasp": "pick", "place": "place"}  # an entry's `task` (the family file's knowledge_task; TODO 62.7)
+HANDS = {"single": "one-hand", "bimanual": "two-hand", "mixed": "mixed-hand"}  # a tag, in a (task, tag) section's title
 MODEL = os.environ.get("RSI_MODEL", "claude-opus-5-5")
 MIN_FLIPS = 2  # triggered flipped rounds an entry needs, unless its mechanism flipped one round only (a thin entry)
-FORMAT = 2  # the entry format, in evidence_key: a build after a change of format writes every entry anew (TODO 61)
-STAGES = ("stance", "walk", "pregrasp", "entry", "grip", "lift", "hold_still", "recover")  # repair.stage (TODO 61 Q9)
+FORMAT = 3  # the entry format, in evidence_key: a build after a change of format writes every entry anew (TODO 61)
+# repair.stage (TODO 61 Q9); carry, place and release are the put-in's (TODO 62.7, user 2026-12-09)
+STAGES = ("stance", "walk", "pregrasp", "entry", "grip", "lift", "hold_still", "carry", "place", "release", "recover")
 DESIGN_STAGE = "package"  # a design note's stage
 CALLS = ("walk_to", "turn", "sidestep", "posture", "reach", "grip", "release", "squeeze", "hold")  # rules.md 36
 SHARED_MIN = 0.10  # a column set on at least this share of the other family's rows is shared (TODO 61 Q4)
@@ -425,9 +428,30 @@ def shared_columns(rows: list[dict]) -> dict[str, set[str] | None]:
     return out
 
 
+class Shared(dict):
+    """The condition columns the other families' rounds have (TODO 62.7): {column: the values they take, united, or
+    None for a numeric column} -- shared_columns of each family, united, so a clause is own-only when no other family
+    can meet it. `families`: the other families in order; `owners`: {column: the families that have it}."""
+
+    def __init__(self, per: dict[str, dict]):
+        super().__init__()
+        self.families: list[str] = list(per)
+        self.owners: dict[str, list[str]] = {}
+        for fam, cols in per.items():
+            for col, vals in cols.items():
+                self.owners.setdefault(col, []).append(fam)
+                had = self.get(col, set())
+                self[col] = None if vals is None or had is None else had | vals
+
+
+def shared_of(others: list[tuple[Path, str]]) -> Shared:
+    """Shared over the (sandbox, family) of every other family of an alternating run, from their diagnostic rounds."""
+    return Shared({fam: shared_columns(diag_rows(sb, fam)) for sb, fam in others})
+
+
 def own_only(condition: dict, shared: dict | None) -> list[str]:
-    """The clauses of `condition` the other family's rounds cannot meet (TODO 61 Q4): a column it does not have, or an
-    `==` on a value its rounds never take (failure_class == slip). Nothing when the other family is unknown."""
+    """The clauses of `condition` no other family's rounds can meet (TODO 61 Q4): a column none of them has, or an
+    `==` on a value their rounds never take (failure_class == slip). Nothing when the other families are unknown."""
     if shared is None:
         return []
     out = []
@@ -496,7 +520,8 @@ def consolidate(
     shared: dict | None = None,
 ) -> tuple[dict, dict]:
     """One `claude -p` call per mechanism in an isolated context directory (reflect.py's way); `stub` skips it.
-    `shared` (shared_columns of the other family, TODO 61): columns.txt marks each column `both` or `own`."""
+    `shared` (shared_columns of the other family, or shared_of several; TODO 61, TODO 62.7): columns.txt marks each
+    column (column_mark)."""
     ctx.mkdir(parents=True, exist_ok=True)
     (ctx / "evidence.md").write_text(render_evidence(mech, table, ranked))
     (ctx / "mechanism.md").write_text("\n\n".join(f"## iteration {d['iter']} draft {d['number']} ({d['hash']})\n\n{d['mechanism']}"
@@ -518,13 +543,21 @@ def consolidate(
 
 
 def column_mark(col: str, shared: dict | None) -> str:
-    """columns.txt's mark (TODO 61 Q4): ` both` (with the values the other family's rounds take, for a categorical
-    column) or ` own`; nothing when the other family is unknown."""
+    """columns.txt's mark (TODO 61 Q4): with one other family ` both` (with the values its rounds take, for a
+    categorical column) or ` own`; with several (a Shared of two or more, TODO 62.7) ` all` when every one of them
+    has the column, ` some: <families>` when only those do, each with the values they take, or ` own`; nothing when
+    the other families are unknown."""
     if shared is None:
         return ""
     if col not in shared:
         return " own"
-    return " both" + (f" (other family's values: {', '.join(sorted(shared[col]))})" if shared[col] else "")
+    fams = getattr(shared, "families", None) or []
+    if len(fams) < 2:
+        return " both" + (f" (other family's values: {', '.join(sorted(shared[col]))})" if shared[col] else "")
+    owners = shared.owners[col]
+    return (" all" if len(owners) == len(fams) else " some: " + ", ".join(owners)) + (
+        f" (their values: {', '.join(sorted(shared[col]))})" if shared[col] else ""
+    )
 
 
 def call_model(prompt: str, schema: dict, ctx: Path, problems: list[str] | None = None) -> tuple[dict, dict]:
@@ -693,13 +726,14 @@ def build(
     stub: bool = False,
     ctx_root: Path | None = None,
     tag: str | None = None,
-    other: tuple[Path, str] | None = None,
+    other: tuple[Path, str] | list[tuple[Path, str]] | None = None,
 ) -> dict:
     """Plan section 3: mechanisms -> evidence tables -> the Consolidator -> validation, generality -> entries tagged `tag`
-    (default tag_of) replacing the family's earlier ones in `out`/knowledge.jsonl, the build log build/<family>.md and
-    INDEX.md. `ctx_root` holds the Consolidator's context directories. `other`: the other family's (sandbox, family)
-    of an alternating run, whose rounds say which columns are shared (shared_columns, TODO 61 Q4). Then a design note
-    for each package accepted from an incumbent with no win (design_gates, TODO 61 Q17)."""
+    (default tag_of) and with the family's `task` (task_of, TODO 62.7) replacing the family's earlier ones in
+    `out`/knowledge.jsonl, the build log build/<family>.md and INDEX.md. `ctx_root` holds the Consolidator's context
+    directories. `other`: the (sandbox, family) of the other family of an alternating run, or a list of them, whose
+    rounds say which columns are shared (shared_of, TODO 61 Q4). Then a design note for each package accepted from an
+    incumbent with no win (design_gates, TODO 61 Q17)."""
     loop = sandbox / VISIBLE / family / "loop"
     meta = RC.scene_meta(sandbox, family) or {}
     names = names_from_meta(meta)
@@ -714,9 +748,11 @@ def build(
             / family
         )
     tag = tag or tag_of(sandbox, family)
-    shared = shared_columns(diag_rows(*other)) if other else None
+    task = task_of(sandbox, family)
+    others = [tuple(other)] if other and isinstance(other[1], str) else [tuple(o) for o in other or []]
+    shared = shared_of(others) if others else None
     new: list[dict] = []
-    log = [f"# build {family} ({tag}) from {sandbox} ({time.strftime('%Y-%m-%d %H:%M')})", ""]
+    log = [f"# build {family} ({task}, {tag}) from {sandbox} ({time.strftime('%Y-%m-%d %H:%M')})", ""]
     kept, cost = 0, 0.0
     # a mechanism whose evidence is as at the last build keeps that build's outcome without a model call: an
     # alternating run (scripts/rsi/alternate.py) rebuilds a family after each of its iterations
@@ -728,7 +764,7 @@ def build(
             log.append(f"- {m['key']}: no diagnostic rows under its incumbent version -- skipped")
             continue
         ranked = rank_columns(table, RC.CONDITION_COLUMNS)  # the Consolidator sees only section 3.2's columns
-        key = evidence_key(m, table, ranked, scene_note, tag, stub, shared)
+        key = evidence_key(m, table, ranked, scene_note, tag, stub, shared, task=task)
         if key in cache:
             fresh_cache[key] = hit = cache[key]
             if hit.get("entry"):
@@ -763,7 +799,7 @@ def build(
                 fresh_cache[key] = dict(entry=None, why="; ".join(problems))  # a failed or voided call: next build
             continue
         warnings = entry.pop("warnings", [])
-        entry.update(id=f"{family}/{slugify(m['key'])}", version=1, status="candidate", tag=tag,
+        entry.update(id=f"{family}/{slugify(m['key'])}", version=1, status="candidate", tag=tag, task=task,
                      source=dict(family=family, sandbox=sandbox.name, iters=sorted({n for n, _ in m["ids"]}),
                                  mechanism_ids=[h for _, h in m["ids"]], gate=m["gate"],
                                  built_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
@@ -776,7 +812,8 @@ def build(
             + "".join(f"\n  - warning: {w}" for w in warnings)
         )
     for g in design_gates(loop, iters):
-        entry, why, c, key = design_entry(g, loop, names, ctx_root, scene_note, tag, family, sandbox, stub, cache)
+        entry, why, c, key = design_entry(g, loop, names, ctx_root, scene_note, tag, family, sandbox, stub, cache,
+                                          task=task)  # fmt: skip
         cost += c
         fresh_cache[key] = (
             dict(entry=entry, why=why)
@@ -800,19 +837,20 @@ def build(
     (out / "build" / f"{family}.md").write_text("\n".join(log) + "\n")
     _write_atomic(cache_path, json.dumps(fresh_cache, ensure_ascii=False) + "\n")
     index(out)
-    return dict(entries=kept, cost_usd=round(cost, 2), tag=tag, citations=cited)
+    return dict(entries=kept, cost_usd=round(cost, 2), tag=tag, task=task, citations=cited)
 
 
 def evidence_key(m: dict, table: list[dict], ranked: list[dict], scene_note: str, tag: str, stub: bool,
-                 shared: dict | None = None) -> str:  # fmt: skip
+                 shared: dict | None = None, task: str = "grasp") -> str:  # fmt: skip
     """What a mechanism's entry is built from -- its hypotheses, flips, gate verdict, evidence table, the scene note,
-    the tag, the other family's shared columns, the entry FORMAT --, hashed: the same key, the same entry."""
+    the tag and the task, the other families' shared columns (and which of them has each), the entry FORMAT --,
+    hashed: the same key, the same entry."""
     import hashlib
 
     marks = {c: sorted(v) if v else None for c, v in shared.items()} if shared is not None else None
     blob = json.dumps(dict(mech={k: m.get(k) for k in ("key", "slug", "ids", "claims", "insteads", "flips", "gate")},
-                           table=render_evidence(m, table, ranked), scene_note=scene_note, tag=tag, stub=stub,
-                           shared=marks, format=FORMAT),
+                           table=render_evidence(m, table, ranked), scene_note=scene_note, tag=tag, task=task,
+                           stub=stub, shared=marks, owners=getattr(shared, "owners", None), format=FORMAT),
                       sort_keys=True, default=str)  # fmt: skip
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
 
@@ -887,7 +925,7 @@ def _stub_design() -> dict:
 
 
 def design_entry(g: dict, loop: Path, names: set[str], ctx_root: Path, scene_note: str, tag: str, family: str,
-                 sandbox: Path, stub: bool, cache: dict) -> tuple[dict | None, str, float, str]:  # fmt: skip
+                 sandbox: Path, stub: bool, cache: dict, task: str = "grasp") -> tuple[dict | None, str, float, str]:  # fmt: skip
     """One design note (TODO 61 Q18): the Consolidator with prompts/designer.md on design_context, at most two
     attempts (the second with the first's problems). (entry or None, why / warnings, cost, cache key)."""
     import hashlib
@@ -897,7 +935,7 @@ def design_entry(g: dict, loop: Path, names: set[str], ctx_root: Path, scene_not
     files = sorted(p for p in pkg.rglob("*.py") if "__pycache__" not in p.parts) if pkg.is_dir() else []
     blob = json.dumps(dict(design=g, files={p.relative_to(pkg).as_posix(): p.read_text() for p in files},
                            drafts=jload(loop / f"iter_{g['iter']:02d}" / "candidates.json", []), scene_note=scene_note,
-                           tag=tag, stub=stub, format=FORMAT), sort_keys=True, default=str)  # fmt: skip
+                           tag=tag, task=task, stub=stub, format=FORMAT), sort_keys=True, default=str)  # fmt: skip
     key = "design_" + hashlib.sha256(blob.encode()).hexdigest()[:16]
     if key in cache:
         hit = cache[key]
@@ -927,6 +965,7 @@ def design_entry(g: dict, loop: Path, names: set[str], ctx_root: Path, scene_not
     calls = sorted({c for r in routes for c in r["calls"]}, key=CALLS.index)
     res = g["result"]
     entry = dict(kind="design", id=f"{family}/design_i{g['iter']:02d}", version=1, status="candidate", tag=tag,
+                 task=task,
                  condition={"all": []}, signature=dict(reads_as=str(so.get("summary", ""))),
                  repair=dict(works=str(so.get("summary", "")), does_not=[], stage=[DESIGN_STAGE], calls=calls),
                  routes=routes, generality="design",
@@ -1136,8 +1175,8 @@ def index(out: Path = OUT) -> None:
     rows = ["# Knowledge library", "",
             f"One entry per mechanism, in {LIBRARY} (scripts/rsi/knowledge.py build). The roles read {ROLE_FILE}, the "
             "whole library marked with the incumbent's rounds, not this index.", "",
-            "| id | tag | generality | status | cited (helped / no effect / unclear) | condition | objects | reads as |",
-            "|---|---|---|---|---|---|---|---|"]  # fmt: skip
+            "| task | id | tag | generality | status | cited (helped / no effect / unclear) | condition | objects | reads as |",
+            "|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
     stats = entry_stats(jl(Path(out) / USAGE))
     for e in entries(out):
         cond = " and ".join(f"{c['feature']} {c['op']} {c['value']}" for c in e["condition"].get("all", []))
@@ -1145,7 +1184,7 @@ def index(out: Path = OUT) -> None:
         cites = f"{st['uses']} ({st['helped']} / {st['failed']} / {st['unclear']})" if st else "0"
         cites += f"; transfer tests {st['ports']} ({st['transfers']} transfer)" if st and st.get("ports") else ""
         rows.append(
-            f"| {e['id']} | {e.get('tag', '')} | {e['generality']} | {status_of(st)} | {cites} | {cond} | {len(e['evidence']['by_object'])} | {e['signature'].get('reads_as', '')} |"
+            f"| {entry_task(e)} | {e['id']} | {e.get('tag', '')} | {e['generality']} | {status_of(st)} | {cites} | {cond} | {len(e['evidence']['by_object'])} | {e['signature'].get('reads_as', '')} |"
         )
     Path(out).mkdir(parents=True, exist_ok=True)
     (Path(out) / "INDEX.md").write_text("\n".join(rows) + "\n")
@@ -1322,24 +1361,61 @@ def _sync_line(s: dict) -> str:
     )
 
 
+SECTION_NOTES = ("This family's own kind of task.", "The same hands on another task.",
+                 "The same task with the other hands.", "Another task with the other hands.")  # fmt: skip
+
+
+def _sections(ents: list[dict], grouped: bool, reader_tag: str | None, reader_task: str | None) -> list[tuple]:
+    """KNOWLEDGE.md's sections as (title, note or None, entries). Not `grouped`: one per tag, single, bimanual, mixed,
+    then any other (the layout until TODO 62.7). `grouped`: one per (task, tag), nearest to the reader first -- its
+    own task and hands, the same hands on another task, the same task with the other hands, the rest -- or, without a
+    reader, by task then hands."""
+    tag_of_e = lambda e: e.get("tag") or "untagged"  # noqa: E731
+    rank = lambda names, x: (x not in names, list(names).index(x) if x in names else 0, x)  # noqa: E731
+    if not grouped:
+        tags = sorted({tag_of_e(e) for e in ents}, key=lambda t: rank(TAGS, t))
+        return [(f"## {TAGS.get(t, t).capitalize()} (tag {t})", None, [e for e in ents if tag_of_e(e) == t])
+                for t in tags]  # fmt: skip
+    known = reader_tag is not None and reader_task is not None
+
+    def dist(key: tuple[str, str]) -> int:
+        task, tag = key
+        return 0 if not known else (0 if key == (reader_task, reader_tag) else 1 if tag == reader_tag
+                                    else 2 if task == reader_task else 3)  # fmt: skip
+
+    keys = sorted({(entry_task(e), tag_of_e(e)) for e in ents},
+                  key=lambda k: (dist(k), rank(TASKS, k[0]), rank(TAGS, k[1])))  # fmt: skip
+    return [(f"## {HANDS.get(tag, tag).capitalize()} {TASKS.get(task, task)} (task {task}, tag {tag})",
+             SECTION_NOTES[dist((task, tag))] if known else None,
+             [e for e in ents if (entry_task(e), tag_of_e(e)) == (task, tag)]) for task, tag in keys]  # fmt: skip
+
+
 def render_library(
     ents: list[dict],
     hs: list[dict],
     syncs: list[dict] | None = None,
     usage: list[dict] | None = None,
     reader: str | None = None,
+    reader_tag: str | None = None,
+    reader_task: str | None = None,
 ) -> str:
     """KNOWLEDGE.md (user 2026-11-18): every entry, one section per tag, each marked with the incumbent's diagnostic
     rounds its condition holds on (hits) and with how its citations ended (usage); within a section design notes
     first (TODO 61), then tested, then candidate entries in full (thin ones after the others of their standing), then
     doubtful, not transferable and resolved ones a line each; then the code syncs between the families of an
-    alternating run. `reader`: the reading family, whose transfer tests mark the entries (last_ports)."""
+    alternating run. `reader`: the reading family, whose transfer tests mark the entries (last_ports). Once an entry
+    or the reader is not a grasp task (`reader_task`, entry_task; TODO 62.7, user 2026-12-09) the sections are one
+    per task and hands, the nearest to the reader (`reader_tag`, `reader_task`) first (_sections)."""
     by_hit = {h["id"]: h for h in hs}
     stats = entry_stats(usage or [])
     ports = last_ports(usage or [], reader, ents)
+    grouped = any(entry_task(e) != "grasp" for e in ents) or (reader_task or "grasp") != "grasp"
+    how = ("tagged by the kind of task: one-hand pick (single) and two-hand pick (bimanual)" if not grouped else
+           "grouped by the task (pick, place) and the hands (single: one hand, bimanual: two hands), this family's "
+           "own group first, then the same hands on another task, then the same task with the other hands")  # fmt: skip
     lines = ["# Knowledge library: every entry, marked with this incumbent's diagnostic rounds", "",
              "Entries (condition -> failure signature -> repair) the loops of this family and of others have learned, "
-             "tagged by the kind of task: one-hand pick (single) and two-hand pick (bimanual). Read them all. What "
+             f"{how}. Read them all. What "
              "worked on other objects or another task is a hypothesis here; this family's rounds decide. Under each "
              "entry: the rounds of this incumbent its condition holds on, and how the hypotheses that cited it ended. "
              "Tested entries helped where they were cited; doubtful ones were cited and did not help; resolved ones "
@@ -1347,16 +1423,11 @@ def render_library(
              "Design notes say how a package was built where nothing worked yet, route by route; thin entries rest on "
              "one fixed round; not transferable ones were ported into this family and did not help here.",
              ""]  # fmt: skip
-    tags = sorted(
-        {e.get("tag") or "untagged" for e in ents},
-        key=lambda t: (t not in TAGS, list(TAGS).index(t) if t in TAGS else 0, t),
-    )
-    for t in tags:
-        sec = [e for e in ents if (e.get("tag") or "untagged") == t]
+    for title, note, sec in _sections(ents, grouped, reader_tag, reader_task):
         st_of = {e["id"]: reader_status(e, by_hit.get(e["id"]), stats.get(e["id"]), ports.get(e["id"])) for e in sec}
         sec.sort(key=lambda e: (e.get("kind") != "design", STATUS_ORDER.index(st_of[e["id"]]),
                                 e.get("generality") == "thin", -(by_hit.get(e["id"]) or {}).get("failed", 0), e["id"]))  # fmt: skip
-        lines += [f"## {TAGS.get(t, t).capitalize()} (tag {t}): {len(sec)} entr{'y' if len(sec) == 1 else 'ies'}", ""]
+        lines += [f"{title}: {len(sec)} entr{'y' if len(sec) == 1 else 'ies'}", "", *([note, ""] if note else [])]
         short = []
         for e in sec:
             status, h, st, p = st_of[e["id"]], by_hit.get(e["id"]), stats.get(e["id"]), ports.get(e["id"])
@@ -1391,7 +1462,8 @@ def write_hits(root: Path, rounds_dir: Path, out_dir: Path, family: str, pool: P
         hs = hits(ents, rows)
     out_dir.mkdir(parents=True, exist_ok=True)
     _write_atomic(out_dir / "knowledge_hits.json", json.dumps(hs, indent=1) + "\n")
-    _write_atomic(lib / ROLE_FILE, render_library(ents, hs, syncs, jl(lib / USAGE), reader=family))
+    _write_atomic(lib / ROLE_FILE, render_library(ents, hs, syncs, jl(lib / USAGE), reader=family,
+                                                  reader_tag=tag_of(root, family), reader_task=task_of(root, family)))  # fmt: skip
     return sum(h["failed"] > 0 for h in hs)
 
 
@@ -1452,8 +1524,9 @@ def main(argv=None) -> int:
     b.add_argument(
         "--tag", help="the entries' tag (default: tag_of -- single, bimanual or mixed by the tasks' objects)"
     )
-    b.add_argument("--other", nargs=2, metavar=("SANDBOX", "FAMILY"),
-                   help="the other family of an alternating run: its rounds mark columns both / own (TODO 61)")  # fmt: skip
+    b.add_argument("--other", nargs=2, action="append", metavar=("SANDBOX", "FAMILY"),
+                   help="another family of an alternating run (repeatable): their rounds mark the columns both / own, "
+                   "or all / some / own with several (TODO 61, TODO 62.7)")  # fmt: skip
     us = sub.add_parser("usage", help="record how this family's hypotheses that cited entries ended; no build")
     us.add_argument("sandbox", type=Path)
     us.add_argument("family")
@@ -1501,7 +1574,7 @@ def main(argv=None) -> int:
         if a.iters:
             lo, _, hi = a.iters.partition("-")
             iters = set(range(int(lo), int(hi or lo) + 1))
-        other = (Path(a.other[0]).resolve(), a.other[1]) if a.other else None
+        other = [(Path(sb).resolve(), fam) for sb, fam in a.other] if a.other else None
         print(json.dumps(build(a.sandbox.resolve(), a.family, a.out, iters, a.stub, a.ctx_root, a.tag, other)))
         return 0
     if a.cmd == "usage":

@@ -1,4 +1,4 @@
-# Rules for the scene RSI loop (TODO 27, version 35, 2026-12-09)
+# Rules for the scene RSI loop (TODO 27, version 36, 2026-12-10)
 
 With the family's plan (the sections of its file's `plan` the prompts include), the only human knowledge the loop
 reads (plan D11). It is distilled from the project's notes and the warehouse loop's rules. Every rule says where it is
@@ -310,8 +310,10 @@ file; it, or a change to a family plan's text, is committed and counted as one h
     void, as rule 38's recorder (code: loop.py named_objects). The library never enters the gate, the sentinel or
     the regression.
 40. Two families sharing one skills package (the alternating driver alternate.py, run outside the sandboxes; version
-    26, user 2026-11-18). An alternating run gives each family one iteration in turn. After a family's iteration its
-    incumbent is merged into the other family's skills package and enters there only through that family's gate
+    26, user 2026-11-18). An alternating run gives each family one iteration in turn; with three or more families
+    the run shares the knowledge library only and has no code sync (code; version 36, user 2026-12-09, TODO 62).
+    With two families and `init --sync`, after a family's iteration its incumbent is merged into the other
+    family's skills package and enters there only through that family's gate
     under the non-inferior rule (gate.py --non-inferior: it may not lose more of the other family's acceptance
     starts than it wins); the verdict counts as one of that family's gate calls (code). Where both families changed
     the same lines since the last accepted sync the sync fails: nothing is merged, the conflict is recorded in
@@ -333,10 +335,12 @@ file; it, or a change to a family plan's text, is committed and counted as one h
     family's own module (pick.py, grasp_program.py, bimanual.py), so the families may tune them apart and `set`
     overrides keep their family keys; it reads no family configuration and no candidate overrides (prompt).
 42. Entries that travel between families (version 33, user 2026-12-03, TODO 61). An entry's repair names the stages
-    it changes (stance, walk, pregrasp, entry, grip, lift, hold_still, recover; the first is where the change is)
+    it changes (stance, walk, pregrasp, entry, grip, lift, hold_still, carry, place, release, recover; the first is
+    where the change is; carry, place and release since version 36, user 2026-12-09, TODO 62)
     and the atomic motor calls (rule 36's walk_to, turn, sidestep, posture, reach, grip, release, squeeze, hold), and
     its text names no file or function, since another family's package has other code; in an alternating run its
-    condition prefers columns both families' rounds have and says why when it needs one only its own family has
+    condition prefers columns the other families' rounds have, those every one of them has first, and says why
+    when it needs one only its own family has
     (code: a warning, not a drop). A mechanism with one flipped round, fixed, gives a `thin` entry; the first
     package accepted from an incumbent that won nothing gives a `design` note: its routes, the stages and calls each
     goes through and what chooses it, never ported and never resolved (code). Once per iteration, before the
