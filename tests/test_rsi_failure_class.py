@@ -368,6 +368,49 @@ class Pack(unittest.TestCase):
         self.assertEqual(FC.classify(rec(ok=True), packtrace(keys), pack_scene(), "X", goal=PACK_GOAL)[0], "ok")
 
 
+PLACE_GOAL = ["in(X, C)", "released(X)", "on(C, A)"]
+
+
+class Place(unittest.TestCase):
+    """TODO 62 (user 2026-12-09): a place goal (in + released + the container still on its surface) keeps the put-in's
+    classes up to the container; in it and still failing is named by the predicate that failed, not by a lift of the
+    container."""
+
+    IN = [(5.0, 0.5, 0.5, TOP + 0.05), (8.0, 0.5, 0.0, TOP + 0.45), (10.0, 0.5, 0.0, TOP + 0.06)]
+
+    def classify(self, keys, **kw):
+        return FC.classify(rec(steps=[WALK, reach(1.0)], **kw), packtrace(keys), pack_scene(), "X", goal=PLACE_GOAL)
+
+    def test_a_place_goal_is_one_that_releases_the_object_it_puts_in(self):
+        self.assertTrue(FC.place_goal(PLACE_GOAL, "X"))
+        self.assertFalse(FC.place_goal(PLACE_GOAL, "C"))
+        self.assertFalse(FC.place_goal(PACK_GOAL, "X"))
+        self.assertFalse(FC.place_goal(None, "X"))
+
+    def test_in_the_carton_with_a_hand_still_on_it_is_in_not_released(self):
+        cls, ev = self.classify(self.IN, why="[goal] released(X): the right hand touches it")
+        self.assertEqual(cls, "in_not_released")
+        self.assertNotIn("lift_class", ev)
+        self.assertEqual(FC.stage(rec(), ev), (3, "in_container"))
+
+    def test_in_the_carton_and_the_carton_off_its_surface_is_container_moved(self):
+        cls, _ = self.classify(self.IN, why="[goal] on(C, A): 0.31 m outside A's footprint")
+        self.assertEqual(cls, "container_moved")
+
+    def test_in_at_the_end_but_not_through_the_judged_window_is_in_not_settled(self):
+        cls, _ = self.classify(self.IN, why="[judge] [goal] in(X, C): outside at t 11.2 s (the last 5 s must all hold)")
+        self.assertEqual(cls, "in_not_settled")
+
+    def test_before_the_container_the_put_ins_classes_stay(self):
+        cls, _ = self.classify([(5.0, 0.5, 0.5, TOP + 0.05), (8.0, 0.5, 0.5, TOP + 0.09), (10.0, 0.5, 0.5, TOP + 0.05)])
+        self.assertEqual(cls, "pick_failed")
+        cls, _ = self.classify(
+            [(5.0, 0.5, 0.5, TOP + 0.05), (8.0, 0.5, 0.25, TOP + 0.45), (10.0, 0.5, 0.25, TOP + 0.05)]
+        )
+        self.assertEqual(cls, "missed_opening")
+        self.assertEqual(FC.classify(rec(ok=True), packtrace(self.IN), pack_scene(), "X", goal=PLACE_GOAL)[0], "ok")
+
+
 if __name__ == "__main__":
     unittest.main()
 

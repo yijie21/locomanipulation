@@ -16,7 +16,9 @@ the grip does not fit, and the object was pushed or tipped before the grip or th
 nothing near the object); other. Rounds without a trace classify from their steps alone (`events.source` "steps").
 A two-hand object takes the two-hand set instead (`_classify_bimanual`). A pack round (the goal puts the object in a
 container; `classify(..., goal=)`) with a trace takes the put-in's set (`_classify_pack`): in_but_not_lifted,
-pick_failed, carry_dropped, stuck_on_rim, missed_opening; the object's own class stays in `events.pick_class`. Its
+pick_failed, carry_dropped, stuck_on_rim, missed_opening; the object's own class stays in `events.pick_class`. A
+place round (the goal also lets the object go, `released(X)`; TODO 62) ends in the container as in_not_released,
+container_moved or in_not_settled, by the predicate that failed, instead of in_but_not_lifted. Its
 progress stage (`stage(rec, events)`, 0-4) is what the gate compares on a pack family (gso_pack_all.md D15).
 
     from failure_class import classify      # scripts/rsi on sys.path
@@ -362,6 +364,16 @@ def container_of(goal: list[str] | None, key: str | None, world) -> str | None:
     return None
 
 
+def place_goal(goal: list[str] | None, key: str | None) -> bool:
+    """TODO 62 (user 2026-12-09): the goal lets `key` go (`released(key)`) -- the put-in is the whole task, the
+    container is not lifted after it."""
+    if not goal or key is None:
+        return False
+    from locomani.scene_discovery.predicates import parse
+
+    return any(p.name == "released" and p.args[0] == key for p in map(parse, goal))
+
+
 def _slice(z: dict, i0: int) -> dict:
     """The trace from frame `i0` on (per-frame arrays cut, the primitive name table kept)."""
     n = len(z["t"])
@@ -436,17 +448,25 @@ def stage(rec: dict, ev: dict) -> tuple[int, str]:
     return k, STAGES[k]
 
 
-def _classify_pack(rec: dict, z: dict, world, key: str, box: str, ev: dict) -> str:
+def _classify_pack(rec: dict, z: dict, world, key: str, box: str, ev: dict, place: bool = False) -> str:
     """The put-in's classes (gso_pack.md D14), after the common ones: in_but_not_lifted (the object ended in the
     container and the goal still failed: the container's lift, its two-hand class in `events.lift_class`), pick_failed
     (it never rose PICKED_CM: the pick's class is `events.pick_class`), carry_dropped (it rose and was lost before it was
     above the rim, or was last above it more than NEAR_OPENING_CM off the opening), stuck_on_rim (last above the rim
     over the opening and not in: on the rim or wedged in the opening), missed_opening (last above the rim beside the
-    opening: let go, or still held, outside it)."""
+    opening: let go, or still held, outside it). A `place` goal (`place_goal`, TODO 62) has no lift after the put-in:
+    in the container and still failing is in_not_released (a hand is still on the object), container_moved (the
+    container left its surface) or in_not_settled (in at the end, not through the judged window), read from the
+    predicate the round's `why` names."""
     if "x_rise_max_cm" not in ev:  # classify() computes them before the common classes
         pack_events(z, world, key, box, ev)
     if "x_in_end" not in ev:
         return ev.get("pick_class") or "other"
+    if ev["x_in_end"] and place:
+        why = rec.get("why") or ""
+        return (
+            "in_not_released" if "released(" in why else "container_moved" if f"on({box}," in why else "in_not_settled"
+        )
     if ev["x_in_end"]:
         i0 = int(np.searchsorted(z["t"], ev["x_high_t"])) + 1 if ev.get("x_high_t") is not None else 0
         lift = bimanual_events(_slice(z, min(i0, len(z["t"]) - 2)), world, box, {})
@@ -507,7 +527,7 @@ def classify(rec: dict, arrays, world, key: str, goal: list[str] | None = None) 
     cls = _classify_object(rec, ev, two)
     if box is not None and traced:
         ev["pick_class"] = cls
-        return _classify_pack(rec, z, world, key, box, ev), ev
+        return _classify_pack(rec, z, world, key, box, ev, place_goal(goal, key)), ev
     return cls, ev
 
 

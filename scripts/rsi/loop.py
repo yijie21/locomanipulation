@@ -183,6 +183,12 @@ CLASS_SUGGEST = {
     "object's long side along the opening's, and check it dropped below the rim",
     "in_but_not_lifted": "the object is in the carton and the carton's lift failed: repair it as its events.lift_class "
     "says (the two-hand set)",
+    "in_not_released": "the object is in the container and a hand is still on it: open the hand fully and take it "
+    "straight up out of the opening, well before the round's last 5 s",
+    "container_moved": "the object is in the container but the container left its surface: it was pushed or dragged; "
+    "come in from above the rim, do not lean on a wall, and take the hand out upwards",
+    "in_not_settled": "in the container at the end but not through the last 5 s: it was still falling, or a hand was "
+    "still on it when the window began; let go earlier and hold still after",
     "dropped_hold": "the whole goal held at some moment, then failed inside the judging window: the box slid in the "
     "hands or the body sagged; keep pressing (squeeze), stop moving before the window, or a re-grip",
 }

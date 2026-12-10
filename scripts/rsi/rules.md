@@ -1,4 +1,4 @@
-# Rules for the scene RSI loop (TODO 27, version 34, 2026-12-04)
+# Rules for the scene RSI loop (TODO 27, version 35, 2026-12-09)
 
 With the family's plan (the sections of its file's `plan` the prompts include), the only human knowledge the loop
 reads (plan D11). It is distilled from the project's notes and the warehouse loop's rules. Every rule says where it is
@@ -200,7 +200,13 @@ file; it, or a change to a family plan's text, is committed and counted as one h
     in `events.lift_class`) and carries `stage` / `stage_name` (version 24; `gso_pack_all.md` D15): 0 none, 1 picked
     (rose 8 cm), 2 over the opening (above the rim over the container's inner footprint), 3 in the container (the `in`
     predicate's box), 4 the goal -- what the round *ever* reached, from the trace (`failure_class.stage`); the gate
-    compares versions on it (rule 25), the digest and the summary count it per task. `src/locomani/tasks/scene/graspability.py` (and scripts/rsi/graspability.py) says, without simulating,
+    compares versions on it (rule 25), the digest and the summary count it per task. A place round (the goal also
+    lets the object go: `in(X, C)`, `released(X)` and `on(C, S)`; version 35, TODO 62, user 2026-12-09) keeps these
+    classes up to the container and the same stages; in the container and still failing it is in_not_released (a hand
+    is still on the object), container_moved (the container left its surface) or in_not_settled (in at the end, not
+    through the judged window), by the predicate that failed, and its record carries `release_height_m`, the
+    object's underside above the container's inner floor when the last hand left it (a diagnostic: the put-in is
+    free, a drop from above the rim counts). `src/locomani/tasks/scene/graspability.py` (and scripts/rsi/graspability.py) says, without simulating,
     whether an object fits the open jaw on each side, how far to turn so a side that fits faces the jaw, and which
     preparatory action would make it fit (TODO 33.18, D13). `src/locomani/tasks/scene/body.py` (scripts/rsi/body.py)
     says, from a table of 15,120 measured reaches, how likely the controller is to land a hand 3 cm or more off a
