@@ -1,16 +1,21 @@
-"""Mode 3 of the scene RSI inner loop (user 2026-11-18): two families take turns, one inner-loop iteration each, and
-share one knowledge library; with `init --sync` they share one skills package too (the code sync, step 3 below). Modes
-1 and 2 are the loop as it is (`sandbox.py --fresh`, then `loop.py run`, then `knowledge.py build`).
+"""Modes 3 and 6 of the scene RSI inner loop (user 2026-11-18; N families: user 2026-12-09, TODO 62.6): two or more
+families take turns, one inner-loop iteration each, and share one knowledge library; two families made with
+`init --sync` share one skills package too (the code sync, step 3 below). Modes 1 and 2 are the loop as it is
+(`sandbox.py --fresh`, then `loop.py run`, then `knowledge.py build`).
 
-    python3 scripts/rsi/alternate.py init <run dir> <family A> <family B> [--ref HEAD] [--seed DIR] [--sync]
+    python3 scripts/rsi/alternate.py init <run dir> <family> <family> [<family> ...] [--ref HEAD] [--seed DIR] [--sync]
     python3 scripts/rsi/alternate.py run <run dir> [--iters 5] [--max-hours 20] [--stop-rate 0.95] [--loop-args "..."]
     python3 scripts/rsi/alternate.py status <run dir>
     python3 scripts/rsi/alternate.py publish <run dir> [--out scripts/rsi/knowledge]
 
-`init` builds two sandboxes, `<run>/a` and `<run>/b` (sandbox.py --fresh: no earlier knowledge, no experience
-library; both start from the repository's skills package at `--ref`, or from the committed skills package directory
-`--seed`, e.g. scripts/rsi/seeds/gso_picked_start, the package gso-alt-a started from) and the shared library
-`<run>/knowledge` (empty).
+`init` builds one sandbox per family, `<run>/a`, `<run>/b`, `<run>/c`, ... in the order the families are given, which
+is also the order of their turns (sandbox.py --fresh: no earlier knowledge, no experience library; all start from the
+repository's skills package at `--ref`, or from the committed skills package directory `--seed`, e.g.
+scripts/rsi/seeds/gso_picked_start, the package gso-alt-a started from, or scripts/rsi/seeds/atomic, the empty one;
+`init` refuses families whose sandboxes do not start from the same package as the first) and the shared library
+`<run>/knowledge` (empty). A family named twice is an error. `alternate.json` keeps the families, their tags (single /
+bimanual, knowledge.tag_of) and their tasks (grasp / place, knowledge.task_of; a state from before 2026-12-10 has no
+`tasks`).
 
 The code sync is off unless `init` is given `--sync` (user 2026-12-03, TODO 60: two mode 3 runs, gso-alt-seed and
 gso-alt-atomic-20261202, accepted 2 of their 20 syncs and neither changed the receiver's wins, while the knowledge
@@ -18,9 +23,11 @@ text was what crossed over). `alternate.json` keeps the choice as `sync`, so `ru
 written before it has no `sync` and keeps the sync it ran with. With the sync, `init` also makes the merge base
 `<run>/sync/base/skills`, and each sandbox's family file gets `shares_skills_with` (the other family, its kind and
 skill file), which loop.py turns into a line of the Reviewer's and the Engineer's prompts; without it neither exists,
-the two packages never meet, and a half is steps 1 and 2 only.
+the two packages never meet, and a half is steps 1 and 2 only. The sync is for two families: `init --sync` with three
+or more is an error, and their turns are steps 1 and 2.
 
-`run` does `--iters` iterations; one iteration is a half of each family, A first. One half of family F:
+`run` does `--iters` iterations; one iteration is one turn (a half, of two families) of each family, in the order
+given. One turn of family F:
 1. loop: the shared library (knowledge.jsonl, sync.jsonl, INDEX.md) is copied into F's sandbox and committed there,
    then one inner-loop iteration (`loop.py run F --max-iters 1`: the diagnostic pool, Reviewer, Prober, Manager,
    Engineers, Composer, gate). Before its Reviewer the loop writes KNOWLEDGE.md, the whole library marked with F's
@@ -28,8 +35,9 @@ the two packages never meet, and a half is steps 1 and 2 only.
 2. build: `knowledge.build` on F's whole ledger so far: F's entries in the shared library are replaced, tagged by
    F's kind of task (knowledge.tag_of: single / bimanual), and F's citations of entries are recounted into
    usage.jsonl (knowledge.usage_rows), which sets each entry's standing (tested, candidate, doubtful). The other
-   family G's rounds mark which condition columns both families have (TODO 61), and F's transfer tests of G's
-   entries (loop.py port_step) are recounted with the citations.
+   families' rounds mark which condition columns they have too (TODO 61; with three or more families, which of them,
+   knowledge.shared_of), and F's transfer tests of their entries (loop.py port_step) are recounted with the
+   citations.
 3. sync, only in a run made with `init --sync`: F's incumbent (its parameter overrides folded into the constants,
    writeback.fold) is merged three-way into the other family G's incumbent (`git merge-file`; the base is the
    version of the last accepted sync, at first the common start). Where both changed the same lines the sync fails
@@ -44,28 +52,28 @@ the two packages never meet, and a half is steps 1 and 2 only.
    Accepted, it is G's incumbent and the next merge base; rejected, the two packages differ there until a later merge
    carries it.
 When it stops (user 2026-11-18), whichever comes first:
-- `--iters` iterations are done (5: five halves of each family);
-- the run has been running `--max-hours` (default 20), both families together: the time the driver ran, summed over
+- `--iters` iterations are done (5: five turns of each family);
+- the run has been running `--max-hours` (default 20), all families together: the time the driver ran, summed over
   its runs (the time it stood stopped does not count), checked before each phase, so a phase under way finishes;
-- both families have stopped: at the stop rate (`--stop-rate`, default 0.95 since 2026-11-24, 0.8 before: the
+- every family has stopped: at the stop rate (`--stop-rate`, default 0.95 since 2026-11-24, 0.8 before: the
   incumbent wins that share of the family's acceptance pool), or for no progress (the family file's
   `stop_no_progress` iterations in a row without a gate call judged on the full pool; TODO 56.3, user 2026-11-27, the
   gso families: 2). Each family's loop runs with `--alternating`: those are its only stops (no gate-call cap, no wall
-  clock, no iteration cap, no Manager stop). A family that stopped -- its halves are skipped, nothing is merged into
-  it, its entries stay -- and the other goes on.
+  clock, no iteration cap, no Manager stop). A family that stopped -- its turns are skipped, nothing is merged into
+  it, its entries stay -- and the others go on.
 A loop that stops abnormally (exit 3: a role call failed, the audit voided two iterations in a row, a crash) or a
 gate error blocks the run: `run` exits and says why; fix it and run again. A build that keeps no entry or fails is
 recorded and the run goes on. The state (`alternate.json`: iteration, turn, phase, hours) is saved after every phase,
 so `run` resumes where it stopped.
-Once the run has ended for any reason but a block, each family's sealed set runs in its sandbox, a then b
+Once the run has ended for any reason but a block, each family's sealed set runs in its sandbox, a, b, c, ... in turn
 (`sealed.py <family> --all`, TODO 55.4, user 2026-11-27), with a `sealed` event each (the final version, its wins,
 the exit code, `missing`) and `alternate.json`'s `sealed`, which `status` shows: the number the run is judged by
 exists when it ends. `run` on an ended run fills in a family's sealed set that is not complete (sealed.py skips the
 rounds already written), so `run` again on an ended run from before this (gso-alt-seed, whose set was run by hand)
 records it without rerunning the rounds; `--loop-args` with `--stub` skips the sealed set.
 
-`publish` puts the run's entries into the repository's library (replacing those of the run's two families); commit
-it yourself.
+`publish` puts the run's entries into the repository's library (replacing those of the run's families); commit it
+yourself.
 """
 
 from __future__ import annotations
@@ -95,10 +103,17 @@ HIDDEN = "outputs/scene_rsi_20261016_hidden"
 SKILLS_REL = Path("src/locomani/tasks/scene/skills")
 SYNC_ASIDE = ".sync_aside"  # Runner.tests: the sandbox's own package, set aside while the merged one is tested
 STATE_FILE = "alternate.json"
-SIDES = ("a", "b")
+SIDES = ("a", "b")  # a two-family run's sandboxes; sides(n) names them for any run
 SKILL_FILE = {"single": "pick.py", "bimanual": "bimanual.py"}  # user 2026-11-18: each family's own skill
 KIND = {"single": "one-hand pick", "bimanual": "two-hand pick"}
 SIM_PY = Path(os.environ.get("VENV_SIM_PY") or REPO / "third_party/GR00T-WholeBodyControl/.venv_sim/bin/python")
+
+
+def sides(n: int) -> tuple[str, ...]:
+    """The sandbox names of an n-family run, in the families' order: a, b, c, ... (TODO 62.6, user 2026-12-09)."""
+    if not 2 <= n <= 26:
+        raise SystemExit(f"{n} families: an alternating run takes 2 to 26")
+    return tuple("abcdefghijklmnopqrstuvwxyz"[:n])
 
 
 def now() -> str:
@@ -343,9 +358,10 @@ class Runner:
                    "--stop-rate", str(self.stop_rate), *self.loop_args]  # fmt: skip
             return subprocess.run(cmd, cwd=sb, stdout=log, stderr=subprocess.STDOUT).returncode
 
-    def build(self, sb: Path, family: str, other: tuple[Path, str] | None = None) -> dict:
-        """The family's entries rebuilt into the run's library; `other` (the other sandbox and family) marks the
-        columns both families' rounds have (knowledge.shared_columns, TODO 61 Q4)."""
+    def build(self, sb: Path, family: str, other=None) -> dict:
+        """The family's entries rebuilt into the run's library; `other` (the other sandbox and family, or a list of
+        them in a run of three or more) marks the columns the other families' rounds have (knowledge.shared_of,
+        TODO 61 Q4, TODO 62.7)."""
         lib = self.run / "knowledge"
         return KN.build(sb, family, lib, stub=self.stub, ctx_root=self.run / "ctx" / family, other=other)
 
@@ -423,32 +439,41 @@ def sync_on(st: dict) -> bool:
     return bool(st.get("sync", True))
 
 
-def init(run: Path, fam_a: str, fam_b: str, ref: str = "HEAD", seed: str | None = None, sync: bool = False) -> dict:
-    """The run directory: two fresh sandboxes (their skills package the one at `ref`, or `seed`, sandbox.seed_skills),
-    the empty shared library, the state; with `sync`, the merge base and the family files' `shares_skills_with`."""
+def init(run: Path, families: list[str], ref: str = "HEAD", seed: str | None = None, sync: bool = False) -> dict:
+    """The run directory: one fresh sandbox per family, a, b, c, ... in the order given (their skills package the one
+    at `ref`, or `seed`, sandbox.seed_skills; every one the same package as the first), the empty shared library, the
+    state; with `sync` (two families only), the merge base and the family files' `shares_skills_with`."""
+    fams = list(families)
     if run.exists():
         raise SystemExit(f"{run} exists")
-    if fam_a == fam_b:
-        raise SystemExit("two different families")
+    if len(fams) < 2:
+        raise SystemExit("at least two families")
+    if len(set(fams)) != len(fams):
+        raise SystemExit("two different families" if len(fams) == 2 else f"every family once: {' '.join(fams)}")
+    if sync and len(fams) > 2:
+        raise SystemExit("--sync merges two families' skills packages: three or more share the knowledge only")
+    names = sides(len(fams))
     run.mkdir(parents=True)
     sha = subprocess.run(["git", "rev-parse", ref], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
-    for side, fam in zip(SIDES, (fam_a, fam_b), strict=True):
+    for side, fam in zip(names, fams, strict=True):
         SB.build(run / side, fam, sha, fresh=True, seed=seed)
         if not (run / side / "scripts" / "rsi" / "knowledge.py").exists():
             raise SystemExit(f"{fam}: its sandbox has no scripts/rsi/knowledge.py (add it and scripts/rsi/knowledge "
                              "to the family file's sandbox.keep)")  # fmt: skip
-    a_skills, b_skills = run / "a" / SKILLS_REL, run / "b" / SKILLS_REL
-    if merge_trees(a_skills, a_skills, b_skills)["texts"]:
-        raise SystemExit(f"{fam_a} and {fam_b} start from different skills packages (a family `sandbox.seed`?)")
-    tags = [KN.tag_of(run / s, f) for s, f in zip(SIDES, (fam_a, fam_b), strict=True)]
+    first = run / names[0] / SKILLS_REL
+    for side, fam in zip(names[1:], fams[1:], strict=True):
+        if merge_trees(first, first, run / side / SKILLS_REL)["texts"]:
+            raise SystemExit(f"{fams[0]} and {fam} start from different skills packages (a family `sandbox.seed`?)")
+    tags = [KN.tag_of(run / s, f) for s, f in zip(names, fams, strict=True)]
+    tasks = [KN.task_of(run / s, f) for s, f in zip(names, fams, strict=True)]  # TODO 62.7: grasp or place
     if sync:  # without the sync the prompts must not say the package is shared (loop.py SHARED_SKILLS_NOTE)
-        for i, (side, fam) in enumerate(zip(SIDES, (fam_a, fam_b), strict=True)):
+        for i, (side, fam) in enumerate(zip(names, fams, strict=True)):
             fam_file = run / side / "scripts" / "rsi" / "families" / f"{fam}.json"
-            share_note(fam_file, (fam_a, fam_b)[1 - i], tags[i], tags[1 - i])
+            share_note(fam_file, fams[1 - i], tags[i], tags[1 - i])
             commit(run / side, [str(fam_file.relative_to(run / side))], "alternate.py: shares_skills_with")
-        copy_skills(a_skills, run / "sync" / "base" / "skills")
+        copy_skills(first, run / "sync" / "base" / "skills")
     (run / "knowledge").mkdir()
-    st = dict(families=[fam_a, fam_b], tags=tags, ref=sha, seed=seed, sync=sync, created=now(), iter=0, turn=0,
+    st = dict(families=fams, tags=tags, tasks=tasks, ref=sha, seed=seed, sync=sync, created=now(), iter=0, turn=0,
               phase="loop", loop_mark=None, stopped={}, blocked=None, events=[])  # fmt: skip
     jdump(run / STATE_FILE, st)
     return st
@@ -459,11 +484,14 @@ def event(st: dict, **kw) -> None:
 
 
 def step(run: Path, st: dict, runner) -> None:
-    """One phase of the present half (module docstring), then the state saved."""
-    i = st["turn"]
-    fam, other = st["families"][i], st["families"][1 - i]
-    sb = run / SIDES[i]
-    tag = f"{st['iter'] + 1:02d}_{SIDES[i]}_{fam}"
+    """One phase of the present turn (module docstring), then the state saved."""
+    i, fams = st["turn"], st["families"]
+    n, names = len(fams), sides(len(fams))
+    fam = fams[i]
+    others = [(run / names[j], fams[j]) for j in range(n) if j != i]  # what the build reads, in the families' order
+    other = fams[1 - i] if n == 2 else None  # the code sync's receiver: a two-family run only
+    sb = run / names[i]
+    tag = f"{st['iter'] + 1:02d}_{names[i]}_{fam}"
     if st["phase"] == "loop":
         if fam in st["stopped"]:
             event(st, family=fam, step="skip", why=f"stopped: {st['stopped'][fam]}")
@@ -487,12 +515,12 @@ def step(run: Path, st: dict, runner) -> None:
                 st["phase"] = "build"
     elif st["phase"] == "build":
         try:
-            res = runner.build(sb, fam, (run / SIDES[1 - i], other))
+            res = runner.build(sb, fam, others[0] if len(others) == 1 else others)
             event(st, family=fam, step="build", entries=res.get("entries"), cost_usd=res.get("cost_usd"),
                   tag=res.get("tag"))  # fmt: skip
         except (Exception, SystemExit) as e:  # a build that fails is recorded; the run goes on
             event(st, family=fam, step="build", error=f"{type(e).__name__}: {e}"[:300])
-        st["phase"] = "sync" if sync_on(st) else "next"
+        st["phase"] = "sync" if n == 2 and sync_on(st) else "next"
     elif st["phase"] == "sync":
         if other in st["stopped"]:
             event(st, family=fam, step="sync", skipped=f"{other} stopped")
@@ -502,7 +530,7 @@ def step(run: Path, st: dict, runner) -> None:
             prep = prepare_sync(run, st, i, 1 - i)
             rep = prep["report"]
             row = {"iter": st["iter"] + 1, "from": fam, "to": other, **rep}
-            tests_ok, tests_line = (True, "") if prep["cand"] is None else runner.tests(run / SIDES[1 - i], other,
+            tests_ok, tests_line = (True, "") if prep["cand"] is None else runner.tests(run / names[1 - i], other,
                                                                                          Path(prep["cand"]), tag)  # fmt: skip
             if prep["cand"] is None or not tests_ok:
                 row["skipped"] = prep.get("failed") or ("the merge changes nothing" if prep["cand"] is None
@@ -512,7 +540,7 @@ def step(run: Path, st: dict, runner) -> None:
                 st["phase"] = "next"
             else:
                 source = {"from": fam, **rep}
-                rc, verdict = runner.sync_gate(run / SIDES[1 - i], other, Path(prep["cand"]), source, tag)
+                rc, verdict = runner.sync_gate(run / names[1 - i], other, Path(prep["cand"]), source, tag)
                 if rc not in (0, 1) or not verdict or "error" in verdict:
                     st["blocked"] = (
                         f"{other}'s sync gate failed (exit {rc}): {verdict.get('error', 'see the log')} ({tag}_sync.log)"
@@ -528,7 +556,7 @@ def step(run: Path, st: dict, runner) -> None:
                     st["phase"] = "next"
     if st["phase"] == "next":
         st["phase"], st["loop_mark"] = "loop", None
-        st["turn"] = 1 - i
+        st["turn"] = (i + 1) % n
         if st["turn"] == 0:
             st["iter"] += 1
     jdump(run / STATE_FILE, st)
@@ -539,7 +567,9 @@ def done(st: dict, iters: int, max_hours: float | None = None) -> str | None:
     if st["blocked"]:
         return f"blocked: {st['blocked']}"
     if all(f in st["stopped"] for f in st["families"]):
-        return "both families have stopped: " + "; ".join(f"{f}: {r}" for f, r in st["stopped"].items())
+        n = len(st["families"])
+        head = "both families have stopped: " if n == 2 else f"all {n} families have stopped: "
+        return head + "; ".join(f"{f}: {r}" for f, r in st["stopped"].items())
     if st["iter"] >= iters:
         return f"{st['iter']} iterations done"
     hours = st.get("active_s", 0.0) / 3600
@@ -555,13 +585,14 @@ def sealed_done(rec: dict | None) -> bool:
 
 def collect(run: Path, st: dict, runner) -> None:
     """TODO 55.4 (user 2026-11-27, ported from main's A2): once the run has ended (not blocked), each family's sealed
-    set runs in its sandbox, a then b (`runner.sealed`, sealed.py --all), and `st["sealed"][family]` with a `sealed`
+    set runs in its sandbox, in the families' order (`runner.sealed`, sealed.py --all), and `st["sealed"][family]` with a `sealed`
     event keep the exit code, the final version with its wins and `missing`. A family whose set is complete
     (sealed_done) is not run again, so `run` on an ended run -- one from before this phase too (gso-alt-seed) --
     fills in what is missing (sealed.py skips the rounds already written). `--stub` among the loop's arguments skips
     it: a stub loop has no incumbent worth the rounds. The time it takes does not count as the run's hours."""
     recs = st.setdefault("sealed", {})
     stub = "--stub" in getattr(runner, "loop_args", ())
+    names = sides(len(st["families"]))
     for i, fam in enumerate(st["families"]):
         if sealed_done(recs.get(fam)):
             continue
@@ -569,7 +600,7 @@ def collect(run: Path, st: dict, runner) -> None:
             event(st, family=fam, step="sealed", skipped="stub")
             continue
         t0 = time.time()
-        rc, summary = runner.sealed(run / SIDES[i], fam, f"sealed_{SIDES[i]}_{fam}")
+        rc, summary = runner.sealed(run / names[i], fam, f"sealed_{names[i]}_{fam}")
         final = summary.get("final")
         v = (summary.get("versions") or {}).get(final) or {}
         recs[fam] = dict(rc=rc, final=final, ok=v.get("ok"), n=v.get("n"), missing=summary.get("missing") or {},
@@ -587,10 +618,10 @@ def run_all(run: Path, iters: int, runner, max_hours: float | None = None) -> st
     while (why := done(st, iters, max_hours)) is None:
         t0 = time.time()
         step(run, st, runner)
-        st["active_s"] = st.get("active_s", 0.0) + time.time() - t0  # the hours both families ran, together
+        st["active_s"] = st.get("active_s", 0.0) + time.time() - t0  # the hours the families ran, together
         jdump(run / STATE_FILE, st)
     if not why.startswith("blocked"):
-        collect(run, st, runner)  # TODO 55.4: the sealed set of both families once the run has ended
+        collect(run, st, runner)  # TODO 55.4: the sealed set of every family once the run has ended
     event(st, step="end", why=why)
     jdump(run / STATE_FILE, st)
     return why
@@ -638,7 +669,8 @@ def publish(run: Path, out: Path) -> dict:
 
 def status(run: Path) -> str:
     st = json.loads((run / STATE_FILE).read_text())
-    lines = [f"families {st['families']} (tags {st['tags']}); iteration {st['iter'] + 1}, "
+    tasks = f", tasks {st['tasks']}" if st.get("tasks") else ""  # TODO 62.7; a state from before has none
+    lines = [f"families {st['families']} (tags {st['tags']}{tasks}); iteration {st['iter'] + 1}, "
              f"{st['families'][st['turn']]}'s half, phase {st['phase']}",
              f"stopped: {st['stopped'] or 'none'}; blocked: {st['blocked'] or 'no'}; "
              f"run {st.get('active_s', 0.0) / 3600:.1f} h; code sync {'on' if sync_on(st) else 'off'}",
@@ -647,7 +679,8 @@ def status(run: Path) -> str:
         lines.append("sealed: " + "; ".join(
             f"{f}: {r.get('final')} {r.get('ok')}/{r.get('n')} (exit {r.get('rc')}"
             + (f", missing {r['missing']}" if r.get("missing") else "") + ")" for f, r in st["sealed"].items()))  # fmt: skip
-    for fam, side in zip(st["families"], SIDES):  # TODO 56.4: each family's roles' funnel from its loop's ledger
+    # TODO 56.4: each family's roles' funnel from its loop's ledger
+    for fam, side in zip(st["families"], sides(len(st["families"]))):
         loop = run / side / VISIBLE / fam / "loop"
         if (loop / "ledger.jsonl").exists():
             lines.append(f"{fam} {HR.line(HR.compute(loop))}")
@@ -674,18 +707,19 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("init")
     i.add_argument("run", type=Path)
-    i.add_argument("family_a")
-    i.add_argument("family_b")
-    i.add_argument("--ref", default="HEAD", help="the commit both sandboxes are exported from")
-    i.add_argument("--seed", default=None, metavar="DIR", help="a committed skills package directory both sandboxes "
+    i.add_argument("families", nargs="+", metavar="family", help="two or more families, in the order they take "
+                   "their turns; their sandboxes are a, b, c, ...")  # fmt: skip
+    i.add_argument("--ref", default="HEAD", help="the commit every sandbox is exported from")
+    i.add_argument("--seed", default=None, metavar="DIR", help="a committed skills package directory every sandbox "
                    "start from instead of the main library (e.g. scripts/rsi/seeds/gso_picked_start, gso-alt-a's start)")  # fmt: skip
     i.add_argument("--sync", action="store_true", help="merge each family's incumbent into the other's after its "
-                   "half (the code sync); off by default since 2026-12-03: the families share the knowledge only")  # fmt: skip
+                   "half (the code sync; two families only); off by default since 2026-12-03: the families share the "
+                   "knowledge only")  # fmt: skip
     r = sub.add_parser("run")
     r.add_argument("run", type=Path)
-    r.add_argument("--iters", type=int, default=5, help="iterations, each a half of both families")
+    r.add_argument("--iters", type=int, default=5, help="iterations, each one turn of every family")
     r.add_argument(
-        "--max-hours", type=float, default=20.0, help="hours both families may run together (default 20; 15 before)"
+        "--max-hours", type=float, default=20.0, help="hours the families may run together (default 20; 15 before)"
     )
     r.add_argument("--stop-rate", type=float, default=0.95, help="a family stops once its incumbent wins this share "
                    "of its acceptance pool (default 0.95; 0.8 until 2026-11-24)")  # fmt: skip
@@ -699,8 +733,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(glue_loop_args(sys.argv[1:] if argv is None else list(argv)))
     run = a.run.resolve()
     if a.cmd == "init":
-        st = init(run, a.family_a, a.family_b, a.ref, a.seed, a.sync)
-        print(json.dumps({k: st[k] for k in ("families", "tags", "ref", "seed", "sync")}))
+        st = init(run, a.families, a.ref, a.seed, a.sync)
+        print(json.dumps({k: st[k] for k in ("families", "tags", "tasks", "ref", "seed", "sync")}))
         return 0
     if not (run / STATE_FILE).exists():
         raise SystemExit(f"no {STATE_FILE} in {run}: alternate.py init first")

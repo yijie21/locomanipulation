@@ -1119,6 +1119,18 @@ def tag_of(sandbox: Path, family: str) -> str:
     return kinds.pop() if kinds in ({"single"}, {"bimanual"}) else "mixed"
 
 
+def task_of(sandbox: Path, family: str) -> str:
+    """The task the family's entries are about (TODO 62.7, user 2026-12-09): the family file's `knowledge_task`
+    (`place` for a put-in family), else `grasp`."""
+    fam = jload(Path(sandbox) / "scripts" / "rsi" / "families" / f"{family}.json", {}) or {}
+    return str(fam.get("knowledge_task") or "grasp")
+
+
+def entry_task(e: dict) -> str:
+    """An entry's task; one written before TODO 62.7 has none and is a grasp entry."""
+    return str(e.get("task") or "grasp")
+
+
 def index(out: Path = OUT) -> None:
     """INDEX.md, the people's table of the library (the roles read KNOWLEDGE.md)."""
     rows = ["# Knowledge library", "",
