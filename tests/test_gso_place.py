@@ -55,3 +55,23 @@ def test_the_place_goal_is_in_released_and_the_carton_still_on_the_platform():
     fallen = (0.0, 0.0, 0.165)  # the carton on the floor, X in it
     ok, why = check(state((0.0, 0.0, 0.01 + 0.05), c_pos=fallen))
     assert not ok and why.startswith("[goal] on(C, A)")
+
+
+def test_the_release_height_is_the_underside_above_the_cartons_floor_when_the_last_hand_left():
+    from locomani.tasks.scene.episode import ReleaseHeight
+
+    floor = 0.371 + 0.01  # the carton stands on the platform: its inner floor is one wall above the top
+    rel = ReleaseHeight(["in(X, C)", "released(X)", "on(C, A)"], META)
+    assert (rel.key, rel.box, rel.value) == ("X", "C", None)
+    rel.feed(1.0, state((0.5, 0.0, 0.42)))  # never touched yet
+    rel.feed(2.0, state((0.5, 0.0, 0.60), touching=["right"]))
+    rel.feed(3.0, state((0.0, 0.0, floor + 0.30 + 0.05), touching=["right"]))  # 30 cm above the floor, still held
+    assert rel.value is None
+    rel.feed(3.1, state((0.0, 0.0, floor + 0.20 + 0.05)))  # let go: the height is the last touched sample's
+    assert rel.t == 3.0 and rel.value == pytest.approx(0.30, abs=1e-6)
+    rel.feed(5.0, state((0.0, 0.0, floor + 0.05), touching=["left"]))  # touched again and let go again: the last one
+    rel.feed(5.1, state((0.0, 0.0, floor + 0.05)))
+    assert rel.t == 5.0 and rel.value == pytest.approx(0.0, abs=1e-6)
+    other = ReleaseHeight(["held(X)", "lifted(X, 0.20, 60)"], META)  # not a place goal: nothing recorded
+    other.feed(1.0, state((0.0, 0.0, 0.5), touching=["right"]))
+    assert other.key is None and other.value is None

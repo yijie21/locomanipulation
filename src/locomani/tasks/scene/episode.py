@@ -12,7 +12,7 @@ import numpy as np
 from locomani.backends.scalebfm.motor import Outcome
 from locomani.backends.scalebfm.runtime import DT as R_DT
 from locomani.pipeline.execution_record import RoundResult
-from locomani.scene_discovery.predicates import parse
+from locomani.scene_discovery.predicates import height_in, parse
 from locomani.tasks.scene.start import Start
 from locomani.tasks.scene.world import SceneWorld, Task
 
@@ -83,6 +83,28 @@ def judge_window(samples: list, t_end: float, judge_s: float) -> dict:
     )
 
 
+class ReleaseHeight:
+    """TODO 62 (user 2026-12-09, Q5: the put-in is free, the drop is only recorded): for a goal with `released(X)` and
+    `in(X, C)`, X's underside above C's inner floor at the last judged sample a hand touched X before none did. The
+    samples are JUDGE_DT apart, so up to that much of a free fall is inside the number. `key` is None for any other
+    goal; `value` stays None while X was never let go."""
+
+    def __init__(self, goal, meta: dict):
+        preds = [parse(g) for g in goal]
+        freed = {p.args[0] for p in preds if p.name == "released"}
+        pair = next((p.args for p in preds if p.name == "in" and p.args[0] in freed), None)
+        self.key, self.box = pair if pair else (None, None)
+        self.meta, self.value, self.t, self._last = meta, None, None, None
+
+    def feed(self, t: float, state: dict) -> None:
+        if self.key is None:
+            return
+        if state["objects"][self.key].get("touching"):
+            self._last = (round(float(t), 2), round(height_in(self.meta, self.key, self.box, state), 4))
+        elif self._last is not None:
+            (self.t, self.value), self._last = self._last, None
+
+
 def run_episode(world: SceneWorld, task: Task, start: Start, plan, *, hold_s: float = HOLD_S,
                 limit_s: float = EPISODE_LIMIT_S, judge_s: float | None = None):  # fmt: skip
     """`plan(ctx) -> Outcome`. Returns (RoundResult, trace arrays). A plan still stepping at `limit_s` simulated seconds
@@ -106,14 +128,17 @@ def run_episode(world: SceneWorld, task: Task, start: Start, plan, *, hold_s: fl
 
     keys = [k for k in goal_keys(task.goal) if k in world.meta["objects"]]
     check, every, samples = world.check(task.goal), max(1, int(round(JUDGE_DT / R_DT))), []
+    release = ReleaseHeight(task.goal, world.meta)
 
     def limited() -> bool:
         if m.t >= limit_s:
             raise EpisodeTimeLimit
         stepped = tick()
         if judge_s is not None and m.k % every == 0 and m.t >= SETTLE_S:
-            ok_now, why_now = check(world.state(keys))
+            st = world.state(keys)
+            ok_now, why_now = check(st)
             samples.append((m.t, bool(ok_now), why_now))
+            release.feed(m.t, st)
         return stepped
 
     m.tick, timed_out, error = limited, False, ""
@@ -157,6 +182,8 @@ def run_episode(world: SceneWorld, task: Task, start: Start, plan, *, hold_s: fl
         wall_s=round(time.time() - wall, 1),
         judge=judged,
     )
+    if release.key is not None:  # TODO 62: a place round's drop into the container, a diagnostic only
+        execution["release_height_m"] = release.value
     if timed_out:
         return RoundResult(False, "episode time limit", False, execution), m.arrays()
     return RoundResult(bool(ok and not fell), why if not ok else ("fell" if fell else ""), False, execution), m.arrays()

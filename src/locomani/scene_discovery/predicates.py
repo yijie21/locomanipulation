@@ -127,6 +127,16 @@ def _in(scene: _Scene, obj: str, container: str, state: dict) -> tuple[bool, str
     return in_container(obj_pos, goal_pos, goal["quat"], inner, gz - half[2] + wall, gz + half[2])
 
 
+def height_in(meta: dict, obj: str, container: str, state: dict) -> float:
+    """`obj`'s underside above `container`'s inner floor (m): the floor `in` reads, the underside `on` reads (the
+    object's rotation ignored). TODO 62: the height a place round lets the object go at (episode.ReleaseHeight)."""
+    scene = _Scene(meta)
+    half, centre, wall = scene.box(container)
+    c = state["objects"][container]
+    floor = float(c["pos"][2]) + float(_rotate(c["quat"], centre)[2]) - float(half[2]) + wall
+    return scene.underside(obj, state)[1] - floor
+
+
 def _held(scene: _Scene, obj: str, state: dict) -> tuple[bool, str]:
     """Off every surface and gripped: both fingers of one hand on it, or both hands on it (a two-hand carry). One
     finger is not a grip -- a mug hanging on closed fingers rose 2.5 cm and was scored held (TODO 27.9, 2026-10-16)."""

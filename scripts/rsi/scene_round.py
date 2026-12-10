@@ -136,6 +136,8 @@ def run_round(
                    t_end=ex["t_end"], seated=ex["seated"], calls=ex.get("calls", []))  # fmt: skip
         if ex.get("judge") is not None:
             rec["judge"] = ex["judge"]
+        if "release_height_m" in ex:  # TODO 62: a place round's drop into the container, a diagnostic only
+            rec["release_height_m"] = ex["release_height_m"]
         if npz:
             np.savez_compressed(out / f"{label}.npz", **arrays)
     try:  # TODO 33.15: the round's failure class and events (failure_class.py); a classifier bug never costs a round
