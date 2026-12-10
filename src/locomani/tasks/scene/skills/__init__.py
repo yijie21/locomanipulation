@@ -22,11 +22,12 @@ def plan_for(task):
     """The plan for a task's goal, or None when no skill covers it. Covered: held(X), alone or with upright(X) and
     lifted(X, ...) of the same X (`pick_held`: the two-hand hug for an object the scene file says takes two hands, else
     `held.pick_held` over the PLAN_HELD pick); held(X) and exactly one near(X, T, d), with upright(X) or not, all of the
-    same X (`near.bring_near` over the PLAN_HELD pick); exactly one in(X, C), alone or with upright(X) of the same X
-    (`put_into`: `bimanual.place_into` for a two-hand X, else `into.place_into`); one in(X, C) with held(C) and
-    lifted(C, ...) / upright(C) of the container (`pack.pack_into`: the put-in, then the hug of C); a conjunction of
-    on(X, S) and upright(X) only (`place_all`: `place.place_on` for each on(X, S) in goal order, stopping at the first
-    failure; nothing when the goal already holds)."""
+    same X (`near.bring_near` over the PLAN_HELD pick); exactly one in(X, C), alone or with upright(X) / released(X) of
+    the same X and on(C, S) of the container (`put_into`: `bimanual.place_into` for a two-hand X, else
+    `into.place_into`; the place goal of TODO 62 is this one: the put-in lets X go and leaves C where it is); one
+    in(X, C) with held(C) and lifted(C, ...) / upright(C) of the container (`pack.pack_into`: the put-in, then the hug
+    of C); a conjunction of on(X, S) and upright(X) only (`place_all`: `place.place_on` for each on(X, S) in goal
+    order, stopping at the first failure; nothing when the goal already holds)."""
     preds = [parse(g) for g in task.goal]
     names, keys = {p.name for p in preds}, {p.args[0] for p in preds}
     if "held" in names and names <= {"held", "upright", "lifted"} and len(keys) == 1:
@@ -40,7 +41,12 @@ def plan_for(task):
         upright = "upright" in names
         return lambda ctx: bring_near(ctx, key, target, d, skill, upright)
     ins = [tuple(p.args) for p in preds if p.name == "in"]
-    if len(ins) == 1 and all(p.name == "in" or (p.name == "upright" and p.args[0] == ins[0][0]) for p in preds):
+    if len(ins) == 1 and all(
+        p.name == "in"
+        or (p.name in ("upright", "released") and p.args[0] == ins[0][0])
+        or (p.name == "on" and p.args[0] == ins[0][1])
+        for p in preds
+    ):
         key, container = ins[0]
         return lambda ctx: put_into(ctx, key, container)
     if (len(ins) == 1 and "held" in names

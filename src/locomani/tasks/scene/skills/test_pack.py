@@ -65,6 +65,23 @@ class PlanFor(unittest.TestCase):
         ):
             self.assertIsNone(skills.plan_for(SimpleNamespace(goal=goal)), goal)
 
+    def test_the_place_goal_in_released_and_the_container_on_its_surface_goes_to_the_put_in_alone(self):
+        ctx = ctx_for(carton_world(), [])  # TODO 62: put it in and let it go, the container is not lifted
+        with (
+            mock.patch.object(pack, "put_in", return_value=Outcome(True)) as put,
+            mock.patch.object(pack, "pack_into", return_value=Outcome(True)) as chain,
+        ):
+            skills.plan_for(SimpleNamespace(goal=["in(Can, Carton)", "released(Can)", "on(Carton, T)"]))(ctx)
+            skills.plan_for(SimpleNamespace(goal=["released(Can)", "in(Can, Carton)"]))(ctx)
+        self.assertEqual(put.call_args_list, [mock.call(ctx, "Can", "Carton")] * 2)
+        chain.assert_not_called()
+        for goal in (
+            ["in(Can, Carton)", "released(Carton)"],  # let go of the container, not of the object
+            ["in(Can, Carton)", "released(Can)", "on(Can, T)"],  # on(...) of the object, not of the container
+            ["released(Can)"],  # nothing to put anywhere
+        ):
+            self.assertIsNone(skills.plan_for(SimpleNamespace(goal=goal)), goal)
+
     def test_a_two_hand_object_by_its_features_gets_the_hug_pick_and_the_two_hand_put_in(self):
         world = carton_world()
         ctx = ctx_for(world, [])
