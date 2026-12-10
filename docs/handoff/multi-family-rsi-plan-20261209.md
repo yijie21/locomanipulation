@@ -260,7 +260,7 @@ CUDA_VISIBLE_DEVICES=0 nohup setsid $PY scripts/rsi/alternate.py run $R --iters 
 
 ## 12. 第一期的结果（2026-12-09）
 
-第一期（第 9 节的 1–8 步）做完，提交在 `henry-dev` 本地，没有推送。命令和数字在 [runbook](../rsi_logistic_room_1030_multi-task.md) 第 2–6、8 节。
+第一期（第 9 节的 1–8 步）做完，提交在 `henry-dev`（2026-12-10 推送）。命令和数字在 [runbook](../rsi_logistic_room_1030_multi-task.md) 第 2–6、8 节。
 
 - **场景**：`logistics_room_gso_single_place` 建好（20 件单手物体加纸箱，沉降、落地测试、lint 0 错误），Unreal 关卡 `/Game/Levels/logistics_room_gso_single_place` 建好并出了预览图。一件物体都没删。
 - **起点**：见 3.2 节的实测。`front_clear` 的效果：带这个条件时，单手 40 个、双手 20 个起点里纸箱前的那一条都是空的；去掉条件，单手 40 个里有 4 个被别的物体挡住。
@@ -275,7 +275,7 @@ CUDA_VISIBLE_DEVICES=0 nohup setsid $PY scripts/rsi/alternate.py run $R --iters 
 
 ## 13. 第二期的结果（2026-12-10）
 
-第二期（第 9 节的 10–15 步）做完，提交在 `henry-dev` 本地，没有推送。计划在 [第二期计划](../superpowers/plans/2026-12-09-multi-family-rsi-phase2.md)，命令在 [runbook](../rsi_logistic_room_1030_multi-task.md) 7.9 节。真实的四族运行没有跑。
+第二期（第 9 节的 10–15 步）做完，提交在 `henry-dev`（2026-12-10 推送）。计划在 [第二期计划](../superpowers/plans/2026-12-09-multi-family-rsi-phase2.md)，命令在 [runbook](../rsi_logistic_room_1030_multi-task.md) 7.9 节。真实的四族运行没有跑。
 
 - **驱动**（`a1d47d11`、`e146ac27`）：`alternate.py init` 接受 2 个以上的族，沙盒 `a`、`b`、`c`……，其余按第 4 节。`tests/test_rsi_alternate.py` 一行没改，全部通过；新测试在 `tests/test_rsi_alternate_multi.py`。三族以上 `status` 第一行写“某族的 turn”，两族仍写 half。
 - **知识库**（`630d9b51`）：按第 5 节。和设计不同或设计没写到的几处：
