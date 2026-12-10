@@ -172,12 +172,14 @@ class Turns(unittest.TestCase):
         self.assertEqual(AL.run_all(run, 1, r), "1 iterations done")
         self.assertEqual(r.others, [(run / "b", "fb"), (run / "a", "fa")])  # one other family: a tuple, as before
         self.assertIn("families ['fa', 'fb']", AL.status(run))
+        self.assertIn("fa's half, phase loop", AL.status(run))
 
     def test_status_names_the_tasks_and_every_familys_loop(self):
         run = self.run_of(F3)
         AL.run_all(run, 1, FakeRunner(run))
         shown = AL.status(run)
         self.assertIn("tasks ['grasp', 'grasp', 'grasp']", shown)
+        self.assertIn(f"{F3[0]}'s turn, phase loop", shown)  # three families take turns; two keep "half"
         for f in F3:
             self.assertIn(f"\n{f} ", shown)
 

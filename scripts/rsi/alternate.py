@@ -671,7 +671,7 @@ def status(run: Path) -> str:
     st = json.loads((run / STATE_FILE).read_text())
     tasks = f", tasks {st['tasks']}" if st.get("tasks") else ""  # TODO 62.7; a state from before has none
     lines = [f"families {st['families']} (tags {st['tags']}{tasks}); iteration {st['iter'] + 1}, "
-             f"{st['families'][st['turn']]}'s half, phase {st['phase']}",
+             f"{st['families'][st['turn']]}'s {'half' if len(st['families']) == 2 else 'turn'}, phase {st['phase']}",
              f"stopped: {st['stopped'] or 'none'}; blocked: {st['blocked'] or 'no'}; "
              f"run {st.get('active_s', 0.0) / 3600:.1f} h; code sync {'on' if sync_on(st) else 'off'}",
              f"library: {len(KN.entries(run / 'knowledge'))} entries; syncs: {len(KN.jl(run / 'knowledge' / KN.SYNCS))}"]  # fmt: skip
