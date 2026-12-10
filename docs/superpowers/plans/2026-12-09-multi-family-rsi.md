@@ -1040,6 +1040,8 @@ MSG
 
 ## 第二期（用户确认之后另写计划）
 
+2026-12-10 已写并做完：[第二期计划](2026-12-09-multi-family-rsi-phase2.md)，结果在设计文档第 13 节。下面是当时列的范围，第 5 条后来按设计 3.4 的更正没有做（`sandbox.py` 不改写说明和计划）。
+
 `docs/superpowers/plans/2026-12-09-multi-family-rsi-phase2.md`，对应设计文档第 4–7 节和 TODO 62.6–62.9：
 
 1. `alternate.py` 改成 N 族（`init` 的参数、沙盒名、轮转、停止、封存、`status`、`publish`、`--sync` 只支持两族、旧状态文件）。

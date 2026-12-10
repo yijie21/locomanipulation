@@ -1426,9 +1426,9 @@
   - `gso_pack_check.py` 的记录加了 `failure_class`、`stage_name`、`release_height_m`。
 - [x] 62.5a 冒烟里发现的主库的错：`skills/clearance.py` 的 `sweep` 在没有静态物体的场景里报 `ValueError: operands could not be broadcast together`（`static_boxes` 为空）。只在单手放入失败后放回物体时触发（单手 40 局里 10 局），报错前这一局已经失败。修法是没有静态物体时返回 `None`；由用户定修不修。12-10 修了（用户：“并且修复62.5a 那个主库的错”）：`sweep` 在 `static_boxes` 为空时返回 `None`，测试 `src/locomani/tasks/scene/skills/test_clearance.py`（修前 1 个失败，修后 3 个通过）；原来报错的一局（`place_gso_0016` 种子 3）重跑，不再报错，物体放回了平台，这一局照旧失败在抬起后的交接。种子包 `seeds/gso_picked_start` 里的那份没改。
 - 第二期，N 族一起进化（用户确认第一期之后）：
-- [ ] 62.6 `alternate.py`：`init` 接受 2 个以上任务族，沙盒 `a`、`b`、`c`、`d`……，一个迭代每族一个回合，“所有族都停了”才停，`--sync` 只支持两族；两族运行的行为不变，旧状态文件能读。
-- [ ] 62.7 `knowledge.py`：条目的 `task` 字段（`grasp` / `place`），`KNOWLEDGE.md` 按任务 × 手型分节，特征列写明哪几族有，`STAGES` 加 carry、place、release（`FORMAT` 3）；迁移测试仍每轮一条，从其余所有族里挑。
-- [ ] 62.8 报告：两个报告页支持 N 族，`run_report.py` 加逐件物体的 grasp 对 place 对比，`knowledge_report.py` 加知识流向表。
-- [ ] 62.9 runbook 7.9 节“模式 6”（`--iters 8 --max-hours 40`）和第 5 节测试清单；四族桩冒烟。
-- [ ] 62.10 真实的四族运行（估计上限 24–32 h、640–800 USD，没有实测）：由用户定。
+- [x] 62.6 `alternate.py`：`init` 接受 2 个以上任务族，沙盒 `a`、`b`、`c`、`d`……，一个迭代每族一个回合，“所有族都停了”才停，`--sync` 只支持两族；两族运行的行为不变，旧状态文件能读。12-10 做完（a1d47d11、e146ac27）：`tests/test_rsi_alternate.py` 没改、全过，新测试 `tests/test_rsi_alternate_multi.py`。
+- [x] 62.7 `knowledge.py`：条目的 `task` 字段（`grasp` / `place`），`KNOWLEDGE.md` 按任务 × 手型分节，特征列写明哪几族有，`STAGES` 加 carry、place、release（`FORMAT` 3）；迁移测试仍每轮一条，从其余所有族里挑。12-10 做完（630d9b51）：库和读的族都是 grasp 时 `KNOWLEDGE.md` 版式不变；`rules.md` 版本 36；`tests/test_rsi_knowledge_multi.py`，`tests/test_rsi_knowledge_transfer.py` 里三处当作非法阶段的 `carry` 换成 `fly`。
+- [x] 62.8 报告：两个报告页支持 N 族，`run_report.py` 加逐件物体的 grasp 对 place 对比，`knowledge_report.py` 加知识流向表。12-10 做完（8132d837、895a1c1d）：Table 5（有 place 族时）和 Table 7（三族以上时）；三族以上时并排的表改成每族一张；两族的页面不变，`tests/test_rsi_report_multi.py`。
+- [x] 62.9 runbook 7.9 节“模式 6”（`--iters 8 --max-hours 40`）和第 5 节测试清单；四族桩冒烟。12-10 做完（a89313c0）：桩冒烟三个迭代约 2 分钟，退出码 0，四族都走完回合，封存按 a–d 的顺序跳过，两个报告页都生成；带旧库的补充冒烟里 place 族的 `KNOWLEDGE.md` 按任务和手型分节。冒烟没有覆盖迁移测试、真实建库和有成绩的报告（设计文档第 13 节）。
+- [ ] 62.10 真实的四族运行（估计上限 24–32 h、640–800 USD，没有实测）：由用户定。开跑前可以先定一件事：前两个族从 `seeds/atomic` 起步时，说明和计划仍写“从主库技能开始”（runbook 7.9 最后一段）。
 - [ ] 62.11 C 基线：四类任务一个包、不共享知识，用同样的池跑一次，看共享知识带来多少。等 62.10 之后，由用户定。

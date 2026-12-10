@@ -268,7 +268,30 @@ CUDA_VISIBLE_DEVICES=0 nohup setsid $PY scripts/rsi/alternate.py run $R --iters 
 - **双手的问题不在箱口**：21 局里 15 局是抱起后在走向纸箱的途中掉的，和第 11 节写的风险一样。四族运行从空的技能包开始，不用主库这段代码，但这说明双手 place 最难的一段是搬运。
 - **对设计的更正**（都已改在上文原处）：松手高度在 `episode.py` 里算（2.4）；失败分类补了三类（2.3）；`gso_bimanual_place` 的 `hands_clear_m` 写在 `placement` 这一层（3.3）；`sandbox.py --seed` 不改说明和计划，place 族的族文件自己写空技能包的起点和说明（3.4）；生成器补上了以前手工加的三项（3.4）。
 - **留给第二期或用户定的**：
-  - 前两个族从 `seeds/atomic` 起步时，说明和计划里仍写着“主库技能”（3.4）。
-  - 两份 place 计划里没有写知识库怎么用，因为 `knowledge_task` 第二期才有代码读它；第二期补上。
-  - 主库 `skills/clearance.py` 的 `sweep` 在没有静态物体的场景里报错（`static_boxes` 为空时数组形状不对）。只在单手放入失败后放回物体时触发，不影响判定，没有修。
-  - 三个给抓取任务写的工具（`choose_check.py`、`capability_write.py`、`report/grasp_backtest.py`）只认 `pick_` / `lift_` 前缀的任务名，第二期做报告时一并处理。
+  - 前两个族从 `seeds/atomic` 起步时，说明和计划里仍写着“主库技能”（3.4）。第二期没有改，见第 13 节。
+  - 两份 place 计划里没有写知识库怎么用，因为 `knowledge_task` 第二期才有代码读它；第二期补上了（两份计划第 2 节的 Knowledge 一条）。
+  - 主库 `skills/clearance.py` 的 `sweep` 在没有静态物体的场景里报错（`static_boxes` 为空时数组形状不对）。只在单手放入失败后放回物体时触发，不影响判定。2026-12-10 按用户的要求修了（`a87d99ce`：没有静态物体时返回 `None`）。
+  - 三个给抓取任务写的工具（`choose_check.py`、`capability_write.py`、`report/grasp_backtest.py`）只认 `pick_` / `lift_` 前缀的任务名。第二期没有改，见第 13 节。
+
+## 13. 第二期的结果（2026-12-10）
+
+第二期（第 9 节的 10–15 步）做完，提交在 `henry-dev` 本地，没有推送。计划在 [第二期计划](../superpowers/plans/2026-12-09-multi-family-rsi-phase2.md)，命令在 [runbook](../rsi_logistic_room_1030_single_bimanual.md) 7.9 节。真实的四族运行没有跑。
+
+- **驱动**（`a1d47d11`、`e146ac27`）：`alternate.py init` 接受 2 个以上的族，沙盒 `a`、`b`、`c`……，其余按第 4 节。`tests/test_rsi_alternate.py` 一行没改，全部通过；新测试在 `tests/test_rsi_alternate_multi.py`。三族以上 `status` 第一行写“某族的 turn”，两族仍写 half。
+- **知识库**（`630d9b51`）：按第 5 节。和设计不同或设计没写到的几处：
+  - `INDEX.md` 的 `task` 列放在最前面（放在 `id` 和 `tag` 之间会让一条现有测试钉住的行对不上）。
+  - 库里和读的族都是 `grasp` 时，`KNOWLEDGE.md` 的版式和以前一字不差；只要有一条 place 条目或读的族是 place 族，才按任务 × 手型分节，并在每节标题下写一行它离读的族多远。
+  - `tests/test_rsi_knowledge_transfer.py` 有三条测试拿 `carry` 当“不存在的阶段”，现在 `carry` 是合法阶段，这三处换成了 `fly`。
+  - `rules.md` 升到版本 36（规则 40、42），Consolidator 和 Designer 的提示词、内环的知识说明跟着改。
+- **报告**（`8132d837`、`895a1c1d`）：按第 6 节。`run_report.py` 的逐件物体对比是 Table 5，只在运行里有 place 族时出现；`knowledge_report.py` 的知识流向是 Table 7，只在三族以上时出现。三族以上时，原来两族并排的两张表（运行报告的 Table 4、知识页的 Table 1）改成每族一张、上下排列。两族的页面不变，两份现有的报告测试没改。
+- **runbook 和计划文件**（`a89313c0`）：7.9 节“模式 6”，第 5 节的测试清单加了三个新测试文件，两份 place 计划第 2 节加了 Knowledge 一条。
+- **四族桩冒烟**（2026-12-10，`init` 约 1.5 分钟，三个迭代约 2 分钟）：退出码 0，`blocked: no`，结束原因 `3 iterations done`。前两个族在第 3 个迭代开头以连续 2 轮无进展停，两个 place 族跑满 3 个迭代；四条封存事件按 a、b、c、d 的顺序，都是桩跳过；两个报告页都生成，运行报告的 Mode 是 `alternating, 4 families (mode 6)`、有 Table 5，知识页有 Table 7。
+- **补充冒烟**：把 `gso-alt-atomic-20261202` 的库（13 条，都没有 `task` 字段）复制进一个新的运行目录，place 两族排在前面跑一个迭代。单手放的沙盒里 `KNOWLEDGE.md` 先列 `One-hand pick (task grasp, tag single)`、再列双手的，双手放的相反，标题下都有远近的那一行；后跑的两个 grasp 族读到的是旧版式。
+- **冒烟没有覆盖到的**：
+  - 迁移测试。空技能包的局没有步骤，不进命中统计，所以四族都没有条目命中，也就没有 `port` 这一步。N 族下的挑选只由单元测试覆盖（三族的 `port_pick`）。
+  - 真实的建库。桩建库不产生条目，`columns.txt` 的 `all` / `some` / `own` 标记只由单元测试覆盖。
+  - 封存集和有成绩的报告。桩的验收门不记成绩，Table 5 和 Table 7 在冒烟里都是横线；有数字的版面只在合成数据的测试里看过。
+- **没有改的两处，由用户定**：
+  - 前两个族从 `seeds/atomic` 起步时，族文件的 `skills_note` 和计划文件仍写“从主库技能开始”，和实际的空技能包不一致。12-02 的模式 3 重跑也是这样跑的。可以在正式运行前给这两族各写一份从空包起步的说明。
+  - 三个抓取工具 `choose_check.py`、`capability_write.py`、`report/grasp_backtest.py` 只认 `pick_` / `lift_` 的任务名。它们是抓取任务的离线工具，四族运行和两个报告页都不调用，所以没动。
+- **下一步**（TODO 62.10、62.11）：真实的四族运行和 C 基线，都等用户定。

@@ -10,6 +10,8 @@
 
 **Spec:** [docs/handoff/multi-family-rsi-plan-20261209.md](../../handoff/multi-family-rsi-plan-20261209.md) 第 4–8 节（用户 2026-12-09 确认；第 12 节是第一期的结果）。对应 TODO 62.6–62.9。
 
+**Status（2026-12-10）:** 六个任务都做完了，结果在设计文档第 13 节。和计划不同的地方：`INDEX.md` 的 `task` 列在最前面；`tests/test_rsi_knowledge_transfer.py` 改了三条测试而不是一条（都是把当作非法阶段的 `carry` 换成 `fly`）；报告多做了一处（三族以上时并排的表改成每族一张，设计第 6 节有、计划漏了）；`status` 在三族以上写 turn；补跑了一次带旧库的冒烟。
+
 ## Global Constraints
 
 - **两族时行为不变**：`tests/test_rsi_alternate.py` 一行不改、全部通过；`tests/test_rsi_run_report.py`、`tests/test_rsi_knowledge_report.py` 现有断言全部通过。
