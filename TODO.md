@@ -1411,3 +1411,20 @@
 - 验证（12-03）：新测试 `tests/test_rsi_knowledge_transfer.py`（空种子的局、thin、阶段和调用的检查与清理、共有列、设计说明、等级和渲染、迁移测试的账本行和 `port_step`），`test_rsi_knowledge.py`、`test_rsi_alternate.py`、`test_rsi_knowledge_report.py`、`test_rsi_run_report.py` 更新后通过；其余 `tests/test_rsi_*.py`（`test_rsi_family_keep.py` 在干净的 HEAD 上也失败，没跑）、`test_scene_rsi_loop.py`、`test_repository_rules.py`、`test_gso_one.py` 通过；ruff 干净；`make check-docs` 通过。桩冒烟（7.3 末尾一段）：模式 3 一个迭代，单手的迁移测试走完（`not_transferable`，15 局），双手因为桩建库把单手条目替换成 0 条而没有迁移测试；两份报告都能出。运行目录 `~/workspace/code/rsi-scene/gso-alt-smoke-todo61`（2.6 GB）留着给用户看。
 - [ ] 61.6 真实建一次库（Q23 a，约 1–3 USD）：用 gso-alt-atomic-20261202 的两个沙盒建进临时目录里的一份库副本，看 thin、design 和空种子的局会建出什么样的条目。用户说先只做冒烟，由用户定。
 - [ ] 61.7 带迁移测试的真实模式 3 运行：由用户定。
+
+## 62. 四个任务族一起进化、共享知识（用户 2026-12-09 /brainstorming + /grill-me Q1–Q17，“先不跑RSI，只做smoke test”；[设计](docs/handoff/multi-family-rsi-plan-20261209.md)）
+
+- [x] 62.0 设计文档和 DECISIONS 2026-12-09。实施计划在 `docs/superpowers/plans/2026-12-09-multi-family-rsi.md`（设计经用户审过之后写）。
+- 第一期，place 任务：
+- [ ] 62.1 谓词 `released(X)`（`predicates.py`，没有手碰着物体）；place 的目标 `in(X, nor_cal_box)`、`released(X)`、`on(nor_cal_box, A)`，最后 5 s 判定；主库 `plan_for` 对这三条走放入。
+- [ ] 62.2 起点条件 `front_clear`（`start.py`）：纸箱和它最近的台沿之间不放别的物体。
+- [ ] 62.3 场景 `logistics_room_gso_single_place`：`PICK_SCENES` 的 `single_place`（15–20 件，带 0.3 kg 纸箱）、挑选文件、挑选页第三个标签页、Unreal 关卡；放不开时从占地最大的删起，每个任务 20 个种子里至少 6 个起点。
+- [ ] 62.4 任务族 `gso_single_place`、`gso_bimanual_place`（`gso_family.py` 一个场景多个族，池种子 11 000 000 / 11 500 000，`stop_no_progress` 3，`knowledge_task` place）和两份计划；每局记录 `release_height_m`。前两个族的文件逐字节不变。
+- [ ] 62.5 起点检查和主库放入冒烟；runbook 第 2–4、8 节加新场景。**做完停下汇报**：删了哪些物体、每个任务的起点数、放入冒烟走到哪一级；箱口够不到也在这里汇报，不自己改纸箱的摆法。
+- 第二期，N 族一起进化（用户确认第一期之后）：
+- [ ] 62.6 `alternate.py`：`init` 接受 2 个以上任务族，沙盒 `a`、`b`、`c`、`d`……，一个迭代每族一个回合，“所有族都停了”才停，`--sync` 只支持两族；两族运行的行为不变，旧状态文件能读。
+- [ ] 62.7 `knowledge.py`：条目的 `task` 字段（`grasp` / `place`），`KNOWLEDGE.md` 按任务 × 手型分节，特征列写明哪几族有，`STAGES` 加 carry、place、release（`FORMAT` 3）；迁移测试仍每轮一条，从其余所有族里挑。
+- [ ] 62.8 报告：两个报告页支持 N 族，`run_report.py` 加逐件物体的 grasp 对 place 对比，`knowledge_report.py` 加知识流向表。
+- [ ] 62.9 runbook 7.9 节“模式 6”（`--iters 8 --max-hours 40`）和第 5 节测试清单；四族桩冒烟。
+- [ ] 62.10 真实的四族运行（估计上限 24–32 h、640–800 USD，没有实测）：由用户定。
+- [ ] 62.11 C 基线：四类任务一个包、不共享知识，用同样的池跑一次，看共享知识带来多少。等 62.10 之后，由用户定。
