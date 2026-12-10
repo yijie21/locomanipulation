@@ -116,3 +116,38 @@ def test_the_sampler_takes_front_clear_only_as_an_objects_own_condition():
     with pytest.raises(KeyError):
         S.sample_start(START_META, None, None, ["C"], np.random.default_rng(0), seed=0,
                        placement={"objects": {"C": {"front": True}}})  # fmt: skip
+
+
+def gso_meta(which):
+    from test_gso_family import META as FAMILY_META
+
+    meta = json.loads(json.dumps(FAMILY_META))
+    meta["gso"].update(picks=which, scene=f"logistics_room_gso_{which}", seed=3)
+    meta["surfaces"] = {"A": {}}
+    for o in meta["objects"].values():
+        o["surface"] = "A"
+    return meta
+
+
+def test_a_place_row_puts_the_object_in_the_carton_lets_go_and_keeps_the_carton_on_the_platform():
+    import gso_family as GF
+
+    meta = gso_meta("single_place")
+    rows = GF.place_rows(meta, "single", 0.35)
+    assert [r["id"] for r in rows] == ["place_gso_0001"]  # not the carton itself, not a two-hand object
+    r = rows[0]
+    assert r["goal"] == ["in(gso_0001, nor_cal_box)", "released(gso_0001)", "on(nor_cal_box, A)"]
+    assert all(parse(g) for g in r["goal"])
+    assert (r["hold_s"], r["judge_s"]) == (2.0, 5.0)
+    assert r["placement"] == {
+        "depth_m": [0.0, 0.35], "shuffle_others": True,
+        "objects": {"nor_cal_box": {"depth_m": [0.18, 0.31], "yaw_deg": [85, 90], "front_clear": True}},
+    }  # fmt: skip
+    assert "red mug" in r["prompts"][0] and "box" in r["prompts"][0] and "one hand" in r["prompts"][0]
+    two = GF.place_rows(meta, "bimanual", 0.35)
+    assert [r["id"] for r in two] == ["place_gso_0002"] and "both hands" in two[0]["prompts"][0]
+    assert two[0]["placement"]["hands_clear_m"] == GF.HANDS_CLEAR_M  # the hugged object's corridors, not the carton's
+    assert "hands_clear_m" not in two[0]["placement"]["objects"]["nor_cal_box"]
+    del meta["objects"]["nor_cal_box"]
+    with pytest.raises(SystemExit, match="nor_cal_box"):  # nothing to put it into
+        GF.place_rows(meta, "single", 0.35)

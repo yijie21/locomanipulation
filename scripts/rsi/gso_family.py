@@ -33,11 +33,17 @@ start.sample_start; user 2026-11-06: with the nine others fixed, 13 of s0's 21 t
     PYTHONPATH=src $VENV_SIM_PY scripts/rsi/gso_family.py outputs/scene_discovery/logistics_room_1030_s0
         [--families-dir scripts/rsi/families]
 
-A hand-picked scene (`logistics_room_gso_single` / `_bimanual`, user 2026-11-17; prepare_logistics_scene.py --picks)
-gets one family instead: `gso_single_grasp` (every picked one-hand object) or `gso_bimanual_lift` (every picked
-two-hand object and the carton), goal `held(X)` + `lifted(X, 0.20, 60)` (`--lift` another height) judged over the
-last 5 s for both, the main skill library as the start, the same pools and stops; files `gso_single_grasp.json` +
-`gso_single_grasp_tasks.jsonl`.
+A hand-picked scene (`logistics_room_gso_single` / `_bimanual` / `_single_place`; prepare_logistics_scene.py
+--picks) gets the families of PICKED instead, each with its own two files (`<name>.json` + `<name>_tasks.jsonl`):
+- lift families (user 2026-11-17): `gso_single_grasp` (every picked one-hand object) and `gso_bimanual_lift` (every
+  picked two-hand object and the carton), goal `held(X)` + `lifted(X, 0.20, 60)` (`--lift` another height) judged over
+  the last 5 s for both, the main skill library as the start, the same pools and stops;
+- place families (user 2026-12-09, TODO 62): `gso_single_place` (the one-hand objects of `_single_place`) and
+  `gso_bimanual_place` (the two-hand objects of `_bimanual`, beside its lift family), one task per object but the
+  carton, goal `in(X, nor_cal_box)` + `released(X)` + `on(nor_cal_box, <its surface>)` judged over the last 5 s: X put
+  into the carton and let go, the carton left on the platform (`place_rows`). The carton stands on its band with
+  nothing between it and its edge (`front_clear`); the skills package starts empty (`sandbox.seed` the atomic seed);
+  `stop_no_progress` 3 and `knowledge_task` "place".
 
 Writes `<families-dir>/gso_grasp_s<seed>.json`, `gso_bimanual_s<seed>.json`, `gso_pack_s<seed>.json`,
 `gso_pack_bimanual_s<seed>.json`, `gso_all_s<seed>.json` and the shared `gso_s<seed>_tasks.jsonl`. A family's `sandbox.keep` lists its file,
@@ -129,14 +135,38 @@ def parse_per_task(items: list[str] | None) -> dict[str, int]:
 # where the robot starts in the picked scenes (user 2026-11-17): 0.5-4 m from the task object, turned towards it
 # within +-80 deg (uniform)
 PICKED_SPAWN = {"rooms": "all", "distance_m": [0.5, 4.0], "face_target_deg": [-80, 80]}
+ATOMIC = "scripts/rsi/seeds/atomic"  # the empty skills package: the motor layer only
+MAIN_NOTE = "the main skill library as it stands: {}; sandbox.seed null"
+EMPTY_NOTE = (
+    f"the incumbent's skills; the seed was empty ({ATOMIC}: `__init__.py`, plan_for covers no goal; no pick, no "
+    "put-in), everything else in it the loop wrote"
+)
+# a picked scene (`gso.picks`) -> its families, in the order written. `goal`: "lift" (held + lifted) or "place" (in +
+# released + the carton still on its surface, TODO 62); `seed`: the family file's sandbox.seed (None: the main
+# library); `stop_no_progress`: iterations in a row without a candidate past the gate's stage 1 that stop the loop
+# (2 on the lift families since 2026-11-27; 3 on the place families, user 2026-12-09: a put-in takes longer to appear)
 PICKED = {
-    "single": {"name": "gso_single_grasp", "kind": "single", "plan": "scripts/rsi/plans/gso_single_grasp.md",
-               "base_plan": "scripts/rsi/plans/gso_grasp.md", "pool_seed": 9_000_000,
-               "skills_note": "the main skill library as it stands: its one-hand pick (skills/pick.py); sandbox.seed null"},
-    "bimanual": {"name": "gso_bimanual_lift", "kind": "bimanual", "plan": "scripts/rsi/plans/gso_bimanual_lift.md",
-                 "base_plan": "scripts/rsi/plans/gso_bimanual.md", "pool_seed": 9_500_000,
-                 "skills_note": "the main skill library as it stands: its two-hand hug pick (skills/bimanual.py); sandbox.seed null"},
+    "single": [
+        {"name": "gso_single_grasp", "kind": "single", "goal": "lift", "plan": "scripts/rsi/plans/gso_single_grasp.md",
+         "base_plan": "scripts/rsi/plans/gso_grasp.md", "pool_seed": 9_000_000, "stop_no_progress": 2, "seed": None,
+         "skills_note": MAIN_NOTE.format("its one-hand pick (skills/pick.py)")},
+    ],
+    "bimanual": [
+        {"name": "gso_bimanual_lift", "kind": "bimanual", "goal": "lift", "plan": "scripts/rsi/plans/gso_bimanual_lift.md",
+         "base_plan": "scripts/rsi/plans/gso_bimanual.md", "pool_seed": 9_500_000, "stop_no_progress": 2, "seed": None,
+         "skills_note": MAIN_NOTE.format("its two-hand hug pick (skills/bimanual.py)")},
+        {"name": "gso_bimanual_place", "kind": "bimanual", "goal": "place", "plan": "scripts/rsi/plans/gso_bimanual_place.md",
+         "base_plan": "scripts/rsi/plans/gso_bimanual.md", "pool_seed": 11_500_000, "stop_no_progress": 3, "seed": ATOMIC,
+         "skills_note": EMPTY_NOTE},
+    ],
+    "single_place": [
+        {"name": "gso_single_place", "kind": "single", "goal": "place", "plan": "scripts/rsi/plans/gso_single_place.md",
+         "base_plan": "scripts/rsi/plans/gso_grasp.md", "pool_seed": 11_000_000, "stop_no_progress": 3, "seed": ATOMIC,
+         "skills_note": EMPTY_NOTE},
+    ],
 }  # fmt: skip
+PLACE_SKILL = {"single": "the one-hand put-in (pick, carry, release in the carton)",
+               "bimanual": "the two-hand put-in (hug, carry, release in the carton)"}  # fmt: skip
 CARTON = "nor_cal_box"
 # where the pack rows put the carton when the scene file has no `gso.carton_placement` (an instance built before
 # 2026-11-05): prepare_logistics_scene.CARTON_PLACEMENT, the hug's stance band, long side along the edge
@@ -164,6 +194,13 @@ KEEP_COMMON = [
     "scripts/rsi/choose.py", "scripts/rsi/records.py", "scripts/rsi/isolate.py", "scripts/rsi/design.py",
     "scripts/rsi/prep.py", "scripts/rsi/past.py", "scripts/rsi/experience", "scripts/rsi/rules.md", "scripts/rsi/prompts",
     "tests/conftest.py", "tests/test_scene_task_runner.py",
+]  # fmt: skip
+# the picked families' keep list: KEEP_COMMON with the three modules the program composer and the role funnel read
+# (added to the tracked family files by hand on 2026-11-27, TODO 55 / 56; the generator writes them since 2026-12-09)
+KEEP_PICKED = [
+    x
+    for k in KEEP_COMMON
+    for x in ((k, "scripts/rsi/verdict.py", "scripts/rsi/merge.py", "scripts/rsi/hit_rate.py") if k.endswith("/gate.py") else (k,))
 ]  # fmt: skip
 CLOSURE = [
     "loop", "gate", "digest", "sealed", "claim_check", "family", "diag_pool", "batch", "scene_round",
@@ -226,6 +263,37 @@ def rows_for(meta: dict, kind: str, reach: float, lift: float | None = None, tim
             {} if kind == "single" and not timed else TIMING
         )  # per row too: gso_all mixes the kinds (family.timing)
         out.append({"id": tid, "goal": goal, "prompts": prompts, "room": room, "placement": placement, **timing})
+    return out
+
+
+def place_rows(meta: dict, kind: str, reach: float) -> list[dict]:
+    """TODO 62 (user 2026-12-09): the place rows of a hand-picked scene -- each object of `kind` but the carton put
+    into the carton and let go, the carton still on its surface: `in(X, carton)`, `released(X)`, `on(carton, S)`,
+    judged over the last 5 s. The carton stands on its band with nothing between it and its edge (`front_clear`, so
+    the robot reaches the opening); a two-hand X keeps its hug corridors (`hands_clear_m`), as in the lift family."""
+    if CARTON not in meta["objects"]:
+        raise SystemExit(f"no {CARTON} in the scene: a place family puts its objects into it")
+    room = meta["room"]["rooms"] and next(iter(meta["room"]["rooms"]))
+    surface = meta["objects"][CARTON]["surface"]
+    band = (meta.get("gso") or {}).get("carton_placement") or CARTON_BAND
+    hands = "both hands" if kind == "bimanual" else "one hand"
+    out = []
+    for key, o in meta["objects"].items():
+        sem = o.get("semantic") or {}
+        if not o.get("free") or sem.get("graspable") != kind or key == CARTON:
+            continue
+        p = sem["phrase"]
+        placement: dict = {"depth_m": [0.0, round(reach, 3)], "shuffle_others": True}
+        if kind == "bimanual":
+            placement["hands_clear_m"] = HANDS_CLEAR_M
+        placement["objects"] = {CARTON: {**band, "front_clear": True}}
+        out.append({
+            "id": f"place_{key}",
+            "goal": [f"in({key}, {CARTON})", f"released({key})", f"on({CARTON}, {surface})"],
+            "prompts": [f"put the {p} into the cardboard box with {hands} and let go of it",
+                        f"place the {p} in the open box on the platform and take your hands away"],
+            "room": room, "placement": placement, **TIMING,
+        })  # fmt: skip
     return out
 
 
@@ -396,6 +464,39 @@ def family_pack_all(
     }
 
 
+def picked_about(spec: dict, meta: dict, rows: list[dict], reach: float, lift: float) -> str:
+    """A picked family's `about`: the goal, the objects, where each start puts them and the robot."""
+    gso, kind = meta["gso"], spec["kind"]
+    names = {r["id"].split("_", 1)[1]: meta["objects"][r["id"].split("_", 1)[1]]["semantic"]["phrase"] for r in rows}
+    hands = "one hand" if kind == "single" else "both hands"
+    hug = "" if kind == "single" else f", {HANDS_CLEAR_M} m free beside the walls the hug squeezes and in front"
+    robot = ", the robot 0.5-4 m away where it can walk from, turned towards the task object within 80 deg; "
+    objects = "objects: " + ", ".join(f"{k} = {v}" for k, v in names.items())
+    if spec["goal"] == "place":
+        band = rows[0]["placement"]["objects"][CARTON]["depth_m"]
+        surface = meta["objects"][CARTON]["surface"]
+        return (
+            f"{gso['scene']} (user 2026-12-09, TODO 62): in(X, {CARTON}), released(X) and on({CARTON}, {surface}) "
+            f"with {hands}, judged over the round's last {TIMING['judge_s']:g} s, on the {len(rows)} objects picked by "
+            f"hand (assets/mujoco_scanned_objects/scene_picks.json, catalog.json {kind} objects of the training split) on "
+            f"the 0.371 m pallet platform, placed with seed {gso['seed']}: X is picked up, put into the "
+            f"{carton_mass(meta):g} kg open carton on the same platform and let go; the carton stays on the platform and "
+            f"is not lifted; every task object starts within {reach} m of a platform edge{hug}, the carton "
+            f"{band[0]}-{band[1]} m in from an edge with its long side along it and nothing between it and that edge"
+            f"{robot}the skills package starts empty ({ATOMIC}: the motor layer only, no pick, no put-in); new skills: "
+            f"{PLACE_SKILL[kind]}; the gate compares two versions start by start on the round's progress stage (0 none, "
+            f"1 picked, 2 over the opening, 3 in the carton, 4 the goal); {objects}"
+        )
+    return (
+        f"{gso['scene']} (user 2026-11-17): held(X) and lifted(X, {lift:.2f}, {TILT_DEG}) with {hands}, judged "
+        f"over the round's last {TIMING['judge_s']:g} s, on the {len(rows)} {'objects' if kind == 'single' else 'objects and the carton'}"
+        f" picked by hand (assets/mujoco_scanned_objects/scene_picks.json, catalog.json {kind} objects of the training "
+        f"split{f', plus the {carton_mass(meta):g} kg open carton' if kind == 'bimanual' else ''}) on the 0.371 m "
+        f"pallet platform, placed with seed {gso['seed']}; every task object starts within {reach} m of a platform "
+        f"edge{hug}{robot}{objects}"
+    )  # fmt: skip
+
+
 def write_picked(
     scene_dir: Path,
     meta: dict,
@@ -403,72 +504,68 @@ def write_picked(
     lift: float = PICKED_LIFT_M,
     per_task: dict[str, int] | None = None,
 ) -> dict:
-    """The one family of a hand-picked scene (`gso.picks`, prepare_logistics_scene.py --picks): gso_single_grasp or
-    gso_bimanual_lift and its tasks file; returns {family name: task count}."""
+    """The families of a hand-picked scene (`gso.picks`, prepare_logistics_scene.py --picks; PICKED), each with its
+    tasks file: gso_single_grasp, gso_bimanual_lift + gso_bimanual_place, or gso_single_place; returns {family name:
+    task count}."""
     gso = meta["gso"]
-    which = gso["picks"]
-    spec = PICKED[which]
-    name, kind = spec["name"], spec["kind"]
     reach = float(gso["reach_depth_m"])
     scene_rel = (
         str(scene_dir.resolve().relative_to(REPO)) if scene_dir.resolve().is_relative_to(REPO) else str(scene_dir)
     )
-    tasks_file = f"scripts/rsi/families/{name}_tasks.jsonl"
-    rows = rows_for(meta, kind, reach, lift=lift, timed=True)
-    if not rows:
-        raise SystemExit(f"{scene_dir}: no {kind} object for {name}")
-    if kind == "bimanual" and not any(r["id"] == f"lift_{CARTON}" for r in rows):
-        raise SystemExit(f"{CARTON} is not a bimanual object of {scene_dir}")
-    families_dir.mkdir(parents=True, exist_ok=True)
-    (families_dir / Path(tasks_file).name).write_text("".join(json.dumps(r) + "\n" for r in rows))
-    names = {r["id"].split("_", 1)[1]: meta["objects"][r["id"].split("_", 1)[1]]["semantic"]["phrase"] for r in rows}
-    hands = "one hand" if kind == "single" else "both hands"
     n_obj = sum(1 for k, o in meta["objects"].items() if o.get("free") and k != CARTON)
-    fam = {
-        "name": name,
-        "about": (
-            f"{gso['scene']} (user 2026-11-17): held(X) and lifted(X, {lift:.2f}, {TILT_DEG}) with {hands}, judged "
-            f"over the round's last {TIMING['judge_s']:g} s, on the {len(rows)} {'objects' if kind == 'single' else 'objects and the carton'}"
-            f" picked by hand (assets/mujoco_scanned_objects/scene_picks.json, catalog.json {kind} objects of the training "
-            f"split{f', plus the {carton_mass(meta):g} kg open carton' if kind == 'bimanual' else ''}) on the 0.371 m "
-            f"pallet platform, placed with seed {gso['seed']}; every task object starts within {reach} m of a platform "
-            f"edge" + ("" if kind == "single" else f", {HANDS_CLEAR_M} m free beside the walls the hug squeezes and in front")
-            + ", the robot 0.5-4 m away where it can walk from, turned towards the task object within 80 deg; objects: " + ", ".join(f"{k} = {v}" for k, v in names.items())
-        ),
-        "scene": scene_rel,
-        "scene_note": (
-            "in a simulated logistics room (a scanned warehouse room: storage racks along the walls, one 1.2 x 0.9 m "
-            f"pallet platform 0.371 m high with {'an open cardboard box and ' if CARTON in meta['objects'] else ''}"
-            f"{n_obj} scanned household objects on it)"
-        ),
-        "tasks_file": tasks_file,
-        "tasks": [r["id"] for r in rows],
-        "spawn": PICKED_SPAWN,
-        **TIMING,
-        **STOPS,
-        "pool_per_task": dict(per_task or PER_TASK),
-        "pools": pools(spec["pool_seed"], len(rows), per_task),
-        "plan": spec["plan"],
-        "skills_note": spec["skills_note"],
-        "sandbox": {
-            "seed": None,
-            # the knowledge library and its code (user 2026-11-17: gso_single_grasp's entries reach gso_bimanual_lift;
-            # the loop evaluates the library before each Reviewer, loop.knowledge_step)
-            "keep": KEEP_COMMON + ["scripts/rsi/knowledge.py", "scripts/rsi/knowledge", spec["plan"], spec["base_plan"],
-                                   f"scripts/rsi/families/{name}.json", tasks_file],  # fmt: skip
-            "closure": CLOSURE,
-            "strip": STRIP,
-            "scene_exclude": SCENE_EXCLUDE,
-        },
-    }  # fmt: skip
-    (families_dir / f"{name}.json").write_text(json.dumps(fam, indent=1) + "\n")
-    return {name: len(rows)}
+    families_dir.mkdir(parents=True, exist_ok=True)
+    out = {}
+    for spec in PICKED[gso["picks"]]:
+        name, kind, place = spec["name"], spec["kind"], spec["goal"] == "place"
+        tasks_file = f"scripts/rsi/families/{name}_tasks.jsonl"
+        rows = place_rows(meta, kind, reach) if place else rows_for(meta, kind, reach, lift=lift, timed=True)
+        if not rows:
+            raise SystemExit(f"{scene_dir}: no {kind} object for {name}")
+        if kind == "bimanual" and not place and not any(r["id"] == f"lift_{CARTON}" for r in rows):
+            raise SystemExit(f"{CARTON} is not a bimanual object of {scene_dir}")
+        (families_dir / Path(tasks_file).name).write_text("".join(json.dumps(r) + "\n" for r in rows))
+        fam = {
+            "name": name,
+            "about": picked_about(spec, meta, rows, reach, lift),
+            "scene": scene_rel,
+            "scene_note": (
+                "in a simulated logistics room (a scanned warehouse room: storage racks along the walls, one 1.2 x 0.9 m "
+                f"pallet platform 0.371 m high with {'an open cardboard box and ' if CARTON in meta['objects'] else ''}"
+                f"{n_obj} scanned household objects on it)"
+            ),
+            "tasks_file": tasks_file,
+            "tasks": [r["id"] for r in rows],
+            "spawn": PICKED_SPAWN,
+            **TIMING,
+            **STOPS,
+            "compose": "program",
+            "stop_no_progress": spec["stop_no_progress"],
+            "pool_per_task": dict(per_task or PER_TASK),
+            "pools": pools(spec["pool_seed"], len(rows), per_task),
+            "plan": spec["plan"],
+            "skills_note": spec["skills_note"],
+            # the task the knowledge library will file this family's entries under (TODO 62.7; without it: "grasp")
+            **({"knowledge_task": "place"} if place else {}),
+            "sandbox": {
+                "seed": spec["seed"],
+                # the knowledge library and its code (user 2026-11-17: gso_single_grasp's entries reach
+                # gso_bimanual_lift; the loop evaluates the library before each Reviewer, loop.knowledge_step)
+                "keep": KEEP_PICKED + ["scripts/rsi/knowledge.py", "scripts/rsi/knowledge", spec["plan"], spec["base_plan"],
+                                       f"scripts/rsi/families/{name}.json", tasks_file],  # fmt: skip
+                "closure": CLOSURE,
+                "strip": STRIP,
+                "scene_exclude": SCENE_EXCLUDE,
+            },
+        }  # fmt: skip
+        (families_dir / f"{name}.json").write_text(json.dumps(fam, indent=1) + "\n")
+        out[name] = len(rows)
+    return out
 
 
 def write(
     scene_dir: Path, families_dir: Path = FAMILIES, lift: float | None = None, per_task: dict[str, int] | None = None
 ) -> dict:
-    """The four families, gso_all, gso_pack_all and the tasks file for the scene, or a picked scene's one family
+    """The four families, gso_all, gso_pack_all and the tasks file for the scene, or a picked scene's families
     (`write_picked`); returns {family name: task count}."""
     meta = json.loads((scene_dir / "scene_meta.json").read_text())
     gso = meta.get("gso")

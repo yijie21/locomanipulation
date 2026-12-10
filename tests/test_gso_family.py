@@ -229,15 +229,21 @@ def test_a_hand_picked_scene_gets_one_family_lifted_and_judged_over_the_last_5_s
     skill library."""
     for which, name, ids in (("single", "gso_single_grasp", ["pick_gso_0001"]),
                              ("bimanual", "gso_bimanual_lift", ["lift_nor_cal_box", "lift_gso_0002"])):  # fmt: skip
-        meta = json.loads(json.dumps(META))
-        meta["gso"].update(picks=which, scene=f"logistics_room_gso_{which}", seed=3)
+        meta = picked_meta(which)
         scene = tmp_path / which
         scene.mkdir()
         (scene / "scene_meta.json").write_text(json.dumps(meta))
-        assert GF.write(scene, tmp_path / "families") == {name: len(ids)}
+        wrote = GF.write(scene, tmp_path / "families")
+        assert wrote[name] == len(ids)  # the two-hand scene also writes its place family (TODO 62)
+        assert set(wrote) == ({name} if which == "single" else {name, "gso_bimanual_place"})
         fam = json.loads((tmp_path / f"families/{name}.json").read_text())
         rows = [json.loads(x) for x in (tmp_path / f"families/{name}_tasks.jsonl").read_text().splitlines()]
         assert fam["tasks"] == [r["id"] for r in rows] == ids
+        # what the tracked files got by hand on 2026-11-27 (TODO 55 / 56) comes out of the generator
+        assert (fam["compose"], fam["stop_no_progress"]) == ("program", 2)
+        keep = set(fam["sandbox"]["keep"])
+        assert {"scripts/rsi/verdict.py", "scripts/rsi/merge.py", "scripts/rsi/hit_rate.py"} <= keep
+        assert "knowledge_task" not in fam
         assert GF.PICKED_LIFT_M == 0.20  # user 2026-11-18
         assert all(r["goal"][1].endswith(f", {GF.PICKED_LIFT_M:.2f}, 60)") and (r["hold_s"], r["judge_s"]) == (2.0, 5.0)
                    for r in rows)  # fmt: skip
@@ -262,6 +268,61 @@ def test_a_hand_picked_scene_gets_one_family_lifted_and_judged_over_the_last_5_s
         (tmp_path / "s7").mkdir()
         (tmp_path / "s7/scene_meta.json").write_text(json.dumps(META))
         GF.write(tmp_path / "s7", tmp_path / "families", lift=0.2)
+
+
+def picked_meta(which):
+    """META as a hand-picked scene's file: its `gso.picks`, every object on the platform's surface A."""
+    meta = json.loads(json.dumps(META))
+    meta["gso"].update(picks=which, scene=f"logistics_room_gso_{which}", seed=3)
+    meta["surfaces"] = {"A": {}}
+    for o in meta["objects"].values():
+        o["surface"] = "A"
+    return meta
+
+
+def test_the_place_families_of_the_picked_scenes(tmp_path):
+    """TODO 62 (user 2026-12-09): the two-hand scene gets gso_bimanual_place beside gso_bimanual_lift, the one-hand
+    place scene gso_single_place; a place family starts from the empty skills package, stops after 3 iterations
+    without progress and tags its knowledge."""
+    for which, name, ids, seed in (("single_place", "gso_single_place", ["place_gso_0001"], 11_000_000),
+                                   ("bimanual", "gso_bimanual_place", ["place_gso_0002"], 11_500_000)):  # fmt: skip
+        scene = tmp_path / which
+        scene.mkdir()
+        (scene / "scene_meta.json").write_text(json.dumps(picked_meta(which)))
+        assert GF.write(scene, tmp_path / "families")[name] == len(ids)
+        fam = json.loads((tmp_path / f"families/{name}.json").read_text())
+        rows = [json.loads(x) for x in (tmp_path / f"families/{name}_tasks.jsonl").read_text().splitlines()]
+        assert fam["tasks"] == [r["id"] for r in rows] == ids
+        assert (fam["stop_no_progress"], fam["compose"], fam["knowledge_task"]) == (3, "program", "place")
+        assert fam["pools"]["diag"]["seed"] == seed and fam["pools"]["sealed"]["seed"] == seed + 200_000
+        assert (fam["hold_s"], fam["judge_s"], fam["stop_rate"]) == (2.0, 5.0, 0.95)
+        assert fam["spawn"] == GF.PICKED_SPAWN
+        assert fam["sandbox"]["seed"] == "scripts/rsi/seeds/atomic" and "starts empty" in fam["about"]
+        assert "the seed was empty" in fam["skills_note"] and "main skill library" not in fam["skills_note"]
+        assert fam["plan"] in fam["sandbox"]["keep"] and (ROOT / fam["plan"]).is_file()
+        keep = set(fam["sandbox"]["keep"])
+        assert {"scripts/rsi/knowledge.py", "scripts/rsi/knowledge", "scripts/rsi/verdict.py"} <= keep
+        assert all(p in fam["sandbox"]["keep"] for p in (fam["tasks_file"], f"scripts/rsi/families/{name}.json"))
+        assert all(r["goal"][1].startswith("released(") for r in rows)
+    with pytest.raises(SystemExit):  # a place scene without its carton
+        meta = picked_meta("single_place")
+        del meta["objects"]["nor_cal_box"]
+        (tmp_path / "none").mkdir()
+        (tmp_path / "none/scene_meta.json").write_text(json.dumps(meta))
+        GF.write(tmp_path / "none", tmp_path / "families")
+
+
+def test_regenerating_the_two_tracked_picked_families_changes_no_byte(tmp_path):
+    """The lift families of the two built scenes come out of the generator as they are tracked (TODO 62: untouched)."""
+    for scene, names in (("logistics_room_gso_single", ["gso_single_grasp"]),
+                         ("logistics_room_gso_bimanual", ["gso_bimanual_lift"])):  # fmt: skip
+        d = ROOT / "outputs/scene_discovery" / scene
+        if not (d / "scene_meta.json").is_file():
+            pytest.skip(f"{scene} not built (docs/rsi_logistic_room_1030_single_bimanual.md section 3)")
+        GF.write(d, tmp_path)
+        for n in names:
+            for f in (f"{n}.json", f"{n}_tasks.jsonl"):
+                assert (tmp_path / f).read_bytes() == (ROOT / "scripts/rsi/families" / f).read_bytes(), f
 
 
 def test_the_picked_scenes_start_the_robot_within_4_m_turned_towards_the_task_object():
