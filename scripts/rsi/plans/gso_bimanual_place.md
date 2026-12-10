@@ -47,6 +47,11 @@ As `gso_bimanual.md` section 2, except:
 - **Stops**: the incumbent wins 95 % of the acceptance pool, 5 iterations, 20 h, or 3 iterations in a row without a
   candidate past the gate's stage 1 (user 2026-12-09: a put-in takes longer to appear than a lift), whichever comes
   first.
+- **Knowledge**: in a run of three or more families (`alternate.py`) this family's entries carry the task
+  `place`. `KNOWLEDGE.md` lists this family's own group first, then the two-hand pick family's entries (the same
+  hands: the first half of a put-in is a pick), then the one-hand place family's (the same task: the carry, the
+  opening, the release), then the one-hand pick family's. A repair's stages after the lift are `carry`, `place`
+  and `release` (rules.md 42).
 
 ## 3. What exists below the skills
 

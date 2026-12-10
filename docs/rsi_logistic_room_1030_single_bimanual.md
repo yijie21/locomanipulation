@@ -15,7 +15,7 @@
 - **place 的起点**：纸箱中心离最近台边 0.18–0.31 m、长边顺着台边，纸箱和这条台边之间不放别的物体（`front_clear`）；双手族另要求抱的两侧各空出 0.18 m。
 - **起点技能**：前两个族在模式 1–3 是主技能库（`sandbox.seed` null），模式 4、5 是空的 `scripts/rsi/seeds/atomic`。两个 place 族的族文件直接写 `sandbox.seed` 为 `scripts/rsi/seeds/atomic`，从空的技能包开始。
 - **方案文件**：`scripts/rsi/plans/gso_single_grasp.md` 和 `gso_bimanual_lift.md`，只写和 `gso_grasp.md` / `gso_bimanual.md` 不同的地方；place 是 `gso_single_place.md` 和 `gso_bimanual_place.md`。
-- **现状（2026-12-09）**：两个 place 族只做了场景、任务族、起点检查和冒烟（第 2–6、8 节），没有跑过 RSI；四族一起进化的驱动还没写，第 7 节的五种模式只用前两个族。
+- **现状（2026-12-10）**：两个 place 族做了场景、任务族、起点检查和冒烟（第 2–6、8 节）。四族轮流的驱动、知识库和两个报告页已写完，做过四族的桩冒烟（7.9，模式 6）；真实的四族 RSI 没有跑过。第 7 节的模式 1–5 只用前两个族。
 
 ## 0. 每个新终端先执行
 
@@ -84,10 +84,10 @@ place 族（2026-12-09 实测）：`gso_single_place` 20 个任务都是 20 / 20
 ## 5. 检查代码
 
 ```bash
-make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_family.py tests/test_gso_place.py tests/test_gso_catalog.py tests/test_gso_gallery.py tests/test_gso_preview.py tests/test_rsi_knowledge.py tests/test_rsi_knowledge_transfer.py tests/test_rsi_alternate.py tests/test_rsi_verdict.py tests/test_rsi_merge.py tests/test_rsi_compose_program.py tests/test_rsi_no_progress.py tests/test_rsi_hit_rate.py tests/test_gso_one.py tests/test_rsi_joint.py"; echo "exit $?"
+make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_family.py tests/test_gso_place.py tests/test_gso_catalog.py tests/test_gso_gallery.py tests/test_gso_preview.py tests/test_rsi_knowledge.py tests/test_rsi_knowledge_transfer.py tests/test_rsi_alternate.py tests/test_rsi_alternate_multi.py tests/test_rsi_knowledge_multi.py tests/test_rsi_report_multi.py tests/test_rsi_verdict.py tests/test_rsi_merge.py tests/test_rsi_compose_program.py tests/test_rsi_no_progress.py tests/test_rsi_hit_rate.py tests/test_gso_one.py tests/test_rsi_joint.py"; echo "exit $?"
 ```
 
-做什么：跑这条线的单元测试（挑选和试摆、任务族、知识库和跨族迁移、交替驱动、合并和判决、模式 4 / 5）。约 1 分钟，退出码 0。
+做什么：跑这条线的单元测试（挑选和试摆、任务族、知识库和跨族迁移、交替驱动、三族以上的驱动 / 知识库 / 报告、合并和判决、模式 4 / 5）。约 1 分钟，退出码 0。
 
 ## 6. 冒烟一局（不是 RSI）
 
@@ -111,9 +111,9 @@ $PY scripts/gso_pack_check.py --family gso_bimanual_place --task place_gso_0889 
 
 - **单手**：箱口够得到。成立的 9 局里，从纸箱最近的台边伸手（纸箱离台边 0.25–0.31 m）和隔着平台伸手（0.57–0.69 m）的都有；松手时物体底面在箱底上方 0.31–0.45 m（箱沿高 0.32 m），是在箱沿高度或以上松手掉进去的。失败主要在抓取和抬起后的交接（`pull_back`），不在放入；另有 5 局在拿着物体转身或走的时候丢了（其中 2 局物体从夹爪里弹飞）。
 - **双手**：放入计划在走到箱边的 16 局里都找到了站位（纸箱离台边 0.20–0.30 m）。15 局抱起后在走向纸箱的途中掉了（其中 1 局正好掉进箱里，最后 5 s 只成立 22 / 50），5 局没抱稳，1 局一直抱到箱边、两手伸到箱口上方并放低 29 cm，但松手后物体还夹在两手之间。
-- 主库有一个错：场景里没有静态物体时，单手放入失败后把物体放回原处会报 `ValueError: operands could not be broadcast together`（`skills/clearance.py` 的 `sweep`），上面单手 40 局里有 10 局是这样结束的。这些局在报错之前就已经失败了，不影响上表；没有修。
+- 主库原来有一个错：场景里没有静态物体时，单手放入失败后把物体放回原处会报 `ValueError: operands could not be broadcast together`（`skills/clearance.py` 的 `sweep`），上面单手 40 局里有 10 局是这样结束的。这些局在报错之前就已经失败了，不影响上表。2026-12-10 已修（`a87d99ce`：没有静态物体时 `sweep` 返回 `None`），上表的数字是修之前跑的。
 
-## 7. 跑内环：五种模式
+## 7. 跑内环：六种模式
 
 | 模式 | 做什么 | 知识 | 代码 |
 |---|---|---|---|
@@ -122,8 +122,9 @@ $PY scripts/gso_pack_check.py --family gso_bimanual_place --task place_gso_0889 
 | 3 | 两族交替，一个迭代是单手一轮加双手一轮（7.3） | 一个共享知识文件 | 各自的沙盒；`init --sync` 时互相合并代码 |
 | 4 | 只选一件物体的任务族 `gso_one_<键>`（7.7） | 不带知识，跑完不建库 | 从空的 `seeds/atomic` 开始 |
 | 5 | 28 件一起的任务族 `gso_joint`，每批先单手后双手（7.8） | 同模式 4 | 一个技能包，从空的 `seeds/atomic` 开始 |
+| 6 | 四个任务族轮流：单手抓、双手抬、单手放、双手放，一个迭代每族一个回合（7.9） | 一个共享知识文件，条目带任务和手型 | 各自的沙盒，都从空的 `seeds/atomic` 开始；不同步代码 |
 
-知识库：条目都在 `knowledge.jsonl`，每条带 `tag`（`single` 或 `bimanual`）。内环每轮在 Reviewer 之前把整个库写成 `KNOWLEDGE.md`，每条下面标出条件在现任哪些诊断局上成立；Reviewer 和 Engineer 读它，技能代码不能读。条目状态按引用记录 `usage.jsonl` 算出 `tested`、`candidate`、`doubtful`；条件只在本方已做成的局上成立的是 `resolved`。只更新引用记录用 `knowledge.py usage <沙盒> <任务族>`（不调用模型）。模式 3 另有：只翻一局的机制以 `thin` 进库；现任一局没赢而验收门接受了候选时多写一条设计说明（`kind: design`）；每轮在 Prober 之前挑一条对方的条目移植进自己的包试一次，结论是 `transfers`、`not_transferable` 或 `port_failed`。
+知识库：条目都在 `knowledge.jsonl`，每条带 `tag`（`single` 或 `bimanual`）和 `task`（`grasp` 或 `place`，取族文件的 `knowledge_task`，没写就是 `grasp`）。内环每轮在 Reviewer 之前把整个库写成 `KNOWLEDGE.md`，每条下面标出条件在现任哪些诊断局上成立；Reviewer 和 Engineer 读它，技能代码不能读。条目状态按引用记录 `usage.jsonl` 算出 `tested`、`candidate`、`doubtful`；条件只在本方已做成的局上成立的是 `resolved`。只更新引用记录用 `knowledge.py usage <沙盒> <任务族>`（不调用模型）。模式 3 和 6 另有：只翻一局的机制以 `thin` 进库；现任一局没赢而验收门接受了候选时多写一条设计说明（`kind: design`）；每轮在 Prober 之前挑一条别的族的条目移植进自己的包试一次，结论是 `transfers`、`not_transferable` 或 `port_failed`。库里有 place 条目或读的族是 place 族时，`KNOWLEDGE.md` 按任务和手型分节，离读的族近的排在前面：自己这一组、同手型的另一种任务、同任务的另一种手型、其余。
 
 沙盒只导出已提交的代码，开跑前先确认：
 
@@ -229,7 +230,7 @@ git -C scripts/rsi add knowledge && git commit -m "knowledge: gso single / biman
 
 **7.4 跑完之后：封存集和视频**
 
-五种模式都一样。下面按模式 3 写（`$R/a` 单手、`$R/b` 双手）；模式 1、2、4、5 换成各自的沙盒（`$S1`、`$S4`、`$S5`），只跑对应的一行（模式 4 的任务族是 `gso_one_<键>`，模式 5 是 `gso_joint`）。命令都在主仓库根目录下跑，先执行第 0 节。
+六种模式都一样。下面按模式 3 写（`$R/a` 单手、`$R/b` 双手）；模式 1、2、4、5 换成各自的沙盒（`$S1`、`$S4`、`$S5`），只跑对应的一行（模式 4 的任务族是 `gso_one_<键>`，模式 5 是 `gso_joint`）；模式 6 是四个沙盒 `$R/a`–`$R/d`，每族一行（7.9）。命令都在主仓库根目录下跑，先执行第 0 节。
 
 封存集在运行正常结束时已自动跑过（`--all`）：模式 3 看 `alternate.py status $R` 的 `sealed:` 行，其他模式看账本最后的 `sealed` 行。没有这条记录或 `missing` 非空时手工补跑，已跑完的版本会跳过：
 
@@ -304,7 +305,7 @@ xdg-open outputs/scene_rsi_20261016/past_view/gso_single_grasp_sealed_final/inde
 
 **7.6 跑完之后：HTML 报告**
 
-五种模式都能用。下面按模式 3 写；模式 1 / 2 / 4 / 5 只有一个沙盒（`$S1`、`$S4`、`$S5`）：把 `$R/a`、`$R/b` 和报告命令里的 `$R` 都换成它，只跑对应任务族的那一行。
+六种模式都能用。下面按模式 3 写；模式 1 / 2 / 4 / 5 只有一个沙盒（`$S1`、`$S4`、`$S5`）：把 `$R/a`、`$R/b` 和报告命令里的 `$R` 都换成它，只跑对应任务族的那一行；模式 6 有四个沙盒，第 3、4 步每族一行（7.9）。
 
 第 1 步，新终端先执行第 0 节，再指定运行目录：
 
@@ -316,7 +317,7 @@ H=outputs/scene_rsi_20261016_hidden
 第 2 步，确认 RSI 已经结束：
 
 ```bash
-$PY scripts/rsi/alternate.py status $R                         # 模式 3：最后一条事件是 "step": "end"，blocked: no
+$PY scripts/rsi/alternate.py status $R                         # 模式 3 / 6：最后一条事件是 "step": "end"，blocked: no
 (cd $S1 && $PY scripts/rsi/loop.py status gso_single_grasp)    # 模式 1 / 2：最后一行是 "step": "stop"
 pgrep -af 'rsi/(alternate|loop|sealed)\.py'                    # 应当没有输出
 ```
@@ -351,15 +352,16 @@ xdg-open $R/rsi_report.html
 - **Table 1.n / 2.n**：每个任务族一张，每一列是一轮结束时的现任在验收池 / 封存集上按物体的成绩，列标 accepted、synced 或 kept；表下逐轮写验收门的结论和停下的原因。
 - **Table 3**：每一轮每一步的墙钟分钟数、模型调用次数、token 和费用，最后一行 Run total。
 - **Table 4**：每轮的小计，各任务族并排。
+- **Table 5**（只在有 place 族的运行里）：按手型各一张，每件物体在 grasp 族和 place 族最终现任上的验收成绩，place 另列出各进度阶段的局数；某一族没有这件物体的任务时是横线。
 
-第 6 步（只有模式 3），出知识共享页并打开：
+第 6 步（模式 3 和 6），出知识共享页并打开：
 
 ```bash
 python3 scripts/rsi/report/knowledge_report.py $R
 xdg-open $R/rsi_knowledge_sharing.html
 ```
 
-得到什么：`$R/rsi_knowledge_sharing.html`，同样只读记录。依次是两族每一轮现任的成绩和来路、两条共享渠道（知识库和代码同步）存在哪里、库里每个条目（种类、状态、引用次数、迁移结论）、每次跨族引用和它的结局、每次代码同步、每次迁移测试，以及设计说明。没开 `--sync` 的运行里代码同步一栏写 Off。例子见 [gso-alt-seed 的知识共享页](handoff/knowledge-sharing-gso-alt-seed-20261125.html)。
+得到什么：`$R/rsi_knowledge_sharing.html`，同样只读记录。依次是两族每一轮现任的成绩和来路、两条共享渠道（知识库和代码同步）存在哪里、库里每个条目（种类、状态、引用次数、迁移结论）、每次跨族引用和它的结局、每次代码同步、每次迁移测试，以及设计说明。没开 `--sync` 的运行里代码同步一栏写 Off。三族以上的运行多一张 Table 7（知识流向）：行是读条目的族，列是写条目的族，格子里是引用次数、其中随候选过了验收门的次数、迁移测试的次数和迁移成功的次数。例子见 [gso-alt-seed 的知识共享页](handoff/knowledge-sharing-gso-alt-seed-20261125.html)。
 
 **7.7 模式 4：只选一件物体的基线（`scripts/rsi/gso_one.py`）**
 
@@ -446,6 +448,67 @@ xdg-open $S5/rsi_report.html
 
 得到什么：`$S5/rsi_report.html`，表头的 Mode 是 `28 objects, one package (mode 5)`，另有一行 `Parts, <族>`；Table 1 / 2 先列 20 件单手物体、再列 8 件双手物体，每部分一行小计。
 
+**7.9 模式 6：四个任务族轮流、共享知识库**
+
+四个族按 `init` 的参数顺序轮流，一个迭代每族一个回合：`gso_single_grasp`（沙盒 `$R/a`）、`gso_bimanual_lift`（`$R/b`）、`gso_single_place`（`$R/c`）、`gso_bimanual_place`（`$R/d`）。四个沙盒都从空的 `scripts/rsi/seeds/atomic` 开始，各改各的技能包，不同步代码，只共享一个知识库。族可以多于四个，沙盒依次是 `a`、`b`、`c`……；同一个族不能给两次，三族以上加 `--sync` 会报错。**真实的四族运行还没有跑过**（TODO 62.10），下面的时间和费用是估计。
+
+先冒烟（可选，不调用模型，占一张 GPU；建四个沙盒约 1.5 分钟，三个迭代约 2 分钟，共占约 5 GB 磁盘）：
+
+```bash
+R0=$LOCOMANI_WORKSPACE/code/rsi-scene/gso-four-smoke
+python3 scripts/rsi/alternate.py init $R0 gso_single_grasp gso_bimanual_lift gso_single_place gso_bimanual_place --seed scripts/rsi/seeds/atomic
+CUDA_VISIBLE_DEVICES=0 $PY scripts/rsi/alternate.py run $R0 --iters 3 --loop-args "--stub" --stub-knowledge > $R0/run.log 2>&1
+$PY scripts/rsi/alternate.py status $R0
+python3 scripts/rsi/report/run_report.py $R0 && python3 scripts/rsi/report/knowledge_report.py $R0
+rm -rf $R0
+```
+
+做什么：同 7.3 的冒烟，角色和建库用桩。空的技能包对每个目标都没有计划，每局立刻结束，所以很快。
+
+得到什么（2026-12-10 实跑）：
+- `init` 最后一行打印 `"tags": ["single", "bimanual", "single", "bimanual"]`、`"tasks": ["grasp", "grasp", "place", "place"]`、`"sync": false`。
+- `status`：`blocked: no`、`code sync off`，最后一条事件 `"why": "3 iterations done"`；前两个族在第 3 个迭代开头以 `no progress:` 停（`stop_no_progress` 2），两个 place 族跑满 3 个迭代（它们是 3）；四条 `sealed` 事件按 a、b、c、d 的顺序，都是 `"skipped": "stub"`。
+- 两个报告页都能出：`rsi_report.html` 的 Mode 是 `alternating, 4 families (mode 6)`，有 Table 5；`rsi_knowledge_sharing.html` 有 Table 7。桩没有验收局和条目，表里都是横线。
+- 桩的库是空的，看不到 `KNOWLEDGE.md` 的分节。要看，在 `init` 之后、`run` 之前按 7.3 复制一份旧运行的 `knowledge.jsonl` 进 `$R0/knowledge/`，并把两个 place 族放在 `init` 的前面（先跑的族建库时会把自己那一族的旧条目换掉）：place 族沙盒里知识目录下的 `KNOWLEDGE.md` 先列同手型的抓取条目，标题是 `## One-hand pick (task grasp, tag single)` 这种写法。空技能包的局没有步骤，不算命中，所以这样也没有迁移测试。
+
+正式运行：
+
+```bash
+git status --short scripts/rsi/   # 应为空：沙盒只导出已提交的代码
+R=$LOCOMANI_WORKSPACE/code/rsi-scene/gso-four-a
+python3 scripts/rsi/alternate.py init $R gso_single_grasp gso_bimanual_lift gso_single_place gso_bimanual_place --seed scripts/rsi/seeds/atomic
+CUDA_VISIBLE_DEVICES=0 nohup setsid $PY scripts/rsi/alternate.py run $R --iters 8 --max-hours 40 > $R/run.log 2>&1 &
+$PY scripts/rsi/alternate.py status $R                                  # 看进度
+```
+
+做什么：
+- `init` 建四个 `--fresh` 沙盒和空的共享知识目录 `$R/knowledge`，并检查四个沙盒的起点技能包相同（不同就报错）。池：单手抓 60 / 200 / 200 局，双手抬 24 / 80 / 80，单手放 60 / 200 / 200，双手放 21 / 70 / 70（诊断 / 验收 / 封存）。
+- `run` 每个迭代按顺序给每族一个回合：把共享知识复制进这一族的沙盒，跑一轮内环（`loop.py run --max-iters 1`），再用整本账本重建这一族的条目，建库时读其余三族的诊断局，把每个特征列标成 `all`（其余各族都有）、`some: <族>` 或 `own`。条件优先用别的族也有的列，这样别的族才能在自己的局上试它。
+- **知识**：条目带 `task` 和 `tag`。每族读到的 `KNOWLEDGE.md` 按任务和手型分节，自己这一组在最前，然后是同手型的另一种任务、同任务的另一种手型、其余（例如单手放先看单手抓的条目，再看双手放的）。每个回合在 Prober 之前最多做一次迁移测试，从其余所有族的条目里挑条件在现任失败局上成立最多的一条。
+- **终止条件**，满足任一条就停：跑完 `--iters` 个迭代；跑满 `--max-hours`；四族都停了。一族赢到 95 % 或连续无进展（前两个族 2 轮，两个 place 族 3 轮）时只是这一族停，它的条目留在库里，其余的族接着跑。
+- place 族的验收门按进度阶段比较两个版本（没拿起、拿起、到过箱口上方、进过箱、目标成立），所以还没有一局成立时也能接受把起点带得更远的改动。
+- 出错、续跑、`--loop-args` 同 7.3。
+
+得到什么：`$R/knowledge/knowledge.jsonl`（四族的条目）、`$R/logs/NN_<沙盒>_<族>_loop.log`、`alternate.json`（`tasks`、每个回合的事件、`sealed` 里四族封存集的结果）。
+
+跑完之后：
+- **封存集**自动按 a、b、c、d 的顺序跑（`--all`），看 `status` 的 `sealed:` 行。补跑按 7.4，每族一行：
+
+```bash
+(cd $R/a && nohup setsid $PY scripts/rsi/sealed.py gso_single_grasp --all > sealed.log 2>&1 &)
+(cd $R/b && nohup setsid $PY scripts/rsi/sealed.py gso_bimanual_lift --all > sealed.log 2>&1 &)
+(cd $R/c && nohup setsid $PY scripts/rsi/sealed.py gso_single_place --all > sealed.log 2>&1 &)
+(cd $R/d && nohup setsid $PY scripts/rsi/sealed.py gso_bimanual_place --all > sealed.log 2>&1 &)
+```
+
+- **报告**按 7.6 第 5、6 步（两条命令不变，给 `$R`）。`rsi_report.html` 多一张 Table 5：每件物体在 grasp 族和 place 族最终现任上的验收成绩，按手型分两张表；`rsi_knowledge_sharing.html` 多一张 Table 7：哪一族读了哪一族的条目。
+- **发布知识**同 7.3 的 `alternate.py publish $R`，提交由你来做。
+- 视频和场景图页面按 7.4，沙盒、任务族和场景换成对应的（单手放的场景是 `logistics_room_gso_single_place`，双手放用 `logistics_room_gso_bimanual`）。
+
+时间和费用（估计，从两族的实测推的，没有量过）：一个迭代 3–4 小时、80–100 USD；8 个迭代的上限是 24–32 小时、640–800 USD。`--max-hours 40` 留了余量。
+
+已知的一处不准：前两个族的族文件说明（`skills_note`）和方案文件写的是“从主库技能开始”，`--seed` 只换技能包和族文件里的 `sandbox.seed`，不改这两段文字，所以这两族的角色读到的说明和实际的空技能包不一致。2026-12-02 的模式 3 重跑（`gso-alt-atomic-20261202`）也是带着同样的文字跑的。要不要在正式运行前改，由你定。
+
 ## 8. Unreal 关卡与预览图
 
 ```bash
@@ -476,5 +539,5 @@ bash scripts/stop_unreal.sh
 - `alternate.py init` 报 `<目录> exists`：换一个运行目录。报 `its sandbox has no scripts/rsi/knowledge.py`：把 `knowledge.py` 提交，任务族文件的 `sandbox.keep` 里也要有它，再 `init`。
 - `alternate.py run` 报 `another alternate.py (pid N) is running on this directory`：已经有一个驱动在跑，用 `status` 看进度。报 `no alternate.json in <目录>`：这个目录没 `init` 过。
 - `run.log` 最后一行以 `blocked` 开头（退出码 3）：一方的内环或同步验收出错。看 `status` 和 `$R/logs/` 里最后一个日志，修好后再跑同一条 `run` 命令。原因是 `gate error: sentinel drift in 2 gate calls in a row` 时，现任已经跑过的局重跑结果变了，说明场景、资产或依赖在运行中变了，先查清再 `run`。
-- 账本 `stop` 行的 `reason` 以 `no progress:` 开头：连续 2 轮没有候选过验收门第一阶段，是正常停，封存集已自动跑；要接着跑，用更大的 `--stop-no-progress N`（0 关）再执行同一条 `run` 命令。模式 3 里这只是一族自己停，另一族接着跑。
+- 账本 `stop` 行的 `reason` 以 `no progress:` 开头：连续 2 轮没有候选过验收门第一阶段，是正常停，封存集已自动跑；要接着跑，用更大的 `--stop-no-progress N`（0 关）再执行同一条 `run` 命令。模式 3 / 6 里这只是一族自己停，其余的族接着跑。
 - 其余（GL、Unreal 编辑器、物理副本的路径）同 1030 runbook 第 10 节。
