@@ -586,7 +586,8 @@ def it_total(it: dict) -> tuple[float, int, float]:
 
 def family_table(data: dict) -> str:
     """Table 4 (user 2026-11-25): per iteration each family's time, total tokens and cost side by side, then all
-    families together; the run total in the last row (the same sums as Table 3's)."""
+    families together; the run total in the last row (the same sums as Table 3's). Three or more families: one table
+    per family, one under the other, then all families together."""
     reps = data["families"]
     multi = len(reps) > 1
     by = [{it["label"]: it_total(it) for it in r["its"]} for r in reps]
@@ -604,6 +605,16 @@ def family_table(data: dict) -> str:
         got = [v for v in vs if v is not None]
         return tuple(sum(x) for x in zip(*got)) if got else None
 
+    if len(reps) > 2:  # TODO 62.8: three or more families, one block each and then all together, not side by side
+        head = '<tr><th class="l">Iteration</th><th>Time (min)</th><th>Total tokens</th><th>Cost (USD)</th></tr>'
+        blocks = []
+        for g, b in zip(groups, [*by, {k: both([x.get(k) for x in by]) for k in labels}]):
+            body = "".join(f'<tr><td class="l">{k}</td>{cells(b.get(k))}</tr>' for k in labels)
+            body += ('<tr class="total"><td class="l">Run total</td>'
+                     + cells(both(list(b.values())) or (0.0, 0, 0.0), True) + "</tr>")  # fmt: skip
+            blocks.append(f'<h3>{g}</h3><div class="scroll"><table><thead>{head}</thead><tbody>{body}</tbody>'
+                          "</table></div>")  # fmt: skip
+        return "".join(blocks)
     rows = []
     for k in labels:
         vs = [b.get(k) for b in by]
@@ -708,7 +719,8 @@ def render(data: dict) -> str:
     both = (f" {turns} run one after the other, so All families is the run's wall time."
             if len(data["families"]) > 1 and alt else "")  # fmt: skip
     parts.append('<section><h2>Table 4: time, tokens and cost per iteration and family</h2><p class="muted">Each '
-                 "family's iteration total from Table 3: wall-clock minutes, total tokens and cost." + both
+                 "family's iteration total from Table 3: wall-clock minutes, total tokens and cost."
+                 + (" One table per family, then all families together." if len(data["families"]) > 2 else "") + both
                  + " The last row is the run total.</p>" + family_table(data) + "</section>")  # fmt: skip
     if data.get("grasp_place"):
         parts.append('<section><h2>Table 5: grasp and place per object</h2><p class="muted">Each object on the final '

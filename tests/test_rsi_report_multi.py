@@ -185,6 +185,19 @@ class FourFamilies(unittest.TestCase):
         self.assertIn("<code>fc</code> &rarr; <code>fd</code>:</b> 1 citation(s)", s)
         self.assertIn("<b>Transfer tests:</b> 1; transfers 0, not transferable 1", s)
 
+    def test_three_or_more_families_are_stacked_not_side_by_side(self):
+        """The design, section 6: the tables that draw two families side by side give each family its own block."""
+        t4 = RR.family_table(self.data)
+        self.assertEqual(t4.count("<table>"), 5)  # one per family, then all families together
+        self.assertIn("<h3><code>fd</code></h3>", t4)
+        self.assertIn("<h3>All families</h3>", t4)
+        self.assertNotIn('colspan="3"', t4)
+        t1 = KR.results_table(self.kdata)
+        self.assertEqual(t1.count("<table>"), 4)
+        self.assertIn("<h3><code>fc</code></h3>", t1)
+        self.assertIn('<span class="tag accepted">accepted</span> <code>01_hfc</code>', t1)
+        self.assertIn("1/2 (50.0 %)", t1)  # fc's final incumbent on its acceptance pool
+
     def test_both_pages_are_written(self):
         with mock.patch.object(RR, "PROJECTS", Path(self.tmp.name) / "projects"), mock.patch("builtins.print"):
             self.assertEqual(RR.main([str(self.run)]), 0)
@@ -212,6 +225,8 @@ class TwoFamilies(unittest.TestCase):
         page = KR.render(kdata)
         self.assertNotIn("Table 7", page)
         self.assertIn("Table 1: both families per iteration", page)
+        self.assertEqual(KR.results_table(kdata).count("<table>"), 1)  # side by side, as before
+        self.assertEqual(RR.family_table(kdata["report"]).count("<table>"), 1)
         self.assertIn("alternating (mode 3), one half of each family per iteration", page)
         self.assertIn("By the other family", page)
 

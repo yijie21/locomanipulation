@@ -259,6 +259,17 @@ def rate(per: dict) -> str:
 def results_table(data: dict) -> str:
     reps = data["report"]["families"]
     stopped = data["alt"].get("stopped") or {}
+    if len(reps) > 2:  # TODO 62.8: three or more families, one block each, not side by side
+        blocks = []
+        for r in reps:
+            rows = [[e(col["label"]), rate(col["acc"]), rate(col["seal"]),
+                     f"{RR.how_tags(col['how'])} {c(col['name'])}" if col["name"] else RR.how_tags(col["how"])]
+                    for col in r["cols"]]  # fmt: skip
+            why = stopped.get(r["family"])
+            blocks.append(f"<h3>{c(r['family'])}</h3>" + table(["Iteration", "acceptance", "sealed", "version"], rows,
+                                                                 left={0, 3})
+                          + (muted(f"stopped: {e(why)}") if why else ""))  # fmt: skip
+        return "".join(blocks)
     head, rows = ["Iteration"], []
     for r in reps:
         head += [f"{c(r['family'])}<br>acceptance", "sealed", "version"]
@@ -530,7 +541,7 @@ def render(data: dict) -> str:
         section("Table 1: the families per iteration" if many else "Table 1: both families per iteration",
                 muted("Each iteration's incumbent on the acceptance pool and on the sealed pool (sealed.py --all; "
                       "&mdash; when a version has no sealed rounds). "
-                      + ("kept: nothing was accepted in that iteration." if many else
+                      + ("One table per family. kept: nothing was accepted in that iteration." if many else
                          "synced: the version came from the other family "
                          "by the code sync; kept: nothing was accepted in that iteration. An iteration that accepted "
                          "both is marked with both in the order they happened, and shows the later version.")),
