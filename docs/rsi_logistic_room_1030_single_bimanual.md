@@ -1,16 +1,21 @@
 # 场景 RSI 在物流间 1030：人工挑选的单手 / 双手测试场景
 
-[物流间 1030](rsi_logistic_room_1030.md)那条线的两个固定场景。物体由用户在网页上挑选，挑好后固定不变，专门用来测 RSI。
+[物流间 1030](rsi_logistic_room_1030.md)那条线的三个固定场景、四个任务族。物体由用户在网页上挑选，挑好后固定不变，专门用来测 RSI。
 
 | 场景 | 平台上的物体 | 任务族 | 目标 |
 |---|---|---|---|
 | `logistics_room_gso_single` | 20 件单手物体，没有纸箱 | `gso_single_grasp`，每件一个 `pick_<键>` | `held(X)` + `lifted(X, 0.20, 60)` |
 | `logistics_room_gso_bimanual` | 7 件双手物体加纸箱（纸箱 0.3 kg） | `gso_bimanual_lift`，每件一个 `lift_<键>`，纸箱也有一个 | 同上，用双手 |
+| 同上 | 同上 | `gso_bimanual_place`，每件一个 `place_<键>`（纸箱没有） | `in(X, nor_cal_box)` + `released(X)` + `on(nor_cal_box, A)`，用双手 |
+| `logistics_room_gso_single_place` | 15–20 件单手物体加纸箱（现在 20 件） | `gso_single_place`，每件一个 `place_<键>` | 同上一行，用单手 |
 
 - **判定**：每局最后 5 秒内每 0.1 s 检查一次，每次都要成立（`hold_s` 2 / `judge_s` 5）。
 - **每局的起点**：平台上所有物体重新随机摆放（`shuffle_others`），目标中心离最近台边不超过 0.35 m；机器人离目标 0.5–4 m，朝向是正对目标再加 −80° 到 80° 的随机偏角。同一个种子的起点总是一样。
-- **起点技能**：模式 1–3 是主技能库（`sandbox.seed` null），模式 4、5 是空的 `scripts/rsi/seeds/atomic`。
-- **方案文件**：`scripts/rsi/plans/gso_single_grasp.md` 和 `gso_bimanual_lift.md`，只写和 `gso_grasp.md` / `gso_bimanual.md` 不同的地方。
+- **place 的目标**：物体在纸箱里、没有手碰着它、纸箱还在平台上，三条在最后 5 秒都成立。怎么放进去不限，松手时物体离箱底的高度只记在局记录的 `release_height_m`。
+- **place 的起点**：纸箱中心离最近台边 0.18–0.31 m、长边顺着台边，纸箱和这条台边之间不放别的物体（`front_clear`）；双手族另要求抱的两侧各空出 0.18 m。
+- **起点技能**：前两个族在模式 1–3 是主技能库（`sandbox.seed` null），模式 4、5 是空的 `scripts/rsi/seeds/atomic`。两个 place 族的族文件直接写 `sandbox.seed` 为 `scripts/rsi/seeds/atomic`，从空的技能包开始。
+- **方案文件**：`scripts/rsi/plans/gso_single_grasp.md` 和 `gso_bimanual_lift.md`，只写和 `gso_grasp.md` / `gso_bimanual.md` 不同的地方；place 是 `gso_single_place.md` 和 `gso_bimanual_place.md`。
+- **现状（2026-12-09）**：两个 place 族只做了场景、任务族、起点检查和冒烟（第 2–6、8 节），没有跑过 RSI；四族一起进化的驱动还没写，第 7 节的五种模式只用前两个族。
 
 ## 0. 每个新终端先执行
 
@@ -41,28 +46,30 @@ $PY scripts/gso_catalog.py
 $PY scripts/gso_gallery.py --pick --serve      # 打开 http://127.0.0.1:8765/pick.html
 ```
 
-做什么：打开挑选页，两个标签页：**单手**正好 20 件、没有纸箱；双手 5–9 件，纸箱自动加上。只列这一种类、训练划分的物体，点卡片就选上或取消。
+做什么：打开挑选页，三个标签页：**单手**正好 20 件、没有纸箱；**双手** 5–9 件，纸箱自动加上；**单手放置**（`single_place`）15–20 件单手物体，纸箱自动加上。只列这一种类、训练划分的物体，点卡片就选上或取消。
 
 每点一下就存进 `assets/mujoco_scanned_objects/scene_picks.json`（进仓库），服务端按建场景的规则试摆一次，右侧画出平台俯视图；摆不下就写出是哪几件。页头的 seed 是摆放种子。改了代码要重启服务。
 
 ## 3. 建场景、出预览图
 
 ```bash
-$PY scripts/gso_preview.py --picks single bimanual
+$PY scripts/gso_preview.py --picks single bimanual single_place
 ```
 
-做什么：对两个场景各跑一遍 `prepare_logistics_scene.py <目录> --robot mars --rsi --picks single|bimanual`，再沉降、落地测试、lint（必须 0 错误）、用 `gso_family.py` 写任务族，最后渲染 MuJoCo 预览图。按文件里的 seed 摆放（`--place-seed N` 可换），放不下就依次换种子试，最多 20 次；都不行就报出物体名退出，回第 2 节换物体。已存在的场景目录原样复用，要重建就先删掉它。
+做什么：对三个场景各跑一遍 `prepare_logistics_scene.py <目录> --robot mars --rsi --picks single|bimanual|single_place`，再沉降、落地测试、lint（必须 0 错误）、用 `gso_family.py` 写任务族，最后渲染 MuJoCo 预览图。按文件里的 seed 摆放（`--place-seed N` 可换），放不下就依次换种子试，最多 20 次；都不行就报出物体名退出，回第 2 节换物体。已存在的场景目录原样复用，要重建就先删掉它。
 
 得到什么（每个场景约 10 s）：
-- 场景目录 `outputs/scene_discovery/logistics_room_gso_single/` 和 `logistics_room_gso_bimanual/`，都注册在 `configs/scenes.yaml`。
+- 场景目录 `outputs/scene_discovery/logistics_room_gso_single/`、`logistics_room_gso_bimanual/` 和 `logistics_room_gso_single_place/`，都注册在 `configs/scenes.yaml`。
 - 预览图 `outputs/gso_preview/logistics_room_gso_*.png`。
-- 任务族 `scripts/rsi/families/gso_single_grasp.json` + `gso_single_grasp_tasks.jsonl`，`gso_bimanual_lift.json` + `gso_bimanual_lift_tasks.jsonl`。
+- 任务族 `scripts/rsi/families/gso_single_grasp.json` + `gso_single_grasp_tasks.jsonl`，`gso_bimanual_lift.json` + `gso_bimanual_lift_tasks.jsonl`；双手场景同时写 `gso_bimanual_place.json` + `gso_bimanual_place_tasks.jsonl`（7 个任务），单手放置场景写 `gso_single_place.json` + `gso_single_place_tasks.jsonl`（20 个任务）。场景目录是复用的时候，任务族也照样重写。
 
 ## 4. 起点检查与可行性探针
 
 ```bash
 PYTHONPATH=src $PY scripts/gso_start_check.py scripts/rsi/families/gso_bimanual_lift.json --out outputs/gso_preview/starts_gso_bimanual_lift.json
 PYTHONPATH=src $PY scripts/gso_start_check.py scripts/rsi/families/gso_single_grasp.json --out outputs/gso_preview/starts_gso_single_grasp.json
+PYTHONPATH=src $PY scripts/gso_start_check.py scripts/rsi/families/gso_single_place.json --out outputs/gso_preview/starts_gso_single_place.json
+PYTHONPATH=src $PY scripts/gso_start_check.py scripts/rsi/families/gso_bimanual_place.json --out outputs/gso_preview/starts_gso_bimanual_place.json
 $PY scripts/scene_feasibility.py --scene outputs/scene_discovery/logistics_room_gso_single/scene_meta.json --tasks scripts/rsi/families/gso_single_grasp_tasks.jsonl --out outputs/gso_preview/feasibility_single.json
 ```
 
@@ -72,10 +79,12 @@ $PY scripts/scene_feasibility.py --scene outputs/scene_discovery/logistics_room_
 
 得到什么：最后一行 `{"family": ..., "stuck": []}` 和 `--out` 的 JSON。有任务抽不到起点时，回第 2 节去掉占地大的物体，删掉场景目录重建。
 
+place 族（2026-12-09 实测）：`gso_single_place` 20 个任务都是 20 / 20，一件物体都没删；`gso_bimanual_place` 7 个任务是 8–11 / 20（抱的两侧要留空，抽不到的种子池会跳过）。单手放置场景的规则是每个任务 20 个种子里至少抽到 6 个，不够就从占地最大的物体删起（最少留 15 件）；双手场景不删物体，只汇报。
+
 ## 5. 检查代码
 
 ```bash
-make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_family.py tests/test_gso_catalog.py tests/test_gso_gallery.py tests/test_gso_preview.py tests/test_rsi_knowledge.py tests/test_rsi_knowledge_transfer.py tests/test_rsi_alternate.py tests/test_rsi_verdict.py tests/test_rsi_merge.py tests/test_rsi_compose_program.py tests/test_rsi_no_progress.py tests/test_rsi_hit_rate.py tests/test_gso_one.py tests/test_rsi_joint.py"; echo "exit $?"
+make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_family.py tests/test_gso_place.py tests/test_gso_catalog.py tests/test_gso_gallery.py tests/test_gso_preview.py tests/test_rsi_knowledge.py tests/test_rsi_knowledge_transfer.py tests/test_rsi_alternate.py tests/test_rsi_verdict.py tests/test_rsi_merge.py tests/test_rsi_compose_program.py tests/test_rsi_no_progress.py tests/test_rsi_hit_rate.py tests/test_gso_one.py tests/test_rsi_joint.py"; echo "exit $?"
 ```
 
 做什么：跑这条线的单元测试（挑选和试摆、任务族、知识库和跨族迁移、交替驱动、合并和判决、模式 4 / 5）。约 1 分钟，退出码 0。
@@ -85,11 +94,24 @@ make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_family.py tests/tes
 ```bash
 $PY scripts/gso_pack_check.py --family gso_single_grasp --task pick_gso_0016
 $PY scripts/gso_pack_check.py --family gso_bimanual_lift      # 第一个任务：纸箱
+$PY scripts/gso_pack_check.py --family gso_single_place --task place_gso_0155            # 可加 --seed N 换起点
+$PY scripts/gso_pack_check.py --family gso_bimanual_place --task place_gso_0889 --seed 40
 ```
 
-做什么：按任务族建世界，按池的方式抽一个起点，跑主库 `plan_for(task)` 的计划，按最后 5 s 判定。不进沙盒、不建池、不过验收门。每局 4–7 s。
+做什么：按任务族建世界，按池的方式抽一个起点，跑主库 `plan_for(task)` 的计划，按最后 5 s 判定。不进沙盒、不建池、不过验收门。每局 4–12 s，另加约 15 s 载入。
 
-得到什么：`outputs/gso_pack_check/<族>/<任务>_s<seed>.json` 和 `.npz`。链能跑通，但目标不成立：主库单手只抬 0.10 m、双手只抬 0.15 m，抬到 20 cm 要靠内环学。
+得到什么：`outputs/gso_pack_check/<族>/<任务>_s<seed>.json` 和 `.npz`；最后一行带 `failure_class=`，目标里有容器时带 `stage_name=`，place 局带 `release_height_m=`。前两个族：链能跑通，但目标不成立，主库单手只抬 0.10 m、双手只抬 0.15 m，抬到 20 cm 要靠内环学。
+
+两个 place 族的主库冒烟（2026-12-09；主库的放入只用来回答“箱口够不够得到”，place 族跑 RSI 是从空的技能包开始）：
+
+| 族 | 局数 | 目标成立 | 到过箱口上方 / 进过箱 | 只拿起过 | 没拿起 |
+|---|---|---|---|---|---|
+| `gso_single_place` | 40（20 个任务各 1 局，另 4 件物体各 5 个起点） | 9 | 2 | 23 | 6 |
+| `gso_bimanual_place` | 21（7 个任务各 3 个起点） | 0 | 2 | 15 | 4 |
+
+- **单手**：箱口够得到。成立的 9 局里，从纸箱最近的台边伸手（纸箱离台边 0.25–0.31 m）和隔着平台伸手（0.57–0.69 m）的都有；松手时物体底面在箱底上方 0.31–0.45 m（箱沿高 0.32 m），是在箱沿高度或以上松手掉进去的。失败主要在抓取和抬起后的交接（`pull_back`），不在放入；另有 5 局在拿着物体转身或走的时候丢了（其中 2 局物体从夹爪里弹飞）。
+- **双手**：放入计划在走到箱边的 16 局里都找到了站位（纸箱离台边 0.20–0.30 m）。15 局抱起后在走向纸箱的途中掉了（其中 1 局正好掉进箱里，最后 5 s 只成立 22 / 50），5 局没抱稳，1 局一直抱到箱边、两手伸到箱口上方并放低 29 cm，但松手后物体还夹在两手之间。
+- 主库有一个错：场景里没有静态物体时，单手放入失败后把物体放回原处会报 `ValueError: operands could not be broadcast together`（`skills/clearance.py` 的 `sweep`），上面单手 40 局里有 10 局是这样结束的。这些局在报错之前就已经失败了，不影响上表；没有修。
 
 ## 7. 跑内环：五种模式
 
@@ -428,11 +450,11 @@ xdg-open $S5/rsi_report.html
 
 ```bash
 systemd-run --user --scope -p MemoryMax=24G bash scripts/start_unreal.sh --gpu 0   # 编辑器没开着时
-PYTHONPATH=src "$BRIDGE_PY" scripts/gso_preview_unreal.py --picks single bimanual --build
+PYTHONPATH=src "$BRIDGE_PY" scripts/gso_preview_unreal.py --picks single bimanual single_place --build
 bash scripts/stop_unreal.sh
 ```
 
-做什么：`--build` 先给缺关卡或关卡过期的场景运行 `bash scripts/build_scene.sh <场景> --unreal`（关卡在 `/Game/Levels/logistics_room_gso_single` 和 `/Game/Levels/logistics_room_gso_bimanual`），再从和 MuJoCo 预览图同样的两个视角各拍一帧。重建场景后再跑同一条命令，关卡会自动重建。每个关卡加一张预览图约 1 分钟。
+做什么：`--build` 先给缺关卡或关卡过期的场景运行 `bash scripts/build_scene.sh <场景> --unreal`（关卡在 `/Game/Levels/logistics_room_gso_single`、`/Game/Levels/logistics_room_gso_bimanual` 和 `/Game/Levels/logistics_room_gso_single_place`），再从和 MuJoCo 预览图同样的两个视角各拍一帧。重建场景后再跑同一条命令，关卡会自动重建。每个关卡加一张预览图约 1 分钟。
 
 得到什么：`outputs/gso_preview/logistics_room_gso_*_unreal.png` 和 `index_unreal.json`。
 
@@ -442,11 +464,12 @@ bash scripts/stop_unreal.sh
 - **抬升高度**：默认 0.20 m（`gso_family.py` 的 `PICKED_LIFT_M`）。要换就运行 `PYTHONPATH=src $PY scripts/rsi/gso_family.py outputs/scene_discovery/logistics_room_gso_single --lift 0.25` 重写任务族（双手同理），场景不用改；再改两份方案里的高度，提交，并在方案和账本里记一次人工干预。
 - **数量规则**：`src/locomani/sim/gso_objects.py` 的 `PICK_SCENES`。
 - **两手留空**：`scripts/rsi/gso_family.py` 的 `HANDS_CLEAR_M`（0.18 m）。
+- **纸箱的摆法**（place）：`scripts/rsi/gso_family.py` 的 `CARTON_BAND`（离台边 0.18–0.31 m，长边顺着台边）和 `place_rows` 里的 `front_clear`。改了就重跑第 3、4 节。
 
 ## 10. 常见错误
 
 - `prepare_logistics_scene.py` 报 `no placement of the N objects in 20 tries; no spot left for ...`：放不下，按报出的物体回第 2 节换掉，或者换 `--place-seed`。
-- 报 `objects picked, want 20`（或 `want 5-9`）：挑选文件的件数不对，回第 2 节补齐。
+- 报 `objects picked, want 20`（或 `want 5-9`、`want 15-20`）：挑选文件的件数不对，回第 2 节补齐。
 - 报 `not single training objects of the catalog`：目录重建后这件物体的种类变了或被排除了，回第 2 节换掉。
 - `gso_start_check.py` 报 `no spot on A for <键> clear of the task objects (shuffle_others)`：太挤，见第 4 节。
 - 挑选页数量上限不对，或保存时报 400：服务还是改代码前起的，重启 `--pick --serve`。

@@ -26,7 +26,7 @@
 |---|---|---|---|---|
 | `gso_single_grasp`（不变） | `logistics_room_gso_single` | 20 个 `pick_<键>` | `held(X)`、`lifted(X, 0.20, 60)` | 60 / 200 / 200 |
 | `gso_bimanual_lift`（不变） | `logistics_room_gso_bimanual` | 8 个 `lift_<键>`（7 件加纸箱） | 同上 | 24 / 80 / 80 |
-| `gso_single_place`（新） | `logistics_room_gso_single_place`（新） | 最多 20 个 `place_<键>` | `in(X, nor_cal_box)`、`released(X)`、`on(nor_cal_box, A)` | 每任务 3 / 10 / 10 |
+| `gso_single_place`（新） | `logistics_room_gso_single_place`（新） | 20 个 `place_<键>`（建好后的实数，一件没删） | `in(X, nor_cal_box)`、`released(X)`、`on(nor_cal_box, A)` | 60 / 200 / 200 |
 | `gso_bimanual_place`（新） | `logistics_room_gso_bimanual` | 7 个 `place_<键>`（纸箱不能放进自己） | 同上 | 21 / 70 / 70 |
 
 - 前两个族的族文件、任务文件、场景和池种子一个字节都不改。实现后重新生成一次，和仓库里的文件逐字节比对。
@@ -64,12 +64,12 @@
 - 验收门逐局比较时，有阶段的局按阶段比。一个改动让更多局“拿起过”或“到过箱口上方”，就可能被接受，不用等整条链成功。
 - 95 % 停止线和封存集只数目标成立的局（goal）。
 - 最高一级 goal 就是这一局的 `ok`，按整个目标（三条）判，不是只看 `in`（`failure_class.stage`，已查过代码）。
-- 失败分类里装箱那一支（`failure_class._classify_pack`）是给“放入再抬箱”写的。实施时确认它在不抬箱的目标上给出的分类是对的，不对就补一类。
+- 失败分类里装箱那一支（`failure_class._classify_pack`）是给“放入再抬箱”写的。实施时查了：物体进了箱但目标不成立的 place 局会被分成 `in_but_not_lifted`（箱子没抬起来），而 place 的目标里没有抬箱。所以补了三类（`rules.md` 第 35 版，第 32 条）：`in_not_released`（进了箱但手还碰着）、`container_moved`（纸箱不在平台上了）、`in_not_settled`（进了箱，最后 5 s 没稳住）。
 
 ### 2.4 松手高度（只作诊断）
 
 - 每局记录加一个字段 `release_height_m`：物体被拿起之后，第一次没有手碰着它的那一步，物体底面比纸箱内底高多少。没拿起过或没松过手是 `null`。
-- 和进度阶段在同一处算（`scene_round.py`），不参与判定，不进验收门。
+- 在 `src/locomani/tasks/scene/episode.py` 里算（每 0.1 s 的判定采样上，`ReleaseHeight`），`scene_round.py` 和 `gso_pack_check.py` 只把它抄进局记录。原设计写的是在 `scene_round.py` 里算，但那里拿不到逐步的接触状态。不参与判定，不进验收门。
 
 ### 2.5 主库的 `plan_for`（只为冒烟）
 
@@ -98,9 +98,11 @@
 
 双手场景不删物体，因为那会改动 `gso_bimanual_lift`。`gso_bimanual_place` 有任务抽不到 6 个起点时，只在第一期的汇报里写出来，由用户定。
 
+实测（2026-12-09）：20 件全留，`gso_single_place` 每个任务 20 / 20；`gso_bimanual_place` 的 7 个任务是 9、11、9、8、10、11、8 / 20，都不少于 6。
+
 ### 3.3 纸箱够得到
 
-- 纸箱的摆法沿用 `CARTON_PLACEMENT`：离台沿 0.18–0.31 m，长边沿着台沿（`yaw_deg` 85–90）。
+- 纸箱的摆法沿用 `gso_family.py` 的 `CARTON_BAND`：离台沿 0.18–0.31 m，长边沿着台沿（`yaw_deg` 85–90）。
 - 每局起点多一个条件：纸箱和它最近的台沿之间不放别的物体。写成任务行 `placement.objects.nor_cal_box` 里的新键 `"front_clear": true`，在 `src/locomani/tasks/scene/start.py` 里检查。
   - 检查的区域：从纸箱占地到最近台沿的那一条，宽度等于纸箱占地沿台沿方向的长度。区域里有别的物体的占地就不成立。
   - 之后摆放的物体（`shuffle_others`）也不能落进这一条，做法和双手走廊（`hand_corridors`）一样。
@@ -112,14 +114,15 @@
  "objects": {"nor_cal_box": {"depth_m": [0.18, 0.31], "yaw_deg": [85, 90], "front_clear": true}}}
 ```
 
-- `gso_bimanual_place` 的行在 `objects` 里再给 X 一项 `{"hands_clear_m": 0.18}`：X 要用两手抱，两侧要留走廊；纸箱不用抱，不留走廊。
+- `gso_bimanual_place` 的行在 `placement` 这一层再加 `"hands_clear_m": 0.18`（和 `depth_m` 并列，写法同 `gso_bimanual_lift`）：X 要用两手抱，两侧要留走廊。原设计写的是放在 `objects` 里 X 的那一项，实施时改成和抬起族同一种写法。
 - 开跑前的验证见第 8 节：起点检查，再加主库放入的冒烟。发现箱口够不到时，我停下汇报，不自己改纸箱的摆法。
 
 ### 3.4 任务族文件和计划
 
 - `gso_family.py` 的 `PICKED` 从“一个场景一个族”改成“一个场景一组族”：`single` 一个族，`bimanual` 两个族（`gso_bimanual_lift`、`gso_bimanual_place`），`single_place` 一个族。每个族的说明多一项目标类型（抬起或放入）。`write_picked` 把一个场景的每个族都写出来。
 - 新增两份计划：`scripts/rsi/plans/gso_single_place.md` 和 `gso_bimanual_place.md`。写法和现有两份手挑族的计划一样：自己只写目标、场景、起点和进度阶段，结构、动作层和测量指向同手型的基础计划（`gso_grasp.md`、`gso_bimanual.md`）。计划里写明放入的方式不限制。
-- 从 `seeds/atomic` 起步时，`sandbox.py` 会改写族说明和计划里“主库技能”的那几句。实施时确认这对两个 place 族同样生效。
+- 原设计这里写“从 `seeds/atomic` 起步时，`sandbox.py` 会改写族说明和计划里‘主库技能’的那几句”，这句是错的：`sandbox.py --seed` 只改沙盒里族文件的 `sandbox.seed`，不改说明和计划。所以两个 place 族的族文件直接写 `sandbox.seed` 为 `scripts/rsi/seeds/atomic`，`about`、`skills_note` 和计划本身就按空技能包写。前两个族的文件不动，它们从 `seeds/atomic` 起步时说明里仍是“主库技能”那几句（模式 4、5 现在就是这样），第二期再处理。
+- 族文件里还有三项以前是手工加的（`compose`、`stop_no_progress`、`sandbox.keep` 里的 `verdict.py` / `merge.py` / `hit_rate.py`），这次写进了生成器，重新生成的前两个族和仓库里的文件逐字节相同。
 
 ## 4. N 族驱动
 
@@ -254,3 +257,18 @@ CUDA_VISIBLE_DEVICES=0 nohup setsid $PY scripts/rsi/alternate.py run $R --iters 
 - **双手场景的 place 起点可能偏少。** X 要留抱取走廊，纸箱前要留空，7 件物体加纸箱在 1.2 × 0.9 m 的台面上不一定每个任务都抽得到 6 个起点。第一期会量出来。
 - **主库放入现在什么水平不知道。** 11-05 手写之后没有在这两个场景上测过，第一期的冒烟会给出数字。
 - **费用是估计。** 四族每个迭代的时间和费用是从两族的实测推的。
+
+## 12. 第一期的结果（2026-12-09）
+
+第一期（第 9 节的 1–8 步）做完，提交在 `henry-dev` 本地，没有推送。命令和数字在 [runbook](../rsi_logistic_room_1030_single_bimanual.md) 第 2–6、8 节。
+
+- **场景**：`logistics_room_gso_single_place` 建好（20 件单手物体加纸箱，沉降、落地测试、lint 0 错误），Unreal 关卡 `/Game/Levels/logistics_room_gso_single_place` 建好并出了预览图。一件物体都没删。
+- **起点**：见 3.2 节的实测。`front_clear` 的效果：带这个条件时，单手 40 个、双手 20 个起点里纸箱前的那一条都是空的；去掉条件，单手 40 个里有 4 个被别的物体挡住。
+- **主库放入冒烟**（`gso_pack_check.py`，61 局）：单手 40 局 9 局成立，双手 21 局 0 局成立。箱口够得到：单手从纸箱最近的台边和隔着平台都放进去过；双手的放入计划在走到箱边的 16 局里都找到了站位，一直抱住的那一局两手伸到了箱口上方并放低。所以没有改纸箱的摆法。
+- **双手的问题不在箱口**：21 局里 15 局是抱起后在走向纸箱的途中掉的，和第 11 节写的风险一样。四族运行从空的技能包开始，不用主库这段代码，但这说明双手 place 最难的一段是搬运。
+- **对设计的更正**（都已改在上文原处）：松手高度在 `episode.py` 里算（2.4）；失败分类补了三类（2.3）；`gso_bimanual_place` 的 `hands_clear_m` 写在 `placement` 这一层（3.3）；`sandbox.py --seed` 不改说明和计划，place 族的族文件自己写空技能包的起点和说明（3.4）；生成器补上了以前手工加的三项（3.4）。
+- **留给第二期或用户定的**：
+  - 前两个族从 `seeds/atomic` 起步时，说明和计划里仍写着“主库技能”（3.4）。
+  - 两份 place 计划里没有写知识库怎么用，因为 `knowledge_task` 第二期才有代码读它；第二期补上。
+  - 主库 `skills/clearance.py` 的 `sweep` 在没有静态物体的场景里报错（`static_boxes` 为空时数组形状不对）。只在单手放入失败后放回物体时触发，不影响判定，没有修。
+  - 三个给抓取任务写的工具（`choose_check.py`、`capability_write.py`、`report/grasp_backtest.py`）只认 `pick_` / `lift_` 前缀的任务名，第二期做报告时一并处理。

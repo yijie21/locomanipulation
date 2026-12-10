@@ -10,6 +10,8 @@
 
 **Spec:** [docs/handoff/multi-family-rsi-plan-20261209.md](../../handoff/multi-family-rsi-plan-20261209.md)
 
+**Status（2026-12-09）:** 第一期的 10 个任务都做完了，结果在设计文档第 12 节。Task 9 实际多做了两处：`scripts/gso_pack_check.py` 的记录加了 `failure_class`、`stage_name`、`release_height_m`（计划写的是不改代码）；冒烟跑了 61 局而不是 9 局。下面“第二期”第 5 条的前提不成立：`sandbox.py --seed` 不改族说明和计划，见设计 3.4。
+
 ## Global Constraints
 
 - 前两个族（`gso_single_grasp`、`gso_bimanual_lift`）的族文件、任务文件、场景、池种子逐字节不变。
@@ -50,7 +52,7 @@
 **Interfaces:**
 - Produces: 目标字符串 `released(<物体键>)`；`compile_goal` 认识它；不成立时的说明形如 `[goal] released(X): the right hand touches it`。
 
-- [ ] **Step 1: 写失败的测试**
+- [x] **Step 1: 写失败的测试**
 
 ```python
 """TODO 62: the place tasks' pieces -- the `released` predicate, the release height, the carton's clear front, the
@@ -111,12 +113,12 @@ def test_the_place_goal_is_in_released_and_the_carton_still_on_the_platform():
     assert not ok and why.startswith("[goal] on(C, A)")
 ```
 
-- [ ] **Step 2: 跑测试，确认失败**
+- [x] **Step 2: 跑测试，确认失败**
 
 Run: `make test TESTS="tests/test_gso_place.py"`
 Expected: FAIL，`unknown predicate 'released'`。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 `ARITY` 加 `"released": 1`。`_held` 后面加：
 
@@ -129,12 +131,12 @@ def _released(scene: _Scene, obj: str, state: dict) -> tuple[bool, str]:
 
 `compile_goal` 里 `elif p.name in ("held", "upright", "lifted"):` 改成 `("held", "upright", "lifted", "released")`，`rules` 加 `"released": _released`。模块文档字符串不用改。
 
-- [ ] **Step 4: 跑测试，确认通过**
+- [x] **Step 4: 跑测试，确认通过**
 
 Run: `make test TESTS="tests/test_gso_place.py tests/test_scene_discovery.py tests/test_strict_box_goal.py"`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add src/locomani/scene_discovery/predicates.py tests/test_gso_place.py
@@ -159,7 +161,7 @@ MSG
 **Interfaces:**
 - Produces: `episode.ReleaseHeight(goal: list[str], meta: dict)`，方法 `feed(t: float, state: dict) -> None`，属性 `key`（没有 `released` + `in` 的目标是 `None`）、`value`（m 或 `None`）、`t`。每局记录的 `release_height_m`：只有目标里有 `released(X)` 和 `in(X, C)` 时才有这个键。
 
-- [ ] **Step 1: 写失败的测试**（接在 `tests/test_gso_place.py` 后面）
+- [x] **Step 1: 写失败的测试**（接在 `tests/test_gso_place.py` 后面）
 
 ```python
 def test_the_release_height_is_the_underside_above_the_cartons_floor_when_the_last_hand_left():
@@ -182,12 +184,12 @@ def test_the_release_height_is_the_underside_above_the_cartons_floor_when_the_la
     assert other.key is None and other.value is None
 ```
 
-- [ ] **Step 2: 跑测试，确认失败**
+- [x] **Step 2: 跑测试，确认失败**
 
 Run: `make test TESTS="tests/test_gso_place.py"`
 Expected: FAIL，`cannot import name 'ReleaseHeight'`。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 `episode.py`（`judge_window` 后面；`parse`、`_Scene`、`_rotate` 从 `locomani.scene_discovery.predicates` 导入）：
 
@@ -247,12 +249,12 @@ class ReleaseHeight:
             rec["release_height_m"] = ex["release_height_m"]
 ```
 
-- [ ] **Step 4: 跑测试，确认通过**
+- [x] **Step 4: 跑测试，确认通过**
 
 Run: `make test TESTS="tests/test_gso_place.py tests/test_scene_task_runner.py"`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add src/locomani/tasks/scene/episode.py scripts/rsi/scene_round.py tests/test_gso_place.py
@@ -274,7 +276,7 @@ MSG
 **Interfaces:**
 - Produces: `start.front_strip(surf: dict, fp, edge: str | None = None) -> list[tuple]`（0 或 1 个 `footprint()` 形状的矩形）；任务行 `placement.objects.<键>` 里允许 `"front_clear": true`。
 
-- [ ] **Step 1: 写失败的测试**
+- [x] **Step 1: 写失败的测试**
 
 ```python
 SURF = {"xy": [0.0, 0.0], "half_extent": [0.6, 0.45], "flat_half_extent": [0.6, 0.45], "yaw": 0.0, "top": 0.371}
@@ -321,12 +323,12 @@ def test_the_sampler_takes_front_clear_only_as_an_objects_own_condition():
                        placement={"objects": {"C": {"front": True}}})  # fmt: skip
 ```
 
-- [ ] **Step 2: 跑测试，确认失败**
+- [x] **Step 2: 跑测试，确认失败**
 
 Run: `make test TESTS="tests/test_gso_place.py"`
 Expected: FAIL，`module ... has no attribute 'front_strip'`。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 `hand_corridors` 后面加：
 
@@ -358,12 +360,12 @@ def front_strip(surf: dict, fp, edge: str | None = None) -> list[tuple]:
 
 文档字符串补：`{"front_clear": true}`（只作某个物体自己的条件）让这个物体和它的台沿之间不放留下来的物体，后摆的物体也不落进去。
 
-- [ ] **Step 4: 跑测试，确认通过**
+- [x] **Step 4: 跑测试，确认通过**
 
 Run: `make test TESTS="tests/test_gso_place.py tests/test_gso_family.py tests/test_scene_task_runner.py tests/test_box_bimanual_family.py"`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add src/locomani/tasks/scene/start.py tests/test_gso_place.py
@@ -389,7 +391,7 @@ MSG
 **Interfaces:**
 - Produces: `failure_class.place_goal(goal: list[str] | None, key: str | None) -> bool`；失败类 `in_not_released`、`container_moved`、`in_not_settled`。
 
-- [ ] **Step 1: 写失败的测试**
+- [x] **Step 1: 写失败的测试**
 
 ```python
 PLACE_GOAL = ["in(X, C)", "released(X)", "on(C, A)"]
@@ -430,12 +432,12 @@ class Place(unittest.TestCase):
         self.assertEqual(cls, "missed_opening")
 ```
 
-- [ ] **Step 2: 跑测试，确认失败**
+- [x] **Step 2: 跑测试，确认失败**
 
 Run: `make test TESTS="tests/test_rsi_failure_class.py"`
 Expected: FAIL，`module 'failure_class' has no attribute 'place_goal'`。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 `container_of` 后面加：
 
@@ -474,12 +476,12 @@ def place_goal(goal: list[str] | None, key: str | None) -> bool:
 
 `rules.md`：标题行改成 `version 35, 2026-12-09`；第 32 条在 `in events.lift_class` 那句后面加一句：`A place round (a goal with released(X), version 35, TODO 62) keeps these up to the container; in it and still failing it is in_not_released, container_moved or in_not_settled, by the predicate that failed.`
 
-- [ ] **Step 4: 跑测试，确认通过**
+- [x] **Step 4: 跑测试，确认通过**
 
 Run: `make test TESTS="tests/test_rsi_failure_class.py tests/test_rsi_forced_build.py tests/test_rsi_past_tools.py tests/test_repository_rules.py"`
 Expected: PASS。失败时先看是不是有测试钉住了规则版本号或失败类清单，跟着改。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add scripts/rsi/failure_class.py scripts/rsi/loop.py scripts/rsi/rules.md tests/test_rsi_failure_class.py
@@ -502,7 +504,7 @@ MSG
 - Consumes: Task 1 的 `released`。
 - Produces: 目标 `in(X, C)` 加 `released(X)`、`on(C, S)`（任意子集，X 和 C 必须是 `in` 的那两个）时 `plan_for` 返回走 `put_into` 的计划。
 
-- [ ] **Step 1: 写失败的测试**（加在 `test_plan_for.py` 里已有的 `plan_for` 测试类中；先读该文件，按它已有的任务夹具写）
+- [x] **Step 1: 写失败的测试**（加在 `test_plan_for.py` 里已有的 `plan_for` 测试类中；先读该文件，按它已有的任务夹具写）
 
 ```python
     def test_a_place_goal_takes_the_put_in(self):
@@ -518,12 +520,12 @@ MSG
         self.assertIsNone(skills.plan_for(SimpleNamespace(goal=["in(Can, Bowl)", "on(Can, T)"])))
 ```
 
-- [ ] **Step 2: 跑测试，确认失败**
+- [x] **Step 2: 跑测试，确认失败**
 
 Run: `make test TESTS="src/locomani/tasks/scene/skills/test_plan_for.py"`
 Expected: FAIL，`plan_for` 返回 `None`。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 `plan_for` 里 `ins = [...]` 后面的第一个 `if` 改成：
 
@@ -540,12 +542,12 @@ Expected: FAIL，`plan_for` 返回 `None`。
 
 文档字符串里“exactly one in(X, C), alone or with upright(X)”那句补上 `released(X)` 和 `on(C, S)`（the place tasks, TODO 62）。
 
-- [ ] **Step 4: 跑测试，确认通过**
+- [x] **Step 4: 跑测试，确认通过**
 
 Run: `make test TESTS="src/locomani/tasks/scene/skills/test_plan_for.py src/locomani/tasks/scene/skills/test_pack.py src/locomani/tasks/scene/skills/test_into.py tests/test_scene_skills_catalog.py"`
 Expected: PASS。若有测试要求 `scripts/rsi/seeds/gso_picked_start/__init__.py` 和主库一致，把同样的改动抄过去。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add src/locomani/tasks/scene/skills/__init__.py src/locomani/tasks/scene/skills/test_plan_for.py
@@ -570,7 +572,7 @@ MSG
 **Interfaces:**
 - Produces: `PICK_SCENES["single_place"] = {"kind": "single", "count": (15, 20), "scene": "logistics_room_gso_single_place", "carton": True}`；`scene_picks.json` 的 `scenes.single_place`。
 
-- [ ] **Step 1: 写失败的测试**（`tests/test_gso_scene_pick.py`；先读该文件，用它已有的 catalog 夹具）
+- [x] **Step 1: 写失败的测试**（`tests/test_gso_scene_pick.py`；先读该文件，用它已有的 catalog 夹具）
 
 ```python
 def test_the_one_hand_place_scene_takes_15_to_20_one_hand_objects_and_the_carton():
@@ -592,12 +594,12 @@ def test_the_tracked_picks_file_has_the_place_scene_within_its_range():
 
 挑选页的测试（同一个文件里测 `page` 的地方）加一句断言：`'data-tab="single_place"' in page`。
 
-- [ ] **Step 2: 跑测试，确认失败**
+- [x] **Step 2: 跑测试，确认失败**
 
 Run: `make test TESTS="tests/test_gso_scene_pick.py"`
 Expected: FAIL，`KeyError: 'single_place'`。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 `gso_objects.py`：
 
@@ -630,12 +632,12 @@ git diff --stat assets/mujoco_scanned_objects/scene_picks.json
 
 （写法和 `gso_scene_pick.save` 一致：`check_picks` 按场景名排序，`indent=1`。）
 
-- [ ] **Step 4: 跑测试，确认通过**
+- [x] **Step 4: 跑测试，确认通过**
 
 Run: `make test TESTS="tests/test_gso_scene_pick.py tests/test_gso_gallery.py tests/test_gso_preview.py tests/test_gso_catalog.py"`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add src/locomani/sim/gso_objects.py scripts/gso_scene_pick.py scripts/prepare_logistics_scene.py scripts/gso_preview.py assets/mujoco_scanned_objects/scene_picks.json tests/test_gso_scene_pick.py tests/test_gso_gallery.py
@@ -661,7 +663,7 @@ MSG
 - Consumes: Task 1（`released`）、Task 3（`front_clear`）、Task 6（`gso.picks == "single_place"`）。
 - Produces: `GF.PICKED: dict[str, list[dict]]`（场景名到族说明的列表；每个说明有 `name`、`kind`、`goal`（`"lift"` 或 `"place"`）、`plan`、`base_plan`、`pool_seed`、`stop_no_progress`、`skills_note`）；`GF.place_rows(meta: dict, kind: str, reach: float) -> list[dict]`；`GF.write_picked(...)` 返回场景每个族的 `{族名: 任务数}`。族文件新键 `knowledge_task`（只有 place 族有）。
 
-- [ ] **Step 1: 写失败的测试**
+- [x] **Step 1: 写失败的测试**
 
 `tests/test_gso_place.py`：
 
@@ -757,12 +759,12 @@ def test_regenerating_the_two_tracked_picked_families_changes_no_byte(tmp_path):
                 assert (tmp_path / f).read_bytes() == (ROOT / "scripts/rsi/families" / f).read_bytes(), f
 ```
 
-- [ ] **Step 2: 跑测试，确认失败**
+- [x] **Step 2: 跑测试，确认失败**
 
 Run: `make test TESTS="tests/test_gso_place.py tests/test_gso_family.py"`
 Expected: FAIL，`module 'gso_family' has no attribute 'place_rows'`，以及 `KeyError: 'compose'`。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 `gso_family.py`：
 
@@ -832,12 +834,12 @@ def place_rows(meta: dict, kind: str, reach: float) -> list[dict]:
 
 两份计划照 `gso_single_grasp.md` / `gso_bimanual_lift.md` 的结构写（第 0 节目标，其余指向基础计划）：目标三条、最后 5 s 判定、进度阶段 none / picked / over_opening / in_container / goal、放入方式不限制（可以从箱沿上方松手）、纸箱 0.3 kg 不能被推下平台、每局记录的 `release_height_m`、失败类（Task 4）。先读两份现有计划的全文再写，节号和现有的一致（角色提示词引用节号）。
 
-- [ ] **Step 4: 跑测试，确认通过**
+- [x] **Step 4: 跑测试，确认通过**
 
 Run: `make test TESTS="tests/test_gso_place.py tests/test_gso_family.py tests/test_gso_one.py tests/test_gso_preview.py tests/test_rsi_knowledge.py"`
 Expected: PASS（`test_regenerating_...` 在两个场景已建好的这台机器上要真的跑到，不是 skip）。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add scripts/rsi/gso_family.py scripts/rsi/plans/gso_single_place.md scripts/rsi/plans/gso_bimanual_place.md tests/test_gso_family.py tests/test_gso_place.py
@@ -857,7 +859,7 @@ MSG
 - Modify（可能）: `assets/mujoco_scanned_objects/scene_picks.json`（删物体时）
 - Test: `tests/test_gso_family.py`
 
-- [ ] **Step 1: 先看脚本会不会删东西**
+- [x] **Step 1: 先看脚本会不会删东西**
 
 ```bash
 grep -n "rmtree\|\.unlink\|rm -\|shutil.move\|os.remove" scripts/gso_preview.py scripts/prepare_logistics_scene.py scripts/gso_start_check.py scripts/rsi/gso_family.py
@@ -865,7 +867,7 @@ grep -n "rmtree\|\.unlink\|rm -\|shutil.move\|os.remove" scripts/gso_preview.py 
 
 只允许删新场景自己的目录和 `outputs/gso_preview/` 里它自己的文件。有别的就停下看清楚。
 
-- [ ] **Step 2: 建新场景**
+- [x] **Step 2: 建新场景**
 
 ```bash
 export LOCOMANI_WORKSPACE=$HOME/workspace; . scripts/paths.sh
@@ -875,7 +877,7 @@ CUDA_VISIBLE_DEVICES=0 $PY scripts/gso_preview.py --picks single_place
 
 Expected: 场景目录 `outputs/scene_discovery/logistics_room_gso_single_place/`，lint 0 错误，预览图 `outputs/gso_preview/logistics_room_gso_single_place.png`，族文件 `gso_single_place.json`。看一眼预览图。
 
-- [ ] **Step 3: 双手场景只重写族文件，不重建场景**
+- [x] **Step 3: 双手场景只重写族文件，不重建场景**
 
 ```bash
 $PY scripts/rsi/gso_family.py outputs/scene_discovery/logistics_room_gso_bimanual
@@ -884,7 +886,7 @@ git status --short scripts/rsi/families/
 
 Expected: 新增 `gso_bimanual_place.json` 和 `_tasks.jsonl`；`gso_bimanual_lift.*` 没有改动（`git status` 里不出现）。
 
-- [ ] **Step 4: 起点检查**
+- [x] **Step 4: 起点检查**
 
 ```bash
 PYTHONPATH=src $PY scripts/gso_start_check.py scripts/rsi/families/gso_single_place.json --out outputs/gso_preview/starts_gso_single_place.json
@@ -893,11 +895,11 @@ PYTHONPATH=src $PY scripts/gso_start_check.py scripts/rsi/families/gso_bimanual_
 
 记下每个任务 20 个种子里抽到几个起点。
 
-- [ ] **Step 5: single-place 不够 6 个时删物体（设计 3.2）**
+- [x] **Step 5: single-place 不够 6 个时删物体（设计 3.2）**
 
 只要 `gso_single_place` 有任务少于 6 个：算出清单里占地最大的一件（`catalog.json` 里 `object_box` 的 `half_extent[0] * half_extent[1]` 最大），从 `scene_picks.json` 的 `single_place` 里删掉，删掉场景目录 `outputs/scene_discovery/logistics_room_gso_single_place` 重建（Step 2），再查（Step 4）。最少到 15 件；到 15 件还不满足就停下汇报。记下删了哪几件。双手场景不删。
 
-- [ ] **Step 6: 加测试，钉住建好的场景上的起点**
+- [x] **Step 6: 加测试，钉住建好的场景上的起点**
 
 `tests/test_gso_family.py`（场景没建就 skip，和现有的写法一样）：
 
@@ -943,11 +945,11 @@ def test_the_place_families_starts_keep_the_cartons_front_clear():
 Run: `make test TESTS="tests/test_gso_family.py tests/test_gso_place.py tests/test_gso_scene_pick.py"`
 Expected: PASS，这个测试真的跑到。
 
-- [ ] **Step 7: Unreal 关卡**
+- [x] **Step 7: Unreal 关卡**
 
 按 runbook 第 8 节的命令给 `logistics_room_gso_single_place` 建关卡（先读第 8 节，命令里把场景名换成新场景）。Unreal 编辑器要 `-nocef`（本机）。建不成时记下错误，不挡后面的步骤，写进汇报。
 
-- [ ] **Step 8: 提交**
+- [x] **Step 8: 提交**
 
 ```bash
 git add configs/scenes.yaml assets/mujoco_scanned_objects/scene_picks.json scripts/rsi/families/gso_single_place.json scripts/rsi/families/gso_single_place_tasks.jsonl scripts/rsi/families/gso_bimanual_place.json scripts/rsi/families/gso_bimanual_place_tasks.jsonl tests/test_gso_family.py
@@ -965,13 +967,13 @@ MSG
 
 **Files:** 不改代码。产物在 `outputs/gso_pack_check/<族>/`。
 
-- [ ] **Step 1: 看脚本会不会删东西**
+- [x] **Step 1: 看脚本会不会删东西**
 
 ```bash
 grep -n "rmtree\|\.unlink\|rm -\|shutil.move\|os.remove" scripts/gso_pack_check.py
 ```
 
-- [ ] **Step 2: 每个 place 族跑几个任务**
+- [x] **Step 2: 每个 place 族跑几个任务**
 
 ```bash
 export LOCOMANI_WORKSPACE=$HOME/workspace; . scripts/paths.sh; PY=$VENV_SIM_PY
@@ -985,7 +987,7 @@ done
 
 （先 `--help` 看参数；一个任务想多看几个起点就加它的 seed 参数。）
 
-- [ ] **Step 3: 汇总**
+- [x] **Step 3: 汇总**
 
 读 `outputs/gso_pack_check/gso_*_place/*.json`，每局列出：`ok`、`stage_name`、`failure_class`、`why`、`release_height_m`。回答三个问题：
 
@@ -1004,21 +1006,21 @@ done
 - Modify: `docs/handoff/multi-family-rsi-plan-20261209.md`（实施中查到的四处修正，见下）
 - Modify: `TODO.md`（62.1–62.5 打勾，写结果；只暂存自己的那一段）
 
-- [ ] **Step 1: runbook**
+- [x] **Step 1: runbook**
 
 第 2 节：挑选页有三个标签页，第三个是单手放入场景（15–20 件，带纸箱）。第 3 节：`gso_preview.py --picks` 的命令加 `single_place`，产物加新场景目录、预览图和两个 place 族。第 4 节：起点检查加两条 place 族的命令。第 6 节：冒烟加两条 place 族的命令和 Task 9 量到的结果。第 8 节：Unreal 关卡加新场景。只写命令和结果，不写设计理由。
 
 Run: `python3 scripts/lint_repository.py --navigation-only --changed-docs`
 Expected: `PASS: 0 issues`。
 
-- [ ] **Step 2: 设计文档的修正**（Task 2、3、4、7 查到的）
+- [x] **Step 2: 设计文档的修正**（Task 2、3、4、7 查到的）
 
 - 2.4：松手高度在 `episode.py` 里从每 0.1 s 的判定采样算，不在 `scene_round.py`。
 - 2.3：place 目标的三个失败类，规则第 35 版。
 - 3.3：`gso_bimanual_place` 的 `hands_clear_m` 写在共享一层（纸箱有自己的条件，所以只作用于 X）。
 - 3.4：生成器补上 11-27 手工加进两个族文件的三项。
 
-- [ ] **Step 3: TODO 62.1–62.5，提交**
+- [x] **Step 3: TODO 62.1–62.5，提交**
 
 ```bash
 git add docs/rsi_logistic_room_1030_single_bimanual.md docs/handoff/multi-family-rsi-plan-20261209.md
@@ -1030,7 +1032,7 @@ Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
 MSG
 ```
 
-- [ ] **Step 4: 停下汇报**
+- [x] **Step 4: 停下汇报**
 
 报告：删了哪些物体、两个 place 族每个任务的起点数、主库放入冒烟每局走到哪一级、箱口够不够得到、Unreal 关卡建没建成、跑过的测试。然后等用户确认，再写第二期的计划。
 

@@ -1416,11 +1416,15 @@
 
 - [x] 62.0 设计文档和 DECISIONS 2026-12-09。实施计划在 `docs/superpowers/plans/2026-12-09-multi-family-rsi.md`（设计经用户审过之后写）。
 - 第一期，place 任务：
-- [ ] 62.1 谓词 `released(X)`（`predicates.py`，没有手碰着物体）；place 的目标 `in(X, nor_cal_box)`、`released(X)`、`on(nor_cal_box, A)`，最后 5 s 判定；主库 `plan_for` 对这三条走放入。
-- [ ] 62.2 起点条件 `front_clear`（`start.py`）：纸箱和它最近的台沿之间不放别的物体。
-- [ ] 62.3 场景 `logistics_room_gso_single_place`：`PICK_SCENES` 的 `single_place`（15–20 件，带 0.3 kg 纸箱）、挑选文件、挑选页第三个标签页、Unreal 关卡；放不开时从占地最大的删起，每个任务 20 个种子里至少 6 个起点。
-- [ ] 62.4 任务族 `gso_single_place`、`gso_bimanual_place`（`gso_family.py` 一个场景多个族，池种子 11 000 000 / 11 500 000，`stop_no_progress` 3，`knowledge_task` place）和两份计划；每局记录 `release_height_m`。前两个族的文件逐字节不变。
-- [ ] 62.5 起点检查和主库放入冒烟；runbook 第 2–4、8 节加新场景。**做完停下汇报**：删了哪些物体、每个任务的起点数、放入冒烟走到哪一级；箱口够不到也在这里汇报，不自己改纸箱的摆法。
+- [x] 62.1 谓词 `released(X)`（`predicates.py`，没有手碰着物体）；place 的目标 `in(X, nor_cal_box)`、`released(X)`、`on(nor_cal_box, A)`，最后 5 s 判定；主库 `plan_for` 对这三条走放入。12-09 做完（c2ef7fac、be91cf1a）。
+- [x] 62.2 起点条件 `front_clear`（`start.py`）：纸箱和它最近的台沿之间不放别的物体。12-09 做完（4373e604）；实测带条件时单手 40 个、双手 20 个起点里那一条都是空的，去掉条件单手 40 个里 4 个被挡。
+- [x] 62.3 场景 `logistics_room_gso_single_place`：`PICK_SCENES` 的 `single_place`（15–20 件，带 0.3 kg 纸箱）、挑选文件、挑选页第三个标签页、Unreal 关卡；放不开时从占地最大的删起，每个任务 20 个种子里至少 6 个起点。12-09 做完（87ed76ce、81e7ecaf）：20 件全留，一件没删；Unreal 关卡 `/Game/Levels/logistics_room_gso_single_place` 建好。
+- [x] 62.4 任务族 `gso_single_place`、`gso_bimanual_place`（`gso_family.py` 一个场景多个族，池种子 11 000 000 / 11 500 000，`stop_no_progress` 3，`knowledge_task` place）和两份计划；每局记录 `release_height_m`。前两个族的文件逐字节不变。12-09 做完（730e5e75、e5790129、25a66a8d、81e7ecaf）：20 + 7 个任务；失败分类补了 `in_not_released`、`container_moved`、`in_not_settled`（rules.md 第 35 版）；`sandbox.py --seed` 不改说明，所以 place 族的族文件自己写 `sandbox.seed` 为 `seeds/atomic` 和空技能包的说明；计划里知识库那一条等 62.7 再加。
+- [x] 62.5 起点检查和主库放入冒烟；runbook 第 2–4、8 节加新场景。**做完停下汇报**：删了哪些物体、每个任务的起点数、放入冒烟走到哪一级；箱口够不到也在这里汇报，不自己改纸箱的摆法。12-09 做完（38c5544b 和文档提交），结果在[设计](docs/handoff/multi-family-rsi-plan-20261209.md)第 12 节和 runbook 第 4、6 节：
+  - 起点（每任务 20 个种子）：`gso_single_place` 20 个任务都是 20 / 20；`gso_bimanual_place` 9、11、9、8、10、11、8 / 20。
+  - 主库放入冒烟 61 局：单手 40 局 9 局成立（箱口够得到，从最近的台边和隔着平台都放进去过）；双手 21 局 0 局成立，15 局抱起后在走向纸箱途中掉了，走到箱边的 16 局放入计划都有站位，1 局两手伸到箱口上方并放低但没松开。没有改纸箱的摆法。
+  - `gso_pack_check.py` 的记录加了 `failure_class`、`stage_name`、`release_height_m`。
+- [ ] 62.5a 冒烟里发现的主库的错：`skills/clearance.py` 的 `sweep` 在没有静态物体的场景里报 `ValueError: operands could not be broadcast together`（`static_boxes` 为空）。只在单手放入失败后放回物体时触发（单手 40 局里 10 局），报错前这一局已经失败。修法是没有静态物体时返回 `None`；由用户定修不修。
 - 第二期，N 族一起进化（用户确认第一期之后）：
 - [ ] 62.6 `alternate.py`：`init` 接受 2 个以上任务族，沙盒 `a`、`b`、`c`、`d`……，一个迭代每族一个回合，“所有族都停了”才停，`--sync` 只支持两族；两族运行的行为不变，旧状态文件能读。
 - [ ] 62.7 `knowledge.py`：条目的 `task` 字段（`grasp` / `place`），`KNOWLEDGE.md` 按任务 × 手型分节，特征列写明哪几族有，`STAGES` 加 carry、place、release（`FORMAT` 3）；迁移测试仍每轮一条，从其余所有族里挑。
