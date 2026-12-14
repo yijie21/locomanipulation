@@ -1,0 +1,871 @@
+{
+  "continuation_count": 299,
+  "window_count": 333,
+  "tasks": {
+    "Bimanual-Coordination/task1": {
+      "raw": 15,
+      "strict": 15,
+      "discarded_prefix": 425,
+      "cont_frames": 7305,
+      "cont": 15,
+      "hand_Bi": 15,
+      "legacy_sliced": 2,
+      "windows": 13,
+      "window_frames": 1205,
+      "steered_frames": 494
+    },
+    "Bimanual-Coordination/task2": {
+      "raw": 13,
+      "strict": 13,
+      "discarded_prefix": 410,
+      "cont_frames": 4774,
+      "cont": 10,
+      "hand_Bi": 9,
+      "windows": 16,
+      "window_frames": 1285,
+      "steered_frames": 630,
+      "hand_R": 1
+    },
+    "Bimanual-Coordination/task3": {
+      "raw": 20,
+      "strict": 20,
+      "discarded_prefix": 2170,
+      "cont_frames": 14501,
+      "cont": 20,
+      "hand_L": 10,
+      "windows": 22,
+      "window_frames": 2090,
+      "steered_frames": 880,
+      "hand_Bi": 9,
+      "hand_R": 1
+    },
+    "Bimanual-Coordination/task5": {
+      "raw": 5,
+      "strict": 5,
+      "discarded_prefix": 1251,
+      "cont_frames": 1757,
+      "cont": 5,
+      "hand_R": 3,
+      "windows": 5,
+      "window_frames": 472,
+      "steered_frames": 197,
+      "hand_Bi": 2
+    },
+    "Long-Horizon-Execution/task1": {
+      "raw": 7,
+      "strict": 7,
+      "discarded_prefix": 2524,
+      "cont_frames": 3626,
+      "cont": 7,
+      "hand_L": 7,
+      "windows": 10,
+      "window_frames": 945,
+      "steered_frames": 395
+    },
+    "Long-Horizon-Execution/task2": {
+      "raw": 16,
+      "strict": 15,
+      "discarded_prefix": 1493,
+      "cont_frames": 15598,
+      "cont": 15,
+      "hand_R": 14,
+      "windows": 14,
+      "window_frames": 1315,
+      "steered_frames": 545,
+      "hand_Bi": 1,
+      "legacy_sliced": 3
+    },
+    "Long-Horizon-Execution/task3": {
+      "raw": 21,
+      "strict": 20,
+      "discarded_prefix": 9137,
+      "cont_frames": 8630,
+      "cont": 20,
+      "hand_R": 20,
+      "windows": 24,
+      "window_frames": 2269,
+      "steered_frames": 949
+    },
+    "Long-Horizon-Execution/task4": {
+      "raw": 12,
+      "strict": 12,
+      "discarded_prefix": 2993,
+      "cont_frames": 11882,
+      "cont": 12,
+      "hand_R": 12,
+      "windows": 14,
+      "window_frames": 1330,
+      "steered_frames": 560,
+      "legacy_sliced": 1
+    },
+    "Long-Horizon-Execution/task5": {
+      "raw": 9,
+      "strict": 9,
+      "discarded_prefix": 2118,
+      "cont_frames": 9685,
+      "cont": 9,
+      "hand_R": 9,
+      "windows": 15,
+      "window_frames": 1411,
+      "steered_frames": 586
+    },
+    "Long-Horizon-Execution/task6": {
+      "raw": 12,
+      "strict": 12,
+      "discarded_prefix": 1773,
+      "cont_frames": 3681,
+      "cont": 12,
+      "hand_R": 11,
+      "windows": 12,
+      "window_frames": 1140,
+      "steered_frames": 480,
+      "legacy_sliced": 1,
+      "hand_Bi": 1
+    },
+    "Lower-Body-Control/task2": {
+      "raw": 33,
+      "strict": 32,
+      "discarded_prefix": 1242,
+      "cont_frames": 6734,
+      "cont": 32,
+      "hand_Bi": 32,
+      "windows": 32,
+      "window_frames": 3613,
+      "steered_frames": 1853
+    },
+    "Lower-Body-Control/task3": {
+      "raw": 7,
+      "strict": 6,
+      "discarded_prefix": 42,
+      "cont_frames": 1580,
+      "cont": 6,
+      "hand_Bi": 6,
+      "windows": 6,
+      "window_frames": 690,
+      "steered_frames": 360
+    },
+    "Postural-Adaptation/task1": {
+      "raw": 16,
+      "strict": 16,
+      "discarded_prefix": 1634,
+      "cont_frames": 8555,
+      "cont": 16,
+      "hand_R": 16,
+      "windows": 17,
+      "window_frames": 1605,
+      "steered_frames": 670
+    },
+    "Postural-Adaptation/task3": {
+      "raw": 11,
+      "strict": 11,
+      "discarded_prefix": 2006,
+      "cont_frames": 3777,
+      "cont": 11,
+      "hand_R": 11,
+      "windows": 11,
+      "window_frames": 1039,
+      "steered_frames": 434
+    },
+    "Postural-Adaptation/task5": {
+      "raw": 24,
+      "strict": 24,
+      "discarded_prefix": 3204,
+      "cont_frames": 12915,
+      "cont": 24,
+      "hand_L": 1,
+      "legacy_sliced": 2,
+      "hand_R": 23,
+      "windows": 22,
+      "window_frames": 2072,
+      "steered_frames": 862
+    },
+    "Postural-Adaptation/task6": {
+      "raw": 10,
+      "strict": 10,
+      "discarded_prefix": 1530,
+      "cont_frames": 2645,
+      "cont": 10,
+      "hand_R": 8,
+      "windows": 10,
+      "window_frames": 950,
+      "steered_frames": 400,
+      "hand_L": 2
+    },
+    "Upper-Body-Manipulation/task1": {
+      "raw": 9,
+      "strict": 9,
+      "discarded_prefix": 508,
+      "cont_frames": 4386,
+      "cont": 9,
+      "hand_Bi": 9,
+      "windows": 12,
+      "window_frames": 1113,
+      "steered_frames": 467
+    },
+    "Upper-Body-Manipulation/task2": {
+      "raw": 17,
+      "strict": 17,
+      "discarded_prefix": 2059,
+      "cont_frames": 3384,
+      "cont": 17,
+      "hand_Bi": 15,
+      "windows": 17,
+      "window_frames": 1506,
+      "steered_frames": 676,
+      "hand_L": 2
+    },
+    "Upper-Body-Manipulation/task4": {
+      "raw": 9,
+      "strict": 9,
+      "discarded_prefix": 1393,
+      "cont_frames": 1908,
+      "cont": 9,
+      "hand_R": 9,
+      "windows": 10,
+      "window_frames": 908,
+      "steered_frames": 390
+    },
+    "Upper-Body-Manipulation/task5": {
+      "raw": 12,
+      "strict": 12,
+      "discarded_prefix": 307,
+      "cont_frames": 3080,
+      "cont": 12,
+      "hand_Bi": 12,
+      "windows": 13,
+      "window_frames": 1206,
+      "steered_frames": 497,
+      "legacy_sliced": 1
+    },
+    "Upper-Body-Manipulation/task6": {
+      "raw": 11,
+      "strict": 8,
+      "discarded_prefix": 470,
+      "cont_frames": 970,
+      "cont": 5,
+      "hand_R": 5,
+      "windows": 9,
+      "window_frames": 745,
+      "steered_frames": 347
+    },
+    "Whole-Body-Coordination/task1": {
+      "raw": 14,
+      "strict": 14,
+      "discarded_prefix": 680,
+      "cont_frames": 5126,
+      "cont": 14,
+      "hand_Bi": 12,
+      "windows": 17,
+      "window_frames": 1613,
+      "steered_frames": 678,
+      "legacy_sliced": 1,
+      "hand_R": 2
+    },
+    "Whole-Body-Coordination/task2": {
+      "raw": 11,
+      "strict": 9,
+      "discarded_prefix": 2061,
+      "cont_frames": 2804,
+      "cont": 9,
+      "hand_Bi": 9,
+      "windows": 12,
+      "window_frames": 1228,
+      "steered_frames": 568
+    }
+  },
+  "gated": [],
+  "raw": 314,
+  "strict": 305,
+  "pre_failure_drift_frames": 0,
+  "round1": {
+    "continuation_count": 140,
+    "window_count": 152,
+    "tasks": {
+      "Bimanual-Coordination/task1": {
+        "raw": 8,
+        "strict": 8,
+        "discarded_prefix": 340,
+        "cont_frames": 4211,
+        "cont": 8,
+        "hand_Bi": 8,
+        "legacy_sliced": 2,
+        "windows": 6,
+        "window_frames": 544,
+        "steered_frames": 214
+      },
+      "Bimanual-Coordination/task2": {
+        "raw": 7,
+        "strict": 7,
+        "discarded_prefix": 382,
+        "cont_frames": 2426,
+        "cont": 6,
+        "hand_Bi": 5,
+        "windows": 10,
+        "window_frames": 785,
+        "steered_frames": 390,
+        "hand_R": 1
+      },
+      "Bimanual-Coordination/task3": {
+        "raw": 8,
+        "strict": 8,
+        "discarded_prefix": 1276,
+        "cont_frames": 5864,
+        "cont": 8,
+        "hand_L": 4,
+        "windows": 8,
+        "window_frames": 760,
+        "steered_frames": 320,
+        "hand_Bi": 3,
+        "hand_R": 1
+      },
+      "Bimanual-Coordination/task5": {
+        "raw": 3,
+        "strict": 3,
+        "discarded_prefix": 817,
+        "cont_frames": 950,
+        "cont": 3,
+        "hand_R": 1,
+        "windows": 3,
+        "window_frames": 282,
+        "steered_frames": 117,
+        "hand_Bi": 2
+      },
+      "Long-Horizon-Execution/task1": {
+        "raw": 4,
+        "strict": 4,
+        "discarded_prefix": 1333,
+        "cont_frames": 2284,
+        "cont": 4,
+        "hand_L": 4,
+        "windows": 7,
+        "window_frames": 660,
+        "steered_frames": 275
+      },
+      "Long-Horizon-Execution/task2": {
+        "raw": 9,
+        "strict": 8,
+        "discarded_prefix": 1009,
+        "cont_frames": 8560,
+        "cont": 8,
+        "hand_R": 7,
+        "windows": 7,
+        "window_frames": 650,
+        "steered_frames": 265,
+        "hand_Bi": 1,
+        "legacy_sliced": 3
+      },
+      "Long-Horizon-Execution/task3": {
+        "raw": 9,
+        "strict": 8,
+        "discarded_prefix": 4115,
+        "cont_frames": 3288,
+        "cont": 8,
+        "hand_R": 8,
+        "windows": 10,
+        "window_frames": 939,
+        "steered_frames": 389
+      },
+      "Long-Horizon-Execution/task4": {
+        "raw": 7,
+        "strict": 7,
+        "discarded_prefix": 1455,
+        "cont_frames": 7476,
+        "cont": 7,
+        "hand_R": 7,
+        "windows": 9,
+        "window_frames": 855,
+        "steered_frames": 360,
+        "legacy_sliced": 1
+      },
+      "Long-Horizon-Execution/task5": {
+        "raw": 4,
+        "strict": 4,
+        "discarded_prefix": 908,
+        "cont_frames": 5152,
+        "cont": 4,
+        "hand_R": 4,
+        "windows": 8,
+        "window_frames": 746,
+        "steered_frames": 306
+      },
+      "Long-Horizon-Execution/task6": {
+        "raw": 5,
+        "strict": 5,
+        "discarded_prefix": 1054,
+        "cont_frames": 1163,
+        "cont": 5,
+        "hand_R": 5,
+        "windows": 4,
+        "window_frames": 380,
+        "steered_frames": 160,
+        "legacy_sliced": 1
+      },
+      "Lower-Body-Control/task2": {
+        "raw": 16,
+        "strict": 15,
+        "discarded_prefix": 931,
+        "cont_frames": 3225,
+        "cont": 15,
+        "hand_Bi": 15,
+        "windows": 15,
+        "window_frames": 1683,
+        "steered_frames": 858
+      },
+      "Lower-Body-Control/task3": {
+        "raw": 4,
+        "strict": 3,
+        "discarded_prefix": 21,
+        "cont_frames": 803,
+        "cont": 3,
+        "hand_Bi": 3,
+        "windows": 3,
+        "window_frames": 345,
+        "steered_frames": 180
+      },
+      "Postural-Adaptation/task1": {
+        "raw": 7,
+        "strict": 7,
+        "discarded_prefix": 481,
+        "cont_frames": 4363,
+        "cont": 7,
+        "hand_R": 7,
+        "windows": 7,
+        "window_frames": 655,
+        "steered_frames": 270
+      },
+      "Postural-Adaptation/task3": {
+        "raw": 4,
+        "strict": 4,
+        "discarded_prefix": 1347,
+        "cont_frames": 980,
+        "cont": 4,
+        "hand_R": 4,
+        "windows": 4,
+        "window_frames": 374,
+        "steered_frames": 154
+      },
+      "Postural-Adaptation/task5": {
+        "raw": 14,
+        "strict": 14,
+        "discarded_prefix": 2102,
+        "cont_frames": 7357,
+        "cont": 14,
+        "hand_L": 1,
+        "legacy_sliced": 2,
+        "hand_R": 13,
+        "windows": 12,
+        "window_frames": 1122,
+        "steered_frames": 462
+      },
+      "Postural-Adaptation/task6": {
+        "raw": 5,
+        "strict": 5,
+        "discarded_prefix": 735,
+        "cont_frames": 1061,
+        "cont": 5,
+        "hand_R": 5,
+        "windows": 5,
+        "window_frames": 475,
+        "steered_frames": 200
+      },
+      "Upper-Body-Manipulation/task1": {
+        "raw": 3,
+        "strict": 3,
+        "discarded_prefix": 466,
+        "cont_frames": 1435,
+        "cont": 3,
+        "hand_Bi": 3,
+        "windows": 3,
+        "window_frames": 281,
+        "steered_frames": 116
+      },
+      "Upper-Body-Manipulation/task2": {
+        "raw": 9,
+        "strict": 9,
+        "discarded_prefix": 2003,
+        "cont_frames": 1079,
+        "cont": 9,
+        "hand_Bi": 7,
+        "windows": 9,
+        "window_frames": 746,
+        "steered_frames": 356,
+        "hand_L": 2
+      },
+      "Upper-Body-Manipulation/task4": {
+        "raw": 4,
+        "strict": 4,
+        "discarded_prefix": 763,
+        "cont_frames": 721,
+        "cont": 4,
+        "hand_R": 4,
+        "windows": 4,
+        "window_frames": 370,
+        "steered_frames": 150
+      },
+      "Upper-Body-Manipulation/task5": {
+        "raw": 5,
+        "strict": 5,
+        "discarded_prefix": 258,
+        "cont_frames": 1354,
+        "cont": 5,
+        "hand_Bi": 5,
+        "windows": 5,
+        "window_frames": 452,
+        "steered_frames": 177,
+        "legacy_sliced": 1
+      },
+      "Upper-Body-Manipulation/task6": {
+        "raw": 8,
+        "strict": 5,
+        "discarded_prefix": 456,
+        "cont_frames": 405,
+        "cont": 3,
+        "hand_R": 3,
+        "windows": 6,
+        "window_frames": 483,
+        "steered_frames": 233
+      },
+      "Whole-Body-Coordination/task1": {
+        "raw": 5,
+        "strict": 5,
+        "discarded_prefix": 617,
+        "cont_frames": 1411,
+        "cont": 5,
+        "hand_Bi": 5,
+        "windows": 4,
+        "window_frames": 378,
+        "steered_frames": 158,
+        "legacy_sliced": 1
+      },
+      "Whole-Body-Coordination/task2": {
+        "raw": 9,
+        "strict": 7,
+        "discarded_prefix": 1817,
+        "cont_frames": 1823,
+        "cont": 7,
+        "hand_Bi": 7,
+        "windows": 8,
+        "window_frames": 828,
+        "steered_frames": 388
+      }
+    },
+    "gated": [
+      "Postural-Adaptation/task6"
+    ],
+    "raw": 157,
+    "strict": 148,
+    "pre_failure_drift_frames": 0,
+    "continuations": {
+      "episodes": 330,
+      "frames": 155170,
+      "copies": {
+        "Bimanual-Coordination/task1": 16,
+        "Bimanual-Coordination/task2": 18,
+        "Bimanual-Coordination/task3": 18,
+        "Bimanual-Coordination/task5": 12,
+        "Long-Horizon-Execution/task1": 16,
+        "Long-Horizon-Execution/task2": 16,
+        "Long-Horizon-Execution/task3": 16,
+        "Long-Horizon-Execution/task4": 14,
+        "Long-Horizon-Execution/task5": 16,
+        "Long-Horizon-Execution/task6": 15,
+        "Lower-Body-Control/task2": 15,
+        "Lower-Body-Control/task3": 12,
+        "Postural-Adaptation/task1": 14,
+        "Postural-Adaptation/task3": 16,
+        "Postural-Adaptation/task5": 14,
+        "Upper-Body-Manipulation/task1": 12,
+        "Upper-Body-Manipulation/task2": 18,
+        "Upper-Body-Manipulation/task4": 16,
+        "Upper-Body-Manipulation/task5": 15,
+        "Upper-Body-Manipulation/task6": 12,
+        "Whole-Body-Coordination/task1": 15,
+        "Whole-Body-Coordination/task2": 14
+      }
+    },
+    "transitions": {
+      "episodes": 387,
+      "frames": 36144,
+      "copies": {
+        "Bimanual-Coordination/task1": 18,
+        "Bimanual-Coordination/task2": 20,
+        "Bimanual-Coordination/task3": 21,
+        "Bimanual-Coordination/task5": 12,
+        "Long-Horizon-Execution/task1": 21,
+        "Long-Horizon-Execution/task2": 21,
+        "Long-Horizon-Execution/task3": 20,
+        "Long-Horizon-Execution/task4": 18,
+        "Long-Horizon-Execution/task5": 16,
+        "Long-Horizon-Execution/task6": 16,
+        "Lower-Body-Control/task2": 15,
+        "Lower-Body-Control/task3": 12,
+        "Postural-Adaptation/task1": 21,
+        "Postural-Adaptation/task3": 16,
+        "Postural-Adaptation/task5": 24,
+        "Upper-Body-Manipulation/task1": 12,
+        "Upper-Body-Manipulation/task2": 18,
+        "Upper-Body-Manipulation/task4": 16,
+        "Upper-Body-Manipulation/task5": 20,
+        "Upper-Body-Manipulation/task6": 18,
+        "Whole-Body-Coordination/task1": 16,
+        "Whole-Body-Coordination/task2": 16
+      }
+    },
+    "episodes": 572
+  },
+  "below_20_continuations": [
+    "Bimanual-Coordination/task1",
+    "Bimanual-Coordination/task2",
+    "Bimanual-Coordination/task5",
+    "Long-Horizon-Execution/task1",
+    "Long-Horizon-Execution/task2",
+    "Long-Horizon-Execution/task4",
+    "Long-Horizon-Execution/task5",
+    "Long-Horizon-Execution/task6",
+    "Lower-Body-Control/task3",
+    "Postural-Adaptation/task1",
+    "Postural-Adaptation/task3",
+    "Postural-Adaptation/task6",
+    "Upper-Body-Manipulation/task1",
+    "Upper-Body-Manipulation/task2",
+    "Upper-Body-Manipulation/task4",
+    "Upper-Body-Manipulation/task5",
+    "Upper-Body-Manipulation/task6",
+    "Whole-Body-Coordination/task1",
+    "Whole-Body-Coordination/task2"
+  ],
+  "round2": {
+    "pure_success": 142,
+    "episodes": 552,
+    "saved": 157,
+    "tasks": {
+      "Bimanual-Coordination/task1": {
+        "episodes": 24,
+        "pure_success": 0,
+        "saved": 7,
+        "winners": {
+          "wb_sonic_step_align": 2,
+          "wb_tperp_fine": 3,
+          "wb_empirical_reach_fwd": 2
+        }
+      },
+      "Bimanual-Coordination/task2": {
+        "episodes": 24,
+        "pure_success": 2,
+        "saved": 6,
+        "winners": {
+          "wb_sonic_step_align": 3,
+          "wb_tperp_fine": 3
+        }
+      },
+      "Bimanual-Coordination/task3": {
+        "episodes": 24,
+        "pure_success": 10,
+        "saved": 12,
+        "winners": {
+          "wb_sonic_step_align": 7,
+          "wb_deep_bend_R": 2,
+          "wb_bend_L_delay16": 1,
+          "wb_bend_R_delay16": 2
+        }
+      },
+      "Bimanual-Coordination/task5": {
+        "episodes": 24,
+        "pure_success": 15,
+        "saved": 2,
+        "winners": {
+          "wb_mid_bend_R": 1,
+          "wb_empirical_reach_fwd": 1
+        }
+      },
+      "Long-Horizon-Execution/task1": {
+        "episodes": 24,
+        "pure_success": 4,
+        "saved": 3,
+        "winners": {
+          "wb_tperp_fine": 2,
+          "wb_sonic_step_align": 1
+        }
+      },
+      "Long-Horizon-Execution/task2": {
+        "episodes": 24,
+        "pure_success": 3,
+        "saved": 7,
+        "winners": {
+          "wb_empirical_reach_fwd": 4,
+          "wb_sonic_step_align": 3
+        }
+      },
+      "Long-Horizon-Execution/task3": {
+        "episodes": 24,
+        "pure_success": 6,
+        "saved": 12,
+        "winners": {
+          "wb_tperp_fine": 8,
+          "wb_sonic_step_align": 1,
+          "wb_deep_bend_R": 1,
+          "wb_bend_L_delay16": 1,
+          "wb_empirical_push_close": 1
+        }
+      },
+      "Long-Horizon-Execution/task4": {
+        "episodes": 24,
+        "pure_success": 2,
+        "saved": 5,
+        "winners": {
+          "wb_mid_bend_R": 3,
+          "wb_sonic_step_align": 2
+        }
+      },
+      "Long-Horizon-Execution/task5": {
+        "episodes": 24,
+        "pure_success": 2,
+        "saved": 5,
+        "winners": {
+          "wb_tperp_fine": 4,
+          "wb_sonic_step_align": 1
+        }
+      },
+      "Long-Horizon-Execution/task6": {
+        "episodes": 24,
+        "pure_success": 8,
+        "saved": 7,
+        "winners": {
+          "wb_sonic_step_align": 2,
+          "wb_tperp_fine": 4,
+          "wb_empirical_push_close": 1
+        }
+      },
+      "Lower-Body-Control/task2": {
+        "episodes": 24,
+        "pure_success": 5,
+        "saved": 17,
+        "winners": {
+          "wb_leg_kick_fwd": 16,
+          "wb_tperp_fine": 1
+        }
+      },
+      "Lower-Body-Control/task3": {
+        "episodes": 24,
+        "pure_success": 8,
+        "saved": 3,
+        "winners": {
+          "wb_leg_kick_fwd": 3
+        }
+      },
+      "Postural-Adaptation/task1": {
+        "episodes": 24,
+        "pure_success": 4,
+        "saved": 9,
+        "winners": {
+          "wb_tperp_fine": 3,
+          "wb_deep_bend_R": 2,
+          "wb_bend_R_delay16": 2,
+          "wb_bend_L_delay16": 1,
+          "wb_sonic_step_align": 1
+        }
+      },
+      "Postural-Adaptation/task3": {
+        "episodes": 24,
+        "pure_success": 13,
+        "saved": 7,
+        "winners": {
+          "wb_empirical_reach_fwd": 5,
+          "wb_sonic_step_align": 2
+        }
+      },
+      "Postural-Adaptation/task5": {
+        "episodes": 24,
+        "pure_success": 7,
+        "saved": 10,
+        "winners": {
+          "wb_bend_L_delay16": 3,
+          "wb_deep_bend_L": 6,
+          "wb_sonic_step_align": 1
+        }
+      },
+      "Postural-Adaptation/task6": {
+        "episodes": 24,
+        "pure_success": 2,
+        "saved": 5,
+        "winners": {
+          "wb_deep_bend_L": 1,
+          "wb_bend_L_delay16": 1,
+          "wb_tperp_fine": 2,
+          "wb_deep_bend_R": 1
+        }
+      },
+      "Upper-Body-Manipulation/task1": {
+        "episodes": 24,
+        "pure_success": 2,
+        "saved": 6,
+        "winners": {
+          "wb_sonic_step_align": 3,
+          "wb_empirical_reach_fwd": 1,
+          "wb_tperp_fine": 1,
+          "wb_empirical_push_close": 1
+        }
+      },
+      "Upper-Body-Manipulation/task2": {
+        "episodes": 24,
+        "pure_success": 4,
+        "saved": 8,
+        "winners": {
+          "wb_empirical_reach_fwd": 4,
+          "wb_tperp_fine": 4
+        }
+      },
+      "Upper-Body-Manipulation/task4": {
+        "episodes": 24,
+        "pure_success": 13,
+        "saved": 5,
+        "winners": {
+          "wb_sonic_step_align": 1,
+          "wb_empirical_reach_fwd": 2,
+          "wb_mid_bend_R": 2
+        }
+      },
+      "Upper-Body-Manipulation/task5": {
+        "episodes": 24,
+        "pure_success": 15,
+        "saved": 7,
+        "winners": {
+          "wb_mid_bend_R": 1,
+          "wb_sonic_step_align": 5,
+          "wb_empirical_reach_fwd": 1
+        }
+      },
+      "Upper-Body-Manipulation/task6": {
+        "episodes": 24,
+        "pure_success": 14,
+        "saved": 3,
+        "winners": {
+          "wb_empirical_reach_fwd": 1,
+          "wb_tperp_fine": 1,
+          "wb_sonic_step_align": 1
+        }
+      },
+      "Whole-Body-Coordination/task1": {
+        "episodes": 24,
+        "pure_success": 3,
+        "saved": 9,
+        "winners": {
+          "wb_mid_bend_R": 2,
+          "wb_tperp_fine": 2,
+          "wb_sonic_step_align": 3,
+          "wb_empirical_reach_fwd": 2
+        }
+      },
+      "Whole-Body-Coordination/task2": {
+        "episodes": 24,
+        "pure_success": 0,
+        "saved": 2,
+        "winners": {
+          "wb_empirical_push_close": 1,
+          "wb_sonic_step_align": 1
+        }
+      }
+    }
+  },
+  "episodes": 1124
+}

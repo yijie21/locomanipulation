@@ -2,21 +2,27 @@
 
 本分支研究一个问题：如何把失败后的纠错经验训练进**同一个通用策略**，让 Unitree G1 在测试时只运行 GR00T-N1.7？策略以 50 Hz 输出 64 维 SONIC FSQ 量化运动令牌和左右手闭合量。视觉诊断、分支搜索与仿真回退只用于训练数据采集，盲测没有这些额外推理开销。
 
-**先看结果。** 在相同的 1,080 个任务、场景与扰动组合上，官方成功次数从 492 增至 509。配对差为 **+1.57 个百分点**，95% 区间跨零。双手协作贡献了其中 16 次净增成功。建议先读[分任务报告](locoman_70k_step3_full36_report.md)，再查[逐回合记录](locoman_70k_step3_full36_eval_1080.jsonl)与[统计摘要](locoman_70k_step3_full36_summary.json)。
+**Step 4 第二轮**在目标任务上比 Step 3 多成功 3 次，在锚点上少成功 14 次，全量为 499/1,080。目标标称场景净增 4 次，扰动场景净减 1 次。目标和全量差异的配对 95% 区间均跨零，锚点退化值得关注。见[三方配对报告](locoman_70k_step4_r2_report.md)、[逐回合记录](locoman_70k_step4_r2_eval_1080.jsonl)与[统计摘要](locoman_70k_step4_r2_summary.json)。
+
+| 官方成功率 | 70k | Step 3 | Step 4 R2 | 相对 70k（百分点） | 相对 Step 3（百分点，95% 区间） |
+|---|---:|---:|---:|---:|---:|
+| 23 项目标 · 690 回合 | 32.61% | 34.35% | 34.78% | +2.17 | +0.43 [−3.48, +4.35] |
+| 10 项锚点 · 300 回合 | 88.67% | 90.67% | 86.00% | −2.67 | −4.67 [−9.00, −0.67] |
+| 全部 36 项 · 1,080 回合 | 45.56% | 47.13% | 46.20% | +0.65 | −0.93 [−3.80, +1.85] |
 
 仅复核统计需要 Python 3.10+ 和 NumPy。在仓库根目录执行以下命令，无需 GPU 或远端数据。
 
 ```bash
-python3 build_step3_full36_report.py
-git diff --exit-code -- locoman_70k_step3_full36_summary.json locoman_70k_step3_full36_report.md
+python3 build_step4_r2_report.py
+git diff --exit-code -- locoman_70k_step4_r2_summary.json locoman_70k_step4_r2_report.md
 ```
 
-## 纠错如何进入策略
+## Step 3 纠错如何进入策略
 
 1. **保留可学习的动作。** 程序化步态可以在仿真中把人移到目标旁，却可能锁住双臂、打断抓取。在 50 Hz 令牌序列中，交接时的姿态与手部状态突变会成为错误监督。采集器从同一快照重新采样策略流，用 SAM3 定位、Cosmos 诊断偏差，在 $\mathcal{T}_\perp \oplus \Psi_{\mathrm{WB}}$ 中组合语义位姿修正与真实示范提取的弯腰、伸手、推和踢的残差，再投影到 FSQ 网格。
 2. **保住已完成的阶段。** `OfficialJudge` 独立记录官方子阶段。进度提高时同步保存环境、判分器与轨迹长度，失败后从已达里程碑附近重试，截断旧分支。只有干预后成功、50 Hz 重放仍成功、去停滞检查通过的轨迹才进入候选池。
 3. **控制监督分布。** 按 `(task_id, scene_idx, suite)` 去重，先过滤规划器帧，再选剩余长度较短的轨迹。全量基座演示各挂载一次，避免小规模救援集挤掉原能力。每项抽取最多 24 条等间距基座演示，以两手平均闭合量之差超过 0.08 区分 L、R，其余记 Bi。若 L、R 各占至少 20%，而救援全为单侧，则只保留该项基座。其余任务以基座条数的 28% 为目标副本数，每条 1–6 份，满足双侧条件时按侧分配。
-4. **保持输入输出尺度。** 固定预训练归一化统计，训练投影层与扩散动作模型，再做 WiSE-FT。当前运行时权重为 $0.45 W_{70k}+0.55 W_{1200}$。训练阶段的纠错动作由独立 VLA 学习，测试时关闭 Agent、Critic、SAM3、VLM 和回退。
+4. **保持输入输出尺度。** 固定预训练归一化统计，训练投影层与扩散动作模型，再做 WiSE-FT。Step 3 运行时权重为 $0.45 W_{70k}+0.55 W_{1200}$。训练阶段的纠错动作由独立 VLA 学习，测试时关闭 Agent、Critic、SAM3、VLM 和回退。
 
 ## 结果与可比范围
 
@@ -86,6 +92,7 @@ MVP=/wuji-vefps-D/wuji-il/yijie/locoman_mvp
 REF="$MVP/evals_v5_36tasks/e1e_70000_20261212"
 S2="$MVP/rsi_70k_step2_20261214"
 S3="$MVP/rsi_70k_step3_full_20261214"
+S4="$MVP/rsi_70k_step4_20261214"
 cd "$REF"
 source env.sh
 ```
@@ -165,7 +172,7 @@ python3 build_step3_full36_report.py
 
 上述采集摘要来自已归档运行。新采集后须先合并两轮的指标与救援文件，按任务、场景和套件去重，优先保留通过严格筛选的短轨迹。仓库中的摘要可直接用于原实验复核。若更换数据或模型，请重新核对报告生成器中针对本次实验的文字解读。
 
-## 五项工程不变量
+## Step 3 工程约束
 
 1. **锁定统计量。** `config.data.override_pretraining_statistics = False`。训练器把处理器文件复制到检查点根目录，所以分别对 `processor/statistics.json` 和 `checkpoint-1200/statistics.json` 与官方文件执行 `cmp`。统计漂移会改变相同令牌的归一化含义。
 2. **导入顺序。** 从 `$REF` 加载 `env.sh`，始终使用 `"$PY"`。救援模块可能把 `loco/src` 放到前面，须让 `$REF/upstream` 下的 gr00t 优先，否则训练与推理可能加载不同实现。
@@ -173,8 +180,28 @@ python3 build_step3_full36_report.py
 4. **动作与用手筛选。** 一般操作在 `anc_step >= 20` 禁止锁臂平移桥。纯下肢与特定抽屉关闭分支有例外。构建器按获胜标签检查规划器轨迹，若有引导帧，仅在末帧索引小于 55 且总长度减该索引至少 60 时切掉整个前缀，其余拒绝。用手统计必须在切片之后计算。
 5. **模型和通信。** 双手任务 1 使用上面的私有 MJB。首次训练在第 600 步保存前卡在 NCCL 集合通信。保留 `NCCL_COMM_BLOCKING=1` 和 `TORCH_NCCL_USE_COMM_NONBLOCKING=0`，已验证两次保存和完整训练。
 
-## 下一轮实验顺序
+## Step 4 第二轮训练与盲测
 
-1. **分模块 WiSE-FT。** 从未经融合的 `checkpoint-1200` 与原始 70k 权重开始。对 `vl_self_attention`、`vlln`、`projector` 测试 α = 0.75–0.85，对 DiT 的 `action_head.model` 测试 α = 0.45–0.50。先核对参数名覆盖率，保留统一 α = 0.55 对照，并同时看长时序与锚点表现。
-2. **提高纠错与交接片段权重。** 40–48 秒对应 2,000–2,400 帧，一次 40 帧纠正仅占单条轨迹约 1.7%–2%。长时序任务共有 162 份救援副本，按每份一次 40 帧估算，约占全库 295.8 万帧的 0.22%（交接估计约 0.23%）。这是帧占比估算，实际梯度贡献尚未测量。下一轮按 `is_steered` 和交还策略后的窗口加权，控制整条轨迹重复次数。
-3. **第二轮反事实采集。** 从官方标称成功率 51.67% 的 Step 3 融合模型启动。用第一轮 `metrics.jsonl` 的锚点和干预记录定位同快照成败分支，补录快照标识、失败动作序列和分支结果，验证配对后再蒸馏每任务的 `side`、`psi`、`scale`、`delay_grasp_ticks` 先验。继续只在训练场景更新，盲测集留作最终配对验证。
+1. **训练场景采集。** `build_wholebody_basis_v2.py` 在原有五个模式上增加前后、左右和双向转身六个示范残差。`distill_manifold_prior.py` 从 Step 2、3 同锚点的分支胜负与用手缺口提取先验。第一轮从 70k 训练 1,200 步，三路比例 50/25/25，融合系数 0.80/0.45。`harvest_70k_step4.py` 用该策略在 552 个新训练回合中保留 [157 条救援](locoman_70k_step4_r2_harvest_summary.json)，其中 40 条使用 SONIC 步态对齐。
+2. **三路监督。** `build_step4_driftfree_streams.py` 按任务、场景、扰动类型和种子合并两轮。普通续段从首次干预前最多 3 帧开始，另切每次干预和交接窗口。旧规划器仅保留早期干预结束后的续段。视频按帧号裁切并检查长度。全量基座外有 [299 条续段和 333 个窗口](locoman_70k_step4_r2_streams_summary.json)，覆盖全部 23 项，19 项仍少于 20 条续段。姿态任务 6 的 2 左、8 右续段复制至 8 左、8 右。任务 5 基座仅 3/24 左手，未达双侧阈值。
+3. **独立训练。** `finetune_70k_step4_mixture.py` 从官方 70k 重新开始，基座、续段、窗口按 55/22/23 混合，批量 48，学习率 2e-5，共 1,600 步。基座元数据单独复制，归一化统计与官方逐字节一致。动作头中 `vlln`、`vl_self_attention`、`state_encoder` 的微调权重占 0.78，其余浮点动作头参数占 0.45，其他参数沿用 70k。
+4. **配对盲测。** 复用 Step 3 的纯策略评测器，按任务、场景、套件、作业编号、策略种子和站姿偏移核对三次运行。仅采集时启用视觉诊断与回退。
+
+在独立复现环境将 Step 4 两个启动器、上述五个 Python 文件、`locoman_70k_step3_dataset_summary.json` 和 `locoman_70k_eval_official_1080.jsonl` 放到共享的 `$S4`。保留 Step 2、3 的采集日志和原始救援文件。下列各阶段依次执行，双机阶段同时启动并等待两机结束。
+
+```bash
+cd "$S4"
+# 4090a
+for phase in basis prior streams train; do bash launch_step4a_pipeline.sh "$phase"; done
+# 每台分别将 HOST 设为 4090a 或 4090b
+bash launch_step4a_pipeline.sh "$HOST"
+# 4090a，init 仅执行一次，会清空 eval_r2_full36
+bash launch_step4a_pipeline.sh summary
+for phase in build train init; do bash launch_step4b_train_and_eval36.sh "$phase"; done
+# 双机
+bash launch_step4b_train_and_eval36.sh "$HOST"
+# 4090a
+bash launch_step4b_train_and_eval36.sh merge
+```
+
+将 `streams_r2.json` 和 `eval_r2_full36/all_1080_results.jsonl` 分别取回为 `locoman_70k_step4_r2_streams_summary.json` 与 `locoman_70k_step4_r2_eval_1080.jsonl`，再运行页首的本地统计命令。
