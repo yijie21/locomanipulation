@@ -1,0 +1,11 @@
+{
+  "policy": "locoman_70000",
+  "revision": "48eb3836d72805bb2c672001401f668afb06c928",
+  "source": "https://huggingface.co/datasets/Zhutengjie/LocoMan/resolve/48eb3836d72805bb2c672001401f668afb06c928/models/gr00t/checkpoint-70000",
+  "checkpoint": "/wuji-vefps-D/wuji-il/yijie/locoman_mvp/checkpoints/locoman_official/checkpoint-70000",
+  "cosmos": "/wuji-vefps-D/wuji-il/yijie/locoman_mvp/checkpoints/locoman_official/nvidia/Cosmos-Reason2-2B",
+  "embodiment": "unitree_g1_sonic",
+  "slot": 11,
+  "reference": "/wuji-vefps-D/wuji-il/yijie/locoman_mvp/evals_v5_36tasks/e01_20261212_102832",
+  "run": "/wuji-vefps-D/wuji-il/yijie/locoman_mvp/evals_v5_36tasks/e1e_70000_20261212"
+}

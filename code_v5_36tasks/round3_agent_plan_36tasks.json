@@ -1,0 +1,268 @@
+{
+  "generated_by": "Cosmos-Reason2-2B Round-2->Round-3 36-Task Reflector",
+  "reflection_latency_s": 7.61,
+  "category_summary": {
+    "Bimanual-Coordination": {
+      "eps": 24,
+      "pure_succ": 3,
+      "failed": 21,
+      "rescued": 4,
+      "falls": 0
+    },
+    "Long-Horizon-Execution": {
+      "eps": 24,
+      "pure_succ": 2,
+      "failed": 22,
+      "rescued": 0,
+      "falls": 0
+    },
+    "Lower-Body-Control": {
+      "eps": 24,
+      "pure_succ": 10,
+      "failed": 14,
+      "rescued": 8,
+      "falls": 0
+    },
+    "Postural-Adaptation": {
+      "eps": 24,
+      "pure_succ": 1,
+      "failed": 23,
+      "rescued": 5,
+      "falls": 0
+    },
+    "Upper-Body-Manipulation": {
+      "eps": 24,
+      "pure_succ": 5,
+      "failed": 19,
+      "rescued": 7,
+      "falls": 0
+    },
+    "Whole-Body-Coordination": {
+      "eps": 24,
+      "pure_succ": 6,
+      "failed": 18,
+      "rescued": 4,
+      "falls": 0
+    }
+  },
+  "max_anchors_per_episode": 2,
+  "max_branches_per_anchor": 4,
+  "tasks": {
+    "Bimanual-Coordination/task1": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.25
+    },
+    "Bimanual-Coordination/task2": {
+      "replay_boost": 1.15,
+      "manifold_gain": 1.05,
+      "prev_pure_sr": 0.25,
+      "prev_rescue_rate": 0.0
+    },
+    "Bimanual-Coordination/task3": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.25
+    },
+    "Bimanual-Coordination/task4": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.25
+    },
+    "Bimanual-Coordination/task5": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.25
+    },
+    "Bimanual-Coordination/task6": {
+      "replay_boost": 1.15,
+      "manifold_gain": 1.05,
+      "prev_pure_sr": 0.5,
+      "prev_rescue_rate": 0.0
+    },
+    "Long-Horizon-Execution/task1": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.0
+    },
+    "Long-Horizon-Execution/task2": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.0
+    },
+    "Long-Horizon-Execution/task3": {
+      "replay_boost": 1.15,
+      "manifold_gain": 1.05,
+      "prev_pure_sr": 0.25,
+      "prev_rescue_rate": 0.0
+    },
+    "Long-Horizon-Execution/task4": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.0
+    },
+    "Long-Horizon-Execution/task5": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.0
+    },
+    "Long-Horizon-Execution/task6": {
+      "replay_boost": 1.15,
+      "manifold_gain": 1.05,
+      "prev_pure_sr": 0.25,
+      "prev_rescue_rate": 0.0
+    },
+    "Lower-Body-Control/task1": {
+      "replay_boost": 1.15,
+      "manifold_gain": 1.0,
+      "prev_pure_sr": 0.5,
+      "prev_rescue_rate": 1.0
+    },
+    "Lower-Body-Control/task2": {
+      "replay_boost": 1.15,
+      "manifold_gain": 1.0,
+      "prev_pure_sr": 0.5,
+      "prev_rescue_rate": 1.0
+    },
+    "Lower-Body-Control/task3": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.04,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.5
+    },
+    "Lower-Body-Control/task4": {
+      "replay_boost": 0.85,
+      "manifold_gain": 0.95,
+      "prev_pure_sr": 1.0,
+      "prev_rescue_rate": 1.0
+    },
+    "Lower-Body-Control/task5": {
+      "replay_boost": 1.15,
+      "manifold_gain": 1.0,
+      "prev_pure_sr": 0.5,
+      "prev_rescue_rate": 0.5
+    },
+    "Lower-Body-Control/task6": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.25
+    },
+    "Postural-Adaptation/task1": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.25
+    },
+    "Postural-Adaptation/task2": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.0
+    },
+    "Postural-Adaptation/task3": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.25
+    },
+    "Postural-Adaptation/task4": {
+      "replay_boost": 1.15,
+      "manifold_gain": 1.0,
+      "prev_pure_sr": 0.25,
+      "prev_rescue_rate": 1.0
+    },
+    "Postural-Adaptation/task5": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.0
+    },
+    "Postural-Adaptation/task6": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.0
+    },
+    "Upper-Body-Manipulation/task1": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.0
+    },
+    "Upper-Body-Manipulation/task2": {
+      "replay_boost": 1.15,
+      "manifold_gain": 1.0,
+      "prev_pure_sr": 0.5,
+      "prev_rescue_rate": 0.5
+    },
+    "Upper-Body-Manipulation/task3": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.04,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.75
+    },
+    "Upper-Body-Manipulation/task4": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.04,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.5
+    },
+    "Upper-Body-Manipulation/task5": {
+      "replay_boost": 1.15,
+      "manifold_gain": 1.0,
+      "prev_pure_sr": 0.5,
+      "prev_rescue_rate": 0.5
+    },
+    "Upper-Body-Manipulation/task6": {
+      "replay_boost": 1.15,
+      "manifold_gain": 1.05,
+      "prev_pure_sr": 0.25,
+      "prev_rescue_rate": 0.0
+    },
+    "Whole-Body-Coordination/task1": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.25
+    },
+    "Whole-Body-Coordination/task2": {
+      "replay_boost": 1.15,
+      "manifold_gain": 1.0,
+      "prev_pure_sr": 0.5,
+      "prev_rescue_rate": 0.5
+    },
+    "Whole-Body-Coordination/task3": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.25
+    },
+    "Whole-Body-Coordination/task4": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.25
+    },
+    "Whole-Body-Coordination/task5": {
+      "replay_boost": 1.35,
+      "manifold_gain": 1.12,
+      "prev_pure_sr": 0.0,
+      "prev_rescue_rate": 0.0
+    },
+    "Whole-Body-Coordination/task6": {
+      "replay_boost": 0.85,
+      "manifold_gain": 0.95,
+      "prev_pure_sr": 1.0,
+      "prev_rescue_rate": 1.0
+    }
+  }
+}

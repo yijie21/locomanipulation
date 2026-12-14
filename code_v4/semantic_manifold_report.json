@@ -1,0 +1,74 @@
+{
+  "step_forward_10cm": {
+    "dx_m": -0.01,
+    "dy_m": -0.009,
+    "dyaw_deg": -2.3,
+    "dz_m": 0.002,
+    "dpitch_deg": 0.2,
+    "alpha_norm": 1.15,
+    "fell": false
+  },
+  "step_back_10cm": {
+    "dx_m": -0.019,
+    "dy_m": -0.009,
+    "dyaw_deg": 2.7,
+    "dz_m": -0.004,
+    "dpitch_deg": -1.4,
+    "alpha_norm": 1.15,
+    "fell": false
+  },
+  "sidestep_left_8cm": {
+    "dx_m": 0.004,
+    "dy_m": 0.003,
+    "dyaw_deg": 1.0,
+    "dz_m": -0.0,
+    "dpitch_deg": -0.8,
+    "alpha_norm": 0.82,
+    "fell": false
+  },
+  "sidestep_right_8cm": {
+    "dx_m": -0.01,
+    "dy_m": -0.008,
+    "dyaw_deg": 0.4,
+    "dz_m": -0.0,
+    "dpitch_deg": 0.7,
+    "alpha_norm": 0.82,
+    "fell": false
+  },
+  "turn_left_15deg": {
+    "dx_m": -0.012,
+    "dy_m": -0.008,
+    "dyaw_deg": 10.8,
+    "dz_m": -0.002,
+    "dpitch_deg": -0.4,
+    "alpha_norm": 0.83,
+    "fell": false
+  },
+  "turn_right_15deg": {
+    "dx_m": 0.004,
+    "dy_m": 0.002,
+    "dyaw_deg": -8.5,
+    "dz_m": 0.0,
+    "dpitch_deg": 0.4,
+    "alpha_norm": 0.83,
+    "fell": false
+  },
+  "squat_down_12cm": {
+    "dx_m": 0.001,
+    "dy_m": -0.007,
+    "dyaw_deg": -1.1,
+    "dz_m": -0.002,
+    "dpitch_deg": 1.5,
+    "alpha_norm": 1.04,
+    "fell": false
+  },
+  "step_back_and_squat": {
+    "dx_m": 0.0,
+    "dy_m": -0.01,
+    "dyaw_deg": 0.6,
+    "dz_m": -0.006,
+    "dpitch_deg": 2.0,
+    "alpha_norm": 1.31,
+    "fell": false
+  }
+}

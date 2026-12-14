@@ -1,0 +1,410 @@
+{
+  "Bimanual-Coordination/task1": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 8,
+      "L": 0,
+      "R": 0
+    },
+    "pure_success": 1,
+    "rescued_saved_raw": 8,
+    "rescued_strict_zero_planner": 8,
+    "strict_hand_counts": {
+      "Bi": 8,
+      "L": 0,
+      "R": 0
+    },
+    "unique_episodes": 20
+  },
+  "Bimanual-Coordination/task2": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 6,
+      "L": 0,
+      "R": 1
+    },
+    "pure_success": 1,
+    "rescued_saved_raw": 7,
+    "rescued_strict_zero_planner": 7,
+    "strict_hand_counts": {
+      "Bi": 6,
+      "L": 0,
+      "R": 1
+    },
+    "unique_episodes": 20
+  },
+  "Bimanual-Coordination/task3": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 3,
+      "L": 4,
+      "R": 1
+    },
+    "pure_success": 10,
+    "rescued_saved_raw": 8,
+    "rescued_strict_zero_planner": 8,
+    "strict_hand_counts": {
+      "Bi": 3,
+      "L": 4,
+      "R": 1
+    },
+    "unique_episodes": 20
+  },
+  "Bimanual-Coordination/task5": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 3,
+      "L": 0,
+      "R": 0
+    },
+    "pure_success": 10,
+    "rescued_saved_raw": 3,
+    "rescued_strict_zero_planner": 3,
+    "strict_hand_counts": {
+      "Bi": 3,
+      "L": 0,
+      "R": 0
+    },
+    "unique_episodes": 20
+  },
+  "Long-Horizon-Execution/task1": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 0,
+      "L": 4,
+      "R": 0
+    },
+    "pure_success": 0,
+    "rescued_saved_raw": 4,
+    "rescued_strict_zero_planner": 4,
+    "strict_hand_counts": {
+      "Bi": 0,
+      "L": 4,
+      "R": 0
+    },
+    "unique_episodes": 20
+  },
+  "Long-Horizon-Execution/task2": {
+    "episodes_run": 42,
+    "hand_counts": {
+      "Bi": 1,
+      "L": 0,
+      "R": 8
+    },
+    "pure_success": 2,
+    "rescued_saved_raw": 9,
+    "rescued_strict_zero_planner": 8,
+    "strict_hand_counts": {
+      "Bi": 1,
+      "L": 0,
+      "R": 7
+    },
+    "unique_episodes": 28
+  },
+  "Long-Horizon-Execution/task3": {
+    "episodes_run": 28,
+    "hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 9
+    },
+    "pure_success": 10,
+    "rescued_saved_raw": 9,
+    "rescued_strict_zero_planner": 8,
+    "strict_hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 8
+    },
+    "unique_episodes": 28
+  },
+  "Long-Horizon-Execution/task4": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 7
+    },
+    "pure_success": 1,
+    "rescued_saved_raw": 7,
+    "rescued_strict_zero_planner": 7,
+    "strict_hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 7
+    },
+    "unique_episodes": 20
+  },
+  "Long-Horizon-Execution/task5": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 4
+    },
+    "pure_success": 1,
+    "rescued_saved_raw": 4,
+    "rescued_strict_zero_planner": 4,
+    "strict_hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 4
+    },
+    "unique_episodes": 20
+  },
+  "Long-Horizon-Execution/task6": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 1,
+      "L": 0,
+      "R": 4
+    },
+    "pure_success": 6,
+    "rescued_saved_raw": 5,
+    "rescued_strict_zero_planner": 5,
+    "strict_hand_counts": {
+      "Bi": 1,
+      "L": 0,
+      "R": 4
+    },
+    "unique_episodes": 20
+  },
+  "Lower-Body-Control/task2": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 16,
+      "L": 0,
+      "R": 0
+    },
+    "pure_success": 2,
+    "rescued_saved_raw": 16,
+    "rescued_strict_zero_planner": 15,
+    "strict_hand_counts": {
+      "Bi": 15,
+      "L": 0,
+      "R": 0
+    },
+    "unique_episodes": 20
+  },
+  "Lower-Body-Control/task3": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 4,
+      "L": 0,
+      "R": 0
+    },
+    "pure_success": 7,
+    "rescued_saved_raw": 4,
+    "rescued_strict_zero_planner": 3,
+    "strict_hand_counts": {
+      "Bi": 3,
+      "L": 0,
+      "R": 0
+    },
+    "unique_episodes": 20
+  },
+  "Postural-Adaptation/task1": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 7
+    },
+    "pure_success": 3,
+    "rescued_saved_raw": 7,
+    "rescued_strict_zero_planner": 7,
+    "strict_hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 7
+    },
+    "unique_episodes": 20
+  },
+  "Postural-Adaptation/task3": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 4
+    },
+    "pure_success": 8,
+    "rescued_saved_raw": 4,
+    "rescued_strict_zero_planner": 4,
+    "strict_hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 4
+    },
+    "unique_episodes": 20
+  },
+  "Postural-Adaptation/task5": {
+    "episodes_run": 28,
+    "hand_counts": {
+      "Bi": 0,
+      "L": 1,
+      "R": 13
+    },
+    "pure_success": 3,
+    "rescued_saved_raw": 14,
+    "rescued_strict_zero_planner": 14,
+    "strict_hand_counts": {
+      "Bi": 0,
+      "L": 1,
+      "R": 13
+    },
+    "unique_episodes": 28
+  },
+  "Postural-Adaptation/task6": {
+    "episodes_run": 50,
+    "hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 5
+    },
+    "pure_success": 1,
+    "rescued_saved_raw": 5,
+    "rescued_strict_zero_planner": 5,
+    "strict_hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 5
+    },
+    "unique_episodes": 42
+  },
+  "Upper-Body-Manipulation/task1": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 3,
+      "L": 0,
+      "R": 0
+    },
+    "pure_success": 0,
+    "rescued_saved_raw": 3,
+    "rescued_strict_zero_planner": 3,
+    "strict_hand_counts": {
+      "Bi": 3,
+      "L": 0,
+      "R": 0
+    },
+    "unique_episodes": 20
+  },
+  "Upper-Body-Manipulation/task2": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 7,
+      "L": 2,
+      "R": 0
+    },
+    "pure_success": 0,
+    "rescued_saved_raw": 9,
+    "rescued_strict_zero_planner": 9,
+    "strict_hand_counts": {
+      "Bi": 7,
+      "L": 2,
+      "R": 0
+    },
+    "unique_episodes": 20
+  },
+  "Upper-Body-Manipulation/task4": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 4
+    },
+    "pure_success": 11,
+    "rescued_saved_raw": 4,
+    "rescued_strict_zero_planner": 4,
+    "strict_hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 4
+    },
+    "unique_episodes": 20
+  },
+  "Upper-Body-Manipulation/task5": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 5,
+      "L": 0,
+      "R": 0
+    },
+    "pure_success": 10,
+    "rescued_saved_raw": 5,
+    "rescued_strict_zero_planner": 5,
+    "strict_hand_counts": {
+      "Bi": 5,
+      "L": 0,
+      "R": 0
+    },
+    "unique_episodes": 20
+  },
+  "Upper-Body-Manipulation/task6": {
+    "episodes_run": 36,
+    "hand_counts": {
+      "Bi": 1,
+      "L": 0,
+      "R": 7
+    },
+    "pure_success": 18,
+    "rescued_saved_raw": 8,
+    "rescued_strict_zero_planner": 5,
+    "strict_hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 5
+    },
+    "unique_episodes": 36
+  },
+  "Whole-Body-Coordination/task1": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 5,
+      "L": 0,
+      "R": 0
+    },
+    "pure_success": 1,
+    "rescued_saved_raw": 5,
+    "rescued_strict_zero_planner": 5,
+    "strict_hand_counts": {
+      "Bi": 5,
+      "L": 0,
+      "R": 0
+    },
+    "unique_episodes": 20
+  },
+  "Whole-Body-Coordination/task2": {
+    "episodes_run": 28,
+    "hand_counts": {
+      "Bi": 9,
+      "L": 0,
+      "R": 0
+    },
+    "pure_success": 0,
+    "rescued_saved_raw": 9,
+    "rescued_strict_zero_planner": 7,
+    "strict_hand_counts": {
+      "Bi": 7,
+      "L": 0,
+      "R": 0
+    },
+    "unique_episodes": 28
+  },
+  "Whole-Body-Coordination/task4": {
+    "episodes_run": 20,
+    "hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 0
+    },
+    "pure_success": 0,
+    "rescued_saved_raw": 0,
+    "rescued_strict_zero_planner": 0,
+    "strict_hand_counts": {
+      "Bi": 0,
+      "L": 0,
+      "R": 0
+    },
+    "unique_episodes": 20
+  }
+}

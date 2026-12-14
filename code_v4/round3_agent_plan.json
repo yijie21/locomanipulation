@@ -1,0 +1,163 @@
+{
+  "generated_by": "Cosmos-Reason2-2B Round-Level RSI Reflector",
+  "reflection_latency_s": 9.66,
+  "train_raw_r2_summary": {
+    "Bimanual-Coordination/task6": {
+      "episodes": 24,
+      "pure_success": 11,
+      "rescued": 11,
+      "rescue_hit_rate": 0.846,
+      "cf_branches_attempted": 69,
+      "sim_steps_per_rescue": 3526,
+      "early_step5_rewind_ratio": 0.449,
+      "outcomes": {
+        "success": 22,
+        "timeout": 2
+      }
+    },
+    "Long-Horizon-Execution/task6": {
+      "episodes": 24,
+      "pure_success": 2,
+      "rescued": 9,
+      "rescue_hit_rate": 0.409,
+      "cf_branches_attempted": 125,
+      "sim_steps_per_rescue": 9764,
+      "early_step5_rewind_ratio": 0.768,
+      "outcomes": {
+        "success": 11,
+        "timeout": 13
+      }
+    },
+    "Lower-Body-Control/task6": {
+      "episodes": 24,
+      "pure_success": 11,
+      "rescued": 11,
+      "rescue_hit_rate": 0.846,
+      "cf_branches_attempted": 43,
+      "sim_steps_per_rescue": 1647,
+      "early_step5_rewind_ratio": 0.744,
+      "outcomes": {
+        "success": 22,
+        "timeout": 2
+      }
+    },
+    "Postural-Adaptation/task6": {
+      "episodes": 24,
+      "pure_success": 0,
+      "rescued": 7,
+      "rescue_hit_rate": 0.292,
+      "cf_branches_attempted": 138,
+      "sim_steps_per_rescue": 17081,
+      "early_step5_rewind_ratio": 0.848,
+      "outcomes": {
+        "timeout": 17,
+        "success": 7
+      }
+    },
+    "Upper-Body-Manipulation/task6": {
+      "episodes": 24,
+      "pure_success": 5,
+      "rescued": 11,
+      "rescue_hit_rate": 0.579,
+      "cf_branches_attempted": 101,
+      "sim_steps_per_rescue": 5670,
+      "early_step5_rewind_ratio": 0.802,
+      "outcomes": {
+        "success": 16,
+        "timeout": 8
+      }
+    },
+    "Whole-Body-Coordination/task2": {
+      "episodes": 24,
+      "pure_success": 14,
+      "rescued": 10,
+      "rescue_hit_rate": 1.0,
+      "cf_branches_attempted": 53,
+      "sim_steps_per_rescue": 3195,
+      "early_step5_rewind_ratio": 0.415,
+      "outcomes": {
+        "success": 24
+      }
+    }
+  },
+  "max_anchors_per_episode": 2,
+  "max_branches_per_anchor": 3,
+  "tasks": {
+    "Postural-Adaptation/task6": {
+      "primary_prompts": [
+        "watering can",
+        "kettle"
+      ],
+      "secondary_prompts": [
+        "table"
+      ],
+      "needs_floor_squat": true,
+      "squat_target_z": 0.56,
+      "train_scenes_budget": 22,
+      "replay_boost": 1.45
+    },
+    "Long-Horizon-Execution/task6": {
+      "primary_prompts": [
+        "drawer",
+        "soda can",
+        "can"
+      ],
+      "secondary_prompts": [
+        "drawer"
+      ],
+      "needs_floor_squat": false,
+      "squat_target_z": null,
+      "train_scenes_budget": 20,
+      "replay_boost": 1.35
+    },
+    "Upper-Body-Manipulation/task6": {
+      "primary_prompts": [
+        "candle"
+      ],
+      "secondary_prompts": [
+        "trash bin"
+      ],
+      "needs_floor_squat": false,
+      "squat_target_z": null,
+      "train_scenes_budget": 18,
+      "replay_boost": 1.25
+    },
+    "Bimanual-Coordination/task6": {
+      "primary_prompts": [
+        "cardboard box",
+        "box"
+      ],
+      "secondary_prompts": [
+        "table"
+      ],
+      "needs_floor_squat": true,
+      "squat_target_z": 0.62,
+      "train_scenes_budget": 14,
+      "replay_boost": 1.1
+    },
+    "Whole-Body-Coordination/task2": {
+      "primary_prompts": [
+        "hourglass"
+      ],
+      "secondary_prompts": [
+        "drawer"
+      ],
+      "needs_floor_squat": true,
+      "squat_target_z": 0.63,
+      "train_scenes_budget": 12,
+      "replay_boost": 1.0
+    },
+    "Lower-Body-Control/task6": {
+      "primary_prompts": [
+        "trash bin"
+      ],
+      "secondary_prompts": [
+        "trash bin"
+      ],
+      "needs_floor_squat": false,
+      "squat_target_z": null,
+      "train_scenes_budget": 10,
+      "replay_boost": 0.85
+    }
+  }
+}
