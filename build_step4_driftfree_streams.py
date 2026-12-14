@@ -41,7 +41,7 @@ def write_stream(out, items, balanced, target):
             ratio = target / len(slices)
             if tid in balanced and sides["L"] and sides["R"] and side != "Bi":
                 ratio = target / (2 * sides[side])
-            for copy in range(max(1, min(4, round(ratio)))):
+            for copy in range(max(1, min(args.max_copies, round(ratio)))):
                 i = len(episodes)
                 chunk = f"chunk-{i//1000:03d}"
                 dest = out / "videos" / chunk / "observation.images.head_camera_left" / f"episode_{i:06d}.mp4"
@@ -92,7 +92,12 @@ ap.add_argument("--harvest-roots", required=True)
 ap.add_argument("--out-cont-dir", type=Path)
 ap.add_argument("--out-win-dir", type=Path)
 ap.add_argument("--summary-out", type=Path, required=True)
+ap.add_argument("--exclude-sonic-step-bridges", action="store_true")
+ap.add_argument("--target-cont", type=int, default=16)
+ap.add_argument("--target-win", type=int, default=20)
+ap.add_argument("--max-copies", type=int, default=4)
 args = ap.parse_args()
+clean = args.exclude_sonic_step_bridges
 if bool(args.out_cont_dir) != bool(args.out_win_dir):
     ap.error("specify both stream directories or neither for a summary")
 base_eps = defaultdict(list)
@@ -111,18 +116,22 @@ for root in args.harvest_roots.split(","):
         ix = np.flatnonzero([f["is_steered"] for f in frames])
         assert len(ix), path
         label = item["win_label"]
-        legacy = "sonic_step" not in label and any(s in label for s in ("step_align", "walk_push", "alt_planar"))
-        if legacy and ix[-1] >= 55:
+        step_bridge = (clean or "sonic_step" not in label) and any(s in label for s in ("step_align", "walk_push", "alt_planar"))
+        if step_bridge and ix[-1] >= 55:
             continue
-        start = int(ix[-1])+1 if legacy else max(0, int(ix[0])-3)
-        if key not in best or len(frames)-start < len(best[key][0])-best[key][1]:
-            best[key] = frames, start, Path(item["mp4_path"]), ix, legacy
+        start = int(ix[-1])+1 if step_bridge else max(0, int(ix[0])-3)
+        length = len(frames) - start
+        if clean and length < 48:
+            continue
+        rank = (clean and step_bridge, length)
+        if key not in best or rank < best[key][0]:
+            best[key] = rank, frames, start, Path(item["mp4_path"]), ix, step_bridge
 
 cont, win = defaultdict(list), defaultdict(list)
 stats = defaultdict(Counter)
 for key in raw:
     stats[key[0]]["raw"] += 1
-for (tid, _, _, _), (frames, start, video, ix, legacy) in sorted(best.items()):
+for (tid, _, _, _), (_, frames, start, video, ix, step_bridge) in sorted(best.items()):
     s = stats[tid]
     s["strict"] += 1
     n = len(frames)
@@ -134,7 +143,7 @@ for (tid, _, _, _), (frames, start, video, ix, legacy) in sorted(best.items()):
         side = hand([f["lhc"] for f in tail], [f["rhc"] for f in tail])
         s["hand_" + side] += 1
         cont[tid].append((side, video, start, tail))
-    if legacy:
+    if step_bridge:
         s["legacy_sliced"] += 1
         continue
     for segment in np.split(ix, np.flatnonzero(np.diff(ix)>1)+1):
@@ -170,10 +179,10 @@ for tid in sorted(set(cont) | set(win)):
 
 summary = dict(continuation_count=sum(len(rows) for rows in cont.values()),
                window_count=sum(len(rows) for rows in win.values()), tasks=dict(sorted(stats.items())), gated=gated, raw=len(raw), strict=len(best),
-               pre_failure_drift_frames=sum(max(0, int(ix[0])-3-start) for _, start, _, ix, _ in best.values()))
+               pre_failure_drift_frames=sum(max(0, int(ix[0])-3-start) for _, _, start, _, ix, _ in best.values()))
 assert summary["pre_failure_drift_frames"] == 0
 if args.out_cont_dir:
-    summary["continuations"] = write_stream(args.out_cont_dir, cont, balanced, 16)
-    summary["transitions"] = write_stream(args.out_win_dir, win, balanced, 20)
+    summary["continuations"] = write_stream(args.out_cont_dir, cont, balanced, args.target_cont)
+    summary["transitions"] = write_stream(args.out_win_dir, win, balanced, args.target_win)
 args.summary_out.write_text(json.dumps(summary, indent=2) + "\n")
 print(summary)

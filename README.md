@@ -2,19 +2,19 @@
 
 本分支研究一个问题：如何把失败后的纠错经验训练进**同一个通用策略**，让 Unitree G1 在测试时只运行 GR00T-N1.7？策略以 50 Hz 输出 64 维 SONIC FSQ 量化运动令牌和左右手闭合量。视觉诊断、分支搜索与仿真回退只用于训练数据采集，盲测没有这些额外推理开销。
 
-**Step 4 第二轮**在目标任务上比 Step 3 多成功 3 次，在锚点上少成功 14 次，全量为 499/1,080。目标标称场景净增 4 次，扰动场景净减 1 次。目标和全量差异的配对 95% 区间均跨零，锚点退化值得关注。见[三方配对报告](locoman_70k_step4_r2_report.md)、[逐回合记录](locoman_70k_step4_r2_eval_1080.jsonl)与[统计摘要](locoman_70k_step4_r2_summary.json)。
+**Step 4C** 在 1,080 回合中成功 493 次，较 R2 少 6 次，差异的配对 95% 区间跨零。上肢操作任务 5 从 1/30 回升到 6/30。锚点整体仍比 Step 3 低 5.00 个百分点（95% 区间 −9.00 至 −1.33），其中扰动场景从 84/100 降至 72/100。见[四方配对报告](locoman_70k_step4c_clean_report.md)、[逐回合记录](locoman_70k_step4c_clean_eval_1080.jsonl)和[统计摘要](locoman_70k_step4c_clean_summary.json)。
 
-| 官方成功率 | 70k | Step 3 | Step 4 R2 | 相对 70k（百分点） | 相对 Step 3（百分点，95% 区间） |
+| 官方成功率 | 70k | Step 3 | Step 4 R2 | Step 4C | 4C 相对 R2（百分点，95% 区间） |
 |---|---:|---:|---:|---:|---:|
-| 23 项目标 · 690 回合 | 32.61% | 34.35% | 34.78% | +2.17 | +0.43 [−3.48, +4.35] |
-| 10 项锚点 · 300 回合 | 88.67% | 90.67% | 86.00% | −2.67 | −4.67 [−9.00, −0.67] |
-| 全部 36 项 · 1,080 回合 | 45.56% | 47.13% | 46.20% | +0.65 | −0.93 [−3.80, +1.85] |
+| 23 项目标 · 690 回合 | 32.61% | 34.35% | 34.78% | 33.77% | −1.01 [−4.64, +2.61] |
+| 10 项锚点 · 300 回合 | 88.67% | 90.67% | 86.00% | 85.67% | −0.33 [−5.00, +4.33] |
+| 全部 36 项 · 1,080 回合 | 45.56% | 47.13% | 46.20% | 45.65% | −0.56 [−3.15, +2.04] |
 
 仅复核统计需要 Python 3.10+ 和 NumPy。在仓库根目录执行以下命令，无需 GPU 或远端数据。
 
 ```bash
-python3 build_step4_r2_report.py
-git diff --exit-code -- locoman_70k_step4_r2_summary.json locoman_70k_step4_r2_report.md
+python3 build_step4c_clean_report.py
+git diff --exit-code -- locoman_70k_step4c_clean_summary.json locoman_70k_step4c_clean_report.md
 ```
 
 ## Step 3 纠错如何进入策略
@@ -204,4 +204,10 @@ bash launch_step4b_train_and_eval36.sh "$HOST"
 bash launch_step4b_train_and_eval36.sh merge
 ```
 
-将 `streams_r2.json` 和 `eval_r2_full36/all_1080_results.jsonl` 分别取回为 `locoman_70k_step4_r2_streams_summary.json` 与 `locoman_70k_step4_r2_eval_1080.jsonl`，再运行页首的本地统计命令。
+将 `streams_r2.json` 和 `eval_r2_full36/all_1080_results.jsonl` 分别取回为 `locoman_70k_step4_r2_streams_summary.json` 与 `locoman_70k_step4_r2_eval_1080.jsonl`，运行 `python3 build_step4_r2_report.py` 复核[第二轮结果](locoman_70k_step4_r2_report.md)。
+
+## Step 4C 步态过滤实验
+
+复用两轮采集数据。步态干预末帧索引达到 55 时淘汰整条，否则只保留其后的原生续段。去重优先选择无步态干预的轨迹，再选较短续段。[292 条续段](locoman_70k_step4c_clean_streams_summary.json)中 44 条来自步态交接，其余 248 条提供 284 个纠错窗口。每个切片最多复制三份。从 70k 按 70/15/15 训练 1,200 步，融合系数为 0.58/0.45。多项设置同时改变，无法分离步态过滤的效果。
+
+在 `$S4` 更新构建器并部署 `launch_step4c_clean_train_and_eval36.sh`。沿用上节流程，从 `build`、`train`、`init` 开始，再运行双机盲测和 `merge`。`init` 只清空 `eval_r2c_full36`。取回 `streams_r2c_clean.json`、`eval_r2c_full36/all_1080_results.jsonl` 为 `locoman_70k_step4c_clean_streams_summary.json`、`locoman_70k_step4c_clean_eval_1080.jsonl`，按页首命令复核。
