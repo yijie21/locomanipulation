@@ -627,7 +627,7 @@ def main() -> None:
     </div>
     <div class="chart-box" id="chart-overall"></div>
     <div class="callout">
-      <strong>结论很直观：</strong>全部 6 个核心测试维度都是绿色正增长，正常站姿突破 <strong>51.67%</strong>、故意站歪也保持小幅上涨（<strong>+1.11%</strong>）、没补课的 10 个高分任务反而涨到 <strong>90.67%</strong>（说明没有忘本）。但实事求是地说，整体 <code>+1.57% ~ +3.04%</code> 的提升幅度还偏小。
+      <strong>结论很直观：</strong>三个核心分组全部为正增长——<strong>全部 36 个任务总成绩</strong>从 <code>45.56%</code> 升至 <code>47.13%</code>（<code>+1.57%</code>），<strong>重点补课的 23 个弱项任务</strong>从 <code>32.61%</code> 升至 <code>34.35%</code>（<code>+1.74%</code>），<strong>没补课的 10 个原厂高分任务</strong>不但没忘本，反而从 <code>88.67%</code> 升至 <code>90.67%</code>（<code>+2.00%</code>）。但客观来说，整体 <code>+1.6%~+2.0%</code> 的涨幅还偏小。
     </div>
   </section>
 
@@ -745,8 +745,8 @@ function esc(s) {{
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }}
 
-function drawTwoBarChart(containerId, items, maxV) {{
-  const W = 1040, H = 315, padL = 50, padR = 20, padT = 44, padB = 56;
+function drawTwoBarChart(containerId, items, maxV, opts = {{}}) {{
+  const W = opts.W || 1040, H = 315, padL = 54, padR = 24, padT = 46, padB = 56;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   let svg = `<svg class="chart" viewBox="0 0 ${{W}} ${{H}}">`;
   for (let v = 0; v <= maxV; v += 20) {{
@@ -755,7 +755,7 @@ function drawTwoBarChart(containerId, items, maxV) {{
     svg += `<text x="${{padL-8}}" y="${{y+4}}" text-anchor="end" font-size="11.5" fill="#64748b">${{v}}%</text>`;
   }}
   const gw = plotW / items.length;
-  const bw = 42, gap = 12;
+  const bw = opts.bw || 42, gap = opts.gap || 12;
   items.forEach((it, i) => {{
     const cx = padL + gw * (i + 0.5);
     const x0 = cx - bw - gap / 2;
@@ -765,23 +765,21 @@ function drawTwoBarChart(containerId, items, maxV) {{
     const y0 = padT + plotH - h0;
     const y1 = padT + plotH - h1;
     const diff = +(it.v1 - it.v0).toFixed(2);
-    const dPos = diff >= 0;
     const dCol = diff > 0.01 ? '#059669' : (diff < -0.01 ? '#dc2626' : '#64748b');
     const dBg = diff > 0.01 ? '#dcfce7' : (diff < -0.01 ? '#fee2e2' : '#f1f5f9');
     const dTxt = (diff > 0 ? '+' : '') + diff.toFixed(1) + '%';
 
     svg += `<rect x="${{x0}}" y="${{y0}}" width="${{bw}}" height="${{h0}}" rx="5" fill="${{C_BASE}}"/>`;
     svg += `<rect x="${{x1}}" y="${{y1}}" width="${{bw}}" height="${{h1}}" rx="5" fill="${{C_OURS}}"/>`;
-    svg += `<text x="${{x0+bw/2}}" y="${{y0-6}}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">${{it.v0.toFixed(1)}}%</text>`;
-    svg += `<text x="${{x1+bw/2}}" y="${{y1-6}}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${{C_OURS}}">${{it.v1.toFixed(1)}}%</text>`;
+    svg += `<text x="${{x0+bw/2}}" y="${{y0-6}}" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">${{it.v0.toFixed(1)}}%</text>`;
+    svg += `<text x="${{x1+bw/2}}" y="${{y1-6}}" text-anchor="middle" font-size="12" font-weight="800" fill="${{C_OURS}}">${{it.v1.toFixed(1)}}%</text>`;
 
-    // Delta pill cleanly above the higher bar
     const topY = Math.min(y0, y1) - 34;
-    svg += `<rect x="${{cx-28}}" y="${{Math.max(4, topY)}}" width="56" height="20" rx="10" fill="${{dBg}}"/>`;
-    svg += `<text x="${{cx}}" y="${{Math.max(18, topY+14)}}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${{dCol}}">${{dTxt}}</text>`;
+    svg += `<rect x="${{cx-30}}" y="${{Math.max(4, topY)}}" width="60" height="21" rx="10" fill="${{dBg}}"/>`;
+    svg += `<text x="${{cx}}" y="${{Math.max(19, topY+15)}}" text-anchor="middle" font-size="12" font-weight="800" fill="${{dCol}}">${{dTxt}}</text>`;
 
-    svg += `<text x="${{cx}}" y="${{H-28}}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">${{esc(it.lbl)}}</text>`;
-    svg += `<text x="${{cx}}" y="${{H-11}}" text-anchor="middle" font-size="11.5" fill="#64748b">${{esc(it.sub)}}</text>`;
+    svg += `<text x="${{cx}}" y="${{H-28}}" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">${{esc(it.lbl)}}</text>`;
+    svg += `<text x="${{cx}}" y="${{H-10}}" text-anchor="middle" font-size="12" fill="#64748b">${{esc(it.sub)}}</text>`;
   }});
   svg += `</svg>`;
   document.getElementById(containerId).innerHTML = svg;
@@ -789,19 +787,16 @@ function drawTwoBarChart(containerId, items, maxV) {{
 
 function renderOverall(metric) {{
   const spec = [
-    {{ k: 'Full', lbl: '全部 36 任务', sub: '1,080 场' }},
-    {{ k: 'Full 标称', lbl: '正常站姿测试', sub: '720 场' }},
-    {{ k: 'Full OOD', lbl: '故意站歪测试', sub: '360 场' }},
-    {{ k: 'Tier-B', lbl: '23个补课任务', sub: '690 场' }},
-    {{ k: 'Tier-B 标称', lbl: '补课 · 正常站姿', sub: '460 场' }},
-    {{ k: 'Tier-A', lbl: '10个高分防遗忘', sub: '300 场' }},
+    {{ k: 'Full', lbl: '全部 36 个任务', sub: '1,080 场总成绩' }},
+    {{ k: 'Tier-B', lbl: '重点补课的 23 个任务', sub: '690 场（加了纠偏数据）' }},
+    {{ k: 'Tier-A', lbl: '没补课的 10 个高分任务', sub: '300 场（检验是否忘本）' }},
   ];
   const items = spec.map(s => ({{
     lbl: s.lbl, sub: s.sub,
     v0: DATA.slices[s.k][metric][0],
     v1: DATA.slices[s.k][metric][1],
   }}));
-  drawTwoBarChart('chart-overall', items, 100);
+  drawTwoBarChart('chart-overall', items, 100, {{ W: 880, bw: 56, gap: 16 }});
 }}
 
 function renderCats() {{
