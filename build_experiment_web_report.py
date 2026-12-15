@@ -558,6 +558,128 @@ def main() -> None:
         <strong>例子 2（弯腰从地上捡水壶 / 把刷子移到底层）：</strong>原厂模型经常弯腰还没够到物体就把手指提前握紧，抓了个空气。教练倒带到合手前 0.5 秒，叠加<strong>“往物体那一侧再多俯身 15° + 强制延迟 0.32 秒再合手”</strong>，手掌正好包住把手，0.8 秒后撒手，机器人自己稳稳把东西拎起放好。
       </p>
     </div>
+
+    <!-- Visual Diagram: How the SONIC Latent Residual Library Works -->
+    <div style="margin-top:22px; padding-top:20px; border-top:1px solid var(--border);">
+      <h3 style="margin:0 0 6px; font-size:17px;">补充图解：这套“协调动作库”其实长什么样？（全是 64 维隐向量矩阵，不是写死的关节代码）</h3>
+      <p style="margin:0 0 12px; font-size:13.8px; color:var(--muted);">
+        机器人所有动作都统一表示为每秒 50 帧的 <strong>64 维隐向量（SONIC latent）</strong>。所谓“动作库”，本质只是几个存在 <code>.npz</code> 里的小数值矩阵——救活时直接做一次向量加法，全程不离开原来的动作空间。
+      </p>
+      <div class="chart-box">
+        <svg viewBox="0 0 1060 328" style="min-width:780px;width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+            </marker>
+            <pattern id="mat-slate" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="7" height="7" rx="1" fill="#cbd5e1"/>
+              <rect x="0" y="0" width="3" height="3" fill="#94a3b8"/>
+            </pattern>
+            <pattern id="mat-blue" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="7" height="7" rx="1" fill="#bfdbfe"/>
+              <rect x="4" y="0" width="3" height="7" fill="#60a5fa"/>
+            </pattern>
+            <pattern id="mat-teal" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="7" height="7" rx="1" fill="#99f6e4"/>
+              <rect x="0" y="4" width="7" height="3" fill="#14b8a6"/>
+            </pattern>
+          </defs>
+
+          <!-- Top Panel: Offline Extraction -->
+          <rect x="8" y="8" width="1044" height="142" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+          <rect x="22" y="20" width="196" height="24" rx="12" fill="#e2e8f0"/>
+          <text x="120" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">上半步 · 提前从原厂录像提炼</text>
+
+          <!-- Source demos -->
+          <rect x="24" y="56" width="198" height="78" rx="11" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="123" y="79" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">4,549 条原厂演示</text>
+          <text x="123" y="100" text-anchor="middle" font-size="11.5" fill="#475569">每帧都是 64 维 SONIC 隐向量</text>
+          <text x="123" y="118" text-anchor="middle" font-size="11" fill="#64748b">action.motion_token (T × 64)</text>
+
+          <!-- Extraction arrow -->
+          <line x1="222" y1="95" x2="364" y2="95" stroke="#475569" stroke-width="2" marker-end="url(#ar2)"/>
+          <rect x="234" y="64" width="118" height="24" rx="6" fill="#eff6ff"/>
+          <text x="293" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">筛出弯腰 / 踢腿片段</text>
+          <text x="293" y="113" text-anchor="middle" font-size="11" fill="#475569">算差值 Δz = z[t]−z[t−1]</text>
+          <text x="293" y="128" text-anchor="middle" font-size="11" fill="#475569">同类求平均 + 两端平滑</text>
+
+          <!-- 5 Matrix Cards in .npz -->
+          <rect x="374" y="22" width="662" height="114" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+          <text x="390" y="42" font-size="12.5" font-weight="800" fill="#1d4ed8">保存为 .npz 数值文件（仅 48 KB，无任何关节控制代码）</text>
+
+          <!-- 5 mini matrices -->
+          <g transform="translate(390, 52)">
+            <rect x="0" y="0" width="116" height="72" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+            <rect x="14" y="10" width="88" height="26" rx="4" fill="url(#mat-blue)" stroke="#3b82f6"/>
+            <text x="58" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">向左多弯腰</text>
+            <text x="58" y="65" text-anchor="middle" font-size="10.5" fill="#64748b">40 帧 × 64 维</text>
+          </g>
+          <g transform="translate(518, 52)">
+            <rect x="0" y="0" width="116" height="72" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+            <rect x="14" y="10" width="88" height="26" rx="4" fill="url(#mat-blue)" stroke="#3b82f6"/>
+            <text x="58" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">向右多弯腰</text>
+            <text x="58" y="65" text-anchor="middle" font-size="10.5" fill="#64748b">40 帧 × 64 维</text>
+          </g>
+          <g transform="translate(646, 52)">
+            <rect x="0" y="0" width="116" height="72" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+            <rect x="14" y="10" width="88" height="26" rx="4" fill="url(#mat-blue)" stroke="#3b82f6"/>
+            <text x="58" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">双侧深弯腰</text>
+            <text x="58" y="65" text-anchor="middle" font-size="10.5" fill="#64748b">40 帧 × 64 维</text>
+          </g>
+          <g transform="translate(774, 52)">
+            <rect x="0" y="0" width="116" height="72" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+            <rect x="14" y="10" width="88" height="26" rx="4" fill="url(#mat-blue)" stroke="#3b82f6"/>
+            <text x="58" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">前伸 / 推关</text>
+            <text x="58" y="65" text-anchor="middle" font-size="10.5" fill="#64748b">40 帧 × 64 维</text>
+          </g>
+          <g transform="translate(902, 52)">
+            <rect x="0" y="0" width="120" height="72" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+            <rect x="14" y="10" width="92" height="26" rx="4" fill="url(#mat-blue)" stroke="#7c3aed"/>
+            <text x="60" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">站立抬腿前踢</text>
+            <text x="60" y="65" text-anchor="middle" font-size="10.5" fill="#64748b">60 帧 × 64 维</text>
+          </g>
+
+          <!-- Bottom Panel: Online Residual Addition -->
+          <rect x="8" y="166" width="1044" height="154" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <rect x="22" y="178" width="246" height="24" rx="12" fill="#dcfce7"/>
+          <text x="145" y="194" text-anchor="middle" font-size="12" font-weight="800" fill="#166534">下半步 · 救活时直接做一次向量加法</text>
+
+          <!-- Box 1: VLA base latent -->
+          <rect x="24" y="214" width="205" height="90" rx="11" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="42" y="225" width="169" height="24" rx="4" fill="url(#mat-slate)" stroke="#64748b"/>
+          <text x="126" y="268" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">模型原本想做的动作</text>
+          <text x="126" y="287" text-anchor="middle" font-size="11" fill="#475569">VLA 原始输出 (40 × 64)</text>
+
+          <!-- Plus sign -->
+          <circle cx="256" cy="259" r="15" fill="#2563eb"/>
+          <text x="256" y="265" text-anchor="middle" font-size="20" font-weight="800" fill="#ffffff">+</text>
+
+          <!-- Box 2: Chosen delta -->
+          <rect x="284" y="214" width="225" height="90" rx="11" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+          <rect x="304" y="225" width="185" height="24" rx="4" fill="url(#mat-blue)" stroke="#2563eb"/>
+          <text x="396" y="268" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8">挑中的增量矩阵 × 力度</text>
+          <text x="396" y="287" text-anchor="middle" font-size="11" fill="#1e40af">（外加 16 维微调小偏移）</text>
+
+          <!-- Arrow -->
+          <line x1="509" y1="259" x2="544" y2="259" stroke="#475569" stroke-width="2" marker-end="url(#ar2)"/>
+
+          <!-- Box 3: Snap to valid grid + hand delay -->
+          <rect x="552" y="214" width="212" height="90" rx="11" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+          <rect x="572" y="225" width="172" height="24" rx="4" fill="url(#mat-teal)" stroke="#0d9488"/>
+          <text x="658" y="268" text-anchor="middle" font-size="13" font-weight="800" fill="#0f766e">对齐到合法动作网格</text>
+          <text x="658" y="287" text-anchor="middle" font-size="11" fill="#115e59">必要时前 0.32 秒先别握紧手</text>
+
+          <!-- Arrow -->
+          <line x1="764" y1="259" x2="799" y2="259" stroke="#475569" stroke-width="2" marker-end="url(#ar2)"/>
+
+          <!-- Box 4: Native SONIC latent output -->
+          <rect x="807" y="214" width="229" height="90" rx="11" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+          <text x="921" y="242" text-anchor="middle" font-size="13.5" font-weight="800" fill="#065f46">标准 64 维 SONIC 动作</text>
+          <text x="921" y="264" text-anchor="middle" font-size="11.5" fill="#047857">✓ 直接交给底层站立执行（不摔倒）</text>
+          <text x="921" y="284" text-anchor="middle" font-size="11.5" fill="#047857">✓ 直接存入教材回炉微调（无缝对接）</text>
+        </svg>
+      </div>
+    </div>
   </section>
 
   <!-- SECTION 3: ALL EXPERIMENTS IN PLAIN LANGUAGE -->
