@@ -1,0 +1,5969 @@
+{
+  "episodes": 360,
+  "groups": {
+    "Target": {
+      "ID": {
+        "70k": {
+          "n": 80,
+          "successes": 34,
+          "sr_pct": 42.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 80,
+          "successes": 37,
+          "sr_pct": 46.25,
+          "fall_pct": 0.0,
+          "delta_pp": 3.75,
+          "ci95_pp": [
+            -7.5,
+            15.0
+          ],
+          "wins": 12,
+          "losses": 9
+        },
+        "Step 4 R2": {
+          "n": 80,
+          "successes": 44,
+          "sr_pct": 55.0,
+          "fall_pct": 0.0,
+          "delta_pp": 12.5,
+          "ci95_pp": [
+            0.0,
+            25.0
+          ],
+          "wins": 19,
+          "losses": 9
+        },
+        "Step 4C": {
+          "n": 80,
+          "successes": 39,
+          "sr_pct": 48.75,
+          "fall_pct": 0.0,
+          "delta_pp": 6.25,
+          "ci95_pp": [
+            -7.5,
+            18.75
+          ],
+          "wins": 17,
+          "losses": 12
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 80,
+          "successes": 45,
+          "sr_pct": 56.25,
+          "fall_pct": 0.0,
+          "delta_pp": 13.75,
+          "ci95_pp": [
+            1.25,
+            26.25
+          ],
+          "wins": 19,
+          "losses": 8
+        },
+        "CoEvo-R1": {
+          "n": 80,
+          "successes": 36,
+          "sr_pct": 45.0,
+          "fall_pct": 0.0,
+          "delta_pp": 2.5,
+          "ci95_pp": [
+            -12.5,
+            17.5
+          ],
+          "wins": 19,
+          "losses": 17
+        },
+        "CoEvo-R2": {
+          "n": 80,
+          "successes": 37,
+          "sr_pct": 46.25,
+          "fall_pct": 0.0,
+          "delta_pp": 3.75,
+          "ci95_pp": [
+            -10.0,
+            17.5
+          ],
+          "wins": 18,
+          "losses": 15
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 80,
+          "successes": 45,
+          "sr_pct": 56.25,
+          "fall_pct": 0.0,
+          "delta_pp": 13.75,
+          "ci95_pp": [
+            1.25,
+            26.25
+          ],
+          "wins": 19,
+          "losses": 8
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 80,
+          "successes": 21,
+          "sr_pct": 26.25,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 80,
+          "successes": 21,
+          "sr_pct": 26.25,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -10.0,
+            10.0
+          ],
+          "wins": 8,
+          "losses": 8
+        },
+        "Step 4 R2": {
+          "n": 80,
+          "successes": 23,
+          "sr_pct": 28.75,
+          "fall_pct": 0.0,
+          "delta_pp": 2.5,
+          "ci95_pp": [
+            -8.75,
+            13.75
+          ],
+          "wins": 11,
+          "losses": 9
+        },
+        "Step 4C": {
+          "n": 80,
+          "successes": 28,
+          "sr_pct": 35.0,
+          "fall_pct": 0.0,
+          "delta_pp": 8.75,
+          "ci95_pp": [
+            -3.75,
+            21.25
+          ],
+          "wins": 18,
+          "losses": 11
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 80,
+          "successes": 26,
+          "sr_pct": 32.5,
+          "fall_pct": 0.0,
+          "delta_pp": 6.25,
+          "ci95_pp": [
+            -6.25,
+            18.75
+          ],
+          "wins": 15,
+          "losses": 10
+        },
+        "CoEvo-R1": {
+          "n": 80,
+          "successes": 21,
+          "sr_pct": 26.25,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -12.5,
+            12.5
+          ],
+          "wins": 14,
+          "losses": 14
+        },
+        "CoEvo-R2": {
+          "n": 80,
+          "successes": 21,
+          "sr_pct": 26.25,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -12.5,
+            12.5
+          ],
+          "wins": 12,
+          "losses": 12
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 80,
+          "successes": 22,
+          "sr_pct": 27.5,
+          "fall_pct": 0.0,
+          "delta_pp": 1.25,
+          "ci95_pp": [
+            -10.0,
+            12.5
+          ],
+          "wins": 10,
+          "losses": 9
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 160,
+          "successes": 70,
+          "sr_pct": 43.75,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 160,
+          "successes": 72,
+          "sr_pct": 45.0,
+          "fall_pct": 0.0,
+          "delta_pp": 1.25,
+          "ci95_pp": [
+            -7.5,
+            10.0
+          ],
+          "wins": 25,
+          "losses": 23
+        },
+        "Step 4 R2": {
+          "n": 160,
+          "successes": 92,
+          "sr_pct": 57.5,
+          "fall_pct": 0.0,
+          "delta_pp": 13.75,
+          "ci95_pp": [
+            3.75,
+            23.12
+          ],
+          "wins": 43,
+          "losses": 21
+        },
+        "Step 4C": {
+          "n": 160,
+          "successes": 87,
+          "sr_pct": 54.37,
+          "fall_pct": 0.0,
+          "delta_pp": 10.62,
+          "ci95_pp": [
+            0.62,
+            20.0
+          ],
+          "wins": 40,
+          "losses": 23
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 160,
+          "successes": 94,
+          "sr_pct": 58.75,
+          "fall_pct": 0.0,
+          "delta_pp": 15.0,
+          "ci95_pp": [
+            5.0,
+            24.38
+          ],
+          "wins": 45,
+          "losses": 21
+        },
+        "CoEvo-R1": {
+          "n": 160,
+          "successes": 84,
+          "sr_pct": 52.5,
+          "fall_pct": 0.0,
+          "delta_pp": 8.75,
+          "ci95_pp": [
+            -1.88,
+            18.75
+          ],
+          "wins": 43,
+          "losses": 29
+        },
+        "CoEvo-R2": {
+          "n": 160,
+          "successes": 83,
+          "sr_pct": 51.88,
+          "fall_pct": 0.0,
+          "delta_pp": 8.12,
+          "ci95_pp": [
+            -1.25,
+            17.5
+          ],
+          "wins": 36,
+          "losses": 23
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 160,
+          "successes": 87,
+          "sr_pct": 54.37,
+          "fall_pct": 0.0,
+          "delta_pp": 10.62,
+          "ci95_pp": [
+            1.25,
+            20.0
+          ],
+          "wins": 38,
+          "losses": 21
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 240,
+          "successes": 91,
+          "sr_pct": 37.92,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 240,
+          "successes": 93,
+          "sr_pct": 38.75,
+          "fall_pct": 0.0,
+          "delta_pp": 0.83,
+          "ci95_pp": [
+            -5.83,
+            7.5
+          ],
+          "wins": 33,
+          "losses": 31
+        },
+        "Step 4 R2": {
+          "n": 240,
+          "successes": 115,
+          "sr_pct": 47.92,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            2.5,
+            17.5
+          ],
+          "wins": 54,
+          "losses": 30
+        },
+        "Step 4C": {
+          "n": 240,
+          "successes": 115,
+          "sr_pct": 47.92,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            2.08,
+            17.92
+          ],
+          "wins": 58,
+          "losses": 34
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 240,
+          "successes": 120,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 12.08,
+          "ci95_pp": [
+            4.58,
+            19.58
+          ],
+          "wins": 60,
+          "losses": 31
+        },
+        "CoEvo-R1": {
+          "n": 240,
+          "successes": 105,
+          "sr_pct": 43.75,
+          "fall_pct": 0.0,
+          "delta_pp": 5.83,
+          "ci95_pp": [
+            -2.08,
+            14.17
+          ],
+          "wins": 57,
+          "losses": 43
+        },
+        "CoEvo-R2": {
+          "n": 240,
+          "successes": 104,
+          "sr_pct": 43.33,
+          "fall_pct": 0.0,
+          "delta_pp": 5.42,
+          "ci95_pp": [
+            -2.08,
+            12.92
+          ],
+          "wins": 48,
+          "losses": 35
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 240,
+          "successes": 109,
+          "sr_pct": 45.42,
+          "fall_pct": 0.0,
+          "delta_pp": 7.5,
+          "ci95_pp": [
+            0.42,
+            14.58
+          ],
+          "wins": 48,
+          "losses": 30
+        }
+      }
+    },
+    "Retention": {
+      "ID": {
+        "70k": {
+          "n": 40,
+          "successes": 39,
+          "sr_pct": 97.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 40,
+          "successes": 40,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 2.5,
+          "ci95_pp": [
+            0.0,
+            7.5
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 40,
+          "successes": 39,
+          "sr_pct": 97.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -7.5,
+            7.5
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 40,
+          "successes": 39,
+          "sr_pct": 97.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -7.5,
+            7.5
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 40,
+          "successes": 39,
+          "sr_pct": 97.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -7.5,
+            7.5
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "CoEvo-R1": {
+          "n": 40,
+          "successes": 40,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 2.5,
+          "ci95_pp": [
+            0.0,
+            7.5
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 40,
+          "successes": 39,
+          "sr_pct": 97.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -7.5,
+            7.5
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 40,
+          "successes": 38,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": -2.5,
+          "ci95_pp": [
+            -10.0,
+            5.0
+          ],
+          "wins": 1,
+          "losses": 2
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 40,
+          "successes": 27,
+          "sr_pct": 67.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 40,
+          "successes": 31,
+          "sr_pct": 77.5,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -7.5,
+            27.5
+          ],
+          "wins": 8,
+          "losses": 4
+        },
+        "Step 4 R2": {
+          "n": 40,
+          "successes": 23,
+          "sr_pct": 57.5,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -27.5,
+            7.5
+          ],
+          "wins": 4,
+          "losses": 8
+        },
+        "Step 4C": {
+          "n": 40,
+          "successes": 21,
+          "sr_pct": 52.5,
+          "fall_pct": 0.0,
+          "delta_pp": -15.0,
+          "ci95_pp": [
+            -27.5,
+            -2.5
+          ],
+          "wins": 1,
+          "losses": 7
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 40,
+          "successes": 28,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 2.5,
+          "ci95_pp": [
+            -12.5,
+            17.5
+          ],
+          "wins": 5,
+          "losses": 4
+        },
+        "CoEvo-R1": {
+          "n": 40,
+          "successes": 26,
+          "sr_pct": 65.0,
+          "fall_pct": 0.0,
+          "delta_pp": -2.5,
+          "ci95_pp": [
+            -12.5,
+            7.5
+          ],
+          "wins": 2,
+          "losses": 3
+        },
+        "CoEvo-R2": {
+          "n": 40,
+          "successes": 25,
+          "sr_pct": 62.5,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -15.0,
+            5.0
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 40,
+          "successes": 27,
+          "sr_pct": 67.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -15.0,
+            12.5
+          ],
+          "wins": 4,
+          "losses": 4
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 80,
+          "successes": 78,
+          "sr_pct": 97.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 80,
+          "successes": 78,
+          "sr_pct": 97.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -3.75,
+            3.75
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "Step 4 R2": {
+          "n": 80,
+          "successes": 76,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": -2.5,
+          "ci95_pp": [
+            -8.75,
+            3.75
+          ],
+          "wins": 2,
+          "losses": 4
+        },
+        "Step 4C": {
+          "n": 80,
+          "successes": 78,
+          "sr_pct": 97.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -5.0,
+            5.0
+          ],
+          "wins": 2,
+          "losses": 2
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 80,
+          "successes": 79,
+          "sr_pct": 98.75,
+          "fall_pct": 0.0,
+          "delta_pp": 1.25,
+          "ci95_pp": [
+            -2.5,
+            6.25
+          ],
+          "wins": 2,
+          "losses": 1
+        },
+        "CoEvo-R1": {
+          "n": 80,
+          "successes": 78,
+          "sr_pct": 97.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -5.0,
+            5.0
+          ],
+          "wins": 2,
+          "losses": 2
+        },
+        "CoEvo-R2": {
+          "n": 80,
+          "successes": 76,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": -2.5,
+          "ci95_pp": [
+            -8.75,
+            3.75
+          ],
+          "wins": 2,
+          "losses": 4
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 80,
+          "successes": 76,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": -2.5,
+          "ci95_pp": [
+            -7.5,
+            2.5
+          ],
+          "wins": 1,
+          "losses": 3
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 120,
+          "successes": 105,
+          "sr_pct": 87.5,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 120,
+          "successes": 109,
+          "sr_pct": 90.83,
+          "fall_pct": 0.0,
+          "delta_pp": 3.33,
+          "ci95_pp": [
+            -2.5,
+            9.17
+          ],
+          "wins": 9,
+          "losses": 5
+        },
+        "Step 4 R2": {
+          "n": 120,
+          "successes": 99,
+          "sr_pct": 82.5,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -11.67,
+            1.67
+          ],
+          "wins": 6,
+          "losses": 12
+        },
+        "Step 4C": {
+          "n": 120,
+          "successes": 99,
+          "sr_pct": 82.5,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -10.83,
+            0.83
+          ],
+          "wins": 3,
+          "losses": 9
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 120,
+          "successes": 107,
+          "sr_pct": 89.17,
+          "fall_pct": 0.0,
+          "delta_pp": 1.67,
+          "ci95_pp": [
+            -4.17,
+            7.5
+          ],
+          "wins": 7,
+          "losses": 5
+        },
+        "CoEvo-R1": {
+          "n": 120,
+          "successes": 104,
+          "sr_pct": 86.67,
+          "fall_pct": 0.0,
+          "delta_pp": -0.83,
+          "ci95_pp": [
+            -5.83,
+            4.17
+          ],
+          "wins": 4,
+          "losses": 5
+        },
+        "CoEvo-R2": {
+          "n": 120,
+          "successes": 101,
+          "sr_pct": 84.17,
+          "fall_pct": 0.0,
+          "delta_pp": -3.33,
+          "ci95_pp": [
+            -8.33,
+            1.67
+          ],
+          "wins": 3,
+          "losses": 7
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 120,
+          "successes": 103,
+          "sr_pct": 85.83,
+          "fall_pct": 0.0,
+          "delta_pp": -1.67,
+          "ci95_pp": [
+            -7.5,
+            4.17
+          ],
+          "wins": 5,
+          "losses": 7
+        }
+      }
+    },
+    "Bimanual-Coordination/task3": {
+      "ID": {
+        "70k": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 8,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -20.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 1
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -50.0,
+            30.0
+          ],
+          "wins": 2,
+          "losses": 3
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 4,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": -30.0,
+          "ci95_pp": [
+            -70.0,
+            10.0
+          ],
+          "wins": 1,
+          "losses": 4
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -50.0,
+            50.0
+          ],
+          "wins": 3,
+          "losses": 3
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -40.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 2
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -40.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 2
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -40.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 2
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -40.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 2
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 4,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -40.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 2
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            -30.0,
+            70.0
+          ],
+          "wins": 4,
+          "losses": 2
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -50.0,
+            50.0
+          ],
+          "wins": 3,
+          "losses": 3
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -30.0,
+            50.0
+          ],
+          "wins": 3,
+          "losses": 2
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -60.0,
+            30.0
+          ],
+          "wins": 2,
+          "losses": 4
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -40.0,
+            60.0
+          ],
+          "wins": 4,
+          "losses": 3
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 20,
+          "successes": 15,
+          "sr_pct": 75.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 20,
+          "successes": 17,
+          "sr_pct": 85.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -15.0,
+            35.0
+          ],
+          "wins": 4,
+          "losses": 2
+        },
+        "Step 4 R2": {
+          "n": 20,
+          "successes": 12,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": -15.0,
+          "ci95_pp": [
+            -45.0,
+            15.0
+          ],
+          "wins": 3,
+          "losses": 6
+        },
+        "Step 4C": {
+          "n": 20,
+          "successes": 11,
+          "sr_pct": 55.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -45.0,
+            5.0
+          ],
+          "wins": 2,
+          "losses": 6
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 20,
+          "successes": 15,
+          "sr_pct": 75.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -30.0,
+            30.0
+          ],
+          "wins": 5,
+          "losses": 5
+        },
+        "CoEvo-R1": {
+          "n": 20,
+          "successes": 14,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -25.0,
+            15.0
+          ],
+          "wins": 2,
+          "losses": 3
+        },
+        "CoEvo-R2": {
+          "n": 20,
+          "successes": 15,
+          "sr_pct": 75.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -30.0,
+            25.0
+          ],
+          "wins": 4,
+          "losses": 4
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 20,
+          "successes": 14,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -25.0,
+            15.0
+          ],
+          "wins": 2,
+          "losses": 3
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 30,
+          "successes": 20,
+          "sr_pct": 66.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 30,
+          "successes": 22,
+          "sr_pct": 73.33,
+          "fall_pct": 0.0,
+          "delta_pp": 6.67,
+          "ci95_pp": [
+            -13.33,
+            26.67
+          ],
+          "wins": 6,
+          "losses": 4
+        },
+        "Step 4 R2": {
+          "n": 30,
+          "successes": 16,
+          "sr_pct": 53.33,
+          "fall_pct": 0.0,
+          "delta_pp": -13.33,
+          "ci95_pp": [
+            -36.67,
+            10.0
+          ],
+          "wins": 4,
+          "losses": 8
+        },
+        "Step 4C": {
+          "n": 30,
+          "successes": 18,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": -6.67,
+          "ci95_pp": [
+            -30.0,
+            16.67
+          ],
+          "wins": 6,
+          "losses": 8
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 30,
+          "successes": 20,
+          "sr_pct": 66.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -26.67,
+            26.67
+          ],
+          "wins": 8,
+          "losses": 8
+        },
+        "CoEvo-R1": {
+          "n": 30,
+          "successes": 20,
+          "sr_pct": 66.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -20.0,
+            20.0
+          ],
+          "wins": 5,
+          "losses": 5
+        },
+        "CoEvo-R2": {
+          "n": 30,
+          "successes": 18,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": -6.67,
+          "ci95_pp": [
+            -30.0,
+            16.67
+          ],
+          "wins": 6,
+          "losses": 8
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 30,
+          "successes": 20,
+          "sr_pct": 66.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -23.33,
+            23.33
+          ],
+          "wins": 6,
+          "losses": 6
+        }
+      }
+    },
+    "Long-Horizon-Execution/task3": {
+      "ID": {
+        "70k": {
+          "n": 10,
+          "successes": 1,
+          "sr_pct": 10.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            -20.0,
+            60.0
+          ],
+          "wins": 3,
+          "losses": 1
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            -20.0,
+            60.0
+          ],
+          "wins": 3,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            -20.0,
+            60.0
+          ],
+          "wins": 3,
+          "losses": 1
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            -20.0,
+            60.0
+          ],
+          "wins": 3,
+          "losses": 1
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            -20.0,
+            60.0
+          ],
+          "wins": 3,
+          "losses": 1
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            -20.0,
+            60.0
+          ],
+          "wins": 3,
+          "losses": 1
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 1,
+          "sr_pct": 10.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -60.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 1,
+          "sr_pct": 10.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -60.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -50.0,
+            50.0
+          ],
+          "wins": 3,
+          "losses": 3
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 4,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -20.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 1
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -40.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 2
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 4,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -30.0,
+            50.0
+          ],
+          "wins": 3,
+          "losses": 2
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": -30.0,
+          "ci95_pp": [
+            -60.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 20,
+          "successes": 5,
+          "sr_pct": 25.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 20,
+          "successes": 4,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -35.0,
+            25.0
+          ],
+          "wins": 4,
+          "losses": 5
+        },
+        "Step 4 R2": {
+          "n": 20,
+          "successes": 6,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 5.0,
+          "ci95_pp": [
+            -25.0,
+            35.0
+          ],
+          "wins": 6,
+          "losses": 5
+        },
+        "Step 4C": {
+          "n": 20,
+          "successes": 7,
+          "sr_pct": 35.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -15.0,
+            35.0
+          ],
+          "wins": 5,
+          "losses": 3
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 20,
+          "successes": 4,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -30.0,
+            20.0
+          ],
+          "wins": 3,
+          "losses": 4
+        },
+        "CoEvo-R1": {
+          "n": 20,
+          "successes": 6,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 5.0,
+          "ci95_pp": [
+            -25.0,
+            35.0
+          ],
+          "wins": 6,
+          "losses": 5
+        },
+        "CoEvo-R2": {
+          "n": 20,
+          "successes": 6,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 5.0,
+          "ci95_pp": [
+            -20.0,
+            30.0
+          ],
+          "wins": 4,
+          "losses": 3
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 20,
+          "successes": 8,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 15.0,
+          "ci95_pp": [
+            -15.0,
+            45.0
+          ],
+          "wins": 6,
+          "losses": 3
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 30,
+          "successes": 8,
+          "sr_pct": 26.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 30,
+          "successes": 5,
+          "sr_pct": 16.67,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -33.33,
+            13.33
+          ],
+          "wins": 5,
+          "losses": 8
+        },
+        "Step 4 R2": {
+          "n": 30,
+          "successes": 7,
+          "sr_pct": 23.33,
+          "fall_pct": 0.0,
+          "delta_pp": -3.33,
+          "ci95_pp": [
+            -26.67,
+            23.33
+          ],
+          "wins": 7,
+          "losses": 8
+        },
+        "Step 4C": {
+          "n": 30,
+          "successes": 10,
+          "sr_pct": 33.33,
+          "fall_pct": 0.0,
+          "delta_pp": 6.67,
+          "ci95_pp": [
+            -16.67,
+            30.0
+          ],
+          "wins": 8,
+          "losses": 6
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 30,
+          "successes": 8,
+          "sr_pct": 26.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -20.0,
+            20.0
+          ],
+          "wins": 5,
+          "losses": 5
+        },
+        "CoEvo-R1": {
+          "n": 30,
+          "successes": 8,
+          "sr_pct": 26.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -23.33,
+            23.33
+          ],
+          "wins": 7,
+          "losses": 7
+        },
+        "CoEvo-R2": {
+          "n": 30,
+          "successes": 10,
+          "sr_pct": 33.33,
+          "fall_pct": 0.0,
+          "delta_pp": 6.67,
+          "ci95_pp": [
+            -16.67,
+            30.0
+          ],
+          "wins": 7,
+          "losses": 5
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 30,
+          "successes": 8,
+          "sr_pct": 26.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -23.33,
+            23.33
+          ],
+          "wins": 6,
+          "losses": 6
+        }
+      }
+    },
+    "Long-Horizon-Execution/task6": {
+      "ID": {
+        "70k": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -40.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 2
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            -20.0,
+            60.0
+          ],
+          "wins": 3,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            -20.0,
+            60.0
+          ],
+          "wins": 3,
+          "losses": 1
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 30.0,
+          "ci95_pp": [
+            0.0,
+            60.0
+          ],
+          "wins": 3,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -50.0,
+            50.0
+          ],
+          "wins": 3,
+          "losses": 3
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 30.0,
+          "ci95_pp": [
+            0.0,
+            60.0
+          ],
+          "wins": 3,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 30.0,
+          "ci95_pp": [
+            0.0,
+            60.0
+          ],
+          "wins": 3,
+          "losses": 0
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -40.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 2
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -20.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 1
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": -30.0,
+          "ci95_pp": [
+            -60.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": -30.0,
+          "ci95_pp": [
+            -80.0,
+            20.0
+          ],
+          "wins": 2,
+          "losses": 5
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -60.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -20.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 1
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 20,
+          "successes": 12,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 20,
+          "successes": 14,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -15.0,
+            35.0
+          ],
+          "wins": 5,
+          "losses": 3
+        },
+        "Step 4 R2": {
+          "n": 20,
+          "successes": 18,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 30.0,
+          "ci95_pp": [
+            0.0,
+            55.0
+          ],
+          "wins": 8,
+          "losses": 2
+        },
+        "Step 4C": {
+          "n": 20,
+          "successes": 19,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": 35.0,
+          "ci95_pp": [
+            10.0,
+            60.0
+          ],
+          "wins": 8,
+          "losses": 1
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 40.0,
+          "ci95_pp": [
+            20.0,
+            60.0
+          ],
+          "wins": 8,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 20,
+          "successes": 17,
+          "sr_pct": 85.0,
+          "fall_pct": 0.0,
+          "delta_pp": 25.0,
+          "ci95_pp": [
+            -5.0,
+            55.0
+          ],
+          "wins": 8,
+          "losses": 3
+        },
+        "CoEvo-R2": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 40.0,
+          "ci95_pp": [
+            20.0,
+            60.0
+          ],
+          "wins": 8,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 20,
+          "successes": 18,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 30.0,
+          "ci95_pp": [
+            0.0,
+            55.0
+          ],
+          "wins": 8,
+          "losses": 2
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 30,
+          "successes": 17,
+          "sr_pct": 56.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 30,
+          "successes": 19,
+          "sr_pct": 63.33,
+          "fall_pct": 0.0,
+          "delta_pp": 6.67,
+          "ci95_pp": [
+            -16.67,
+            30.0
+          ],
+          "wins": 7,
+          "losses": 5
+        },
+        "Step 4 R2": {
+          "n": 30,
+          "successes": 24,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 23.33,
+          "ci95_pp": [
+            3.33,
+            43.33
+          ],
+          "wins": 9,
+          "losses": 2
+        },
+        "Step 4C": {
+          "n": 30,
+          "successes": 25,
+          "sr_pct": 83.33,
+          "fall_pct": 0.0,
+          "delta_pp": 26.67,
+          "ci95_pp": [
+            6.67,
+            46.67
+          ],
+          "wins": 10,
+          "losses": 2
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 30,
+          "successes": 22,
+          "sr_pct": 73.33,
+          "fall_pct": 0.0,
+          "delta_pp": 16.67,
+          "ci95_pp": [
+            -3.33,
+            36.67
+          ],
+          "wins": 8,
+          "losses": 3
+        },
+        "CoEvo-R1": {
+          "n": 30,
+          "successes": 19,
+          "sr_pct": 63.33,
+          "fall_pct": 0.0,
+          "delta_pp": 6.67,
+          "ci95_pp": [
+            -20.0,
+            33.33
+          ],
+          "wins": 10,
+          "losses": 8
+        },
+        "CoEvo-R2": {
+          "n": 30,
+          "successes": 23,
+          "sr_pct": 76.67,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            0.0,
+            40.0
+          ],
+          "wins": 9,
+          "losses": 3
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 30,
+          "successes": 24,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 23.33,
+          "ci95_pp": [
+            0.0,
+            46.67
+          ],
+          "wins": 10,
+          "losses": 3
+        }
+      }
+    },
+    "Lower-Body-Control/task2": {
+      "ID": {
+        "70k": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 70.0,
+          "ci95_pp": [
+            40.0,
+            100.0
+          ],
+          "wins": 7,
+          "losses": 0
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 50.0,
+          "ci95_pp": [
+            20.0,
+            80.0
+          ],
+          "wins": 5,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 70.0,
+          "ci95_pp": [
+            40.0,
+            100.0
+          ],
+          "wins": 7,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 90.0,
+          "ci95_pp": [
+            70.0,
+            100.0
+          ],
+          "wins": 9,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 8,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 80.0,
+          "ci95_pp": [
+            50.0,
+            100.0
+          ],
+          "wins": 8,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 50.0,
+          "ci95_pp": [
+            20.0,
+            80.0
+          ],
+          "wins": 5,
+          "losses": 0
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 50.0,
+          "ci95_pp": [
+            20.0,
+            80.0
+          ],
+          "wins": 5,
+          "losses": 0
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 8,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 60.0,
+          "ci95_pp": [
+            30.0,
+            90.0
+          ],
+          "wins": 6,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 8,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 60.0,
+          "ci95_pp": [
+            30.0,
+            90.0
+          ],
+          "wins": 6,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 30.0,
+          "ci95_pp": [
+            -10.0,
+            70.0
+          ],
+          "wins": 4,
+          "losses": 1
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 4,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            0.0,
+            50.0
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 30.0,
+          "ci95_pp": [
+            -10.0,
+            70.0
+          ],
+          "wins": 4,
+          "losses": 1
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 20,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 20,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 20,
+          "successes": 14,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 70.0,
+          "ci95_pp": [
+            50.0,
+            90.0
+          ],
+          "wins": 14,
+          "losses": 0
+        },
+        "Step 4C": {
+          "n": 20,
+          "successes": 11,
+          "sr_pct": 55.0,
+          "fall_pct": 0.0,
+          "delta_pp": 55.0,
+          "ci95_pp": [
+            35.0,
+            75.0
+          ],
+          "wins": 11,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 20,
+          "successes": 15,
+          "sr_pct": 75.0,
+          "fall_pct": 0.0,
+          "delta_pp": 75.0,
+          "ci95_pp": [
+            55.0,
+            95.0
+          ],
+          "wins": 15,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 20,
+          "successes": 18,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 90.0,
+          "ci95_pp": [
+            75.0,
+            100.0
+          ],
+          "wins": 18,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 20,
+          "successes": 16,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 80.0,
+          "ci95_pp": [
+            60.0,
+            95.0
+          ],
+          "wins": 16,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 20,
+          "successes": 9,
+          "sr_pct": 45.0,
+          "fall_pct": 0.0,
+          "delta_pp": 45.0,
+          "ci95_pp": [
+            25.0,
+            65.0
+          ],
+          "wins": 9,
+          "losses": 0
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 30,
+          "successes": 2,
+          "sr_pct": 6.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 30,
+          "successes": 3,
+          "sr_pct": 10.0,
+          "fall_pct": 0.0,
+          "delta_pp": 3.33,
+          "ci95_pp": [
+            0.0,
+            10.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 30,
+          "successes": 21,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 63.33,
+          "ci95_pp": [
+            46.67,
+            80.0
+          ],
+          "wins": 19,
+          "losses": 0
+        },
+        "Step 4C": {
+          "n": 30,
+          "successes": 19,
+          "sr_pct": 63.33,
+          "fall_pct": 0.0,
+          "delta_pp": 56.67,
+          "ci95_pp": [
+            40.0,
+            73.33
+          ],
+          "wins": 17,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 30,
+          "successes": 23,
+          "sr_pct": 76.67,
+          "fall_pct": 0.0,
+          "delta_pp": 70.0,
+          "ci95_pp": [
+            53.33,
+            86.67
+          ],
+          "wins": 21,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 30,
+          "successes": 23,
+          "sr_pct": 76.67,
+          "fall_pct": 0.0,
+          "delta_pp": 70.0,
+          "ci95_pp": [
+            50.0,
+            86.67
+          ],
+          "wins": 22,
+          "losses": 1
+        },
+        "CoEvo-R2": {
+          "n": 30,
+          "successes": 20,
+          "sr_pct": 66.67,
+          "fall_pct": 0.0,
+          "delta_pp": 60.0,
+          "ci95_pp": [
+            43.33,
+            76.67
+          ],
+          "wins": 18,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 30,
+          "successes": 14,
+          "sr_pct": 46.67,
+          "fall_pct": 0.0,
+          "delta_pp": 40.0,
+          "ci95_pp": [
+            20.0,
+            60.0
+          ],
+          "wins": 13,
+          "losses": 1
+        }
+      }
+    },
+    "Postural-Adaptation/task1": {
+      "ID": {
+        "70k": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            0.0,
+            50.0
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            0.0,
+            50.0
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 1,
+          "sr_pct": 10.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 1,
+          "sr_pct": 10.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 1,
+          "sr_pct": 10.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            0.0,
+            50.0
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 20,
+          "successes": 5,
+          "sr_pct": 25.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 20,
+          "successes": 5,
+          "sr_pct": 25.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -15.0,
+            15.0
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "Step 4 R2": {
+          "n": 20,
+          "successes": 5,
+          "sr_pct": 25.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -15.0,
+            15.0
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 20,
+          "successes": 8,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 15.0,
+          "ci95_pp": [
+            -10.0,
+            40.0
+          ],
+          "wins": 5,
+          "losses": 2
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 20,
+          "successes": 8,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 15.0,
+          "ci95_pp": [
+            -5.0,
+            35.0
+          ],
+          "wins": 4,
+          "losses": 1
+        },
+        "CoEvo-R1": {
+          "n": 20,
+          "successes": 7,
+          "sr_pct": 35.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            25.0
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 20,
+          "successes": 8,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 15.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 3,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 20,
+          "successes": 2,
+          "sr_pct": 10.0,
+          "fall_pct": 0.0,
+          "delta_pp": -15.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 30,
+          "successes": 5,
+          "sr_pct": 16.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 30,
+          "successes": 5,
+          "sr_pct": 16.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -10.0,
+            10.0
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "Step 4 R2": {
+          "n": 30,
+          "successes": 5,
+          "sr_pct": 16.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -10.0,
+            10.0
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 30,
+          "successes": 9,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 13.33,
+          "ci95_pp": [
+            -3.33,
+            30.0
+          ],
+          "wins": 6,
+          "losses": 2
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 30,
+          "successes": 9,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 13.33,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 5,
+          "losses": 1
+        },
+        "CoEvo-R1": {
+          "n": 30,
+          "successes": 9,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 13.33,
+          "ci95_pp": [
+            3.33,
+            26.67
+          ],
+          "wins": 4,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 30,
+          "successes": 8,
+          "sr_pct": 26.67,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            23.33
+          ],
+          "wins": 3,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 30,
+          "successes": 2,
+          "sr_pct": 6.67,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -23.33,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        }
+      }
+    },
+    "Postural-Adaptation/task5": {
+      "ID": {
+        "70k": {
+          "n": 10,
+          "successes": 8,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 8,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -40.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 2
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -50.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 2
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": -30.0,
+          "ci95_pp": [
+            -60.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": -30.0,
+          "ci95_pp": [
+            -60.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 1,
+          "sr_pct": 10.0,
+          "fall_pct": 0.0,
+          "delta_pp": -70.0,
+          "ci95_pp": [
+            -100.0,
+            -40.0
+          ],
+          "wins": 0,
+          "losses": 7
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -60.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -60.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 3
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -20.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 1
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -30.0,
+            50.0
+          ],
+          "wins": 3,
+          "losses": 2
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -40.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 2
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -30.0,
+            50.0
+          ],
+          "wins": 3,
+          "losses": 2
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -30.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 4,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            -20.0,
+            60.0
+          ],
+          "wins": 3,
+          "losses": 1
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 1,
+          "sr_pct": 10.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 20,
+          "successes": 15,
+          "sr_pct": 75.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 20,
+          "successes": 14,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -35.0,
+            25.0
+          ],
+          "wins": 4,
+          "losses": 5
+        },
+        "Step 4 R2": {
+          "n": 20,
+          "successes": 13,
+          "sr_pct": 65.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            10.0
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "Step 4C": {
+          "n": 20,
+          "successes": 13,
+          "sr_pct": 65.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -35.0,
+            15.0
+          ],
+          "wins": 2,
+          "losses": 4
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 20,
+          "successes": 10,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": -25.0,
+          "ci95_pp": [
+            -50.0,
+            5.0
+          ],
+          "wins": 2,
+          "losses": 7
+        },
+        "CoEvo-R1": {
+          "n": 20,
+          "successes": 7,
+          "sr_pct": 35.0,
+          "fall_pct": 0.0,
+          "delta_pp": -40.0,
+          "ci95_pp": [
+            -65.0,
+            -15.0
+          ],
+          "wins": 1,
+          "losses": 9
+        },
+        "CoEvo-R2": {
+          "n": 20,
+          "successes": 12,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": -15.0,
+          "ci95_pp": [
+            -35.0,
+            5.0
+          ],
+          "wins": 1,
+          "losses": 4
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 20,
+          "successes": 11,
+          "sr_pct": 55.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -50.0,
+            10.0
+          ],
+          "wins": 3,
+          "losses": 7
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 30,
+          "successes": 17,
+          "sr_pct": 56.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 30,
+          "successes": 17,
+          "sr_pct": 56.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -23.33,
+            23.33
+          ],
+          "wins": 6,
+          "losses": 6
+        },
+        "Step 4 R2": {
+          "n": 30,
+          "successes": 16,
+          "sr_pct": 53.33,
+          "fall_pct": 0.0,
+          "delta_pp": -3.33,
+          "ci95_pp": [
+            -23.33,
+            16.67
+          ],
+          "wins": 4,
+          "losses": 5
+        },
+        "Step 4C": {
+          "n": 30,
+          "successes": 15,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": -6.67,
+          "ci95_pp": [
+            -26.67,
+            13.33
+          ],
+          "wins": 4,
+          "losses": 6
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 30,
+          "successes": 13,
+          "sr_pct": 43.33,
+          "fall_pct": 0.0,
+          "delta_pp": -13.33,
+          "ci95_pp": [
+            -36.67,
+            10.0
+          ],
+          "wins": 5,
+          "losses": 9
+        },
+        "CoEvo-R1": {
+          "n": 30,
+          "successes": 9,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": -26.67,
+          "ci95_pp": [
+            -46.67,
+            -6.67
+          ],
+          "wins": 2,
+          "losses": 10
+        },
+        "CoEvo-R2": {
+          "n": 30,
+          "successes": 16,
+          "sr_pct": 53.33,
+          "fall_pct": 0.0,
+          "delta_pp": -3.33,
+          "ci95_pp": [
+            -23.33,
+            16.67
+          ],
+          "wins": 4,
+          "losses": 5
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 30,
+          "successes": 12,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": -16.67,
+          "ci95_pp": [
+            -36.67,
+            3.33
+          ],
+          "wins": 3,
+          "losses": 8
+        }
+      }
+    },
+    "Upper-Body-Manipulation/task2": {
+      "ID": {
+        "70k": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -50.0,
+            50.0
+          ],
+          "wins": 3,
+          "losses": 3
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 8,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 30.0,
+          "ci95_pp": [
+            -10.0,
+            70.0
+          ],
+          "wins": 4,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -30.0,
+            50.0
+          ],
+          "wins": 3,
+          "losses": 2
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 8,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 30.0,
+          "ci95_pp": [
+            -10.0,
+            70.0
+          ],
+          "wins": 4,
+          "losses": 1
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -40.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 2
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": -50.0,
+          "ci95_pp": [
+            -80.0,
+            -20.0
+          ],
+          "wins": 0,
+          "losses": 5
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 40.0,
+          "ci95_pp": [
+            0.0,
+            80.0
+          ],
+          "wins": 5,
+          "losses": 1
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 20,
+          "successes": 8,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 20,
+          "successes": 8,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -35.0,
+            35.0
+          ],
+          "wins": 6,
+          "losses": 6
+        },
+        "Step 4 R2": {
+          "n": 20,
+          "successes": 15,
+          "sr_pct": 75.0,
+          "fall_pct": 0.0,
+          "delta_pp": 35.0,
+          "ci95_pp": [
+            5.0,
+            65.0
+          ],
+          "wins": 9,
+          "losses": 2
+        },
+        "Step 4C": {
+          "n": 20,
+          "successes": 10,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -20.0,
+            40.0
+          ],
+          "wins": 6,
+          "losses": 4
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 20,
+          "successes": 14,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 30.0,
+          "ci95_pp": [
+            0.0,
+            55.0
+          ],
+          "wins": 8,
+          "losses": 2
+        },
+        "CoEvo-R1": {
+          "n": 20,
+          "successes": 9,
+          "sr_pct": 45.0,
+          "fall_pct": 0.0,
+          "delta_pp": 5.0,
+          "ci95_pp": [
+            -25.0,
+            35.0
+          ],
+          "wins": 6,
+          "losses": 5
+        },
+        "CoEvo-R2": {
+          "n": 20,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": -40.0,
+          "ci95_pp": [
+            -60.0,
+            -20.0
+          ],
+          "wins": 0,
+          "losses": 8
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 20,
+          "successes": 17,
+          "sr_pct": 85.0,
+          "fall_pct": 0.0,
+          "delta_pp": 45.0,
+          "ci95_pp": [
+            20.0,
+            70.0
+          ],
+          "wins": 10,
+          "losses": 1
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 30,
+          "successes": 8,
+          "sr_pct": 26.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 30,
+          "successes": 8,
+          "sr_pct": 26.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -23.33,
+            23.33
+          ],
+          "wins": 6,
+          "losses": 6
+        },
+        "Step 4 R2": {
+          "n": 30,
+          "successes": 15,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 23.33,
+          "ci95_pp": [
+            3.33,
+            43.33
+          ],
+          "wins": 9,
+          "losses": 2
+        },
+        "Step 4C": {
+          "n": 30,
+          "successes": 10,
+          "sr_pct": 33.33,
+          "fall_pct": 0.0,
+          "delta_pp": 6.67,
+          "ci95_pp": [
+            -13.33,
+            26.67
+          ],
+          "wins": 6,
+          "losses": 4
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 30,
+          "successes": 14,
+          "sr_pct": 46.67,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            0.0,
+            40.0
+          ],
+          "wins": 8,
+          "losses": 2
+        },
+        "CoEvo-R1": {
+          "n": 30,
+          "successes": 9,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": 3.33,
+          "ci95_pp": [
+            -16.67,
+            23.33
+          ],
+          "wins": 6,
+          "losses": 5
+        },
+        "CoEvo-R2": {
+          "n": 30,
+          "successes": 0,
+          "sr_pct": 0.0,
+          "fall_pct": 0.0,
+          "delta_pp": -26.67,
+          "ci95_pp": [
+            -43.33,
+            -10.0
+          ],
+          "wins": 0,
+          "losses": 8
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 30,
+          "successes": 17,
+          "sr_pct": 56.67,
+          "fall_pct": 0.0,
+          "delta_pp": 30.0,
+          "ci95_pp": [
+            10.0,
+            50.0
+          ],
+          "wins": 10,
+          "losses": 1
+        }
+      }
+    },
+    "Whole-Body-Coordination/task1": {
+      "ID": {
+        "70k": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 4,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -50.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 2
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": -40.0,
+          "ci95_pp": [
+            -70.0,
+            -10.0
+          ],
+          "wins": 0,
+          "losses": 4
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 10,
+          "successes": 4,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 4,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -50.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 2
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 1,
+          "sr_pct": 10.0,
+          "fall_pct": 0.0,
+          "delta_pp": -30.0,
+          "ci95_pp": [
+            -60.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 2,
+          "sr_pct": 20.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -60.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -40.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 2
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 4,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 20,
+          "successes": 10,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 20,
+          "successes": 10,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -15.0,
+            15.0
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "Step 4 R2": {
+          "n": 20,
+          "successes": 9,
+          "sr_pct": 45.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -20.0,
+            10.0
+          ],
+          "wins": 1,
+          "losses": 2
+        },
+        "Step 4C": {
+          "n": 20,
+          "successes": 8,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            10.0
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 20,
+          "successes": 8,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -25.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 2
+        },
+        "CoEvo-R1": {
+          "n": 20,
+          "successes": 6,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -40.0,
+            -5.0
+          ],
+          "wins": 0,
+          "losses": 4
+        },
+        "CoEvo-R2": {
+          "n": 20,
+          "successes": 6,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -40.0,
+            -5.0
+          ],
+          "wins": 0,
+          "losses": 4
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 20,
+          "successes": 8,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -25.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 2
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 30,
+          "successes": 14,
+          "sr_pct": 46.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 30,
+          "successes": 14,
+          "sr_pct": 46.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -10.0,
+            10.0
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "Step 4 R2": {
+          "n": 30,
+          "successes": 11,
+          "sr_pct": 36.67,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -23.33,
+            3.33
+          ],
+          "wins": 1,
+          "losses": 4
+        },
+        "Step 4C": {
+          "n": 30,
+          "successes": 9,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": -16.67,
+          "ci95_pp": [
+            -33.33,
+            0.0
+          ],
+          "wins": 1,
+          "losses": 6
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 30,
+          "successes": 11,
+          "sr_pct": 36.67,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -23.33,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        },
+        "CoEvo-R1": {
+          "n": 30,
+          "successes": 8,
+          "sr_pct": 26.67,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -36.67,
+            -3.33
+          ],
+          "wins": 1,
+          "losses": 7
+        },
+        "CoEvo-R2": {
+          "n": 30,
+          "successes": 9,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": -16.67,
+          "ci95_pp": [
+            -33.33,
+            0.0
+          ],
+          "wins": 1,
+          "losses": 6
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 30,
+          "successes": 12,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": -6.67,
+          "ci95_pp": [
+            -16.67,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 2
+        }
+      }
+    },
+    "Bimanual-Coordination/task6": {
+      "ID": {
+        "70k": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            0.0,
+            50.0
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -30.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            0.0,
+            50.0
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 4,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 20,
+          "successes": 18,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 20,
+          "successes": 19,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": 5.0,
+          "ci95_pp": [
+            0.0,
+            15.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 20,
+          "successes": 19,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": 5.0,
+          "ci95_pp": [
+            -10.0,
+            20.0
+          ],
+          "wins": 2,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            25.0
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            25.0
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            25.0
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            25.0
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 20,
+          "successes": 19,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": 5.0,
+          "ci95_pp": [
+            0.0,
+            15.0
+          ],
+          "wins": 1,
+          "losses": 0
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 30,
+          "successes": 23,
+          "sr_pct": 76.67,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 30,
+          "successes": 26,
+          "sr_pct": 86.67,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            23.33
+          ],
+          "wins": 3,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 30,
+          "successes": 24,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 3.33,
+          "ci95_pp": [
+            -10.0,
+            16.67
+          ],
+          "wins": 3,
+          "losses": 2
+        },
+        "Step 4C": {
+          "n": 30,
+          "successes": 25,
+          "sr_pct": 83.33,
+          "fall_pct": 0.0,
+          "delta_pp": 6.67,
+          "ci95_pp": [
+            0.0,
+            16.67
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 30,
+          "successes": 27,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 13.33,
+          "ci95_pp": [
+            3.33,
+            26.67
+          ],
+          "wins": 4,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 30,
+          "successes": 26,
+          "sr_pct": 86.67,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            23.33
+          ],
+          "wins": 3,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 30,
+          "successes": 24,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 3.33,
+          "ci95_pp": [
+            -6.67,
+            16.67
+          ],
+          "wins": 2,
+          "losses": 1
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 30,
+          "successes": 24,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 3.33,
+          "ci95_pp": [
+            0.0,
+            10.0
+          ],
+          "wins": 1,
+          "losses": 0
+        }
+      }
+    },
+    "Lower-Body-Control/task1": {
+      "ID": {
+        "70k": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 40.0,
+          "ci95_pp": [
+            0.0,
+            80.0
+          ],
+          "wins": 5,
+          "losses": 1
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 5,
+          "sr_pct": 50.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -40.0,
+            40.0
+          ],
+          "wins": 2,
+          "losses": 2
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -60.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 20.0,
+          "ci95_pp": [
+            0.0,
+            50.0
+          ],
+          "wins": 2,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 3,
+          "sr_pct": 30.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -60.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 4,
+          "sr_pct": 40.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -40.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 2
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            -30.0,
+            50.0
+          ],
+          "wins": 3,
+          "losses": 2
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 20,
+          "successes": 19,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -15.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 20,
+          "successes": 18,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -25.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 2
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 20,
+          "successes": 19,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -15.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "CoEvo-R1": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 20,
+          "successes": 19,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -15.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 20,
+          "successes": 19,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -15.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 30,
+          "successes": 25,
+          "sr_pct": 83.33,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 30,
+          "successes": 29,
+          "sr_pct": 96.67,
+          "fall_pct": 0.0,
+          "delta_pp": 13.33,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 5,
+          "losses": 1
+        },
+        "Step 4 R2": {
+          "n": 30,
+          "successes": 24,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": -3.33,
+          "ci95_pp": [
+            -16.67,
+            10.0
+          ],
+          "wins": 2,
+          "losses": 3
+        },
+        "Step 4C": {
+          "n": 30,
+          "successes": 21,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": -13.33,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 1,
+          "losses": 5
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 30,
+          "successes": 26,
+          "sr_pct": 86.67,
+          "fall_pct": 0.0,
+          "delta_pp": 3.33,
+          "ci95_pp": [
+            -6.67,
+            16.67
+          ],
+          "wins": 2,
+          "losses": 1
+        },
+        "CoEvo-R1": {
+          "n": 30,
+          "successes": 23,
+          "sr_pct": 76.67,
+          "fall_pct": 0.0,
+          "delta_pp": -6.67,
+          "ci95_pp": [
+            -20.0,
+            6.67
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "CoEvo-R2": {
+          "n": 30,
+          "successes": 23,
+          "sr_pct": 76.67,
+          "fall_pct": 0.0,
+          "delta_pp": -6.67,
+          "ci95_pp": [
+            -20.0,
+            6.67
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 30,
+          "successes": 25,
+          "sr_pct": 83.33,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -16.67,
+            16.67
+          ],
+          "wins": 3,
+          "losses": 3
+        }
+      }
+    },
+    "Postural-Adaptation/task4": {
+      "ID": {
+        "70k": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": -30.0,
+          "ci95_pp": [
+            -60.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": -30.0,
+          "ci95_pp": [
+            -60.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": -30.0,
+          "ci95_pp": [
+            -60.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 8,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": -20.0,
+          "ci95_pp": [
+            -50.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 2
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 20,
+          "successes": 19,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -15.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "Step 4 R2": {
+          "n": 20,
+          "successes": 19,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -15.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 20,
+          "successes": 18,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -25.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 2
+        },
+        "CoEvo-R2": {
+          "n": 20,
+          "successes": 17,
+          "sr_pct": 85.0,
+          "fall_pct": 0.0,
+          "delta_pp": -15.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 20,
+          "successes": 18,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -25.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 2
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 30,
+          "successes": 30,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 30,
+          "successes": 26,
+          "sr_pct": 86.67,
+          "fall_pct": 0.0,
+          "delta_pp": -13.33,
+          "ci95_pp": [
+            -26.67,
+            -3.33
+          ],
+          "wins": 0,
+          "losses": 4
+        },
+        "Step 4 R2": {
+          "n": 30,
+          "successes": 26,
+          "sr_pct": 86.67,
+          "fall_pct": 0.0,
+          "delta_pp": -13.33,
+          "ci95_pp": [
+            -26.67,
+            -3.33
+          ],
+          "wins": 0,
+          "losses": 4
+        },
+        "Step 4C": {
+          "n": 30,
+          "successes": 27,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -23.33,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 30,
+          "successes": 28,
+          "sr_pct": 93.33,
+          "fall_pct": 0.0,
+          "delta_pp": -6.67,
+          "ci95_pp": [
+            -16.67,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 2
+        },
+        "CoEvo-R1": {
+          "n": 30,
+          "successes": 28,
+          "sr_pct": 93.33,
+          "fall_pct": 0.0,
+          "delta_pp": -6.67,
+          "ci95_pp": [
+            -16.67,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 2
+        },
+        "CoEvo-R2": {
+          "n": 30,
+          "successes": 27,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -23.33,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 30,
+          "successes": 27,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -23.33,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 3
+        }
+      }
+    },
+    "Upper-Body-Manipulation/task3": {
+      "ID": {
+        "70k": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 9,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 10,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "OOD": {
+        "70k": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 10,
+          "successes": 8,
+          "sr_pct": 80.0,
+          "fall_pct": 0.0,
+          "delta_pp": 10.0,
+          "ci95_pp": [
+            0.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -40.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 2
+        },
+        "Step 4C": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -30.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 10,
+          "successes": 6,
+          "sr_pct": 60.0,
+          "fall_pct": 0.0,
+          "delta_pp": -10.0,
+          "ci95_pp": [
+            -40.0,
+            20.0
+          ],
+          "wins": 1,
+          "losses": 2
+        },
+        "CoEvo-R1": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 10,
+          "successes": 7,
+          "sr_pct": 70.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -30.0,
+            30.0
+          ],
+          "wins": 1,
+          "losses": 1
+        }
+      },
+      "Nominal": {
+        "70k": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 20,
+          "successes": 19,
+          "sr_pct": 95.0,
+          "fall_pct": 0.0,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -15.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "Step 4C": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R1": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 20,
+          "successes": 20,
+          "sr_pct": 100.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        }
+      },
+      "Full": {
+        "70k": {
+          "n": 30,
+          "successes": 27,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "Step 3": {
+          "n": 30,
+          "successes": 28,
+          "sr_pct": 93.33,
+          "fall_pct": 0.0,
+          "delta_pp": 3.33,
+          "ci95_pp": [
+            0.0,
+            10.0
+          ],
+          "wins": 1,
+          "losses": 0
+        },
+        "Step 4 R2": {
+          "n": 30,
+          "successes": 25,
+          "sr_pct": 83.33,
+          "fall_pct": 0.0,
+          "delta_pp": -6.67,
+          "ci95_pp": [
+            -20.0,
+            6.67
+          ],
+          "wins": 1,
+          "losses": 3
+        },
+        "Step 4C": {
+          "n": 30,
+          "successes": 26,
+          "sr_pct": 86.67,
+          "fall_pct": 0.0,
+          "delta_pp": -3.33,
+          "ci95_pp": [
+            -10.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1
+        },
+        "CoEvo-P1-LoRA": {
+          "n": 30,
+          "successes": 26,
+          "sr_pct": 86.67,
+          "fall_pct": 0.0,
+          "delta_pp": -3.33,
+          "ci95_pp": [
+            -13.33,
+            6.67
+          ],
+          "wins": 1,
+          "losses": 2
+        },
+        "CoEvo-R1": {
+          "n": 30,
+          "successes": 27,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2": {
+          "n": 30,
+          "successes": 27,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0
+        },
+        "CoEvo-R2-FullBase": {
+          "n": 30,
+          "successes": 27,
+          "sr_pct": 90.0,
+          "fall_pct": 0.0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -10.0,
+            10.0
+          ],
+          "wins": 1,
+          "losses": 1
+        }
+      }
+    }
+  }
+}
