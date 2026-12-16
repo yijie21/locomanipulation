@@ -12,8 +12,28 @@ REPO = Path(__file__).resolve().parents[1]
 RSI = REPO / "scripts" / "rsi"
 sys.path.insert(0, str(RSI))
 
-import gate as GATE  # noqa: E402
-import verdict as V  # noqa: E402
+CLASH = ("gate", "batch", "verdict")
+
+
+def _rsi(name: str):
+    """scripts/rsi/<name>.py under a name of its own: scripts/gate.py (the collection gate, imported as `gate` by
+    test_gate_failure_reasons.py earlier in the same session) would otherwise be what a plain `import gate` returns."""
+    saved = {k: sys.modules.pop(k, None) for k in CLASH}
+    try:
+        spec = importlib.util.spec_from_file_location(f"locoman_bench_verdict_{name}", RSI / f"{name}.py")
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        return mod
+    finally:
+        for k, v in saved.items():
+            sys.modules.pop(k, None)
+            if v is not None:
+                sys.modules[k] = v
+
+
+GATE = _rsi("gate")
+V = _rsi("verdict")
 
 CAPS = dict(tier_b_cap=0.30, fallback_cap=0.20, exempt=["bc2"], learn_tol=0.05)
 PARAMS = dict(p_max=0.05, alpha_task=0.05, teacher_caps=CAPS)
