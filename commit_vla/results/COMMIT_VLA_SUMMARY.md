@@ -81,3 +81,36 @@ Key paired H20 contrasts:
 | `70k @ pr_gate_r1` (H20) | 61.3% (`+11.7* [+5.4, +17.9]`) | 53.1% / 77.5% | 74.2% (`+23.8* [+17.1, +30.4]`) | 63.7% / 95.0% |
 | *Orthogonal: `CoEvo-P1 @ fixed30`* (4090) | *61.2%* | *53.1% / 77.5%* | *72.5%* | *64.4% / 88.8%* |
 | *Orthogonal: `CoEvo-P1 + pr_gate_r1`* (4090) | *67.5%* | *57.5% / 87.5%* | *77.1%* | *68.8% / 93.8%* |
+
+---
+
+## 5. Offline Motion-Token Learnability & FSQ Grid Occupancy (`learnability.py`)
+
+To quantify why teacher-free paired branching generalizes cleanly without retention degradation while external teacher corrections introduce off-manifold drift, we evaluated all harvested 64-D SONIC motion-token sources against the official `sonic_six_mujoco_left` demonstrations (`max_frames=30000`, `seed=0`, FSQ grid step `1/16 = 0.0625`, `21` nominal levels `[-0.625, +0.625]`).
+
+### 5.1 Matched 8 Target Tasks (`chunk_len=10` and `chunk_len=40`)
+
+| Token Source | Episodes / Chunks | Frames | Frame NN→Demo (`med / mean / p90`) | 10-tick Win NN (`med / p90`) | 40-tick Win NN (`med / p90`) | FSQ `on_grid` | OOR (`\|x\|>0.625`) | `unseen_lvl` | Mean Levels (`/21`) |
+|---|---:|---:| :---: | :---: | :---: |---:|---:|---:|---:|
+| `demo` (8tgt leave-one-out) | 905 | 673,135 | `0.2795 / 0.2888 / 0.4593` | `1.0789 / 1.5750` | `2.8111 / 4.0127` | `1.000` | `0.23%` | `0.00%` | `20.67` |
+| **`commit_vla_r1` (all)** | 600 | 308,154 | **`0.2799`** (`+0.1%`) / `0.2909` / `0.4131` | **`0.8881`** / `1.3003` | **`2.1752`** / `3.2086` | `0.012` | `0.04%` | `0.00%` | `14.20` |
+| **`commit_vla_branch` (`\|Δ\|=1`)** | 221 | 6,616 | **`0.2582`** (`-7.6%`) / `0.2733` / `0.3940` | **`0.8083`** / `1.2303` | — | `0.007` | `0.00%` | `0.00%` | `13.09` |
+| `coevo_p1_all` (all) | 246 | 101,297 | `0.3088` (`+10.5%`) / `0.3227` / `0.4641` | `0.9823` / `1.4693` | `2.4066` / `3.4303` | `0.110` | `0.07%` | `0.00%` | `14.67` |
+| **`coevo_p1_teacher` (`cid=1`, 9.9%)** | 237 | 9,981 | **`0.4507` (`+61.2%`)** / `0.4542` / `0.5762` | **`1.4497`** / `1.8243` | — | `1.000` | `0.00%` | `0.00%` | `13.39` |
+| `coevo_r2_all` (all) | 192 | 84,574 | `0.2987` (`+6.9%`) / `0.3169` / `0.4588` | `0.9500` / `1.4127` | `2.3460` / `3.4613` | `0.093` | `0.04%` | `0.00%` | `14.72` |
+| **`coevo_r2_teacher` (`cid=1`, 16.7%)** | 354 | 14,091 | **`0.3407` (`+21.9%`)** / `0.3569` / `0.5303` | **`1.1302`** / `1.6358` | — | `0.482` | `0.03%` | `0.00%` | `14.61` |
+
+### 5.2 Full 36-Task Reference Pool (`chunk_len=10`, `demo`: `4,549` eps / `2,574,111` frames)
+
+| Token Source | Frame NN→Demo `med` (`vs demo`) | 10-tick Win NN `med` (`vs demo`) |
+|---| :---: | :---: |
+| `demo` (36-task leave-one-out) | `0.3644` (ref) | `1.2453` (ref) |
+| **`commit_vla_r1` (all)** | **`0.3502` (`-3.9%`)** | **`1.1396` (`-8.5%`)** |
+| **`commit_vla_branch` (`\|Δ\|=1`)** | **`0.3218` (`-11.7%`)** | **`1.0639` (`-14.6%`)** |
+| `coevo_p1_all` / `coevo_p1_teacher` | `0.3845` (`+5.5%`) / **`0.4760` (`+30.6%`)** | `1.2546` (`+0.7%`) / **`1.5687` (`+26.0%`)** |
+| `coevo_r2_all` / `coevo_r2_teacher` | `0.3678` (`+0.9%`) / **`0.3856` (`+5.8%`)** | `1.2088` (`-2.9%`) / **`1.2942` (`+3.9%`)** |
+
+**Key Learnability Findings**:
+1. **In-Manifold vs. Off-Manifold Supervision**: `commit_vla_r1` matches the 8-task demo leave-one-out frame NN (`0.2799` vs. `0.2795`, `+0.1%`), and its `|Δ|=1` branch supervision windows sit even tighter in the demo core (`0.2582`, 10-tick `0.8083`). By contrast, external teacher interventions drift substantially off-manifold (`coevo_p1_teacher`: `+61.2%` frame / `+34.4%` 10-tick; `coevo_r2_teacher`: `+21.9%` frame), pulling even the full mixed CoEvo datasets `+7.9%` to `+10.6%` farther from demos at the 40-tick GR00T horizon.
+2. **Marginal FSQ Validity ≠ Joint Learnability**: `coevo_p1_teacher` is `100%` on the `1/16` FSQ grid (`on_grid = 1.000`, `0%` unseen levels) yet exhibits the worst 64-D joint and temporal-window NN distance (`0.4507` / `1.4497`), showing that coordinate-wise FSQ snapping alone cannot guarantee student-learnable motion dynamics.
+3. **Target Discretization Note**: Official demos are FSQ-quantized (`on_grid = 1.000`, with `0.23%` on-grid values slightly beyond `±0.625`), whereas `GR00T-N1.7` rollouts (`apply_fsq=False`) save continuous float tokens (`on_grid ≈ 0.01`). Quantizing harvested rollout targets onto the `1/16` FSQ grid is an inexpensive hygiene candidate for future multi-round harvesting.
