@@ -162,9 +162,11 @@ def task_of(label: str, rnd: dict | None = None) -> str:
 
 
 def gate_params(caps: dict) -> dict:
-    """The family's caps the verdict reads (verdict.py): p_max, min_net (scene only), alpha_task."""
-    return dict(p_max=caps.get("p_max"), min_net=caps.get("min_net", MIN_NET), alpha_task=caps.get("alpha_task"),
-                loss_share=caps.get("loss_share", LOSS_SHARE))  # fmt: skip
+    """The family's caps the verdict reads (verdict.py): p_max, min_net (scene only), alpha_task; teacher_caps only when
+    the family has them (the LocoMan teacher families, spec Q17 B)."""
+    out = dict(p_max=caps.get("p_max"), min_net=caps.get("min_net", MIN_NET), alpha_task=caps.get("alpha_task"),
+               loss_share=caps.get("loss_share", LOSS_SHARE))  # fmt: skip
+    return {**out, "teacher_caps": caps["teacher_caps"]} if caps.get("teacher_caps") else out
 
 
 def per_task(cand: dict, inc: dict, keys: list[str]) -> dict:

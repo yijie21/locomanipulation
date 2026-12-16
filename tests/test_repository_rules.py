@@ -137,6 +137,18 @@ def test_runbooks_may_only_name_paths_that_exist(tmp_path):
     assert rules.navigation_errors(tmp_path, {name: 180}) == []
 
 
+def test_a_runbook_may_name_a_glob_that_matches(tmp_path):
+    name = rules.COMMAND_DOCUMENTS[0]
+    path = tmp_path / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('    make test TESTS="tests/test_line_*.py"\n')
+    errors = rules.navigation_errors(tmp_path, {name: 180})
+    assert len(errors) == 1 and "tests/test_line_*.py" in errors[0]
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests/test_line_a.py").touch()
+    assert rules.navigation_errors(tmp_path, {name: 180}) == []
+
+
 def test_a_runbook_may_name_the_experiment_file_it_tells_you_to_create(tmp_path):
     name = rules.COMMAND_DOCUMENTS[0]
     path = tmp_path / name

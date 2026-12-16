@@ -3,7 +3,7 @@
 A family file with `"backend": "bench"` and a `"bench"` block runs every round (diagnostic, probe, draft, check half, gate,
 sealed) through the adapter's own command, `python -m locomani.bench.<name> run <Task> ...`, from the bench root:
 
-    "bench": {"name": "simple" | "locomanilab" | "bigym2" | "humanoidarena", "root": <a bench worktree>, "options": {BenchOptions overrides},
+    "bench": {"name": "simple" | "locomanilab" | "bigym2" | "humanoidarena" | "locoman", "root": <a bench worktree>, "options": {BenchOptions overrides},
               "config": {the adapter's config fields, --set k=v; e.g. slots}, "python": optional, "files": optional globs,
               "render": "every_step" optional, "memo": true optional}
 
@@ -14,13 +14,14 @@ stands on:
 - bench_common.py: paths, default caps, the family file, the seed package and its write guard, the process handling, the
   files of a stored round, the render and memo switches, the sandbox walk;
 - bench_pools.py: the pools (the anti-leaderboard wall: the hidden split seeds and ids);
-- bench_rows.py: the round's shape, the steps, the cards file; bench_simple.py, bench_lml.py, bench_seeded.py: what an
-  adapter's record means (the row schema, the card text, the leak patterns, the forbidden paths, the failure classes).
+- bench_rows.py: the round's shape, the steps, the cards file; bench_simple.py, bench_lml.py, bench_seeded.py,
+  bench_locoman.py: what an adapter's record means (the row schema, the card text, the leak patterns, the forbidden paths,
+  the failure classes).
 
 What is adapter specific is ONE table below (ADAPTERS): the module name, the seed and guard paths, which files are read and
 hashed, the config keys the backend sets itself (practice files, kinds, run dir, the look cache) and the render flag, and the
 module that knows the adapter's row schema (`rows`). A new adapter is one more entry. The adapters whose episodes are seed
-pools (`pool_mode` "seeds": BiGym 2.0, HumanoidArena) have no practice files (bench_pools.py). Nothing here starts a
+pools (`pool_mode` "seeds": BiGym 2.0, HumanoidArena, LocoMan) have no practice files (bench_pools.py). Nothing here starts a
 simulator itself.
 """
 
@@ -210,6 +211,47 @@ ADAPTERS: dict[str, dict] = {
             P=20000, A=20000, S=20000
         ),  # 1000 groups of 20 each (config.POOLS); the groups 0-2 are no letter
         tasks=("pp_box", "double_desk", "open_door"),
+    ),
+    "locoman": dict(  # the RSI teacher on LocoMan's student failures; the episodes are stored takeover roots
+        module="locomani.bench.locoman",
+        seed="src/locomani/bench/locoman/seed",
+        guard="src/locomani/bench/locoman/guard.py",
+        files=(  # read-only copies for roles: the runner, the judge and row, the guard, the switches, the teacher's facade
+            "src/locomani/bench/options.py",
+            "src/locomani/bench/locoman/run.py",
+            "src/locomani/bench/locoman/judge.py",
+            "src/locomani/bench/locoman/record.py",
+            "src/locomani/bench/locoman/guard.py",
+            "src/locomani/locoman/teacher/*.py",
+        ),
+        hash_files=(  # in the signature, not shown to roles: the pools and episodes, the config, the LocoMan runtime
+            "src/locomani/bench/locoman/*.py",
+            "src/locomani/bench/spec.py",
+            "src/locomani/config_base.py",
+            "configs/bench/locoman.yaml",
+            *(
+                f"src/locomani/locoman/{m}.py"
+                for m in "env judge sonic planner g1 stub_scene snapshot rollout policy manifest config monitor".split()
+            ),
+            "src/locomani/locoman/data/*.json",
+        ),
+        kinds=None,  # no kinds key: the pools are letters of its `pools` config field
+        practice_keys=(),  # no practice files: the episodes are `<key>/<P|A|S>/<n>`, entries of the adapter's pool files
+        render_key=None,  # the ego camera is the student's (`render`, a config field), not the loop's
+        cache_key=None,
+        own=("pools", "run_dir", "lock_file"),
+        strip_env=("LOCOMAN", "SIMPLE_", "LML_"),
+        tmpdir=True,
+        units=1,  # one LocoMan bed at a time (one GPU: the shared GR00T server); the lock file is the scratch directory's
+        benchmark="third_party/LocoMan",
+        rows="bench_locoman",
+        stub_file="skill.py",
+        pool_mode="seeds",
+        # the highest index + 1 of each pool (locomani.bench.locoman.config.POOLS): P 0..59, A and S 100..159, so a
+        # hidden block (at index >= bench_pools.OFFSET_FLOOR = 100) fits; small on purpose: an entry is a stored student
+        # failure that `python -m locomani.bench.locoman pools` builds ahead of time (60 per task, spec Q20)
+        pool_sizes=dict(P=60, A=160, S=160),
+        tasks=("bc1", "bc2", "bc6", "stub_lift", "stub_stand"),
     ),
 }
 
@@ -661,7 +703,9 @@ def run_jobs(jobs, family, pool, procs, log, gpus, stop=None, where: str = "prob
 # ----------------------------------------------------------------------------------------------------- cards
 def rows_module_of(rounds: list[dict]) -> str:
     """The rows module a round list belongs to: a LocoManiLab round keeps its raw record under `lml`, a seed-pool adapter's
-    under `seeded`, SIMPLE's under `simple` (what old ledgers hold)."""
+    under `seeded` (LocoMan's under `locoman`), SIMPLE's under `simple` (what old ledgers hold)."""
+    if any("locoman" in r for r in rounds):
+        return "bench_locoman"
     if any("seeded" in r for r in rounds):
         return "bench_seeded"
     return "bench_lml" if any("lml" in r for r in rounds) else "bench_simple"

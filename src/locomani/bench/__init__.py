@@ -6,7 +6,7 @@
     registry.py   benchmark name -> its SPEC, imported lazily
     channels.py   what a benchmark session hands to perception and to the body (camera streams, the privileged
                   state that only the truth view, the judge and the records may read)
-    <name>/       one package per benchmark: simple, locomanilab, bigym2, humanoidarena
+    <name>/       one package per benchmark: simple, locomanilab, bigym2, humanoidarena, locoman
 
 Inspect a resolved run or the tables:  python -m locomani.bench show --bench simple --bench-set target=truth
 """

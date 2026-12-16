@@ -71,9 +71,11 @@ COMMAND_DOCUMENTS = (
     "docs/object_grasp.md",
     "docs/rsi.md",  # 2026-10-20: the main line's runbook
     "docs/rsi_logistics_room.md",  # 2026-10-24: the scene RSI runbook on the logistics room (TODO 38)
+    "docs/locoman.md",  # 2026-12-15: the RSI teacher on LocoMan (branch locoman-henry)
 )
-# Only the source tree. `outputs/` is runtime and `<name>`/`*`/`$VAR` are placeholders.
-COMMAND_PATH = re.compile(r"(?<![\w/-])((?:scripts|configs|src|tests)/[\w./-]*[\w-])")
+# Only the source tree. `outputs/` is runtime and `<name>`/`*`/`$VAR` are placeholders. A `*` inside a file name
+# (`tests/test_locoman_*.py`, 2026-12-15) is kept and checked as a glob that must match at least one path.
+COMMAND_PATH = re.compile(r"(?<![\w/-])((?:scripts|configs|src|tests)/(?:[\w./-]|\*(?=[\w.]))*[\w-])")
 
 # A runbook that says "look in the log for X" has to name an X something prints.
 # 2026-09-18: both runbooks told the reader to grep train.log for `Saving checkpoint`.
@@ -228,7 +230,7 @@ def command_path_errors(root: Path, name: str, body: str) -> list[str]:
     return [
         f"{name}: names {path}, which does not exist; a runbook may only print commands that run"
         for path in sorted(set(COMMAND_PATH.findall(body)) - created)
-        if not (root / path).exists()
+        if not (any(root.glob(path)) if "*" in path else (root / path).exists())
     ]
 
 

@@ -1,0 +1,89 @@
+# LocoMan 上的 RSI Teacher：决策与实现规格（2026-12-15）
+
+分支 `locoman-henry`（从 main c89dea30 切出）。原 CoEvoDAgger 复现在孤儿分支 `locoman`（88029603），本页是 2026-12-15 和用户逐条问答（grilling，Q1–Q23）定下的方案。
+用户 12-15 定的范围：**先只实现代码、做 smoke test，不跑整个流水线**（不下载 35 GB 数据、不训练、不跑真实内外循环）。
+
+## 目标
+
+让 Teacher 学会在学生 VLA（GR00T-N1.7，LocoMan checkpoint-70000）失败的地方生成正确的数据，并且这些数据能让学生变好。
+Teacher 不再是原来的确定性技能库，而是 main 上的 RSI 循环：Claude 各角色改 Teacher 代码，门槛和封存集验收。
+
+## 决策
+
+| # | 决定 |
+|---|---|
+| 动作接口 | SONIC v1.1 planner + encoder，上半身用 IK（参考 main）。复用 main 运动层的九个原语接口（walk_to、turn、sidestep、posture、reach、grip、release、squeeze、hold），外加旧 Teacher 的四个原语（重采样、残差、切向引导、手部时机）作积木 |
+| Q1 C | 数据分两档：先最小纠正并交还学生；做不到时在比例上限内整段接管。分开标记、分开加权 |
+| Q2 A | 接管点用固定的 `select_takeover_root`，修掉“接管点落在回合末尾”的 bug |
+| Q3 A | Teacher 读仿真真值，不用 SAM3 和 VLM |
+| Q4 B | 试点任务 Bimanual-Coordination task1 / task2 / task6（70k：11/30、0/30、23/30） |
+| Q5、Q15 A | 新分支从 main 切出；LocoMan 代码作为子包搬进来，在 main 的 bench 框架里加 locoman 适配器 |
+| Q6 A、Q16 C | 学生配方用 P1-LoRA：LoRA r16 + action head，全量 base，λ 0.25，1200 步，WiSE 0.85 / 0.55 / 0.35 |
+| Q7 C | 运动学计划只作意图；token 取自学生采样里最接近意图的动作块；直接编码的 token 只作兜底，单独标记并扣分。动手前先做离线可学性检查 |
+| Q8 A | `humano` 用基于官方 LocoMan `SonicController` 的 shim 替代 |
+| Q9 A | 本机重测 70k 作为唯一基准，结论看本机配对差值 |
+| Q10 C | 两级筛选：第一级物理监测 + 进度分；第二级用共享的批处理 GR00T 服务（学生采样和风险分） |
+| Q11 A | 单卡训练：ZeRO-2 + 优化器放 CPU，micro-batch 16 × 梯度累积 3 |
+| Q12 | 先跑 1 个外轮试点，每轮 LLM 上限 100 USD，学生没过就停下复盘 |
+| Q13 A | BC2 单独一层：放宽兜底比例上限、允许整段接管、单独报告 |
+| Q14 C | 每轮只评 3 个目标任务 |
+| Q17 B | 门槛：配对救回率为主；整段接管不超过救回数 30 %；兜底 token 不超过 Teacher tick 20 %（BC2 豁免）；可学性不能明显变差 |
+| Q18 A | Claude 角色只看文字卡片 |
+| Q19 C | 不设对照组 |
+| Q20 | 每个场景 2 个种子（每任务 60 集）。学生过：BC1 + BC6 合并配对 bootstrap 95 % 区间下限 > 0，BC2 至少 6 次成功；Teacher 过：封存集救回率 BC1 + BC6 ≥ 40 %、BC2 ≥ 20 % |
+| Q21 A | 最终学生和本机 70k 各跑一次保留集（BC3、BC4、BC5、LB1、PA4、UB3 各 30 集），只出报告，Retention OOD 降 10 pp 以上标警告 |
+| Q22 A | 风险预测器在本机用 BC1/2/6 重新收集、重训 |
+| Q23 A | RSI 从空种子开始 |
+
+默认做法（用户可改）：encoder 用 LocoMan 的 `Sonic11PlannerEncoder`；planner 每 25 tick 重规划，上下文用最近 4 帧真实状态（旧做法每 10 tick 从静止上下文起步，替身上 5 s 只走 0.08 m）；交接处 token 平滑过渡；数据权重纠正 2.0、交还 1.5、学生 1.0、整段接管 1.0、兜底 token 0.5；失败池只从 `train_raw` 场景抽，评测只用 `eval_official`；env 保留旧版 Dex3 闭合姿态（和 70k 的评测一致，官方 eval 的闭合角不同）。
+
+## 本机事实
+
+- 一张 RTX 5090 32 GB，243 GB 空闲磁盘。SONIC 的 encoder、decoder、planner、`policy_parameters.hpp` 都在 `third_party/GR00T-WholeBodyControl/gear_sonic_deploy/`（哈希和 LocoMan HF 一致）。
+- 官方 LocoMan 仓库（1ccfdde，无 LICENSE 文件）放在 `third_party/LocoMan`，只在运行时导入，不拷进本仓库。
+- 冒烟解释器：`third_party/SIMPLE/.venv`（py3.10、mujoco 3.3.6 与集群一致、onnxruntime、torch 2.7）。`make test` 用的 `.venv_sim` 没有 onnxruntime，依赖 ONNX 的测试在那里跳过。
+- 没有 LocoMan 场景和 checkpoint 时，用 `g1_29dof_with_hand.xml`（43 自由度，Dex3）搭的替身场景跑通链路。
+
+## 代码布局与接口
+
+运行时 `src/locomani/locoman/`：
+
+| 模块 | 内容 |
+|---|---|
+| `config.py` | `LocomanConfig`（冻结 dataclass，`config_base` 读写）：`data_root`、`official_root`、`sonic_dir`、`parameters_hpp`、`planner_onnx`、`checkpoint`、`mjb_cache`、`onnx_threads`、`egl_device`；相对路径相对仓库根 |
+| `g1.py` | G1 关节索引、Dex3 闭合、相机常量、四元数工具；SONIC 参数由官方 `load_parameters` 读 hpp |
+| `sonic.py` | `humano` shim：`RobotState`、`MotorCommand`、`SonicController`（`reset`、`log_state_only`、`step`、`get_state` / `set_state`） |
+| `planner.py` | `PlannedMotion`（含 `from_mujoco`）、`PlannerEncoder`（`plan_locomotion`、`make_static_stand_plan`、`set_plan`、`encode_step`、纯函数 `encode_window`）；默认行为和旧版逐位一致 |
+| `env.py`、`stub_scene.py` | `LocomanEnv`：旧 `LocoMan36TasksEnv` 的接口加 `truth()`；`split="stub"` 用替身场景 |
+| `judge.py` | `OfficialJudge`（官方 eval 包，懒导入）、`StubJudge` |
+| `snapshot.py`、`monitor.py` | 旧 `det_snapshot`、`physical_monitor` |
+| `policy.py` | `Policy` 协议（`chunk`、`chunk_batch`、`features`）、`FakePolicy`、`Gr00tPolicy`、批处理 `PolicyServer` / `PolicyClient` |
+| `rollout.py`、`manifest.py` | 学生回合 `run_student`；任务表、试点和保留集、场景与种子 |
+| 学生侧 | `risk.py`、`collect.py`、`train_risk.py`、`dataset.py`、`lora.py`、`train.py`、`evaluate.py`、`learnability.py` |
+
+Teacher `src/locomani/locoman/teacher/`：`motor.py`（九个原语跑在 SONIC 上）、`intent.py`（Q7 C 的选块和兜底账）、`blocks.py`（四个旧原语）、`handback.py`（接管、交还、分档、行记录）、`screen.py`（两级筛选）、`gate.py`（Q17 B）。
+
+RSI 适配器 `src/locomani/bench/locoman/`（照 humanoidarena 的结构）：id 是 `<task>/<P|A|S>/<n>`，映射到 `train_raw` 场景和策略种子，`eval_official` 在每一层都拒绝；空种子包立刻交还；`scripts/rsi/backend_bench.py` 的 `ADAPTERS` 加 `locoman`。
+
+## 冒烟测试范围
+
+替身场景上：SONIC shim 站稳、学生假策略回合、快照恢复后状态哈希一致、planner 走路、IK 伸手、意图选块和兜底账、一次接管加交还的行记录、适配器 `run` 跑两个 id。不碰真实 LocoMan 场景、GR00T 权重和训练。
+
+## 状态
+
+2026-12-15：代码写完，按用户要求只做了冒烟，没跑整条流水线。命令和已知问题见 [runbook](../locoman.md)。
+
+验证过的：
+- 全部 `tests/test_locoman_*.py` 都通过：`.venv_sim` 和 SIMPLE 环境各跑一遍，`.venv_sim` 里跳过依赖 ONNX 的测试。改到的循环测试（verdict、no_regress、backend_bench、bench_options、family_keep）也通过。prompts 和 gate_seed 里失败的几项，都是因为别的族固定的 worktree `/workspace/code/locomanipulation-bench-loop2` 在这台机器上不存在；`locoman_bc` 的每一项都过了。
+- 替身场景冒烟：运行时四项全过（约 13 s），Teacher 四项全过（约 78 s）。
+- 适配器的 `pools`、`run`、`harvest` 三个命令都跑通了。用空种子包时，每局都是 no_rescue。换一份手写的抬盒子包，P/0 被整段接管救回（tier B，第 612 tick 成功），`harvest` 重放出 612 帧的视频和 pkl，`dataset.py` 能读。
+- `serve` 用 fake 策略起服务，客户端拿到的 `identity` 和 chunk 都对。
+- 训练只跑过 `--dry-run`，批大小算出来是 16 × 3 × 1 = 48。
+
+没跑过的：真实 LocoMan 场景、GR00T 推理、官方判分器、`loop.py` 在 `locoman_bc` 上的任何一次迭代（`--stub` 也没有）、训练、评测。
+
+下一步要用户定：
+- 下载数据和 checkpoint，建 GR00T 环境（runbook 1.3、1.5）；
+- 跑一轮试点（runbook 第 3 节，LLM 花费上限 100 USD）；
+- 风险模型要不要接进适配器（现在失败池和采数都传 `risk=None`）；
+- 救回判定的漏洞要不要先补：技能包随便动一下就交还，学生碰巧成功也算救回。

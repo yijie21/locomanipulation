@@ -1,0 +1,11 @@
+# bench/locoman: the switches the LocoMan teacher bed runs with: simulator truth for the teacher (spec Q3 A), LocoMan's own SONIC v1.1 planner + encoder; the ego camera feeds only the student
+defaults:
+- _schema
+- _self_
+bench: locoman
+target: truth
+sensor: none
+depth_noise: none
+self_pose: truth
+controller_root: truth
+controller: native

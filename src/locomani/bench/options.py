@@ -2,7 +2,7 @@
 
 One selector per mutually exclusive choice (docs/reference/standards.md, "Interfaces and configuration"):
 
-    bench            simple | locomanilab | bigym2 | humanoidarena
+    bench            simple | locomanilab | bigym2 | humanoidarena | locoman
     target           truth | perception       where the objects, their parts and the grasp poses come from: the
                                                simulator's state, or the head camera (segmentation + depth + a grasp
                                                planner on the points)
@@ -37,7 +37,7 @@ from locomani.config_base import apply_overrides, config_dump, config_from_dict,
 
 SCHEMA_VERSION = 1
 
-BENCHES = ("simple", "locomanilab", "bigym2", "humanoidarena")
+BENCHES = ("simple", "locomanilab", "bigym2", "humanoidarena", "locoman")
 TARGETS = ("truth", "perception")
 SENSORS = ("none", "stereo", "rgbd")
 DEPTH_NOISE = ("none", "realsense")

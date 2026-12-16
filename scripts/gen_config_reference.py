@@ -22,9 +22,11 @@ from locomani.backends.scalebfm.config import ScaleBfmBackendConfig  # noqa: E40
 from locomani.backends.sonic.config import LockstepConfig, SonicBackendConfig  # noqa: E402
 from locomani.bench.bigym2.config import BiGym2Config  # noqa: E402
 from locomani.bench.humanoidarena.config import HumanoidArenaConfig  # noqa: E402
+from locomani.bench.locoman.config import LocomanBenchConfig  # noqa: E402
 from locomani.bench.locomanilab.config import LocoManiLabConfig  # noqa: E402
 from locomani.bench.options import BenchOptions  # noqa: E402
 from locomani.bench.simple.config import SimpleConfig  # noqa: E402
+from locomani.locoman.config import LocomanConfig  # noqa: E402
 from locomani.pipeline.eval_config import EvalConfig  # noqa: E402
 from locomani.tasks.bottle.config import BottleTaskConfig, SpawnConfig  # noqa: E402
 from locomani.tasks.bottle.image_servo_config import BottleCalibration, ServoLimits  # noqa: E402
@@ -82,6 +84,16 @@ CONFIGS = [
         "HumanoidArenaConfig",
         HumanoidArenaConfig,
         "locomani/bench/humanoidarena/config.py (the HumanoidArena bed's paths, GPU, cores and seed pools)",
+    ),
+    (
+        "LocomanConfig",
+        LocomanConfig,
+        "locomani/locoman/config.py (the LocoMan runtime's data, SONIC and checkpoint paths)",
+    ),
+    (
+        "LocomanBenchConfig",
+        LocomanBenchConfig,
+        "locomani/bench/locoman/config.py (the LocoMan teacher bed: pools, student, mode, render)",
     ),
 ]
 

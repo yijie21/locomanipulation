@@ -1,0 +1,218 @@
+{
+  "Upper-Body-Manipulation/task1": {
+    "task_index": 0,
+    "prompt": "Open the microwave door, then close it.",
+    "tasks_jsonl_prompt": "Open the microwave door, then close it.",
+    "pitch_deg": 40
+  },
+  "Upper-Body-Manipulation/task2": {
+    "task_index": 1,
+    "prompt": "Close the laptop on the workbench.",
+    "tasks_jsonl_prompt": "Close the laptop on the workbench.",
+    "pitch_deg": 40
+  },
+  "Upper-Body-Manipulation/task3": {
+    "task_index": 2,
+    "prompt": "Open the top drawer.",
+    "tasks_jsonl_prompt": "Open the top drawer.",
+    "pitch_deg": 40
+  },
+  "Upper-Body-Manipulation/task4": {
+    "task_index": 3,
+    "prompt": "Pick up the object from the table, then put it in the box.",
+    "tasks_jsonl_prompt": "Pick up the object from the table, then put it in the box.",
+    "pitch_deg": 40
+  },
+  "Upper-Body-Manipulation/task5": {
+    "task_index": 4,
+    "prompt": "Press the door handle down, then push the door open.",
+    "tasks_jsonl_prompt": "Press the door handle down, then push the door open.",
+    "pitch_deg": 30
+  },
+  "Upper-Body-Manipulation/task6": {
+    "task_index": 5,
+    "prompt": "Pick up the candle from the cabinet top, then put it in the trash bin.",
+    "tasks_jsonl_prompt": "Pick up the candle from the cabinet top, then put it in the trash bin.",
+    "pitch_deg": 40
+  },
+  "Lower-Body-Control/task1": {
+    "task_index": 6,
+    "prompt": "Push the door open.",
+    "tasks_jsonl_prompt": "Push the door open.",
+    "pitch_deg": 40
+  },
+  "Lower-Body-Control/task2": {
+    "task_index": 7,
+    "prompt": "Kick the object forward along the floor.",
+    "tasks_jsonl_prompt": "Kick the object forward along the floor.",
+    "pitch_deg": 50
+  },
+  "Lower-Body-Control/task3": {
+    "task_index": 8,
+    "prompt": "Kick the ball into the goal.",
+    "tasks_jsonl_prompt": "Kick the ball into the goal.",
+    "pitch_deg": 50
+  },
+  "Lower-Body-Control/task4": {
+    "task_index": 6,
+    "prompt": "Push the door open.",
+    "tasks_jsonl_prompt": "Push the door open.",
+    "pitch_deg": 50
+  },
+  "Lower-Body-Control/task5": {
+    "task_index": 9,
+    "prompt": "Step over the obstacle.",
+    "tasks_jsonl_prompt": "Step over the obstacle.",
+    "pitch_deg": 50
+  },
+  "Lower-Body-Control/task6": {
+    "task_index": 10,
+    "prompt": "Step on the pedal to open the trash bin lid.",
+    "tasks_jsonl_prompt": "Step on the pedal to open the trash bin lid.",
+    "pitch_deg": 50
+  },
+  "Whole-Body-Coordination/task1": {
+    "task_index": 11,
+    "prompt": "Push the chair toward the desk.",
+    "tasks_jsonl_prompt": "Push the chair toward the desk.",
+    "pitch_deg": 40
+  },
+  "Whole-Body-Coordination/task2": {
+    "task_index": 12,
+    "prompt": "Pick up the hourglass from the workbench, then put it in the bottom drawer.",
+    "tasks_jsonl_prompt": "Pick up the hourglass from the workbench, then put it in the bottom drawer.",
+    "pitch_deg": 50
+  },
+  "Whole-Body-Coordination/task3": {
+    "task_index": 13,
+    "prompt": "Pick up the bottle from the cabinet, then put it in the trash bin.",
+    "tasks_jsonl_prompt": "Pick up the bottle from the cabinet, then put it in the trash bin.",
+    "pitch_deg": 50
+  },
+  "Whole-Body-Coordination/task4": {
+    "task_index": 14,
+    "prompt": "Pick up the bottle from the table, then put it in the trash bin.",
+    "tasks_jsonl_prompt": "Pick up the bottle from the table, then put it in the trash bin.",
+    "pitch_deg": 50
+  },
+  "Whole-Body-Coordination/task5": {
+    "task_index": 15,
+    "prompt": "Pick up the yogurt bottle from the floor and stand up while holding it.",
+    "tasks_jsonl_prompt": "Pick up the yogurt bottle from the floor and stand up while holding it.",
+    "pitch_deg": 40
+  },
+  "Whole-Body-Coordination/task6": {
+    "task_index": 16,
+    "prompt": "Push the cart into the garage.",
+    "tasks_jsonl_prompt": "Push the cart into the garage.",
+    "pitch_deg": 40
+  },
+  "Bimanual-Coordination/task1": {
+    "task_index": 17,
+    "prompt": "Pick up the box from the table, then put it on the hand truck.",
+    "tasks_jsonl_prompt": "Pick up the box from the table, then put it on the hand truck.",
+    "pitch_deg": 40
+  },
+  "Bimanual-Coordination/task2": {
+    "task_index": 18,
+    "prompt": "Lift the stool, then carry it.",
+    "tasks_jsonl_prompt": "Lift the stool, then carry it.",
+    "pitch_deg": 40
+  },
+  "Bimanual-Coordination/task3": {
+    "task_index": 19,
+    "prompt": "Move the box to the lower shelf.",
+    "tasks_jsonl_prompt": "Move the box to the lower shelf.",
+    "pitch_deg": 40
+  },
+  "Bimanual-Coordination/task4": {
+    "task_index": 20,
+    "prompt": "Pick up the box from the floor.",
+    "tasks_jsonl_prompt": "Pick up the box from the floor.",
+    "pitch_deg": 40
+  },
+  "Bimanual-Coordination/task5": {
+    "task_index": 21,
+    "prompt": "Move the box from the cabinet top to the table.",
+    "tasks_jsonl_prompt": "Move the box from the cabinet top to the table.",
+    "pitch_deg": 40
+  },
+  "Bimanual-Coordination/task6": {
+    "task_index": 22,
+    "prompt": "Pick up the box from the floor, then put it on the table.",
+    "tasks_jsonl_prompt": "Pick up the box from the floor, then put it on the table.",
+    "pitch_deg": 40
+  },
+  "Postural-Adaptation/task1": {
+    "task_index": 23,
+    "prompt": "Move the mug from the tabletop to the shelf below.",
+    "tasks_jsonl_prompt": "Move the mug from the tabletop to the shelf below.",
+    "pitch_deg": 40
+  },
+  "Postural-Adaptation/task2": {
+    "task_index": 24,
+    "prompt": "Move the can to the lower shelf.",
+    "tasks_jsonl_prompt": "Move the can to the lower shelf.",
+    "pitch_deg": 40
+  },
+  "Postural-Adaptation/task3": {
+    "task_index": 25,
+    "prompt": "Move the can to the upper shelf.",
+    "tasks_jsonl_prompt": "Move the can to the upper shelf.",
+    "pitch_deg": 40
+  },
+  "Postural-Adaptation/task4": {
+    "task_index": 26,
+    "prompt": "Pick up the basket from the floor.",
+    "tasks_jsonl_prompt": "Pick up the basket from the floor.",
+    "pitch_deg": 40
+  },
+  "Postural-Adaptation/task5": {
+    "task_index": 27,
+    "prompt": "Move the brush from the top shelf of the cart to the bottom shelf.",
+    "tasks_jsonl_prompt": "Move the brush from the top shelf of the cart to the bottom shelf.",
+    "pitch_deg": 40
+  },
+  "Postural-Adaptation/task6": {
+    "task_index": 28,
+    "prompt": "Pick up the watering can from the floor, then put it on the table.",
+    "tasks_jsonl_prompt": "Pick up the watering can from the floor, then put it on the table.",
+    "pitch_deg": 40
+  },
+  "Long-Horizon-Execution/task1": {
+    "task_index": 29,
+    "prompt": "Open the toilet lid, then put the plunger in the toilet.",
+    "tasks_jsonl_prompt": "Open the toilet lid, then put the plunger in the toilet.",
+    "pitch_deg": 40
+  },
+  "Long-Horizon-Execution/task2": {
+    "task_index": 30,
+    "prompt": "Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",
+    "tasks_jsonl_prompt": "Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",
+    "pitch_deg": 40
+  },
+  "Long-Horizon-Execution/task3": {
+    "task_index": 31,
+    "prompt": "Put the soap dispenser in the cabinet under the sink.",
+    "tasks_jsonl_prompt": "Put the soap dispenser in the cabinet under the sink.",
+    "pitch_deg": 40
+  },
+  "Long-Horizon-Execution/task4": {
+    "task_index": 32,
+    "prompt": "Put the bottle from the cabinet top into the fridge, then close the fridge door.",
+    "tasks_jsonl_prompt": "Put the bottle from the cabinet top into the fridge, then close the fridge door.",
+    "pitch_deg": 30
+  },
+  "Long-Horizon-Execution/task5": {
+    "task_index": 33,
+    "prompt": "Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",
+    "tasks_jsonl_prompt": "Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",
+    "pitch_deg": 40
+  },
+  "Long-Horizon-Execution/task6": {
+    "task_index": 34,
+    "prompt": "Open the top drawer, then put the can inside.",
+    "tasks_jsonl_prompt": "Open the top drawer, then put the can inside.",
+    "pitch_deg": 40
+  }
+}

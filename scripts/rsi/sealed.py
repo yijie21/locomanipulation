@@ -59,13 +59,22 @@ def tally(rounds: dict) -> dict:
                 per_task_ci={k: wilson(a, n) for k, (a, n) in sorted(per.items())})  # fmt: skip
 
 
-def confirm(final: dict, seed: dict, p_max: float | None, alpha_task: float | None) -> dict:
+def confirm(
+    final: dict, seed: dict, p_max: float | None, alpha_task: float | None, teacher_caps: dict | None = None
+) -> dict:
     """The final incumbent against the seed, paired by start: confirmed, the reasons it is not, and per-task counts
     (verdict.decide, kind "sealed", TODO 54: the sign test at the family's p_max, 0.05 without one, and the per-task
-    test at `alpha_task`, Holm across the tasks)."""
-    v = V.judge(final, seed, "sealed", dict(p_max=p_max if p_max is not None else 0.05, alpha_task=alpha_task))
-    return dict(confirmed=v["decision"], why=v["reasons"], n=v["n"], b=v["b"], c=v["c"],
-                p_one_sided=round(v["p_one_sided"], 5), per_task=v["per_task"])  # fmt: skip
+    test at `alpha_task`, Holm across the tasks). A LocoMan teacher family's `teacher_caps` (spec Q17 B) add their
+    reasons and a `teacher` summary; without them the result is unchanged."""
+    params = dict(p_max=p_max if p_max is not None else 0.05, alpha_task=alpha_task)
+    if teacher_caps:
+        params["teacher_caps"] = teacher_caps
+    v = V.judge(final, seed, "sealed", params)
+    out = dict(confirmed=v["decision"], why=v["reasons"], n=v["n"], b=v["b"], c=v["c"],
+               p_one_sided=round(v["p_one_sided"], 5), per_task=v["per_task"])  # fmt: skip
+    if "teacher" in v:
+        out["teacher"] = v["teacher"]
+    return out
 
 
 def main(argv=None) -> int:
@@ -103,7 +112,7 @@ def main(argv=None) -> int:
     if scene:
         summary["bucket1"] = rate >= BUCKET1_RATE
     caps = BK.caps(a.family)
-    summary["confirm"] = confirm(final, seed, caps.get("p_max"), caps.get("alpha_task"))
+    summary["confirm"] = confirm(final, seed, caps.get("p_max"), caps.get("alpha_task"), caps.get("teacher_caps"))
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
     hist = out / "history.jsonl"
     before = len(hist.read_text().splitlines()) if hist.exists() else 0

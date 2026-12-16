@@ -82,6 +82,24 @@ class SealedConfirm(unittest.TestCase):
     def setUp(self):
         self.s = _mod("sealed")
 
+    def test_teacher_caps_bind_at_the_sealed_set(self):
+        """A LocoMan teacher family's caps (spec Q17 B) reach the sealed set; without them nothing changes."""
+
+        def rec(ok, tier="A", ticks=100):
+            teacher = dict(tier=tier, teacher_ticks=ticks, fallback_ticks=0, learn_loss=None)
+            return dict(ok=ok, task="bc1", fell=False, dropped=False, teacher=teacher)
+
+        seed = {f"bc1_s{i}": rec(False, tier="none", ticks=0) for i in range(10)}
+        final = {f"bc1_s{i}": rec(True, tier="B" if i < 5 else "A") for i in range(10)}
+        caps = dict(tier_b_cap=0.30, fallback_cap=0.20, exempt=["bc2"], learn_tol=0.05)
+        c = self.s.confirm(final, seed, 0.05, None, caps)
+        self.assertFalse(c["confirmed"], c)
+        self.assertIn("tier B) 5 of 10", c["why"][0])
+        self.assertEqual(c["teacher"]["tier_b"], 5)
+        plain = self.s.confirm(final, seed, 0.05, None)
+        self.assertTrue(plain["confirmed"], plain)
+        self.assertNotIn("teacher", plain)
+
     def test_confirmed(self):
         seed = _rounds({f"A_s{i}": False for i in range(8)})
         final = _rounds({f"A_s{i}": i < 6 for i in range(8)})

@@ -1,0 +1,367 @@
+# LocoMan 上的 RSI Teacher：环境配置和运行
+
+这条线让 RSI 循环改写 Teacher 的技能代码。Teacher 在 GR00T 学生失败的地方接管，把任务做对后交还给学生；这样得到的纠正数据用来微调学生。代码在分支 `locoman-henry` 上。每个设计决定和它的来由见[方案](handoff/locoman-rsi-teacher-plan-20261215.md)。
+
+**现在的状态**：代码已写完，替身场景上的冒烟测试也跑通了。下面这些在本机一次都没跑过：真实 LocoMan 场景、GR00T 推理、训练、RSI 的真实迭代。第 3 节的命令是按接口写的，跑之前先看第 4 节。
+
+所有命令都在仓库根目录执行。
+
+## 1 环境
+
+### 1.1 Python 环境
+
+| 环境 | 用途 | 来源 |
+|---|---|---|
+| `third_party/SIMPLE/.venv` | LocoMan 运行时、冒烟、采集、评测、RSI 适配器 | [Setup](setup.md) 第 7 步 |
+| `third_party/GR00T-WholeBodyControl/.venv_sim` | `make test` 和提交钩子 | Setup 第 2 步 |
+| GR00T 环境 | 学生推理服务和训练 | 1.5 节 |
+
+```bash
+third_party/SIMPLE/.venv/bin/python -c "import mujoco, onnxruntime, torch; print(mujoco.__version__, onnxruntime.__version__, torch.__version__)"
+```
+
+做什么：确认运行时环境里三个包都在。
+
+得到什么：本机打印 `3.3.6 1.23.2 2.7.0+cu128`。mujoco 必须是 3.3.6，和集群一致；版本不同时，回合结果没法和集群逐位对比。`.venv_sim` 里没有 onnxruntime，依赖 ONNX 的测试在那里会跳过。
+
+### 1.2 SONIC 文件和官方 LocoMan 仓库
+
+SONIC v1.1 的 decoder、encoder、planner 和 `policy_parameters.hpp` 由 Setup 第 2 步装进 `third_party/GR00T-WholeBodyControl/gear_sonic_deploy/`，和 LocoMan 发布的文件哈希一致。官方仓库要另外克隆：
+
+```bash
+git clone https://github.com/LocoManBench/LocoMan.git third_party/LocoMan
+git -C third_party/LocoMan checkout --detach 1ccfddefc6e1a3cb90c7016808731ee90525fcf4
+```
+
+做什么：克隆官方仓库，并固定在集群用过的提交上。本仓库只在运行时导入它的判分器、SONIC 参数读取和 GR00T 训练树（`train/repo/Isaac-GR00T`）。它没有 LICENSE 文件，所以不拷进本仓库。
+
+得到什么：约 14 MB 的 `third_party/LocoMan`。
+
+```bash
+PYTHONPATH=src third_party/SIMPLE/.venv/bin/python -c "from locomani.locoman.config import LocomanConfig; print(LocomanConfig().problems() or 'ok')"
+```
+
+做什么：按默认配置检查 SONIC 文件和官方仓库在不在。
+
+得到什么：打印 `ok`；否则每行列出一个缺的文件。
+
+### 1.3 数据和权重（只有真实运行才要，冒烟不要）
+
+```bash
+mkdir -p datasets/locoman
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir datasets/locoman \
+  --include 'data/eval_tasks_six_categories/*' 'data/raw_trajectories/Bimanual-Coordination/*' 'mujoco/*'
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir datasets/locoman \
+  --revision 48eb3836d72805bb2c672001401f668afb06c928 --include 'models/gr00t/checkpoint-70000/*'
+```
+
+做什么：下载三样东西：
+- 评测场景，加上每个任务的时限；
+- 三个试点任务的原始轨迹场景，失败池只从这里抽；
+- 场景引用的机器人模型。
+
+然后按集群用过的版本下载 `checkpoint-70000`。`hf` 命令来自 huggingface_hub。`datasets/` 是运行时目录，永远不进 git。
+
+得到什么：`datasets/locoman/data/` 和 `datasets/locoman/mujoco/`，路径和 `LocomanConfig.data_root` 的默认值对得上；以及 `datasets/locoman/models/gr00t/checkpoint-70000/`。训练还要 LeRobot 演示集，下载时把 `--include` 换成 `'data/sonic_six_mujoco_left/*'`。
+
+```bash
+(cd third_party/LocoMan && python3 -m eval.sync_eval_mujoco_gr00t.checkpoint \
+  --checkpoint ../../datasets/locoman/models/gr00t/checkpoint-70000 --cosmos ~/Checkpoints/Cosmos-Reason2-2B)
+```
+
+做什么：用官方脚本核对 checkpoint 的 SONIC 约定，然后生成一个离线推理用的运行时目录。这个目录里是指向 checkpoint 的软链接，加上指向 Cosmos-Reason2-2B 的配置。
+
+得到什么：打印 `~/.cache/locoman/gr00t/<哈希>`。这个路径就是 `LocomanConfig.checkpoint` 要填的值。
+
+### 1.4 配置文件
+
+所有入口都读同一个 `LocomanConfig`。可以用 `--locoman-config 文件` 给一个 JSON（冒烟入口叫 `--config`），也可以用 `--locoman-set 键=值` 逐项覆盖（冒烟入口叫 `--set`）。JSON 里只写和默认值不同的项：
+
+```bash
+mkdir -p outputs/locoman
+cat > outputs/locoman/locoman.json <<'JSON'
+{"checkpoint": "/home/<用户>/.cache/locoman/gr00t/<哈希>"}
+JSON
+```
+
+做什么：写一份本机的运行配置，其余字段用代码里的默认值。相对路径都相对仓库根。字段和默认值见 `src/locomani/locoman/config.py`。
+
+得到什么：`outputs/locoman/locoman.json`。
+
+### 1.5 GR00T 环境
+
+学生推理和训练要用 LocoMan 自己的 GR00T 树 `third_party/LocoMan/train/repo/Isaac-GR00T`，不用本仓库 `src/gr00t/` 下的那份。官方脚本 `bash train/setup_env.sh` 会在 `third_party/LocoMan/train/.venv-gr00t` 建训练环境；单卡训练还要装 DeepSpeed（集群用的是 0.20.2）。本机只在 `third_party/Isaac-GR00T/.venv` 里用 CPU 检查过训练补丁能不能装上，没有建过官方环境。
+
+## 2 冒烟测试（替身场景，不需要第 1.3 节的数据）
+
+替身场景用 SONIC 自带的 43 自由度 G1（带 Dex3 手）搭了一张桌子和一个盒子，有 `Stub/stand` 和 `Stub/lift_box` 两个任务。学生换成 `FakePolicy`，一个站着不动、带一点固定噪声的假策略。冒烟只查整条链路接不接得上，不代表任何真实成功率。渲染走 EGL，代码自己设 `MUJOCO_GL=egl`，显卡号取 `LocomanConfig.egl_device`（默认 0；这台机器上 1 号是核显）。
+
+```bash
+make test TESTS="tests/test_locoman_*.py"
+PYTHONPATH=src third_party/SIMPLE/.venv/bin/python -m pytest -q tests/test_locoman_*.py
+```
+
+做什么：第一条在 `.venv_sim` 里跑全部 LocoMan 单元测试；第二条在 SIMPLE 环境里再跑一遍，把依赖 onnxruntime 和 mujoco 3.3.6 的测试也跑上。
+
+得到什么：两条都全部通过，第一条会跳过依赖 ONNX 的测试。
+
+```bash
+PYTHONPATH=src third_party/SIMPLE/.venv/bin/python -m locomani.locoman.smoke runtime --out outputs/locoman/smoke_runtime
+```
+
+做什么：检查运行时底座的四项：
+- `stand`：站立 300 tick，不倒；
+- `rollout`：学生回合 300 tick；
+- `snapshot`：从快照恢复，和从 t=0 重放，两种方式的状态哈希都要逐位一致；
+- `server`：两个客户端同时请求批处理推理服务，结果要和直接调用相同。
+
+得到什么：本机约 15 秒。最后一行是一个 JSON，四项都是 `true`，退出码为 0；有一项失败时退出码为 1。每项的数字写在输出目录的 `summary.json` 里。
+
+```bash
+PYTHONPATH=src third_party/SIMPLE/.venv/bin/python -m locomani.locoman.smoke teacher --out outputs/locoman/smoke_teacher
+```
+
+做什么：检查 Teacher 的四项：
+- `primitives`：运动原语从复位起各跑一次，包括走路、转身、姿态，以及走近、抱住、抬起盒子；对比每个原语的指令值和实际值；
+- `intent`：按意图选 token。学生的采样离意图够近就用学生的，否则直接编码，算作兜底，两种都记账；
+- `takeover`：一次完整接管。先从学生失败的回合里找接管点，再由 Teacher 接管，最后交还学生；
+- `determinism`：同一个回合接管两次，状态哈希要逐位一致。
+
+得到什么：本机约 80 秒。最后一行 JSON 的 `ok` 为 `true`，退出码为 0；细节在 `teacher_summary.json`。替身上的学生站着不动，所以 Teacher 的 token 全部来自兜底。
+
+```bash
+export PY=third_party/SIMPLE/.venv/bin/python PYTHONPATH=src
+SM="--set stub=true --set pool_dir=outputs/locoman/smoke_pools"
+$PY -m locomani.bench.locoman pools --task stub_lift --pool P --count 2 $SM
+$PY -m locomani.bench.locoman run stub_lift --ids stub_lift/P/0-1 --out outputs/locoman/smoke_rows.jsonl $SM
+$PY -m locomani.bench.locoman harvest stub_lift --skills src/locomani/bench/locoman/seed \
+  --out outputs/locoman/smoke_harvest --reps 1 --set stub=true --set render=true
+```
+
+做什么：把 RSI 适配器的三个入口各走一遍：
+- `pools`：让学生从复位跑起，存下 2 个失败回合的接管点；
+- `run`：用空种子包跑这 2 个 id，每局写一行 JSON；
+- `harvest`：用同一个包在新种子上接管并录像。
+
+空种子包一接管就交还，所以三条都不会救回任何一局。
+
+得到什么：三条加起来约 35 秒，退出码都是 0：
+- `pools` 打印 `"entries": 2`；
+- `run` 每个 id 打印一行，里面有 `why=no_rescue tier=none`，最后是一行汇总 JSON；
+- `harvest` 的汇总里 `no_rescue` 为 1，`smoke_harvest/shards/shard_00.jsonl` 有一行，没有 pkl。
+
+想看到救回，可以换一份会抬盒子的技能包，用 `--skills` 指给它。本机试过一份手写的包：池里第 0 个 id 由整段接管救回（tier B，第 612 tick 成功），`harvest` 用它重放出一段 612 帧的视频和一个 pkl，`dataset.py` 能读。
+
+## 3 一轮外循环（真实运行）
+
+按方案的 Q12，先只跑一轮试点，这一轮 LLM 花费不超过 100 USD；学生没过就停下复盘。三个试点任务是 Bimanual-Coordination 的 task1、task2、task6，命令里写作 bc1、bc2、bc6。下面的 `$L` 指 `outputs/locoman/locoman.json`，`$R` 指这一轮的输出目录，`$G` 指 GR00T 环境的解释器：
+
+```bash
+export PY=third_party/SIMPLE/.venv/bin/python PYTHONPATH=src L=outputs/locoman/locoman.json R=outputs/locoman/round1
+export G=third_party/LocoMan/train/.venv-gr00t/bin/python BASE=datasets/locoman/data/sonic_six_mujoco_left
+mkdir -p $R
+```
+
+### 3.1 起 GR00T 推理服务
+
+```bash
+nohup setsid $G -m locomani.locoman.serve --endpoint tcp://127.0.0.1:5555 --policy gr00t --locoman-config $L \
+  --gr00t-root third_party/LocoMan/train/repo/Isaac-GR00T > $R/serve.log 2>&1 &
+```
+
+做什么：在 GR00T 环境里加载 `LocomanConfig.checkpoint`，然后在本机 5555 端口提供批处理推理。后面所有仿真进程都用 `--policy tcp://127.0.0.1:5555` 连它，几个进程的请求会合并成一批送进 GPU。仿真进程这边只需要 pyzmq 和 msgpack，SIMPLE 环境里都有。
+
+得到什么：`serve.log` 的第一行是一个 JSON，`serving` 是端口地址，`identity` 是 checkpoint 路径。停服务用 `kill <进程号>`，退出前它会打印请求计数。
+
+### 3.2 本机重测 70k 基线
+
+```bash
+for ts in pilot retention; do
+  for i in 0 1 2 3; do
+    nohup setsid $PY -m locomani.locoman.evaluate run --task-set $ts --out-dir $R/eval_70k_$ts --shard $i/4 \
+      --policy tcp://127.0.0.1:5555 --locoman-config $L > $R/eval_70k_${ts}_$i.log 2>&1 &
+  done
+  wait
+  $PY -m locomani.locoman.evaluate merge --task-set $ts --out-dir $R/eval_70k_$ts --num-shards 4
+done
+```
+
+做什么：在官方评测场景上跑当前学生（checkpoint-70000）。`pilot` 是三个试点任务，每个任务 20 个场景，每个场景 2 个种子，一共 120 局。`retention` 是方案 Q21 的 6 个保留任务，用来查训练会不会让别的任务变差。每组分 4 个进程跑，跑完再合并（Q9：以后只和本机这份基线做配对比较，不和集群的数字比）。
+
+得到什么：`$R/eval_70k_pilot/all_eval_results.jsonl` 和 `$R/eval_70k_retention/all_eval_results.jsonl`，一局一行。`merge` 会检查每一局刚好出现一次、而且都用同一个策略，不满足时报错。
+
+### 3.3 风险模型（第一轮可以跳过）
+
+```bash
+for i in 0 1 2 3; do
+  nohup setsid $PY -m locomani.locoman.collect collect --out-dir $R/collect --shard $i/4 \
+    --policy tcp://127.0.0.1:5555 --locoman-config $L > $R/collect_$i.log 2>&1 &
+done
+wait
+$PY -m locomani.locoman.train_risk --mc-dir $R/collect/mc_shards --out-dir $R/risk --device cuda
+```
+
+做什么：先让学生在三个试点任务的原始轨迹场景上各跑一局。再从回合中途的若干点各续跑 3 次，用续跑的输赢给这些点标失败概率。最后用这些标注训练风险模型（Q22）。风险模型本来是用来选接管点的，但适配器现在还没有读它（第 4 节），所以第一轮可以先跳过。
+
+得到什么：`$R/collect/mc_shards/` 下的标注样本；`$R/risk/risk_best.pt` 和 `$R/risk/risk_metrics.json`，后者里有验证集上的 AUROC。
+
+### 3.4 失败池
+
+```bash
+B="--set policy=tcp://127.0.0.1:5555 --set student=gr00t-70k --set render=true --set locoman_config=$L"
+for t in bc1 bc2 bc6; do
+  for p in P A S; do $PY -m locomani.bench.locoman pools --task $t --pool $p --count 60 $B; done
+done
+```
+
+做什么：让学生在三个任务的 `train_raw` 场景上从复位跑起，每遇到一次失败就存一个接管点。三个池各有用途：P 是诊断池，A 是验收池，S 是封存集；它们的场景互不重叠。每个任务每个池 60 个，一共 540 个。
+
+几个参数和用法：
+- `--count` 是这次要再加的个数。中断后重跑，会从上次走到的候选接着走。
+- `student` 是给这份 checkpoint 起的名字。池子会记下它，之后换一个学生来跑这些池会被拒绝。
+- 加 `--dry-run` 只列出要走的候选，不真跑。
+
+耗时取决于学生失败得多不多，本机没测过。
+
+得到什么：`outputs/locoman_bench_pools/train_raw/<任务>/<池>/` 下面三样东西：`entries.jsonl`、`meta.json` 和 `roots/*.pkl`。官方评测场景在每一层都会被拒绝。
+
+### 3.5 RSI 内环
+
+```bash
+S=$HOME/workspace/code/rsi-scene/locoman-bc-round1 LPY=$PWD/third_party/GR00T-WholeBodyControl/.venv_sim/bin/python
+python3 scripts/rsi/sandbox.py $S locoman_bc
+```
+
+做什么：建一个沙盒：把当前提交导出到 `$S`，再在里面抽诊断池（每个任务 20 个）和验收池（每个任务 20 个）。只抽 id，不跑仿真。
+
+得到什么：`$S` 下的沙盒，诊断池在 `$S/outputs/scene_rsi_20261016/locoman_bc/pool_diag/`。
+
+然后改沙盒里的 `scripts/rsi/families/locoman_bc.json`，把 `bench.config` 改成真实学生：
+
+```json
+"config": {"policy": "tcp://127.0.0.1:5555", "student": "gr00t-70k", "render": true, "locoman_config": "outputs/locoman/locoman.json"}
+```
+
+`bench.root` 是适配器运行的那份代码，相对路径都相对它；默认是这台机器上的仓库。换机器时要改；长时间运行前最好指向一个固定在某个提交上的 worktree，免得改着代码影响正在跑的循环。
+
+```bash
+cd $S && $LPY scripts/rsi/loop.py run locoman_bc --stub --max-iters 1; cd -
+cd $S && RSI_COST_CAP_USD=100 RSI_GPUS=0 nohup setsid $LPY scripts/rsi/loop.py run locoman_bc > loop.log 2>&1 &
+cd $S && $LPY scripts/rsi/loop.py status locoman_bc; cd -
+```
+
+做什么：
+1. 第一条跑一次假迭代：角色的回答是写死的，不调用模型；现任在诊断池上真实跑一遍，验收门只做静态检查。
+2. 第二条在后台跑真实内环。各角色改写 Teacher 技能包，验收门在验收池上和现任做配对比较。花费到 100 USD 就停。
+3. 第三条随时看进度。
+
+验收门除了胜负，还按 Q17 B 卡三条：
+- tier B（整段接管）不超过救回局数的 30 %；
+- 兜底 token 不超过 Teacher tick 的 20 %，BC2 不算在内；
+- 可学性损失不明显变差。
+
+得到什么：账本在 `$S/outputs/scene_rsi_20261016/locoman_bc/loop/`；验收门的记录在 `$S/outputs/scene_rsi_20261016_hidden/locoman_bc/gate/`，每次判定里的 `teacher` 一项列出这三条的数字。内环停下时自动在封存集上跑最终现任，结果在 `$S/outputs/scene_rsi_20261016_hidden/locoman_bc/sealed/summary.json`：`final` 是最终版本，`confirm` 是它对种子的配对检验。
+
+### 3.6 用最终技能包采纠正数据
+
+```bash
+H=$S/outputs/scene_rsi_20261016_hidden/locoman_bc
+F=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['final'])" $H/sealed/summary.json)
+for t in bc1 bc2 bc6; do
+  $PY -m locomani.bench.locoman harvest $t --skills $H/gate/$F/cand/skills --out $R/harvest/$t $B
+done
+```
+
+做什么：用最终技能包在 `train_raw` 场景上跑全新的种子（每个场景 2 次，`--reps` 可改），和池里的种子分开。每局的流程：
+1. 学生跑到失败；
+2. Teacher 接管；
+3. 救回的局整段重放一遍并录像；
+4. 重放结果和原来逐位一致，才存下来。
+
+`F` 是 `seed` 时说明一份都没被接受，先停下复盘。能并行时加 `--shard I/N`。
+
+得到什么：`$R/harvest/<任务>/rescues/` 下面每个救回的局一个 pkl 和一个 50 fps 的 mp4，每帧带控制者编号；`shards/` 里每局一行结果。
+
+### 3.7 纠正数据集和可学性检查
+
+```bash
+$PY -m locomani.locoman.dataset --base-dir $BASE --out-dir $R/corr --harvest-roots $R/harvest
+$PY -m locomani.locoman.learnability --sources demo=$BASE corr=$R/corr --out $R/learnability.json
+```
+
+做什么：
+- 第一条把采到的局转成 LeRobot 格式的纠正数据集。每帧按控制者加权：学生 1.0、纠正 2.0、交还 1.5、整段接管 1.0、兜底 0.5，可以用 `--segment-weights` 改。
+- 第二条比较纠正数据和演示集的 motion token 分布：最近邻距离、FSQ 网格的占用情况、演示集里从没出现过的取值所占的比例（Q7 C）。
+
+得到什么：`$R/corr/`（LeRobot 目录）和 `$R/learnability.json`。纠正数据离演示集太远时，学生多半学不会，先回头查 Teacher 的 token。
+
+### 3.8 训练学生
+
+```bash
+T="--base-dataset $BASE --corr-dataset $R/corr --cosmos $HOME/Checkpoints/Cosmos-Reason2-2B --locoman-config $L"
+T="$T --locoman-set checkpoint=datasets/locoman/models/gr00t/checkpoint-70000"
+$G -m locomani.locoman.train --mode train --output-dir $R/train $T --dry-run
+nohup setsid $G -m locomani.locoman.train --mode train --output-dir $R/train $T > $R/train.log 2>&1 &
+$G -m locomani.locoman.train --mode prepare_wise --output-dir $R/export $T \
+  --tuned-ckpt $R/train/checkpoint-1200 --out-runtime-file $R/candidate_runtime.txt
+```
+
+做什么：
+1. 第一条只打印训练计划，不加载模型：配置、DeepSpeed 设置、批大小怎么算出来、哪些参数要训。
+2. 第二条按 P1-LoRA 配方单卡训练（Q6 A、Q11 A）：全量演示集和纠正数据按 0.75 : 0.25 混合；LoRA r 16；lr 2e-5；1200 步；全局批 48 = 16 × 3 × 1。
+3. 第三条把训好的权重按 WiSE 0.85 / 0.55 / 0.35 合回基座，再生成推理用的运行时目录。
+
+训练和导出要的是原始的 checkpoint-70000 目录，运行时目录它们自己生成；推理服务要的才是运行时目录。
+
+得到什么：`$R/train/checkpoint-1200/`，以及 `$R/candidate_runtime.txt`，里面是候选学生运行时目录的路径。
+
+### 3.9 评测候选学生
+
+先停掉 3.1 的服务，再用候选学生起一个：
+
+```bash
+nohup setsid $G -m locomani.locoman.serve --endpoint tcp://127.0.0.1:5555 --policy gr00t --locoman-config $L \
+  --locoman-set checkpoint=$(cat $R/candidate_runtime.txt) --gr00t-root third_party/LocoMan/train/repo/Isaac-GR00T \
+  > $R/serve_r1.log 2>&1 &
+```
+
+做什么和得到什么同 3.1，`identity` 换成候选学生的路径。然后把 3.2 的循环再跑一遍，输出目录 `eval_70k_` 换成 `eval_r1_`。
+
+```bash
+$PY -m locomani.locoman.evaluate report \
+  --baseline 70k=$R/eval_70k_pilot/all_eval_results.jsonl --baseline 70k=$R/eval_70k_retention/all_eval_results.jsonl \
+  --candidate R1=$R/eval_r1_pilot/all_eval_results.jsonl --candidate R1=$R/eval_r1_retention/all_eval_results.jsonl \
+  --out-json $R/report.json --out-md $R/report.md
+```
+
+做什么：把候选和基线逐局配对，按 Q20 判学生过没过：
+- BC1 和 BC6 合起来，候选减基线成功率的配对 bootstrap 95 % 区间下界要大于 0；
+- BC2 至少成功 6 局。
+
+保留任务只报告不判过（Q21）：扰动场景上掉 10 个百分点以上会标警告。
+
+得到什么：`$R/report.md`，命令也会把它打印出来；`$R/report.json` 是同样的数字。没过就按 Q12 停下复盘，不进下一轮。
+
+## 4 没验证过的和已知问题
+
+在本机都没跑过：
+- 1.3 节的下载；
+- GR00T 推理（`Gr00tPolicy` 和 `--policy gr00t` 的服务）；
+- 官方判分器在真实场景上的结果；
+- 3.2–3.9 的每一步；
+- `loop.py` 在 `locoman_bc` 上一次都没跑过，`--stub` 也没有，因为诊断池要用到真实场景上建出来的失败池；
+- 训练只核对过 `--dry-run` 的计划。
+
+`BASE` 指向的 HF 目录名 `sonic_six_mujoco_left`，是不是训练用的那份 LeRobot 根目录，也没核对过。
+
+已知问题：
+- 风险模型没接上：`find_root` 能接收风险模型，但失败池、`run` 和 `harvest` 都传 `risk=None`，接管点只按物理告警和停滞规则选。
+- 救回的判定可以被钻空子：技能包只要随便动一下再交还，学生碰巧成功也算救回。需要交还后用多个种子复查，或者校验回合本身，这还没做。
+- 显著性阈值不一致：族配置里 `p_max` 是 0.05，`teacher/gate.py` 的符号检验用的是 0.10。循环用的是 `verdict.py`。
+- Q20 的学生过线规则只在 `evaluate report` 里，循环不看。
+- 每次接管 600 tick 的预算偏紧：替身上整段抬盒子要 560 tick 左右。
+- 替身上手写的抬盒子包对种子很敏感：池里第 0 个 id 能救回，第 1 个和新种子都救不回。
+- 小步移动不准：走路最低速度是 0.3 m/s。
+- `intent_tol`（0.03）要用真实学生重新调；替身上学生的采样从来没有被选中过，Teacher 的 tick 全部是兜底。
+- `prolonged_stall` 会在交还后约 120 tick 停掉一个站着不动的学生。
+- `src/locomani/locoman/train.py` 有 789 行，超过了文件大小检查的上限。
