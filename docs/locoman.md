@@ -2,7 +2,7 @@
 
 这条线让 RSI 循环改写 Teacher 的技能代码。Teacher 在 GR00T 学生失败的地方接管，把任务做对后交还给学生；这样得到的纠正数据用来微调学生。代码在分支 `locoman-henry` 上。每个设计决定和它的来由见[方案](handoff/locoman-rsi-teacher-plan-20261215.md)。
 
-**现在的状态**：代码已写完，替身场景上的冒烟测试也跑通了。本机 2026-12-16 做完了第 1.2 到 1.4 节：官方仓库、数据、checkpoint-70000 和演示集都已就位，运行时目录和配置文件也已生成。下面这些在本机一次都没跑过：GR00T 环境、真实 LocoMan 场景、GR00T 推理、训练、RSI 的真实迭代。第 3 节的命令是按接口写的，跑之前先看第 4 节。
+**现在的状态**：代码已写完，替身场景上的冒烟测试也跑通了。本机 2026-12-16 做完了第 1 节：官方仓库、数据、checkpoint-70000 和演示集都已就位，运行时目录和配置文件已生成，GR00T 环境也建好了；推理服务在一个评测场景上跑通了 200 tick。下面这些在本机一次都没跑过：完整的真实回合、训练、RSI 的真实迭代。第 3 节的命令是按接口写的，跑之前先看第 4 节。
 
 所有命令都在仓库根目录执行。
 
@@ -67,13 +67,23 @@ hf download Zhutengjie/LocoMan --repo-type dataset --revision $REV --local-dir d
 得到什么：`datasets/locoman/data/` 和 `datasets/locoman/mujoco/`，路径和 `LocomanConfig.data_root` 的默认值对得上；以及 `datasets/locoman/models/gr00t/checkpoint-70000/`。训练（3.7、3.8 节）还要 LeRobot 演示集，用同样的命令，把 `--include` 换成 `'data/sonic_six_mujoco_left/*'`（20.1 GB，1.8 万个文件）。Cosmos-Reason2-2B 不用再下：本机 `~/Checkpoints/Cosmos-Reason2-2B` 和 LocoMan 仓库里 `models/gr00t/Cosmos-Reason2-2B` 的每个文件哈希都一致（12-16 核对过）；别的机器上用 `--include 'models/gr00t/Cosmos-Reason2-2B/*'` 下载（4.9 GB）。
 
 ```bash
+mkdir -p datasets/locoman/models/gr00t/nvidia
+cp -al ~/Checkpoints/Cosmos-Reason2-2B datasets/locoman/models/gr00t/nvidia/Cosmos-Reason2-2B
+```
+
+做什么：给 Cosmos 建一份路径里带 `nvidia/Cosmos-Reason2` 的副本。训练用的 GR00T 树按这个名字选模型结构，路径里没有它就会报 Unsupported model name，推理和训练都起不来。`cp -al` 只建硬链接，不占新空间，但要求两边在同一块盘上。不能用软链接，因为下一条命令会把软链接解析回原来的路径。别的机器上下载完以后，把 `datasets/locoman/models/gr00t/Cosmos-Reason2-2B` 移到这个位置即可。
+
+得到什么：`datasets/locoman/models/gr00t/nvidia/Cosmos-Reason2-2B/`，文件和原目录相同。
+
+```bash
 (cd third_party/LocoMan && python3 -m eval.sync_eval_mujoco_gr00t.checkpoint \
-  --checkpoint ../../datasets/locoman/models/gr00t/checkpoint-70000 --cosmos ~/Checkpoints/Cosmos-Reason2-2B)
+  --checkpoint ../../datasets/locoman/models/gr00t/checkpoint-70000 \
+  --cosmos ../../datasets/locoman/models/gr00t/nvidia/Cosmos-Reason2-2B)
 ```
 
 做什么：用官方脚本核对 checkpoint 的 SONIC 约定，然后生成一个离线推理用的运行时目录。这个目录里是指向 checkpoint 的软链接，加上指向 Cosmos-Reason2-2B 的配置。
 
-得到什么：打印 `~/.cache/locoman/gr00t/<哈希>`。这个路径就是 `LocomanConfig.checkpoint` 要填的值。
+得到什么：打印 `~/.cache/locoman/gr00t/<哈希>`。这个路径就是 `LocomanConfig.checkpoint` 要填的值。哈希由 checkpoint 和 Cosmos 的路径决定，换了 Cosmos 的位置就会得到一个新目录，1.4 节的配置要跟着改。
 
 ### 1.4 配置文件
 
@@ -92,7 +102,60 @@ JSON
 
 ### 1.5 GR00T 环境
 
-学生推理和训练要用 LocoMan 自己的 GR00T 树 `third_party/LocoMan/train/repo/Isaac-GR00T`，不用本仓库 `src/gr00t/` 下的那份。官方脚本 `bash train/setup_env.sh` 会在 `third_party/LocoMan/train/.venv-gr00t` 建训练环境；单卡训练还要装 DeepSpeed（集群用的是 0.20.2）。本机只在 `third_party/Isaac-GR00T/.venv` 里用 CPU 检查过训练补丁能不能装上，没有建过官方环境。
+学生推理和训练要用 LocoMan 自己的 GR00T 树 `third_party/LocoMan/train/repo/Isaac-GR00T`，不用本仓库 `src/gr00t/` 下的那份。环境建在 `third_party/LocoMan/train/.venv-gr00t`，版本都来自这棵树的 `uv.lock`：Python 3.12、torch 2.9.0（CUDA 12.8 版）、DeepSpeed 0.17.6、transformers 4.57.3、peft 0.17.1。集群用的是另一套：Python 3.10、torch 2.7.0、DeepSpeed 0.20.2。按 Q9，学生只和本机重测的基线比，所以不用和集群对齐。
+
+开始前要有：
+- CUDA 12.8 工具包，本机在 `/usr/local/cuda-12.8`；DeepSpeed 要用它现场编译 CPU Adam。
+- uv。
+- 系统的 FFmpeg 4 到 7 的运行库，torchcodec 读视频要用；本机是 Ubuntu 22.04 自带的 4.4。
+
+不要跑官方的 `bash train/setup_env.sh`。它会用 sudo 装 apt 包，还会多建一个用不到的 WB-WAM 环境。只跑它里面装 GR00T 的那一步：
+
+```bash
+export CUDA_HOME=/usr/local/cuda-12.8 UV_BIN=$(command -v uv) UV_CACHE_DIR=$HOME/.cache/uv
+PATH=$CUDA_HOME/bin:$PATH bash third_party/LocoMan/train/scripts/setup_gr00t_n17.sh
+```
+
+做什么：建 Python 3.12 的环境，按锁文件装依赖并逐个校验哈希，然后把 GR00T 树以可编辑方式装进去。flash-attn 和 TensorRT 不装，模型会改用 PyTorch 自带的注意力实现。`UV_CACHE_DIR` 让它用本机已有的 uv 缓存；不设的话，它会在 `third_party/LocoMan/results/` 下面另建一份缓存。
+
+得到什么：本机用了 40 秒，因为大部分包缓存里已经有了；缓存是空的时候要先下载几 GB。最后一行打印 `GR00T .../gr00t/__init__.py PyTorch 2.9.0+cu128 Transformers 4.57.3`。环境目录约 7.7 GB。
+
+```bash
+export G=third_party/LocoMan/train/.venv-gr00t/bin/python
+$G -c "import torch; print(torch.cuda.get_device_name(0), torch.cuda.get_device_capability(0))"
+```
+
+做什么：确认 torch 认得显卡。
+
+得到什么：本机打印 NVIDIA GeForce RTX 5090 和 (12, 0)。RTX 5090 要 torch 带 sm_120 的内核，torch 2.9.0 的 CUDA 12.8 版带了。
+
+```bash
+export CUDA_HOME=/usr/local/cuda-12.8 PATH=$PWD/third_party/LocoMan/train/.venv-gr00t/bin:/usr/local/cuda-12.8/bin:$PATH
+$G -c "import torch; from deepspeed.ops.adam import DeepSpeedCPUAdam as A; p = torch.nn.Parameter(torch.ones(8)); o = A([p], lr=0.1); p.grad = torch.ones(8); o.step(); print(p.data[:2])"
+```
+
+做什么：编译 DeepSpeed 的 CPU Adam 并走一步。单卡训练把优化器状态放在 CPU 上，用的就是它。第一次运行时现场编译，产物缓存在 `~/.cache/torch_extensions/py312_cu128/cpu_adam/`。
+
+得到什么：打印两个 0.9。以后每次加载 CPU Adam，都要能在 PATH 上找到 ninja，而 ninja 在环境自己的 `bin` 里；所以训练前（3.8 节）都要先执行上面的 `export`，漏了会报 `verify_ninja_availability` 的错。
+
+```bash
+PYTHONPATH=src nohup setsid $G -m locomani.locoman.serve --endpoint tcp://127.0.0.1:5599 --policy gr00t \
+  --locoman-config outputs/locoman/locoman.json --gr00t-root third_party/LocoMan/train/repo/Isaac-GR00T \
+  > outputs/locoman/serve_check.log 2>&1 &
+PYTHONPATH=src third_party/SIMPLE/.venv/bin/python -m locomani.locoman.evaluate run \
+  --tasks Bimanual-Coordination/task1 --seeds-per-scene 1 --shard 0/30 --max-ticks 200 \
+  --policy tcp://127.0.0.1:5599 --locoman-config outputs/locoman/locoman.json --out-dir outputs/locoman/serve_check
+```
+
+做什么：检查推理。第一条在 GR00T 环境里起推理服务。等 `serve_check.log` 打印 `serving` 那一行后，再跑第二条：它从 SIMPLE 环境连上服务，在 BC1 的第一个评测场景上只跑 200 tick，也就是 20 次推理。用的是 1.3、1.4 节准备好的运行时目录和配置。跑完用 `kill <进程号>` 停掉服务。
+
+得到什么：
+- 服务约 16 秒加载完，占显存约 6.7 GB。
+- 评测约 9 秒，`outputs/locoman/serve_check/shards/shard_00.jsonl` 有一行，`ticks` 是 200。
+- 200 tick 时判分器还没下结论，所以 `official_stop` 是 `v5_fall_cutoff`，这是正常的；`fall_official` 应为 `false`。
+- 停服务时，日志最后一行的 `items` 是 20。
+
+训练要等有了纠正数据才能跑（3.8 节）；环境装好后，可以先用 3.8 节第一条的 `--dry-run` 检查。本机检查通过：可训练参数 16.3 亿，CPU 上的优化器状态约 18.2 GiB，本机 62 GB 内存够用。
 
 ## 2 冒烟测试（替身场景，不需要第 1.3 节的数据）
 
@@ -300,15 +363,16 @@ $PY -m locomani.locoman.learnability --sources demo=$BASE corr=$R/corr --out $R/
 ### 3.8 训练学生
 
 ```bash
-T="--base-dataset $BASE --corr-dataset $R/corr --cosmos $HOME/Checkpoints/Cosmos-Reason2-2B --locoman-config $L"
-T="$T --locoman-set checkpoint=datasets/locoman/models/gr00t/checkpoint-70000"
+export CUDA_HOME=/usr/local/cuda-12.8 PATH=$PWD/third_party/LocoMan/train/.venv-gr00t/bin:/usr/local/cuda-12.8/bin:$PATH
+T="--base-dataset $BASE --corr-dataset $R/corr --cosmos datasets/locoman/models/gr00t/nvidia/Cosmos-Reason2-2B"
+T="$T --locoman-config $L --locoman-set checkpoint=datasets/locoman/models/gr00t/checkpoint-70000"
 $G -m locomani.locoman.train --mode train --output-dir $R/train $T --dry-run
 nohup setsid $G -m locomani.locoman.train --mode train --output-dir $R/train $T > $R/train.log 2>&1 &
 $G -m locomani.locoman.train --mode prepare_wise --output-dir $R/export $T \
   --tuned-ckpt $R/train/checkpoint-1200 --out-runtime-file $R/candidate_runtime.txt
 ```
 
-做什么：
+做什么：开头的 `export` 让 DeepSpeed 找到 CUDA 和 ninja（见 1.5 节）。`--cosmos` 要用 1.3 节建在 nvidia 目录下的那份 Cosmos。三条命令分别是：
 1. 第一条只打印训练计划，不加载模型：配置、DeepSpeed 设置、批大小怎么算出来、哪些参数要训。
 2. 第二条按 P1-LoRA 配方单卡训练（Q6 A、Q11 A）：全量演示集和纠正数据按 0.75 : 0.25 混合；LoRA r 16；lr 2e-5；1200 步；全局批 48 = 16 × 3 × 1。
 3. 第三条把训好的权重按 WiSE 0.85 / 0.55 / 0.35 合回基座，再生成推理用的运行时目录。
@@ -345,17 +409,18 @@ $PY -m locomani.locoman.evaluate report \
 
 ## 4 没验证过的和已知问题
 
-本机做过的：第 1.2 节的克隆；第 1.3 节的两条下载、演示集下载和 checkpoint 核对；第 1.4 节的配置文件。
+本机做过的（2026-12-16）：
+- 第 1.2 到 1.4 节的全部步骤；
+- 第 1.5 节建环境，以及那里的三项检查：显卡、CPU Adam、推理服务在 BC1 一个评测场景上跑 200 tick；
+- 3.8 节训练的 `--dry-run`。
 
 在本机都没跑过：
-- 1.5 节的 GR00T 环境；
-- GR00T 推理（`Gr00tPolicy` 和 `--policy gr00t` 的服务）；
-- 官方判分器在真实场景上的结果；
+- 完整的真实回合，也就没见过官方判分器在真实场景上的结论；
 - 3.2–3.9 的每一步；
 - `loop.py` 在 `locoman_bc` 上一次都没跑过，`--stub` 也没有，因为诊断池要用到真实场景上建出来的失败池；
-- 训练只核对过 `--dry-run` 的计划。
+- 真正的训练，一步都没跑过。
 
-`BASE` 指向的 `sonic_six_mujoco_left` 是 LeRobot v2.1 的根目录：4549 条演示，50 fps，36 个任务都有，`dataset.py` 要读的 meta 文件也都有。它和集群训练 checkpoint-70000 用的 `locoman_36tasks_base` 是不是同一份，还没核对过。
+`BASE` 指向的 `sonic_six_mujoco_left` 是 LeRobot v2.1 的根目录：4549 条演示，50 fps，36 个任务都有，`dataset.py` 要读的 meta 文件也都有。上游 `locoman` 分支的 README 说，集群训练用的 `locoman_36tasks_base` 就是这 4549 条演示转成 LeRobot v2.1 的结果；HF 上这份本来就是 v2.1，两边的文件是否逐个相同没有核对。
 
 已知问题：
 - 风险模型没接上：`find_root` 能接收风险模型，但失败池、`run` 和 `harvest` 都传 `risk=None`，接管点只按物理告警和停滞规则选。
