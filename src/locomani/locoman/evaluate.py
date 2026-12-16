@@ -7,9 +7,10 @@ once with one policy and writes them in job order.
 
 Report: rows of a baseline and a candidate, paired by (task_id, scene_idx, suite, rep); rows without `rep` (the
 cluster's 1,080-episode files) count as repetition 0, which `manifest.eval_jobs` seeds like the cluster's 70k run.
-- Student pass (Q20): the pooled BC1 + BC6 paired bootstrap of candidate minus baseline success (10,000 draws, seed
-  20261214, the legacy report's method) has a 95 % interval whose lower bound is > 0, and BC2 has >= 6 successes;
-  BC2 also gets a two-sided Fisher exact p against the baseline.
+- Student pass (Q20, tasks of 2026-12-16): the pooled BC1 + BC3 + BC6 paired bootstrap of candidate minus baseline
+  success (10,000 draws, seed 20261214, the legacy report's method) has a 95 % interval whose lower bound is > 0.
+  `Criteria.hard_tasks` (none by default; BC2 under the first pilot) adds a stratum that needs `min_hard_successes`
+  and gets a two-sided Fisher exact p against the baseline.
 - Per-task tables of every task present in both files.
 - Retention (Q21, report only): the retention tasks' paired deltas on the ID / OOD / Nominal / Full splits; a drop
   of >= 10 pp on Retention OOD (the perturbed suite) is flagged as a warning and does not fail the student.
@@ -41,11 +42,14 @@ EVAL_SPLIT = "eval_official"
 class Criteria:
     """Q20 / Q21 pass rules. Task ids are LocoMan's `<category>/task<n>`."""
 
-    pooled_tasks: tuple[str, ...] = ("Bimanual-Coordination/task1", "Bimanual-Coordination/task6")  # BC1 + BC6
-    hard_tasks: tuple[str, ...] = ("Bimanual-Coordination/task2",)  # BC2
-    min_hard_successes: int = 6
-    retention_tasks: tuple[str, ...] = (
+    pooled_tasks: tuple[str, ...] = (  # manifest.PILOT_TASKS: BC1 + BC3 + BC6
+        "Bimanual-Coordination/task1",
         "Bimanual-Coordination/task3",
+        "Bimanual-Coordination/task6",
+    )
+    hard_tasks: tuple[str, ...] = ()  # a stratum judged by its success count alone (none: the rule is skipped)
+    min_hard_successes: int = 6
+    retention_tasks: tuple[str, ...] = (  # manifest.RETENTION_CHECK_TASKS
         "Bimanual-Coordination/task4",
         "Bimanual-Coordination/task5",
         "Lower-Body-Control/task1",
@@ -198,7 +202,9 @@ def criteria_report(baseline, candidate, criteria: Criteria | None = None) -> di
         if hard["n"]
         else None
     )
-    hard["pass"] = bool(hard["n"]) and hard["candidate_successes"] >= criteria.min_hard_successes
+    hard["pass"] = (bool(hard["n"]) and hard["candidate_successes"] >= criteria.min_hard_successes) or not (
+        criteria.hard_tasks
+    )
     per_task = {}
     for task in tasks:
         rows = paired(baseline, candidate, (task,))
@@ -262,18 +268,25 @@ def report_markdown(result, baseline_label="baseline", candidate_label="candidat
         f"Paired by task, scene, suite and repetition. Intervals: {b['draws']} paired bootstrap draws, seed {b['seed']}.",
         "",
         f"**Student {'PASSES' if result['student_pass'] else 'FAILS'}** "
-        f"(pooled {'+'.join(pooled['tasks'])}: {'pass' if pooled['pass'] else 'fail'}, "
-        f"{'+'.join(hard['tasks'])}: {'pass' if hard['pass'] else 'fail'})",
+        f"(pooled {'+'.join(pooled['tasks'])}: {'pass' if pooled['pass'] else 'fail'}"
+        + (f", {'+'.join(hard['tasks'])}: {'pass' if hard['pass'] else 'fail'})" if hard["tasks"] else ")"),
         "",
         "## Criteria (Q20)",
         "",
         HEADER,
         _row(" + ".join(pooled["tasks"]) + " pooled", pooled),
-        _row(" + ".join(hard["tasks"]), hard),
+        *([_row(" + ".join(hard["tasks"]), hard)] if hard["tasks"] else []),
         "",
         f"- Pooled: lower bound {pooled['ci_pp'][0] if pooled['ci_pp'] else '-'} pp > 0 is required.",
-        f"- {'+'.join(hard['tasks'])}: {hard['candidate_successes']} successes (>= {hard['min_successes']} required); "
-        f"two-sided Fisher exact p vs the baseline = {_p(hard['fisher_p_two_sided'])}.",
+        *(
+            [
+                f"- {'+'.join(hard['tasks'])}: {hard['candidate_successes']} successes "
+                f"(>= {hard['min_successes']} required); "
+                f"two-sided Fisher exact p vs the baseline = {_p(hard['fisher_p_two_sided'])}."
+            ]
+            if hard["tasks"]
+            else []
+        ),
         "",
         "## Per task",
         "",

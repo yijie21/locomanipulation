@@ -156,7 +156,7 @@ $PY -m locomani.bench.locoman harvest stub_lift --skills src/locomani/bench/loco
 
 ## 3 一轮外循环（真实运行）
 
-按方案的 Q12，先只跑一轮试点，这一轮 LLM 花费不超过 100 USD；学生没过就停下复盘。三个试点任务是 Bimanual-Coordination 的 task1、task2、task6，命令里写作 bc1、bc2、bc6。下面的 `$L` 指 `outputs/locoman/locoman.json`，`$R` 指这一轮的输出目录，`$G` 指 GR00T 环境的解释器：
+按方案的 Q12，先只跑一轮试点，这一轮 LLM 花费不超过 100 USD；学生没过就停下复盘。三个试点任务是 Bimanual-Coordination 的 task1、task3、task6，命令里写作 bc1、bc3、bc6（2026-12-16 起，BC3 换下了方案里的 BC2）。下面的 `$L` 指 `outputs/locoman/locoman.json`，`$R` 指这一轮的输出目录，`$G` 指 GR00T 环境的解释器：
 
 ```bash
 export PY=third_party/SIMPLE/.venv/bin/python PYTHONPATH=src L=outputs/locoman/locoman.json R=outputs/locoman/round1
@@ -188,7 +188,7 @@ for ts in pilot retention; do
 done
 ```
 
-做什么：在官方评测场景上跑当前学生（checkpoint-70000）。`pilot` 是三个试点任务，每个任务 20 个场景，每个场景 2 个种子，一共 120 局。`retention` 是方案 Q21 的 6 个保留任务，用来查训练会不会让别的任务变差。每组分 4 个进程跑，跑完再合并（Q9：以后只和本机这份基线做配对比较，不和集群的数字比）。
+做什么：在官方评测场景上跑当前学生（checkpoint-70000）。`pilot` 是三个试点任务，每个任务 30 种场景配置（20 个场景，加上其中 10 个改了站位的扰动版本），每种 2 个种子，一共 180 局。`retention` 是 5 个保留任务（方案 Q21 的 6 个去掉 BC3），一共 300 局，用来查训练会不会让别的任务变差。每组分 4 个进程跑，跑完再合并（Q9：以后只和本机这份基线做配对比较，不和集群的数字比）。
 
 得到什么：`$R/eval_70k_pilot/all_eval_results.jsonl` 和 `$R/eval_70k_retention/all_eval_results.jsonl`，一局一行。`merge` 会检查每一局刚好出现一次、而且都用同一个策略，不满足时报错。
 
@@ -211,7 +211,7 @@ $PY -m locomani.locoman.train_risk --mc-dir $R/collect/mc_shards --out-dir $R/ri
 
 ```bash
 B="--set policy=tcp://127.0.0.1:5555 --set student=gr00t-70k --set render=true --set locoman_config=$L"
-for t in bc1 bc2 bc6; do
+for t in bc1 bc3 bc6; do
   for p in P A S; do $PY -m locomani.bench.locoman pools --task $t --pool $p --count 60 $B; done
 done
 ```
@@ -259,7 +259,7 @@ cd $S && $LPY scripts/rsi/loop.py status locoman_bc; cd -
 
 验收门除了胜负，还按 Q17 B 卡三条：
 - tier B（整段接管）不超过救回局数的 30 %；
-- 兜底 token 不超过 Teacher tick 的 20 %，BC2 不算在内；
+- 兜底 token 不超过 Teacher tick 的 20 %，三个任务都算；
 - 可学性损失不明显变差。
 
 得到什么：账本在 `$S/outputs/scene_rsi_20261016/locoman_bc/loop/`；验收门的记录在 `$S/outputs/scene_rsi_20261016_hidden/locoman_bc/gate/`，每次判定里的 `teacher` 一项列出这三条的数字。内环停下时自动在封存集上跑最终现任，结果在 `$S/outputs/scene_rsi_20261016_hidden/locoman_bc/sealed/summary.json`：`final` 是最终版本，`confirm` 是它对种子的配对检验。
@@ -269,7 +269,7 @@ cd $S && $LPY scripts/rsi/loop.py status locoman_bc; cd -
 ```bash
 H=$S/outputs/scene_rsi_20261016_hidden/locoman_bc
 F=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['final'])" $H/sealed/summary.json)
-for t in bc1 bc2 bc6; do
+for t in bc1 bc3 bc6; do
   $PY -m locomani.bench.locoman harvest $t --skills $H/gate/$F/cand/skills --out $R/harvest/$t $B
 done
 ```
@@ -337,8 +337,7 @@ $PY -m locomani.locoman.evaluate report \
 ```
 
 做什么：把候选和基线逐局配对，按 Q20 判学生过没过：
-- BC1 和 BC6 合起来，候选减基线成功率的配对 bootstrap 95 % 区间下界要大于 0；
-- BC2 至少成功 6 局。
+- BC1、BC3、BC6 合起来，候选减基线成功率的配对 bootstrap 95 % 区间下界要大于 0。
 
 保留任务只报告不判过（Q21）：扰动场景上掉 10 个百分点以上会标警告。
 

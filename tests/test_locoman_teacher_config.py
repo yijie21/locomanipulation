@@ -10,7 +10,7 @@ def test_contract_defaults():
     assert (c.n_samples, c.decide_every, c.verify_rollout, c.replan_every) == (8, 10, False, 25)
     assert (c.max_teacher_ticks, c.handback_grace, c.handback_label_ticks, c.taper_ticks) == (600, 80, 40, 5)
     assert (c.fallback_cap, c.tier_b_cap) == (0.20, 0.30)
-    assert c.exempt_tasks == ("Bimanual-Coordination/task2",)
+    assert c.exempt_tasks == ()
     assert 0.0 < c.intent_tol < 1.0
     assert isinstance(c.motor, MotorConfig) and c.motor.squat == "ik"
 

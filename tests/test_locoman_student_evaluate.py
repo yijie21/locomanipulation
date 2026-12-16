@@ -5,6 +5,7 @@
 is skipped otherwise. Those files are not part of the repository.
 """
 
+import dataclasses
 import json
 import os
 from pathlib import Path
@@ -15,7 +16,14 @@ from locomani.locoman import evaluate as ev
 from locomani.locoman import manifest
 
 BC1, BC2, BC6 = "Bimanual-Coordination/task1", "Bimanual-Coordination/task2", "Bimanual-Coordination/task6"
+BC3 = "Bimanual-Coordination/task3"
 LB1 = "Lower-Body-Control/task1"
+# The first pilot's rules (2026-12-15: BC1 + BC6 pooled, BC2 a stratum of its own, BC3 a retention task).
+FIRST_PILOT = ev.Criteria(
+    pooled_tasks=(BC1, BC6),
+    hard_tasks=(BC2,),
+    retention_tasks=(BC3, *manifest.RETENTION_CHECK_TASKS),
+)
 
 
 def rows(task, successes, n=30, rep=0):
@@ -62,44 +70,57 @@ def test_paired_bootstrap():
         ev.paired_bootstrap([2])
 
 
+def test_default_criteria_follow_the_manifest():
+    c = ev.Criteria()
+    assert c.pooled_tasks == manifest.PILOT_TASKS == (BC1, BC3, BC6)
+    assert c.retention_tasks == manifest.RETENTION_CHECK_TASKS and c.hard_tasks == ()
+
+
 def test_report_passes_a_clear_improvement_and_warns_on_retention():
-    baseline = merge(rows(BC1, 5), rows(BC6, 10), rows(BC2, 0), rows(LB1, 30))
-    # Candidate: +8 on BC1, +8 on BC6, 6 BC2 successes, and LB1 loses its 10 perturbed episodes (-100 pp OOD).
-    candidate = merge(rows(BC1, 13), rows(BC6, 18), rows(BC2, 6), rows(LB1, 20))
+    baseline = merge(rows(BC1, 5), rows(BC3, 10), rows(BC6, 10), rows(LB1, 30))
+    # Candidate: +8 on BC1, BC3 and BC6, and LB1 loses its 10 perturbed episodes (-100 pp OOD).
+    candidate = merge(rows(BC1, 13), rows(BC3, 18), rows(BC6, 18), rows(LB1, 20))
     result = ev.criteria_report(baseline, candidate)
     pooled, hard, retention = result["pooled"], result["hard"], result["retention"]
-    assert (pooled["n"], pooled["baseline_successes"], pooled["candidate_successes"]) == (60, 15, 31)
+    assert (pooled["n"], pooled["baseline_successes"], pooled["candidate_successes"]) == (90, 25, 49)
     assert pooled["delta_pp"] == pytest.approx(26.67) and pooled["ci_pp"][0] > 0 and pooled["pass"]
-    assert (hard["candidate_successes"], hard["pass"]) == (6, True)
-    assert hard["fisher_p_two_sided"] == pytest.approx(0.0237207, abs=1e-6)
+    assert pooled["tasks"] == ["BC1", "BC3", "BC6"]
+    assert (hard["n"], hard["tasks"], hard["pass"]) == (0, [], True)  # no stratum: the rule does not apply
     assert result["student_pass"]
     assert retention["tasks"] == ["LB1"] and retention["splits"]["OOD"]["delta_pp"] == -100.0
     assert retention["splits"]["ID"]["delta_pp"] == 0.0
     assert retention["warning"].startswith("Retention OOD dropped 100.00 pp")
-    assert set(retention["missing_tasks"]) == {"BC3", "BC4", "BC5", "PA4", "UB3"}
-    assert set(result["per_task"]) == {BC1, BC2, BC6, LB1}
+    assert set(retention["missing_tasks"]) == {"BC4", "BC5", "PA4", "UB3"}
+    assert set(result["per_task"]) == {BC1, BC3, BC6, LB1}
     md = ev.report_markdown(result, "70k", "R1")
-    assert "**Student PASSES**" in md and "**Warning:** Retention OOD" in md
+    assert "**Student PASSES** (pooled BC1+BC3+BC6: pass)" in md and "**Warning:** Retention OOD" in md
+    assert "Fisher" not in md
+    flat = ev.criteria_report(baseline, merge(rows(BC1, 5), rows(BC3, 10), rows(BC6, 10), rows(LB1, 30)))
+    assert not flat["pooled"]["pass"] and not flat["student_pass"]
+    assert "**Student FAILS**" in ev.report_markdown(flat)
 
 
-def test_report_fails_on_bc2_and_on_a_flat_pool():
+def test_report_fails_on_a_hard_stratum_and_on_a_flat_pool():
     baseline = merge(rows(BC1, 5), rows(BC6, 10), rows(BC2, 0))
     candidate = merge(rows(BC1, 13), rows(BC6, 18), rows(BC2, 5))
-    result = ev.criteria_report(baseline, candidate)
+    result = ev.criteria_report(baseline, candidate, FIRST_PILOT)
     assert result["pooled"]["pass"] and not result["hard"]["pass"] and not result["student_pass"]
-    flat = ev.criteria_report(baseline, merge(rows(BC1, 5), rows(BC6, 10), rows(BC2, 9)))
+    flat = ev.criteria_report(baseline, merge(rows(BC1, 5), rows(BC6, 10), rows(BC2, 9)), FIRST_PILOT)
     assert not flat["pooled"]["pass"] and flat["hard"]["pass"] and not flat["student_pass"]
     assert flat["retention"]["warning"] is None and flat["retention"]["splits"] == {}
     assert "**Student FAILS**" in ev.report_markdown(flat)
-    lenient = ev.criteria_report(baseline, candidate, ev.Criteria(min_hard_successes=5))
+    passing = ev.criteria_report(baseline, merge(rows(BC1, 13), rows(BC6, 18), rows(BC2, 6)), FIRST_PILOT)
+    assert passing["student_pass"] and passing["hard"]["fisher_p_two_sided"] == pytest.approx(0.0237207, abs=1e-6)
+    assert "BC2: 6 successes (>= 6 required)" in ev.report_markdown(passing)
+    lenient = ev.criteria_report(baseline, candidate, dataclasses.replace(FIRST_PILOT, min_hard_successes=5))
     assert lenient["student_pass"]
 
 
 def test_unpaired_runs_are_rejected(tmp_path):
-    baseline = merge(rows(BC1, 5), rows(BC6, 10), rows(BC2, 0))
+    baseline = merge(rows(BC1, 5), rows(BC3, 10), rows(BC6, 10))
     with pytest.raises(ValueError, match="unpaired"):
-        ev.criteria_report(baseline, merge(rows(BC1, 5, n=29), rows(BC6, 10), rows(BC2, 0)))
-    candidate = merge(rows(BC1, 5), rows(BC6, 10), rows(BC2, 0))
+        ev.criteria_report(baseline, merge(rows(BC1, 5, n=29), rows(BC3, 10), rows(BC6, 10)))
+    candidate = merge(rows(BC1, 5), rows(BC3, 10), rows(BC6, 10))
     key = next(iter(candidate))
     baseline[key] = dict(baseline[key], policy_seed=1)
     candidate[key] = dict(candidate[key], policy_seed=2)
@@ -113,9 +134,9 @@ def test_unpaired_runs_are_rejected(tmp_path):
 
 
 def test_report_cli(tmp_path, capsys):
-    for name, parts in (("base", (rows(BC1, 5), rows(BC6, 10), rows(BC2, 0))), ("cand", (rows(BC1, 13),))):
+    for name, parts in (("base", (rows(BC1, 5), rows(BC3, 10), rows(BC6, 10))), ("cand", (rows(BC1, 13),))):
         ev.write_rows(tmp_path / f"{name}.jsonl", merge(*parts).values())
-    ev.write_rows(tmp_path / "cand2.jsonl", merge(rows(BC6, 18), rows(BC2, 6)).values())
+    ev.write_rows(tmp_path / "cand2.jsonl", merge(rows(BC3, 18), rows(BC6, 18)).values())
     ev.main(
         ["report", "--baseline", f"70k={tmp_path / 'base.jsonl'}", "--candidate", str(tmp_path / "cand.jsonl")]
         + ["--candidate", str(tmp_path / "cand2.jsonl"), "--out-json", str(tmp_path / "r.json")]
@@ -202,7 +223,7 @@ def test_cluster_files_reproduce_the_known_numbers():
     root = Path(os.environ["LOCOMAN_CLUSTER_EVAL_DIR"])
     baseline = ev.load_rows(root / "locoman_70k_eval_official_1080.jsonl")
     candidate = ev.load_rows(root / "locoman_70k_step4c_clean_eval_1080.jsonl")
-    result = ev.criteria_report(baseline, candidate)
+    result = ev.criteria_report(baseline, candidate, FIRST_PILOT)  # the numbers known under the first pilot's rules
     pooled, hard, splits = result["pooled"], result["hard"], result["retention"]["splits"]
     assert (pooled["n"], pooled["baseline_successes"], pooled["candidate_successes"]) == (60, 34, 32)
     assert pooled["ci_pp"] == [-13.33, 6.67] and not pooled["pass"]

@@ -26,15 +26,15 @@ of a task differ (training scenes, each with its own layout), so a goal value wr
 episode; offsets measured from the view and the robot's own readings are fine.
 
 ## What the task asks, and what a win means
-Three tasks, scored by LocoMan's own judge: `bc1` "Pick up the box from the table, then put it on the hand truck.", `bc2` "Lift
-the stool, then carry it.", `bc6` "Pick up the box from the floor, then put it on the table." The student alone (70k) solved
-about 11 of 30, 0 of 30 and 23 of 30 of them; every episode here starts from one of its failures. A win is a rescue: the
+Three tasks, scored by LocoMan's own judge: `bc1` "Pick up the box from the table, then put it on the hand truck.", `bc3` "Move
+the box to the lower shelf.", `bc6` "Pick up the box from the floor, then put it on the table." The student alone (70k) solved
+about 11 of 30, 20 of 30 and 23 of 30 of them; every episode here starts from one of its failures. A win is a rescue: the
 official judge's success with at least one teacher tick (a success with none is the student's own, `student_ok`, not a win).
 The gate also holds the teacher to three caps: whole-episode takeovers (tier B) at most 30 % of the rescues; fallback tokens at
-most 20 % of the teacher's ticks (`bc2` is not counted there: the student never solves it, so the teacher may do more of it);
-the learnability loss of the teacher's tokens not more than 5 % above the incumbent's. The row carries `success`
-(the win), `bench_success` (the official judge), `why` (`""`, `fell`, `no_rescue`, `timeout`, `student_ok`, `not_success`,
-`error`), and `teacher`: tier, takeover and handback ticks, teacher, sampled and fallback ticks, the controller segments.
+most 20 % of the teacher's ticks, on every task; the learnability loss of the teacher's tokens not more than 5 % above the
+incumbent's. The row carries `success` (the win), `bench_success` (the official judge), `why` (`""`, `fell`, `no_rescue`,
+`timeout`, `student_ok`, `not_success`, `error`), and `teacher`: tier, takeover and handback ticks, teacher, sampled and
+fallback ticks, the controller segments.
 
 ## The seed and its flow
 The seed is empty on purpose: `run(env)` hands back at once, so every seed episode is the student's own failure replayed from

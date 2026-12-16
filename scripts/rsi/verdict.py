@@ -23,9 +23,10 @@ or the tally dict the gate already writes (`b`, `c`, `per_task`, falls and drops
                  {tier_b_cap 0.30, fallback_cap 0.20, exempt [task keys], learn_tol 0.05}. At the gate (and the sealed
                  set, when its params carry them) the candidate also fails when its whole-episode takeovers (tier B)
                  are more than tier_b_cap of its rescues, its directly encoded (fallback) tokens more than fallback_cap
-                 of its teacher ticks (the exempt tasks not counted: BC2, spec Q13 A), or its mean learnability loss is
-                 more than learn_tol (relative) above the incumbent's. The arithmetic is locomani.locoman.teacher.gate's,
-                 written again here because the loop's python does not import locomani (a test holds the two equal).
+                 of its teacher ticks (the exempt tasks not counted; BC2 under spec Q13 A, none since 2026-12-16), or
+                 its mean learnability loss is more than learn_tol (relative) above the incumbent's. The arithmetic is
+                 locomani.locoman.teacher.gate's, written again here because the loop's python does not import locomani
+                 (a test holds the two equal).
                  Without teacher_caps nothing of this runs, and `counts` adds its `teacher` key only when a record
                  carries a `teacher` dict (bench_locoman.to_round): every other family's tally and verdict are as before.
 Output (`decide`): {decision, reasons, per_task (n, b, c, net, p_regress, p_holm, regress), b, c, n, net,

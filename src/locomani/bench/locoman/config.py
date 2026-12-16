@@ -34,7 +34,7 @@ SCHEMA_VERSION = 1
 
 TASKS = {  # task key (no "/": ids are <key>/<letter>/<n>) -> the LocoMan task id
     "bc1": "Bimanual-Coordination/task1",
-    "bc2": "Bimanual-Coordination/task2",
+    "bc3": "Bimanual-Coordination/task3",
     "bc6": "Bimanual-Coordination/task6",
     "stub_lift": "Stub/lift_box",
     "stub_stand": "Stub/stand",
@@ -62,7 +62,7 @@ def pool_size(letter: str) -> int:
 @dataclass(frozen=True)
 class LocomanBenchConfig:
     pools: str = "P"  # pools of KINDS this run may open (letters); E (eval_official) is never allowed
-    stub: bool = False  # the stub scene (split "stub": stub_lift, stub_stand); False: train_raw (bc1, bc2, bc6)
+    stub: bool = False  # the stub scene (split "stub": stub_lift, stub_stand); False: train_raw (bc1, bc3, bc6)
     policy: str = "fake"  # the student: "fake" (FakePolicy, standing token + seeded noise) or a PolicyClient endpoint (Q10's shared GR00T server)
     student: str = ""  # a label naming the student behind `policy` (pools record it, a run refuses another); "" = derived for "fake"
     fake_noise: float = 0.02  # FakePolicy noise scale

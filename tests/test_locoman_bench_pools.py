@@ -55,7 +55,7 @@ def build(c, key, letter, count, finder, **kw):
                        make_judge=lambda env: ("judge", env.scene_idx), log=lambda s: None, **kw)  # fmt: skip
 
 
-@pytest.mark.parametrize("key", ["bc1", "bc2", "bc6"])
+@pytest.mark.parametrize("key", ["bc1", "bc3", "bc6"])
 def test_train_raw_scenes_are_dealt_to_disjoint_pools(key):
     part = pools.scene_partition(key, "train_raw")
     allsc = manifest.scenes(TASKS[key], "train_raw")
@@ -122,12 +122,12 @@ def test_build_keeps_failures_only_and_resumes(tmp_path):
 
 def test_build_stops_at_the_budget_and_the_pool_size(tmp_path):
     c = LocomanBenchConfig(pool_dir=str(tmp_path), max_candidates=4)
-    out = build(c, "bc2", "P", 3, fake_finder(fail_every=10**9))  # nobody fails (seed % huge != 0 almost always)
+    out = build(c, "bc3", "P", 3, fake_finder(fail_every=10**9))  # nobody fails (seed % huge != 0 almost always)
     assert out["walked"] == 4 and len(out["added"]) <= 1
-    dry = build(LocomanBenchConfig(pool_dir=str(tmp_path / "d")), "bc2", "P", 3, None, dry_run=True)
+    dry = build(LocomanBenchConfig(pool_dir=str(tmp_path / "d")), "bc3", "P", 3, None, dry_run=True)
     assert [x["cand"] for x in dry["candidates"]] == [0, 1, 2] and not (tmp_path / "d").exists()
     with pytest.raises(EP.EpisodeRefused, match="student"):
-        build(dataclasses.replace(c, fake_noise=0.5), "bc2", "P", 1, fake_finder())
+        build(dataclasses.replace(c, fake_noise=0.5), "bc3", "P", 1, fake_finder())
 
 
 def test_stub_pools_share_the_one_scene_but_not_the_seeds(tmp_path):

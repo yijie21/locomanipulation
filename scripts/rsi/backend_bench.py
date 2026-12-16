@@ -251,7 +251,7 @@ ADAPTERS: dict[str, dict] = {
         # hidden block (at index >= bench_pools.OFFSET_FLOOR = 100) fits; small on purpose: an entry is a stored student
         # failure that `python -m locomani.bench.locoman pools` builds ahead of time (60 per task, spec Q20)
         pool_sizes=dict(P=60, A=160, S=160),
-        tasks=("bc1", "bc2", "bc6", "stub_lift", "stub_stand"),
+        tasks=("bc1", "bc3", "bc6", "stub_lift", "stub_stand"),
     ),
 }
 

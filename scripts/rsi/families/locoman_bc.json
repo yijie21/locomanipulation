@@ -1,11 +1,11 @@
 {
  "name": "locoman_bc",
  "backend": "bench",
- "about": "LocoMan teacher family (spec Q4 B: the pilot tasks Bimanual-Coordination task1, task2, task6 as bc1, bc2, bc6). An episode is one stored failure of the student VLA (GR00T-N1.7) on a training scene: the teacher package takes over at the failure's root, corrects and hands back (tier A) or keeps control (tier B), and the student finishes; a win is a rescue (the official judge's success with at least one teacher tick). Episodes are `<key>/<pool>/<n>`, entries of the adapter's pool files: the diagnostic pool is the first 20 entries of the pool P; the acceptance and sealed pools are blocks of 20 entries of the pools A and S at an offset a hidden seed chooses. The gate adds the teacher caps (caps.teacher_caps, spec Q17 B): tier B at most 30 % of the rescues, fallback tokens at most 20 % of the teacher ticks (bc2 exempt, spec Q13 A), the learnability loss not notably worse. Runs on the bench adapter locomani.bench.locoman through the generic backend (backend_bench.py); the package starts as the adapter's empty seed (spec Q23 A: skill.py hands back at once, frozen __init__.py).",
+ "about": "LocoMan teacher family (the co-evolution tasks Bimanual-Coordination task1, task3, task6 as bc1, bc3, bc6; 2026-12-16, BC3 replaced the spec's BC2). An episode is one stored failure of the student VLA (GR00T-N1.7) on a training scene: the teacher package takes over at the failure's root, corrects and hands back (tier A) or keeps control (tier B), and the student finishes; a win is a rescue (the official judge's success with at least one teacher tick). Episodes are `<key>/<pool>/<n>`, entries of the adapter's pool files: the diagnostic pool is the first 20 entries of the pool P; the acceptance and sealed pools are blocks of 20 entries of the pools A and S at an offset a hidden seed chooses. The gate adds the teacher caps (caps.teacher_caps, spec Q17 B): tier B at most 30 % of the rescues, fallback tokens at most 20 % of the teacher ticks (no task exempt), the learnability loss not notably worse. Runs on the bench adapter locomani.bench.locoman through the generic backend (backend_bench.py); the package starts as the adapter's empty seed (spec Q23 A: skill.py hands back at once, frozen __init__.py).",
  "tasks_file": "scripts/rsi/families/locoman_bc_tasks.jsonl",
  "tasks": [
   "bc1",
-  "bc2",
+  "bc3",
   "bc6"
  ],
  "pools": {
@@ -54,9 +54,7 @@
   "teacher_caps": {
    "tier_b_cap": 0.3,
    "fallback_cap": 0.2,
-   "exempt": [
-    "bc2"
-   ],
+   "exempt": [],
    "learn_tol": 0.05
   }
  },

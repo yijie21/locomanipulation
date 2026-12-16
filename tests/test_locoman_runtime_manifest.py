@@ -24,11 +24,10 @@ def test_thirty_six_tasks_in_sorted_order():
 def test_pilot_and_retention_sets():
     assert manifest.PILOT_TASKS == (
         "Bimanual-Coordination/task1",
-        "Bimanual-Coordination/task2",
+        "Bimanual-Coordination/task3",
         "Bimanual-Coordination/task6",
     )
     assert manifest.RETENTION_CHECK_TASKS == (
-        "Bimanual-Coordination/task3",
         "Bimanual-Coordination/task4",
         "Bimanual-Coordination/task5",
         "Lower-Body-Control/task1",

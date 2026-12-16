@@ -35,6 +35,13 @@ Teacher 不再是原来的确定性技能库，而是 main 上的 RSI 循环：C
 | Q22 A | 风险预测器在本机用 BC1/2/6 重新收集、重训 |
 | Q23 A | RSI 从空种子开始 |
 
+**2026-12-16 改了任务**：用户把共进化的三个任务换成 Bimanual-Coordination task1、task3、task6（bc1、bc3、bc6）。70k 在这三个任务上是 11/30、20/30、23/30，其中 BC3 的数字来自孤儿分支 `locoman` 的集群报告。上表跟着变的几条：
+- Q4：BC2 换成 BC3。
+- Q13：BC2 那一层没有了，兜底上限对每个任务都算（`exempt_tasks` 为空）。
+- Q20：学生过线改成 BC1 + BC3 + BC6 合并的配对 bootstrap 95 % 区间下界 > 0，去掉“BC2 至少 6 次”；Teacher 过线改成封存集上三个任务合起来救回率 ≥ 40 %。
+- Q21：BC3 移出保留集，保留集剩 BC4、BC5、LB1、PA4、UB3。
+- Q22：风险模型的默认任务跟着 `manifest.PILOT_TASKS` 变成 BC1、BC3、BC6。
+
 默认做法（用户可改）：encoder 用 LocoMan 的 `Sonic11PlannerEncoder`；planner 每 25 tick 重规划，上下文用最近 4 帧真实状态（旧做法每 10 tick 从静止上下文起步，替身上 5 s 只走 0.08 m）；交接处 token 平滑过渡；数据权重纠正 2.0、交还 1.5、学生 1.0、整段接管 1.0、兜底 token 0.5；失败池只从 `train_raw` 场景抽，评测只用 `eval_official`；env 保留旧版 Dex3 闭合姿态（和 70k 的评测一致，官方 eval 的闭合角不同）。
 
 ## 本机事实

@@ -7,7 +7,7 @@ streams mc_0, mc_1, ... as in the legacy collection): y = 1 - wins / mc_rollouts
 physical alert; successful ones label `mc_snapshots_per_success` interior records and are exported (replayed from
 the first snapshot) as on-policy base episodes. `build-base` turns those exports into a LeRobot dataset.
 
-Tasks default to `manifest.PILOT_TASKS` (BC1, BC2, BC6; decision Q22 A); every output path is an argument.
+Tasks default to `manifest.PILOT_TASKS` (BC1, BC3, BC6; decision Q22 A, tasks of 2026-12-16); every output path is an argument.
 
     python -m locomani.locoman.collect collect --out-dir OUT --shard 0/4 [--policy gr00t --locoman-set checkpoint=C]
     python -m locomani.locoman.collect build-base --out-dir OUT --base-dir BASE --out-base-dir OUT/onpolicy_base

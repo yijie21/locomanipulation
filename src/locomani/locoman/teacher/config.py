@@ -80,7 +80,7 @@ class TeacherConfig:
     taper_ticks: int = 5  # crossfade at takeover and at handback
     fallback_cap: float = 0.20  # gate: fallback ticks / teacher ticks
     tier_b_cap: float = 0.30  # gate: tier-B rescues / rescues
-    exempt_tasks: tuple[str, ...] = ("Bimanual-Coordination/task2",)  # no fallback cap (BC2, Q13 A)
+    exempt_tasks: tuple[str, ...] = ()  # no fallback cap for these (BC2 under Q13 A; none since 2026-12-16)
     # additions
     hand_weight: float = 0.5  # weight of the hand-closure distance in the intent score
     verify_tol: float = 0.05  # m, verify_rollout: largest pelvis / wrist gap between the two rollouts

@@ -25,9 +25,9 @@ DISJOINT_PATH = DATA_DIR / "train_disjoint_scenes_36tasks.json"
 TIMEOUTS_REL = Path("eval_tasks_six_categories") / "eval_timeouts.json"
 TIMEOUT_VARIANT = "sonic_1_1"
 
-PILOT_TASKS = ("Bimanual-Coordination/task1", "Bimanual-Coordination/task2", "Bimanual-Coordination/task6")
+# 2026-12-16: the co-evolution tasks are BC1, BC3, BC6 (BC3 replaced BC2 and left the retention set)
+PILOT_TASKS = ("Bimanual-Coordination/task1", "Bimanual-Coordination/task3", "Bimanual-Coordination/task6")
 RETENTION_CHECK_TASKS = (
-    "Bimanual-Coordination/task3",
     "Bimanual-Coordination/task4",
     "Bimanual-Coordination/task5",
     "Lower-Body-Control/task1",

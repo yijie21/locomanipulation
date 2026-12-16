@@ -1,6 +1,6 @@
 """Episode ids, the pool entries behind them, and the refusal of LocoMan's official evaluation scenes.
 
-An id is "<key>/<letter>/<n>": key one of config.TASKS (bc1, bc2, bc6, stub_lift, stub_stand; no "/"), letter P (diagnostic),
+An id is "<key>/<letter>/<n>": key one of config.TASKS (bc1, bc3, bc6, stub_lift, stub_stand; no "/"), letter P (diagnostic),
 A (acceptance) or S (sealed), n the entry's index in that pool (config.POOLS: P 0..59, A and S 100..159). The entry is one
 stored student failure (pools.py): a train_raw (or stub) scene, a policy seed, the takeover root. Layers:
 

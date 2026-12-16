@@ -10,7 +10,7 @@
     harvest <key> --skills DIR --out DIR [--reps R] [--shard I/N] --set render=true [--set k=v ...]
         the accepted package on fresh train_raw failures: verified rescues as dataset.py's pickles + videos (harvest.py)
 
-Keys: bc1, bc2, bc6 (train_raw scenes), stub_lift, stub_stand (the stub scene, --set stub=true). --skills DIR is the teacher
+Keys: bc1, bc3, bc6 (train_raw scenes), stub_lift, stub_stand (the stub scene, --set stub=true). --skills DIR is the teacher
 package (default: the empty seed package of this module). --bench-set k=v are the run's switches (locomani.bench.options;
 recorded in every row as `bench`); --set k=v are LocomanBenchConfig fields, `--set teacher.<field>=v` TeacherConfig's, e.g.
 --set pools=PA to open the acceptance pool too, --set mode=screen for the cheap first level, --set policy=tcp://host:port

@@ -59,9 +59,9 @@ def test_the_adapter_entry_matches_the_bed():
 
 def test_the_family_file_and_the_hidden_blocks(tmp_path):
     fam = json.loads((RSI / "families" / "locoman_bc.json").read_text())
-    assert fam["backend"] == "bench" and fam["bench"]["name"] == "locoman" and fam["tasks"] == ["bc1", "bc2", "bc6"]
+    assert fam["backend"] == "bench" and fam["bench"]["name"] == "locoman" and fam["tasks"] == ["bc1", "bc3", "bc6"]
     assert fam["bench"]["python"] == "third_party/SIMPLE/.venv/bin/python" and "GR00T" in fam["bench"]["about_python"]
-    assert fam["caps"]["teacher_caps"] == dict(tier_b_cap=0.30, fallback_cap=0.20, exempt=["bc2"], learn_tol=0.05)
+    assert fam["caps"]["teacher_caps"] == dict(tier_b_cap=0.30, fallback_cap=0.20, exempt=[], learn_tol=0.05)
     assert fam["pools"]["accept"]["seed"] == fam["pools"]["sealed"]["seed"]
     assert (RSI / "rules_notes" / "locoman.md").read_text().startswith("## ")
     assert BB.seeded(fam)

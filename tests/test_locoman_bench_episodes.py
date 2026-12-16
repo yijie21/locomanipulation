@@ -52,8 +52,8 @@ def test_check_id_accepts_the_runs_pools_only(tmp_path):
         with pytest.raises(EP.EpisodeRefused, match=why):
             EP.check_id(c, eid)
     gate = cfg(tmp_path, pools="PAS")
-    assert EP.check_id(gate, "bc2/A/159")[2] == 159 and EP.check_id(gate, "bc2/S/100")[2] == 100
-    for eid in ("bc2/A/99", "bc2/S/160", "bc2/E/100"):
+    assert EP.check_id(gate, "bc3/A/159")[2] == 159 and EP.check_id(gate, "bc3/S/100")[2] == 100
+    for eid in ("bc3/A/99", "bc3/S/160", "bc3/E/100", "bc2/A/100"):
         with pytest.raises(EP.EpisodeRefused):
             EP.check_id(gate, eid)
     assert EP.check_id(cfg(tmp_path, stub=True), "stub_lift/P/3")[0] == "stub_lift"
