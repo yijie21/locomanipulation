@@ -65,12 +65,27 @@ def test_scenes_per_split():
     tid = "Bimanual-Coordination/task1"
     assert manifest.scenes(tid, "eval_official") == list(range(20))
     raw = manifest.scenes(tid, "train_raw")
-    assert raw == list(range(len(manifest.disjoint_scenes(tid)))) and raw
+    assert raw == list(range(1, len(manifest.disjoint_scenes(tid)))) and len(raw) == 39  # scene 0 is excluded
+    for other in ("Bimanual-Coordination/task3", "Bimanual-Coordination/task6"):
+        assert manifest.scenes(other, "train_raw") == list(range(len(manifest.disjoint_scenes(other))))
     entry = manifest.disjoint_scenes(tid)[0]
     assert entry["xml_rel_to_data"].endswith(".xml") and len(entry["init_qpos"]) > 7
     assert manifest.scenes("Stub/stand", "stub") == [0]
     with pytest.raises(ValueError):
         manifest.scenes(tid, "test")
+
+
+def test_excluded_train_raw_scenes_name_real_entries():
+    tid = "Bimanual-Coordination/task1"
+    assert "top board" in manifest.excluded_train_raw(tid, 0)
+    assert manifest.excluded_train_raw(tid, 40) == manifest.excluded_train_raw(tid, 0)  # the env's modulo rule
+    assert manifest.excluded_train_raw(tid, 1) is None
+    assert manifest.excluded_train_raw("Bimanual-Coordination/task6", 0) is None
+    for task, folders in manifest.EXCLUDED_TRAIN_RAW.items():  # every listed folder is a scene of its task
+        entries = manifest.disjoint_scenes(task)
+        for folder in folders:
+            hits = [i for i, e in enumerate(entries) if folder in e["xml_rel_to_data"].split("/")]
+            assert len(hits) == 1 and hits[0] not in manifest.scenes(task, "train_raw")
 
 
 def test_stance_perturbation_is_the_legacy_one():

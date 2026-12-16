@@ -330,9 +330,12 @@ class _OfficialFinder(importlib.abc.MetaPathFinder):
         return None
 
 
+OFFICIAL_PACKAGE_PREFIX = "_locoman_official_eval_"
+
+
 def official_package_name(official_root) -> str:
     root = str(Path(official_root).resolve())
-    return "_locoman_official_eval_" + hashlib.sha1(root.encode()).hexdigest()[:10]
+    return OFFICIAL_PACKAGE_PREFIX + hashlib.sha1(root.encode()).hexdigest()[:10]
 
 
 def official_module(official_root, dotted: str):

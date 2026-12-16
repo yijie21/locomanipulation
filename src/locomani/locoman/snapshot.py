@@ -3,7 +3,9 @@
 A `FullSnapshot` holds the env snapshot (MuJoCo state plus the SONIC controller's `get_state()`), MuJoCo's full
 integration state, a judge clone, the rollout's proprioceptive history and action queue, the query and tick
 counters and the Python / NumPy / Torch RNG states. Restoring it and replaying the same actions reproduces the
-episode bit for bit; `state_hash` checks that.
+episode bit for bit (`replay_actions`); `state_hash` checks that. Querying a vision policy again after a restore does
+not: EGL renders differ by a few grey levels between renderer instances (the first frame of a fresh renderer most), and
+GR00T's actions follow them, so a run that has to reach a recorded state replays that run's actions.
 """
 
 from __future__ import annotations
@@ -96,6 +98,14 @@ def restore_snapshot(env, snap: FullSnapshot):
     hist = deque((a.copy() for a in snap.prop_hist), maxlen=snap.hist_limit)
     queue = deque((a.copy() for a in snap.act_queue), maxlen=snap.queue_limit)
     return snap.judge.clone(), hist, queue, snap.query_idx, snap.tick
+
+
+def replay_actions(env, snap: FullSnapshot, actions) -> str:
+    """Restore `snap`, step the env through `actions` without rendering and return the `state_hash` there."""
+    restore_snapshot(env, snap)
+    for a in actions:
+        env.step(np.asarray(a, dtype=np.float32), render_obs=False)
+    return state_hash(env)
 
 
 def state_hash(env) -> str:

@@ -185,10 +185,11 @@ def test_collect_jobs_use_the_train_raw_scenes():
     jobs = collect.collect_jobs(manifest.PILOT_TASKS, 2)
     assert len(jobs) == 3 * 2 * 2
     assert {j["split"] for j in jobs} == {"train_raw"}
+    assert [j["scene_idx"] for j in jobs[:4]] == [1, 1, 2, 2]  # BC1's train_raw scene 0 is excluded
     nominal, perturbed = jobs[0], jobs[3]
     assert (nominal["suite"], nominal["stance_offset"]) == ("nominal", [0.0, 0.0, 0.0])
-    assert (perturbed["scene_idx"], perturbed["suite"]) == (1, "perturbed")
-    assert perturbed["stance_offset"] == list(manifest.stance_perturbation(1))
+    assert (perturbed["scene_idx"], perturbed["suite"]) == (2, "perturbed")
+    assert perturbed["stance_offset"] == list(manifest.stance_perturbation(2))
     assert len(collect.collect_jobs([TASK], 1000)) == 2 * len(manifest.scenes(TASK, "train_raw"))
 
 

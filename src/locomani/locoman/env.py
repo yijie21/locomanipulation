@@ -10,7 +10,8 @@ legacy per-task check, held for its tick count) or `timeout` (the task deadline)
 
 Splits:
   eval_official  `<data_root>/eval_tasks_six_categories/<task>/scene_XX/scene_43dof.xml`, XX = 0..19
-  train_raw      the disjoint raw-trajectory scenes (`manifest.disjoint_scenes`), with their initial qpos
+  train_raw      the disjoint raw-trajectory scenes (`manifest.disjoint_scenes`), with their initial qpos; the ones in
+                 `manifest.EXCLUDED_TRAIN_RAW` are refused
   stub           `stub_scene`: the deploy tree's G1 + Dex3, a table and a box; tasks `Stub/stand`, `Stub/lift_box`
 
 The legacy kept one compiled model and its renderers in a module cache shared by every env. Here each env owns a
@@ -234,6 +235,8 @@ class LocomanEnv:
         else:
             if task_id not in manifest.task_map():
                 raise KeyError(f"unknown LocoMan task {task_id!r}")
+            if split == "train_raw" and (why := manifest.excluded_train_raw(task_id, self.scene_idx)):
+                raise ValueError(f"train_raw scene {self.scene_idx} of {task_id} is excluded: {why}")
             self.spec = manifest.task_spec(task_id, manifest.load_timeouts(cfg.path("data_root")))
             self.mjModel = self._load_real_model(mujoco)
         self.task_index = self.spec["task_index"]  # 0..35 (None for stub tasks)
@@ -513,6 +516,10 @@ class LocomanEnv:
                 g1.HAND_KP * (rh_des - d.qpos[im.rh_qpos]) - g1.HAND_KD * d.qvel[im.rh_qvel], -clip, clip
             )
             mujoco.mj_step(m, d)
+        # mj_step leaves kinematics and contacts from before its last integration. Refresh them at the new qpos, as
+        # the official physics.step does, so the camera, the judge and the policy state describe the same instant.
+        # mj_forward does not touch qacc_warmstart, so the trajectory is unchanged.
+        mujoco.mj_forward(m, d)
 
     def step(self, action_66: np.ndarray, render_obs: bool = True) -> tuple[dict | None, dict, bool, str]:
         act = np.asarray(action_66, dtype=np.float32).reshape(66)

@@ -10,8 +10,9 @@ Jobs: every train_raw scene of the task (the stub's one scene on the stub) times
 `--shard i/n` takes jobs i, i + n, ... One job:
 
     reset, snapshot S0 -> find_root (student from reset; None: the student succeeded, nothing to harvest)
-    -> the student's actions from S0 to the root again (rollout.run_student from S0 with the same noise); the state there
-       must hash like the root's snapshot ("prefix_diverged" otherwise)
+    -> the student's actions from S0 to the root, as find_root recorded them (`Root.prefix_actions`), replayed from S0;
+       the state there must hash like the root's snapshot ("prefix_diverged" otherwise). Not a fresh student run: its
+       renders, and so its actions, would differ slightly (snapshot module doc)
     -> run_takeover(mode="full") with the package; not a rescue: a summary row only ("no_rescue")
     -> the whole episode's actions (student prefix + takeover) replayed from S0 with the ego camera on: one frame per tick
        (state43, eef14, root_quat, proj_grav, motion_token, lhc, rhc, controller_id, active_dim_mask) and one video frame;
@@ -106,8 +107,8 @@ def replay_frames(env, s0, actions, ids, masks, video_path: Path):
 
 def harvest_one(bed: RUN.Bed, key: str, job: dict, setting: dict, out: Path) -> dict:
     """One job -> its summary line (and, for a verified rescue, rescues/<name>.pkl + .mp4)."""
-    from locomani.locoman.rollout import initial_history, run_student
-    from locomani.locoman.snapshot import capture_snapshot, restore_snapshot, state_hash
+    from locomani.locoman.rollout import initial_history
+    from locomani.locoman.snapshot import capture_snapshot, replay_actions, restore_snapshot, state_hash
 
     cfg, task = bed.cfg, TASKS[key]
     split, scene, rep, ep_seed = cfg.split(), int(job["scene_idx"]), int(job["rep"]), int(job["ep_seed"])
@@ -127,8 +128,11 @@ def harvest_one(bed: RUN.Bed, key: str, job: dict, setting: dict, out: Path) -> 
         if root is None:
             return dict(row, outcome="student_ok", wall_s=round(time.time() - t0, 2))
         row.update(takeover_tick=int(root.tick), student_outcome=root.student_outcome, root_info=root.info)
-        prefix = run_student(env, None, policy, ep_seed=ep_seed, max_ticks=int(root.tick) - tick0, start=s0)
-        h_prefix = state_hash(env)
+        prefix = root.prefix_actions
+        if prefix is None or len(prefix) != int(root.tick) - tick0:
+            n = None if prefix is None else len(prefix)
+            raise RuntimeError(f"the root carries {n} prefix actions for ticks {tick0}..{root.tick}")
+        h_prefix = replay_actions(env, s0, prefix)
         restore_snapshot(env, root.snapshot)
         if state_hash(env) != h_prefix:
             return dict(row, outcome="prefix_diverged", wall_s=round(time.time() - t0, 2))
@@ -142,12 +146,12 @@ def harvest_one(bed: RUN.Bed, key: str, job: dict, setting: dict, out: Path) -> 
                    takeover_outcome=res.outcome, error=res.error)  # fmt: skip
         if not res.success or res.actions is None or not int(res.teacher_ticks):
             return dict(row, outcome="no_rescue", wall_s=round(time.time() - t0, 2))
-        actions = np.concatenate([prefix["actions"], np.asarray(res.actions, np.float32)])
+        actions = np.concatenate([np.asarray(prefix, np.float32), np.asarray(res.actions, np.float32)])
         if len(actions) != int(res.end_tick) - tick0:
             raise RuntimeError(f"{len(actions)} actions for ticks {tick0}..{res.end_tick}")
         ids = controller_ids(res.segments, int(res.end_tick))[tick0:]
         tail = np.ones((len(res.actions), 66), np.float32) if res.masks is None else np.asarray(res.masks, np.float32)
-        masks = np.concatenate([np.ones((len(prefix["actions"]), 66), np.float32), tail])
+        masks = np.concatenate([np.ones((len(prefix), 66), np.float32), tail])
         rescues = out / "rescues"
         rescues.mkdir(parents=True, exist_ok=True)
         video = rescues / f"{name}.mp4"

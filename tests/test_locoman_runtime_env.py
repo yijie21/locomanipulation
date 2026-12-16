@@ -19,6 +19,8 @@ def test_real_split_without_data_names_the_missing_file(tmp_path):
         LocomanEnv(cfg, "Bimanual-Coordination/task1", split="eval_official", render=False)
     with pytest.raises(ValueError, match="split"):
         LocomanEnv(cfg, "Bimanual-Coordination/task1", split="test", render=False)
+    with pytest.raises(ValueError, match="scene 0 of Bimanual-Coordination/task1 is excluded: an older hand truck"):
+        LocomanEnv(cfg, "Bimanual-Coordination/task1", scene_idx=0, split="train_raw", render=False)
 
 
 onnx = pytest.mark.skipif(
@@ -92,6 +94,19 @@ def test_snapshot_restore_replays_bit_for_bit(env):
         env.step(a, render_obs=False)
         second.append(state_hash(env))
     assert first == second
+
+
+@onnx
+def test_a_step_leaves_kinematics_and_contacts_at_the_new_state(env):
+    import mujoco
+
+    env.reset()
+    for _ in range(5):
+        env.step(np.r_[env.sonic_ctrl.initial_token, 1.0, 1.0], render_obs=False)
+    d = env.mjData
+    xpos, ncon, contacts = d.xpos.copy(), d.ncon, d.contact.pos[: d.ncon].copy()
+    mujoco.mj_forward(env.mjModel, d)  # what the official physics.step ends with
+    assert np.array_equal(d.xpos, xpos) and d.ncon == ncon and np.array_equal(d.contact.pos[:ncon], contacts)
 
 
 @onnx

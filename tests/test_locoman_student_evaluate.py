@@ -116,6 +116,30 @@ def test_report_fails_on_a_hard_stratum_and_on_a_flat_pool():
     assert lenient["student_pass"]
 
 
+def test_a_pooled_or_hard_task_in_neither_run_fails_its_rule():
+    # Both runs hold BC1 only: a clear BC1 gain must not pass the pooled BC1 + BC3 + BC6 rule on a third of its tasks.
+    result = ev.criteria_report(rows(BC1, 5), rows(BC1, 25))
+    pooled = result["pooled"]
+    assert pooled["n"] == 30 and pooled["ci_pp"][0] > 0
+    assert pooled["missing_tasks"] == ["BC3", "BC6"] and not pooled["pass"] and not result["student_pass"]
+    md = ev.report_markdown(result)
+    assert "**Student FAILS** (pooled BC1+BC3+BC6: fail, BC3+BC6 missing)" in md
+    assert "- Pooled: no episodes of BC3, BC6 in either run, so the rule fails." in md
+    full = ev.criteria_report(
+        merge(rows(BC1, 5), rows(BC3, 10), rows(BC6, 10)), merge(rows(BC1, 25), rows(BC3, 25), rows(BC6, 25))
+    )
+    assert full["pooled"]["missing_tasks"] == [] and full["student_pass"]
+    assert "missing" not in ev.report_markdown(full).split("## Per task")[0]
+    # A hard stratum task in neither run fails the stratum, even when the present ones reach the count.
+    two = dataclasses.replace(FIRST_PILOT, hard_tasks=(BC2, BC3))
+    r = ev.criteria_report(
+        merge(rows(BC1, 5), rows(BC6, 10), rows(BC2, 0)), merge(rows(BC1, 13), rows(BC6, 18), rows(BC2, 6)), two
+    )
+    assert r["pooled"]["pass"] and r["hard"]["candidate_successes"] == 6
+    assert r["hard"]["missing_tasks"] == ["BC3"] and not r["hard"]["pass"] and not r["student_pass"]
+    assert "BC2+BC3: fail, BC3 missing)" in ev.report_markdown(r)
+
+
 def test_unpaired_runs_are_rejected(tmp_path):
     baseline = merge(rows(BC1, 5), rows(BC3, 10), rows(BC6, 10))
     with pytest.raises(ValueError, match="unpaired"):

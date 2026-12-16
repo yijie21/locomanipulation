@@ -1,7 +1,8 @@
 """The 36 LocoMan tasks, the pilot and retention sets, scenes per split, seeds and evaluation jobs.
 
 The task table (`data/task_index_map_36tasks.json`) and the train_raw scene list (`data/train_disjoint_scenes_36tasks.json`)
-are the legacy `code_v5_36tasks` files, unchanged. Task indices 0..35 are the sorted order of the task ids (the
+are the legacy `code_v5_36tasks` files, unchanged; `scenes` skips the train_raw scenes the official checker cannot
+judge (`EXCLUDED_TRAIN_RAW`). Task indices 0..35 are the sorted order of the task ids (the
 legacy env's `task_index`); `native_lerobot_task_index` is the dataset's `tasks.jsonl` index. Per-task deadlines
 come from the dataset (`<data_root>/eval_tasks_six_categories/eval_timeouts.json`, variant `sonic_1_1`).
 
@@ -60,6 +61,26 @@ def disjoint_scenes(task_id: str) -> list[dict]:
     return _disjoint()[task_id]
 
 
+# train_raw scenes the official checker cannot judge, by recording folder: `scenes` skips them (the other indices keep
+# their legacy numbers) and `LocomanEnv` refuses them. Found 2026-12-16 by building the checker on every pilot scene.
+EXCLUDED_TRAIN_RAW: dict[str, dict[str, str]] = {
+    "Bimanual-Coordination/task1": {
+        "20260626_153539_g1_sim": "an older hand truck without the top board (geom "
+        "comasset_hand_truck_f8gm_hand_truck_top_board_collision) the official checker places the box on",
+    },
+}
+
+
+def excluded_train_raw(task_id: str, scene_idx: int) -> str | None:
+    """Why train_raw scene `scene_idx` of the task cannot be used (the env's index rule, modulo the list), else None."""
+    excluded = EXCLUDED_TRAIN_RAW.get(task_id)
+    if not excluded:
+        return None
+    entries = disjoint_scenes(task_id)
+    parts = Path(entries[int(scene_idx) % len(entries)]["xml_rel_to_data"]).parts
+    return next((why for folder, why in excluded.items() if folder in parts), None)
+
+
 ALL_TASKS: tuple[str, ...] = tuple(sorted(task_map()))
 
 
@@ -96,13 +117,13 @@ def task_spec(task_id: str, timeouts: dict[str, float]) -> dict:
 
 
 def scenes(task_id: str, split: str) -> list[int]:
-    """Scene indices of a task in a split: eval_official 0..19, train_raw one per disjoint entry, stub [0]."""
+    """Scene indices of a task in a split: eval_official 0..19, train_raw one per usable disjoint entry, stub [0]."""
     if split == "eval_official":
         if task_id not in task_map():
             raise KeyError(f"unknown LocoMan task {task_id!r}")
         return list(range(NOMINAL_SCENES))
     if split == "train_raw":
-        return list(range(len(disjoint_scenes(task_id))))
+        return [i for i in range(len(disjoint_scenes(task_id))) if excluded_train_raw(task_id, i) is None]
     if split == "stub":
         return [0]
     raise ValueError(f"split must be one of {SPLITS}, got {split!r}")

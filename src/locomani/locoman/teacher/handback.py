@@ -6,7 +6,9 @@ query. A success returns None. Otherwise the takeover root is chosen by `risk.se
 records (risk model given) or by the privileged rule: the first physical-monitor alert or the first stall of the
 judge's progress (`stall_ticks` without a new stage or a higher normalized score), whichever comes first (the episode
 end when neither), minus `root_rewind` ticks, at least `root_min_tick`, and at least `root_min_tail` ticks before the
-end (else end - `root_rewind`); the root is the last query snapshot at or before that tick.
+end (else end - `root_rewind`); the root is the last query snapshot at or before that tick. The root keeps the
+student's actions up to it (`prefix_actions`): a fresh student query from the start would not retrace them exactly
+(snapshot module doc).
 
 `run_takeover(env, judge, policy, run_package, root, cfg, mode=...)` restores the root (its snapshot carries the judge
 clone; the `judge` argument is used only when the root has no snapshot judge) and runs `run_package(facade)`:
@@ -53,6 +55,9 @@ class Root:
     student_outcome: str
     student_steps: int
     info: dict = field(default_factory=dict)  # how the root was chosen
+    # the student's actions from find_root's start tick to the root, (tick - start, 66) float32: replaying them from
+    # the start snapshot reaches the root's state exactly (snapshot.replay_actions); None in roots made before them
+    prefix_actions: np.ndarray | None = None
 
 
 @dataclass
@@ -384,6 +389,8 @@ def find_root(env, judge, policy, *, task: str, scene_idx: int, split: str, ep_s
     phys = {"alert": False, "reason": None}
     alert = stall = None
     best, best_tick = (judge.completed_steps, float(judge.r.get("normalized_score", 0.0))), tick
+    start_tick = tick
+    actions: list[np.ndarray] = []
     max_steps = float(env.spec["max_steps_50hz"])
     while judge.stop is None:
         if not queue:
@@ -401,6 +408,7 @@ def find_root(env, judge, policy, *, task: str, scene_idx: int, split: str, ep_s
             queue.extend(chunk[:EXEC_STEPS])
             query += 1
         a = queue.popleft()
+        actions.append(np.asarray(a, dtype=np.float32))
         env.step(a, render_obs=not queue)
         judge.update(env)
         tick += 1
@@ -435,6 +443,8 @@ def find_root(env, judge, policy, *, task: str, scene_idx: int, split: str, ep_s
         info.update(rule=rule, t_alert=t_alert)
     root_tick = max((t for t in snaps if t <= want), default=min(snaps))
     info["want_tick"] = want
+    prefix = actions[: root_tick - start_tick]
+    prefix_actions = np.stack(prefix) if prefix else np.zeros((0, 66), np.float32)
     return Root(
         task=task,
         scene_idx=int(scene_idx),
@@ -445,4 +455,5 @@ def find_root(env, judge, policy, *, task: str, scene_idx: int, split: str, ep_s
         student_outcome=str(judge.stop),
         student_steps=int(end),
         info=info,
+        prefix_actions=prefix_actions,
     )

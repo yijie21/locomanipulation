@@ -184,13 +184,19 @@ def criteria_report(baseline, candidate, criteria: Criteria | None = None) -> di
     """The Q20 student verdict, per-task tables and the Q21 retention check; inputs are `load_rows` dicts."""
     criteria = criteria or Criteria()
     tasks = sorted({k[0] for k in baseline} & {k[0] for k in candidate})
+    # A pooled or hard task in neither run fails its rule: the verdict is over all of them or none (`paired` already
+    # refuses a task that only one run holds).
+    missing_pooled = [short_name(t) for t in criteria.pooled_tasks if t not in tasks]
+    missing_hard = [short_name(t) for t in criteria.hard_tasks if t not in tasks]
     pooled_pairs = paired(baseline, candidate, criteria.pooled_tasks)
     hard_pairs = paired(baseline, candidate, criteria.hard_tasks)
     pooled = compare([(b, c) for _, b, c in pooled_pairs], criteria)
     pooled["tasks"] = [short_name(t) for t in criteria.pooled_tasks]
-    pooled["pass"] = bool(pooled["n"]) and pooled["ci_pp"][0] > 0
+    pooled["missing_tasks"] = missing_pooled
+    pooled["pass"] = bool(pooled["n"]) and pooled["ci_pp"][0] > 0 and not missing_pooled
     hard = compare([(b, c) for _, b, c in hard_pairs], criteria)
     hard["tasks"] = [short_name(t) for t in criteria.hard_tasks]
+    hard["missing_tasks"] = missing_hard
     hard["min_successes"] = criteria.min_hard_successes
     hard["fisher_p_two_sided"] = (
         fisher_exact_two_sided(
@@ -202,9 +208,9 @@ def criteria_report(baseline, candidate, criteria: Criteria | None = None) -> di
         if hard["n"]
         else None
     )
-    hard["pass"] = (bool(hard["n"]) and hard["candidate_successes"] >= criteria.min_hard_successes) or not (
-        criteria.hard_tasks
-    )
+    hard["pass"] = (
+        bool(hard["n"]) and hard["candidate_successes"] >= criteria.min_hard_successes and not missing_hard
+    ) or not criteria.hard_tasks
     per_task = {}
     for task in tasks:
         rows = paired(baseline, candidate, (task,))
@@ -259,6 +265,16 @@ HEADER = (
 )
 
 
+def _verdict(rule) -> str:
+    missing = rule.get("missing_tasks")
+    return ("pass" if rule["pass"] else "fail") + (f", {'+'.join(missing)} missing" if missing else "")
+
+
+def _missing_line(label, rule) -> list[str]:
+    missing = rule.get("missing_tasks")
+    return [f"- {label}: no episodes of {', '.join(missing)} in either run, so the rule fails."] if missing else []
+
+
 def report_markdown(result, baseline_label="baseline", candidate_label="candidate") -> str:
     pooled, hard, retention = result["pooled"], result["hard"], result["retention"]
     b = result["bootstrap"]
@@ -268,8 +284,8 @@ def report_markdown(result, baseline_label="baseline", candidate_label="candidat
         f"Paired by task, scene, suite and repetition. Intervals: {b['draws']} paired bootstrap draws, seed {b['seed']}.",
         "",
         f"**Student {'PASSES' if result['student_pass'] else 'FAILS'}** "
-        f"(pooled {'+'.join(pooled['tasks'])}: {'pass' if pooled['pass'] else 'fail'}"
-        + (f", {'+'.join(hard['tasks'])}: {'pass' if hard['pass'] else 'fail'})" if hard["tasks"] else ")"),
+        f"(pooled {'+'.join(pooled['tasks'])}: {_verdict(pooled)}"
+        + (f", {'+'.join(hard['tasks'])}: {_verdict(hard)})" if hard["tasks"] else ")"),
         "",
         "## Criteria (Q20)",
         "",
@@ -278,6 +294,8 @@ def report_markdown(result, baseline_label="baseline", candidate_label="candidat
         *([_row(" + ".join(hard["tasks"]), hard)] if hard["tasks"] else []),
         "",
         f"- Pooled: lower bound {pooled['ci_pp'][0] if pooled['ci_pp'] else '-'} pp > 0 is required.",
+        *_missing_line("Pooled", pooled),
+        *_missing_line("+".join(hard["tasks"]), hard),
         *(
             [
                 f"- {'+'.join(hard['tasks'])}: {hard['candidate_successes']} successes "

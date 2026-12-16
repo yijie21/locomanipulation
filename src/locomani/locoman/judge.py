@@ -8,11 +8,16 @@ unless the checker detects falls itself.
 
 The official checker comes from `<official_root>/eval/sync_eval_mujoco_gr00t/scoring.py` (`checker_for(task)`),
 imported lazily under a private package name (`g1.official_module`); building one needs the real task scene.
+`checker_for` builds its classes inside the function, which pickle cannot name, so a pickled `OfficialJudge` (a pool
+root's snapshot) keeps the checker's state only: the unpickled judge rebuilds the checker on the env's model at its
+next `update` and puts the state back, with the checker's context (model, initial data) taken from the rebuilt one.
 """
 
 from __future__ import annotations
 
 import copy
+import io
+import pickle
 from typing import Any
 
 from locomani.locoman import g1, stub_scene
@@ -83,23 +88,106 @@ class _JudgeBase:
         }
 
 
+def _new_checker(env):
+    scoring = g1.official_module(env.cfg.path("official_root"), "sync_eval_mujoco_gr00t.scoring")
+    return scoring.checker_for(env.task_id)(env.mjModel, hold_seconds=0.0)
+
+
+def _shared(checker) -> dict:
+    """The checker itself and its context's model-bound objects: pickled by name, taken from the rebuilt checker."""
+    ctx = getattr(checker, "ctx", None)
+    out = {
+        "checker": checker,
+        "ctx": ctx,
+        "model": getattr(ctx, "model", None),
+        "initial": getattr(ctx, "initial", None),
+    }
+    return {k: v for k, v in out.items() if v is not None}
+
+
+class _CheckerPickler(pickle.Pickler):
+    def __init__(self, file, shared: dict) -> None:
+        super().__init__(file, protocol=pickle.HIGHEST_PROTOCOL)
+        self._names = {id(obj): name for name, obj in shared.items()}
+
+    def persistent_id(self, obj):
+        return self._names.get(id(obj))
+
+
+class _CheckerUnpickler(pickle.Unpickler):
+    """Resolves the shared names to the rebuilt checker's objects and the official modules to this process's name."""
+
+    def __init__(self, file, shared: dict, package: str) -> None:
+        super().__init__(file)
+        self._shared, self._package = shared, package
+
+    def persistent_load(self, pid):
+        if pid not in self._shared:
+            raise pickle.UnpicklingError(f"the rebuilt checker has no {pid!r}")
+        return self._shared[pid]
+
+    def find_class(self, module, name):
+        head, dot, rest = module.partition(".")
+        if head.startswith(g1.OFFICIAL_PACKAGE_PREFIX):  # the official root may sit elsewhere now
+            module = self._package + dot + rest
+        return super().find_class(module, name)
+
+
+def dump_checker_state(checker) -> bytes:
+    """The checker's attributes, pickled with its context's model-bound objects as names."""
+    buf = io.BytesIO()
+    _CheckerPickler(buf, _shared(checker)).dump(dict(checker.__dict__))
+    return buf.getvalue()
+
+
+def load_checker_state(checker, data: bytes, package: str) -> None:
+    """Replace a freshly built checker's attributes with saved ones (`dump_checker_state`), in place."""
+    state = _CheckerUnpickler(io.BytesIO(data), _shared(checker), package).load()
+    checker.__dict__.clear()
+    checker.__dict__.update(state)
+
+
 class OfficialJudge(_JudgeBase):
     """The official LocoMan checker with `hold_seconds=0`, the 25-tick fall rule and the task deadline."""
 
     def __init__(self, env) -> None:
         super().__init__(env)
-        scoring = g1.official_module(env.cfg.path("official_root"), "sync_eval_mujoco_gr00t.scoring")
-        self.checker = scoring.checker_for(env.task_id)(env.mjModel, hold_seconds=0.0)
+        self.task_id = env.task_id
+        self.checker = _new_checker(env)
+        self._saved: bytes | None = None  # the checker's state while unpickled and not yet rebuilt
         self.update(env)
 
     def _evaluate(self, env) -> dict:
+        if self.checker is None:
+            self._rebuild(env)
         return self.checker.evaluate(env.mjData, env.step_50hz * 0.02)
+
+    def _rebuild(self, env) -> None:
+        if env.task_id != self.task_id:
+            raise ValueError(f"a judge of {self.task_id} cannot judge {env.task_id}")
+        checker = _new_checker(env)
+        if self._saved is not None:
+            load_checker_state(checker, self._saved, g1.official_package_name(env.cfg.path("official_root")))
+        self.checker, self._saved = checker, None
 
     def clone(self) -> OfficialJudge:
         # the checker's context holds the model; share it instead of copying it
         ctx = getattr(self.checker, "ctx", None)
         memo = {id(ctx): ctx} if ctx is not None else {}
         return copy.deepcopy(self, memo=memo)
+
+    def __deepcopy__(self, memo) -> OfficialJudge:
+        new = object.__new__(type(self))  # copy the attributes as they are, not through __getstate__
+        memo[id(self)] = new
+        new.__dict__.update(copy.deepcopy(self.__dict__, memo))
+        return new
+
+    def __getstate__(self) -> dict:
+        state = dict(self.__dict__)
+        if state["checker"] is not None:
+            state["_saved"] = dump_checker_state(state["checker"])
+            state["checker"] = None
+        return state
 
 
 class _StubChecker:

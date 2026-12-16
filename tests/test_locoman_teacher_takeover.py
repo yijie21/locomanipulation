@@ -50,6 +50,22 @@ def test_root_rule_and_pickling(setup):
     assert pickle.loads(pickle.dumps(root)).tick == root.tick
 
 
+def test_the_root_prefix_replays_to_the_root_state(setup):
+    from collections import deque
+
+    from locomani.locoman.judge import StubJudge
+    from locomani.locoman.rollout import initial_history
+    from locomani.locoman.snapshot import capture_snapshot, replay_actions, restore_snapshot, state_hash
+
+    env, _student, _tc, root = setup
+    assert root.prefix_actions.shape == (root.tick, 66) and root.prefix_actions.dtype == np.float32
+    env.reset()
+    s0 = capture_snapshot(env, StubJudge(env), initial_history(env), deque(), 0, 0)
+    h = replay_actions(env, s0, root.prefix_actions)
+    restore_snapshot(env, root.snapshot)
+    assert state_hash(env) == h
+
+
 def test_immediate_handback_is_tier_none(setup):
     res = take(setup, lambda env: env.handback("nothing to do"))
     t = setup[3].tick

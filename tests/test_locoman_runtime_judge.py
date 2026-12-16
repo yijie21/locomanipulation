@@ -1,5 +1,9 @@
-"""StubJudge / OfficialJudge stop rules and the physical monitor, on the stub MJCF without SONIC."""
+"""StubJudge / OfficialJudge stop rules, OfficialJudge pickling and the physical monitor, on the stub MJCF without
+SONIC. The official checker on the real scenes: test_locoman_real_scenes.py (--run-sim)."""
 
+import copy
+import pickle
+import sys
 import types
 
 import numpy as np
@@ -116,6 +120,113 @@ def test_official_judge_rules_with_a_fake_checker(monkeypatch):
         j.update(env)
     assert j.stop == "success" and j.stop_step == 5
     assert j.summary()["total_steps"] == 3
+
+
+class _Ctx:
+    """The official checker's context: model-bound, rebuilt with the checker, never pickled."""
+
+    def __init__(self, model):
+        self.model = model
+        self.initial = mujoco.MjData(model)
+
+
+class _Raised:
+    """A predicate with state, like the official ones: counts the ticks the box is 5 cm above its start."""
+
+    def __init__(self, ctx, box_qadr):
+        self.ctx, self.qz = ctx, int(box_qadr) + 2
+        self.z0, self.seen = None, 0
+
+    def evaluate(self, data, elapsed):
+        z = float(data.qpos[self.qz])
+        self.z0 = z if self.z0 is None else self.z0
+        self.seen += int(z - self.z0 > 0.05)
+        return self.seen
+
+
+def _local_checker_for(task):
+    class Checker:  # built inside a function, as the official checker_for does: pickle cannot name it
+        handles_fall_detection = False
+
+        def __init__(self, model, hold_seconds):
+            self.ctx = _Ctx(model)
+            box = model.body(stub_scene.BOX_BODY).id
+            self.raised = _Raised(self.ctx, model.jnt_qposadr[model.body_jntadr[box]])
+            self.me = self
+
+        def evaluate(self, data, elapsed):
+            seen = self.raised.evaluate(data, elapsed)
+            return {"success": seen >= 3, "completed_steps": min(seen, 3), "total_steps": 3, "score": float(seen)}
+
+    return Checker
+
+
+@pytest.fixture
+def local_official(monkeypatch):
+    scoring = types.SimpleNamespace(checker_for=_local_checker_for)
+    monkeypatch.setattr(judge.g1, "official_module", lambda root, dotted: scoring)
+
+
+def _same_state(dst, src):
+    dst.mjData.qpos[:] = src.mjData.qpos
+    dst.step_50hz = src.step_50hz
+    mujoco.mj_forward(dst.mjModel, dst.mjData)
+
+
+def test_official_judge_pickles_its_checker_state(local_official):
+    env = FakeEnv("Bimanual-Coordination/task1")
+    j = judge.OfficialJudge(env)
+    with pytest.raises((AttributeError, pickle.PicklingError)):
+        pickle.dumps(j.checker)  # what broke pool roots
+    env.tick(box_dz=0.1)
+    j.update(env)
+    back = pickle.loads(pickle.dumps(j))
+    assert back.checker is None and back.task_id == j.task_id and back.r == j.r
+    assert pickle.loads(pickle.dumps(back))._saved == back._saved  # pickling again before a rebuild keeps the state
+    detached = back.clone()
+    env2 = FakeEnv("Bimanual-Coordination/task1")
+    _same_state(env2, env)
+    for _ in range(2):
+        env.tick()
+        _same_state(env2, env)
+        j.update(env)
+        back.update(env2)
+        assert back.r == j.r
+    assert j.stop == back.stop == "success" and j.stop_step == back.stop_step == 3
+    c = back.checker
+    assert c.ctx is not j.checker.ctx and c.raised.ctx is c.ctx and c.me is c  # rebuilt, not copied
+    assert c.ctx.initial is not j.checker.ctx.initial and c.raised.z0 == j.checker.raised.z0
+    assert back._saved is None and detached.checker is None and detached._saved  # the clone kept its own state
+    other = FakeEnv("Bimanual-Coordination/task3")
+    with pytest.raises(ValueError, match="cannot judge"):
+        detached.update(other)
+
+
+def test_official_judge_clone_still_shares_the_context(local_official):
+    env = FakeEnv("Bimanual-Coordination/task1")
+    j = judge.OfficialJudge(env)
+    c = j.clone()
+    assert c.checker is not j.checker and c.checker.ctx is j.checker.ctx and c.checker.me is c.checker
+    assert copy.deepcopy(j).checker is not None  # deepcopy copies attributes, it does not go through pickling
+
+
+def test_official_classes_load_under_this_process_package_name(monkeypatch):
+    old, new = g1.OFFICIAL_PACKAGE_PREFIX + "0ld", g1.OFFICIAL_PACKAGE_PREFIX + "n3w"
+    classes = {}
+    for name in (old, new):
+        sub = types.ModuleType(name + ".preds")
+        sub.Pred = classes[name] = type("Pred", (), {"__module__": sub.__name__})
+        monkeypatch.setitem(sys.modules, name, types.ModuleType(name))
+        monkeypatch.setitem(sys.modules, sub.__name__, sub)
+
+    class Checker:
+        pass
+
+    saved = Checker()
+    saved.pred = classes[old]()
+    fresh = Checker()
+    judge.load_checker_state(fresh, judge.dump_checker_state(saved), new)
+    assert type(fresh.pred) is classes[new]
 
 
 def test_monitor_collapse_drop_and_stall():
