@@ -1,12 +1,81 @@
-# LocoMan · CoEvoDAgger（Unitree G1 人形机器人自进化 DAgger 基线）
+# LocoMan · Commit-VLA & CoEvoDAgger（Unitree G1 人形机器人闭环自进化框架）
 
-本分支已将原有的自研 Step 2–4 Agent-RSI 流水线全面替换为严格复现自 **CoEvoDAgger**（*CoEvoDAgger: A Self-Improving Agentic DAgger Framework for Robot Manipulation*, `arXiv:2612.13474v1`）的标准化人形机器人自进化框架，部署在 **Unitree G1 36 任务 LocoMan** 平台（`GR00T-N1.7` + 50 Hz 64 维 SONIC FSQ 潜在运动令牌 + 左/右手闭合控制）上，作为后续人形特定创新的统一可比基线。
+本分支包含两条完整可复现、严格盲测验证的人形机器人 VLA 闭环改进流水线，统一部署在 **Unitree G1 36 任务 LocoMan** 平台（`GR00T-N1.7` + 50 Hz 64 维 SONIC FSQ 潜在运动令牌 + 左/右手闭合控制）上：
 
-核心设定：**训练/采集阶段**允许使用失败感知接管监控、可逆探索树、可逆交还（Reversible Handback）、SAM3/Cosmos 视觉诊断与对比式 Teacher 进化；**测试阶段**完全关闭一切额外推理模块，仅运行单一独立 `GR00T-N1.7` 策略执行纯视觉-本体闭环盲测。
+1. **Commit-VLA（[`commit_vla/`](commit_vla/)，无教师创新主线）**：基于对 5 Hz 闭环重规划下*重规划诱导动作停滞（replanning-induced motion stalling）*的机制定位，提出**无教师配对延续-覆盖分支采集（Step A）** + **纯物理速度与尺度对齐计划后缀残差适配器及优势头（Step B `ExecutionFeedbackAdapter`）**，不依赖任何特权教师、手工原语或外置视觉诊断服务；在纯 5 Hz 零运行时门控（`fixed10`）下即在盲测 `eval_official` 全协议超越冻结 `70k` 与特权教师 `CoEvo-P1-LoRA`，叠加零调参学出优势门控（$\hat{\Delta}_t > 0$）或阶段重置门控（`pr_gate_r1`）后进一步跃升。
+2. **CoEvoDAgger（[`coevodagger/`](coevodagger/)，强特权教师复现基线）**：严格复现自 *CoEvoDAgger: A Self-Improving Agentic DAgger Framework for Robot Manipulation*（`arXiv:2612.13474v1`）的标准化基线；训练/采集阶段使用失败感知接管监控、可逆探索树、可逆交还（Reversible Handback）、SAM3/Cosmos 视觉诊断与对比式 Teacher 进化，测试阶段关闭全部额外模块执行纯策略盲测。
 
 ---
 
-## 一、核心实验结果（Branch A · 360 集配对盲测）
+## 零、Commit-VLA 核心结果与使用说明（无教师创新主线）
+
+所有机制诊断、消融选型与 Step A 采集严格限定在 `train_raw`（按唯一 `rec_name` 做 80/20 隔离为 `harvest80` 与 `dev20`，仅用 `pert_seed ∈ {-1, 0, 1}`）；所有最终盲测在完全隔离的 `eval_official` 上对冻结模型一次性执行，独立逐 tick 物理跌倒审计全线 **`0` 跌倒**。详细统计与 2×2 因子消融见 [commit_vla/results/COMMIT_VLA_SUMMARY.md](commit_vla/results/COMMIT_VLA_SUMMARY.md)。
+
+### 0.1 严格盲测 `eval_official` 主表（12 任务 × 20 官方场景 × `pert_seed2 & nom` = 480 局/行，0 跌倒）
+
+| 策略（盲测 `eval_official`, `standard30`） | 特权教师 | `ALL (480)` | `Δ vs 70k e10`（95% CI） | `TGT_p` | `TGT_n` | `RET_p` | `RET_n` | `rst%` |
+|---|:---:|---:|---:|---:|---:|---:|---:|---:|
+| `70k @ fixed5`（官方 0.1 s 默认） | 无 | 41.7% | — | 18.8% | 32.2% | 63.8% | 96.7% | — |
+| `70k @ fixed10`（5 Hz 同机基准） | 无 | 52.3% | `0.0` | 30.6% | 41.9% | 70.0% | 98.8% | 44.1% |
+| `Abl: Naive Action-Hist @ fixed10`（因果混淆对照） | 无 | 35.6% | `-16.7 [-21.9, -11.5]` | 15.0% | 36.9% | 45.0% | 65.0% | 57.9% |
+| `Abl: BaseOnly + vel_suffix @ fixed10`（无 Step A） | 无 | 51.0% | `-1.2 [-5.0, +2.5]` | 29.4% | 40.0% | 68.8% | 98.8% | 42.2% |
+| `Abl: Step A + Markov-2B L16 @ fixed10`（无适配器） | 无 | 57.7% | `+5.4* [+1.2, +9.8]` | 29.4% | 60.6% | 68.8% | 97.5% | 37.1% |
+| `CoEvo-P1-LoRA @ fixed10` | **有** | 58.3% | — | 33.1% | 56.9% | 76.2% | 93.8% | — |
+| **`Commit-VLA @ fixed10`（纯 5 Hz 零门控）** | **无** | **60.0%** | **`+7.7* [+3.3, +12.1]`** | **36.9%** | **56.9%** | **75.0%** | **97.5%** | **33.7%** |
+| `70k @ fixed30` / `fixed40` / `pr_gate_r1` | 无 | 64.2 / 65.4 / 67.1% | `+11.9* / +13.1* / +14.8*` | 45.0 / 50.0 / 50.0% | 60.6 / 58.1 / 61.9% | 77.5 / 77.5 / 82.5% | 96.2 / 98.8 / 96.2% | 36.4 / — / 27.4% |
+| **`Commit-VLA @ learned_gate (τ=0.0)`（零启发式门控）** | **无** | **64.6%** | **`+12.3* [+7.5, +17.3]`** | **52.5%** | 55.0% | 77.5% | 95.0% | 31.0% |
+| **`Commit-VLA @ pr_gate_r1`（最差单任务 `Δ=0.0%`）** | **无** | **67.9%** | **`+15.6* [+10.8, +20.0]`** | 46.2% | **66.9%** | **83.8%** | **97.5%** | **24.7%** |
+| *正交叠加：`CoEvo-P1-LoRA @ fixed30` / `+ pr_gate_r1`* | *有* | *67.5% / 70.4%* | — | *48.8% / 54.4%* | *70.6% / 67.5%* | *71.2% / 80.0%* | *95.0% / 98.8%* | — |
+
+- **新鲜未见 `extra_ood`（`pert_seed=3`, 240 局）**：`70k fixed10 = 49.6%`、`CoEvo-P1 fixed10 = 47.9%`、**`Commit-VLA fixed10 = 52.1%`**、**`Commit-VLA learned_gate = 59.6% (+10.0 pp*)`**、**`Commit-VLA pr_gate_r1 = 60.4% (+10.8 pp*)`**（正交 `CoEvo-P1 + pr_gate_r1 = 67.5%`）。
+- **官方标定初始化协议 `official_cal40`（`nom`, 240 局）**：`70k fixed10 = 50.4%`、`CoEvo-P1 fixed10 = 58.3%`、**`Commit-VLA fixed10 = 62.9% (+12.5 pp*)`**、**`Commit-VLA learned_gate = 72.9% (+22.5 pp*, TGT=69.4% 全场最高)`**、**`Commit-VLA pr_gate_r1 = 71.7% (+21.2 pp*)`**（正交 `CoEvo-P1 + pr_gate_r1 = 77.1%`）。
+
+### 0.2 Commit-VLA 端到端复现命令
+
+```bash
+# 1. 本地/远端 CPU 单元测试（11 项，无需 GPU）
+"$PY" -m unittest commit_vla.test_commit_vla_local -v
+
+# 2. Step A：多卡分片配对 Continue-30 vs Replace-10 采集（严格限于 train_raw / harvest80）
+CUDA_VISIBLE_DEVICES="$GPU" MUJOCO_EGL_DEVICE_ID="$GPU" "$PY" -u -m commit_vla.harvest_paired \
+  --runtime-ckpt "$RT_70K" --out-dir "$OUT_HARVEST" \
+  --tasks Bimanual-Coordination/task3 Long-Horizon-Execution/task3 Long-Horizon-Execution/task6 \
+          Lower-Body-Control/task2 Postural-Adaptation/task1 Postural-Adaptation/task5 \
+          Upper-Body-Manipulation/task2 Whole-Body-Coordination/task1 \
+  --scenes-per-task 15 --pert-seeds -1 0 1 \
+  --branch-ticks 10,30,50,70,90,110,130,150,180,220,260 \
+  --max-branches-per-ep 3 --use-cont30 --downstream-mode pr_gate_r1 \
+  --shard-idx "$SHARD" --num-shards "$NUM_SHARDS"
+
+# 全部分片完成后组装 LeRobot v2.1 数据集
+"$PY" -u -m commit_vla.harvest_paired --build-only \
+  --out-dir "$OUT_HARVEST" --dataset-out-dir "$HARVEST_DS"
+
+# 3. Step B：8 卡 DeepSpeed ZeRO-2 联合训练旗舰（vel_suffix + VLM LoRA r=16 + adv_head）
+"$PY" -m torch.distributed.run --nproc_per_node=8 -m commit_vla.train_commit_vla \
+  --mode train --output-dir "$RUN_DIR" \
+  --base-dataset-path "$BASE_DATASET" --harvest-dataset-path "$HARVEST_DS" \
+  --ablation-mode vel_suffix --harvest-lambda 0.30 --adv-loss-weight 0.20 \
+  --suffix-scale 20.0 --p-drop-suffix 0.15 --no-use-track-err \
+  --synth-base-suffix --synth-stale-prob 0.20 \
+  --lora-r 16 --lora-alpha 32 --max-steps 1200 --save-steps 600 \
+  --global-batch-size 64 --learning-rate 2e-5 --adapter-lr 1e-4 --num-gpus 8
+
+# 导出匹配 WiSE-FT 权重与推理运行时目录
+"$PY" -u -m commit_vla.train_commit_vla --mode export_wise \
+  --output-dir "$WISE_DIR" --tuned-ckpt "$RUN_DIR/checkpoint-1200" \
+  --lora-r 16 --lora-alpha 32 --alpha-vlm 0.85 --alpha-cond 0.55 --alpha-dit 0.35 --alpha-adapter 0.55
+
+# 4. 严格盲测 eval_official（支持 fixed10 / learned_gate / pr_gate_r1 / hybrid_gate）
+CUDA_VISIBLE_DEVICES="$GPU" MUJOCO_EGL_DEVICE_ID="$GPU" "$PY" -u -m commit_vla.eval_commit_vla \
+  --runtime-ckpt "$RT_FLAGSHIP" --ef-adapter-dir "$WISE_DIR" --out-dir "$EVAL_OUT" \
+  --split eval_official --num-scenes 20 --pert-mode pert_seed2 \
+  --exec-mode fixed10 --tau 0.0 --shard-idx "$SHARD" --num-shards "$NUM_SHARDS"
+```
+
+---
+
+## 一、CoEvoDAgger 基线实验结果（Branch A · 360 集配对盲测）
 
 遵循 CoEvoDAgger 的 8 目标 + 4 保留任务评测协议，在冻结的 **Branch A** 子集上进行严格配对盲测（相同任务、场景、扰动偏移与策略随机种子，官方判分器 `OfficialJudge`，10,000 次配对自助法置信区间，种子 `20261214`）：
 - **8 个目标任务（Target，覆盖全部 6 大类别，240 回合 = 160 Nominal / 80 ID / 80 OOD）**：`Bimanual-Coordination/task3`、`Long-Horizon-Execution/task3`、`Long-Horizon-Execution/task6`、`Lower-Body-Control/task2`、`Postural-Adaptation/task1`、`Postural-Adaptation/task5`、`Upper-Body-Manipulation/task2`、`Whole-Body-Coordination/task1`。
@@ -55,7 +124,7 @@
 ### 1.4 关键科学发现与结论
 
 1. **Retention-Aware 更新彻底解决旧流水线的 OOD 灾难性遗忘**：原 Step 4/4C 冻结 VLM 且未做控制器切换块截断，导致 Retention OOD 暴跌 `−10` 至 `−15 pp`。切换到 CoEvoDAgger Sec. III-E（冻结视觉编码器 + 112 层原生 PyTorch VLM LoRA + 二进制控制器切换 40 步动作块截断 + 分段加权 + Modality-Specific WiSE-FT）后，`CoEvo-P1-LoRA` 达到 **Target Full `50.00% (+12.08 pp)`** 且 **Retention Full `89.17% (+1.67 pp)`、Retention OOD `70.00% (+2.50 pp)`**；即便完全不喂 Retention 数据的 `CoEvo-R1` 仍守住 Retention OOD `65.00%`；`CoEvo-R2-FullBase` 实现 **Retention OOD `67.50% (+0.00 pp)` 零遗忘** 与 **Target ID `56.25% (+13.75 pp)` 统计显著提升**。
-2. **定位了原版 CoEvoDAgger 迁移至低基线人形平台的核心瓶颈**：在 LIBERO 上基座策略成功率可达 70–80%+，故 `onpolicy_base` 样本充足；但在 36 任务人形平台上，`70k` 在难任务上基线成功率仅 12.5%–25%，导致 `onpolicy_base` 仅有 `68` 条（`Upper-Body/task2` 仅 6 条）。因 CoEvoDAgger 纠错轨迹裁去前缀（`pre_context_ticks=0`），`CoEvo-R2` 在 800 步后出现前期状态覆盖匮乏（`Upper-Body/task2` 掉至 `0/30`）；仅将 `BASE_DATASET` 换回全量基座（`CoEvo-R2-FullBase`，使用完全相同的 `round2/corr`），`Upper-Body/task2` 立刻跃升至 **`56.67%`（Nominal `85%`，ID `90%`，全策略最高）**。
+2. **定位了原版 CoEvoDAgger 迁移至低基线人形平台的核心瓶颈**：在桌面操作基准（如 RoboCasa365 / LIBERO）上基座策略成功率更高，故 `onpolicy_base` 样本充足；但在 36 任务人形平台上，`70k` 在难任务上基线成功率仅 12.5%–25%，导致 `onpolicy_base` 仅有 `68` 条（`Upper-Body/task2` 仅 6 条）。因 CoEvoDAgger 纠错轨迹裁去前缀（`pre_context_ticks=0`），`CoEvo-R2`（`onpolicy_base` + `λ=0.40` / `800` 步）出现前期状态覆盖匮乏（`Upper-Body/task2` 掉至 `0/30`）；换用全量基座混合配方（`CoEvo-R2-FullBase`：全量基座 + `λ=0.25` / `1200` 步 / WiSE `0.85/0.55/0.35`，使用完全相同的 `round2/corr`）后，`Upper-Body/task2` 跃升至 **`56.67%`（Nominal `85%`，ID `90%`，全策略最高）**。
 3. **离线复核本页全部统计（无需 GPU，1 秒完成）**：
    ```bash
    python3 -m unittest coevodagger/test_phase1_local.py coevodagger/test_phase2_local.py coevodagger/test_phase3_local.py
@@ -76,8 +145,16 @@
 
 ```
 .
-├── README.md                          # 本说明与实验总表
-├── coevodagger/                       # CoEvoDAgger 主框架（核心代码）
+├── README.md                          # 本说明与实验总表（Commit-VLA + CoEvoDAgger）
+├── commit_vla/                        # Commit-VLA 无教师创新主线（物理执行反馈延续 vs 覆盖）
+│   ├── features.py                    # 严格因果 92 维本体物理速度、10 步历史与 40×66 计划后缀特征
+│   ├── model.py                       # 零初始化残差 ExecutionFeedbackAdapter、adv_head 与 ODE Hook 推理
+│   ├── harvest_paired.py              # Step A 无教师配对 Continue-30 vs Replace-10 采集与 LeRobot v2.1 构库
+│   ├── train_commit_vla.py            # Step B 多卡 DeepSpeed ZeRO-2 联合训练、合成后缀负样本与匹配 WiSE-FT 导出
+│   ├── eval_commit_vla.py             # 多协议分片盲测（fixed5..40 / learned_gate / pr_gate_r1 / hybrid_gate）与物理跌倒审计
+│   ├── test_commit_vla_local.py       # 11 项本地 CPU 单元测试（因果性、零初始化、尺度对齐、WiSE 与分片）
+│   └── results/COMMIT_VLA_SUMMARY.md  # Commit-VLA 完整机制诊断、dev20 消融与盲测 eval_official 报告
+├── coevodagger/                       # CoEvoDAgger 主框架（强特权教师基线）
 │   ├── manifest.py                    # Branch A 8 Target + 4 Retention 清单与配对评测作业生成器
 │   ├── runtime_bridge.py              # 自包含运行时桥接（MuJoCo 36 任务环境、SONIC 流引导、OfficialJudge）
 │   ├── det_snapshot.py                # mjSTATE_INTEGRATION + SONIC + RNG + 队列确定性快照与 t=0 哈希校验

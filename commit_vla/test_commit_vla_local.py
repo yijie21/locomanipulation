@@ -1,0 +1,303 @@
+"""CPU-only checks against the same functions used in live rollout and training."""
+from copy import deepcopy
+from io import StringIO
+import json
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace as NS
+from unittest import TestCase, mock
+
+import numpy as np
+import pandas as pd
+from safetensors.torch import load_file, save_file
+import torch
+from torch import nn
+
+from .eval_commit_vla import Rollout, evaluate, plan_metrics, policy_query, scene_jobs
+from .features import (ABLATION_MODES, ACTIONS, OBS, LiveFeedbackBuffer, build_suffix_features,
+                       extract_causal_feedback_from_df, quat_omega_from_pair)
+from .harvest_paired import harvest, main as harvest_main
+from .model import (EF_KEYS, ExecutionFeedbackAdapter, attach_execution_feedback_adapter,
+                    load_ef_adapter, sample_actions_with_ef, save_ef_adapter)
+from .train_commit_vla import combined_loss, export_wise, training_features
+
+
+class Env:
+    _pelvis_id = 0
+    spec = {"prompt": "Move the box"}
+    last_cmd = None
+    step_50hz = 0
+
+    def __init__(self):
+        self.mjData = NS(qpos=np.r_[np.zeros(3), 1., 0., 0., 0.], xpos=np.ones((1, 3)), xmat=np.ones((1, 9)))
+        self.frame = np.zeros((376, 672, 3), np.uint8)
+
+    def get_flat_state43(self):
+        return self.q
+
+    def get_state_dict(self):
+        return {"projected_gravity": self.gravity}
+
+    def render_ego_rgb(self):
+        return self.frame
+
+    def get_gr00t_obs(self):
+        return {"_raw_ego_rgb": self.frame}
+
+    def step(self, action, render_obs):
+        self.step_50hz += 1
+        self.last = action[0]
+
+
+class Judge:
+    stop = None
+    completed_steps = 0
+
+    def update(self, env):
+        if env.step_50hz == 41:
+            self.stop = "success" if env.preferred else "timeout"
+        if env.step_50hz == 11:
+            env.preferred = env.last != 10
+
+
+class Head(nn.Module):
+    num_inference_timesteps = 4
+    action_dim = 66
+
+    def __init__(self):
+        super().__init__()
+        self.state_encoder = nn.Identity()
+        self.action_encoder = nn.Identity()
+
+    def forward(self, backbone_output, action_input):
+        state = self.state_encoder(backbone_output)
+        return {"output": state + self.action_encoder(action_input["tokens"])}
+
+
+class LocalTests(TestCase):
+    def setUp(self):
+        torch.manual_seed(8)
+        rng = np.random.default_rng(2)
+        self.df = pd.DataFrame({k: list(rng.normal(size=(26, n)).astype("f"))
+                                for k, n in zip(OBS + ACTIONS, [43, 4, 3, 64, 1, 1])})
+        self.df[OBS[1]] = self.df[OBS[1]].map(lambda q: q / np.linalg.norm(q))
+        self.env = Env()
+        self.env.q, self.env.gravity = np.zeros(43), np.zeros(3)
+        self.state = torch.randn(3, 1, 8)
+        self.ef = dict(zip(EF_KEYS, (torch.randn(3, 92), torch.randn(3, 10, 66), torch.ones(3, 10),
+                                     torch.randn(3, 3), torch.randn(3, 40, 66), torch.ones(3, 40), torch.rand(3))))
+
+    def test_causal(self):
+        for t in (0, 3, 15):
+            expected = extract_causal_feedback_from_df(self.df, t)
+            poisoned = self.df.copy()
+            poisoned.loc[t+1:] = np.nan
+            poisoned.loc[t, list(ACTIONS)] = np.nan
+            got = extract_causal_feedback_from_df(poisoned, t)
+            for k, x in got.items():
+                self.assertTrue(np.isfinite(x).all())
+                np.testing.assert_array_equal(x, expected[k])
+            self.assertEqual(got["hist_mask"].sum(), min(t, 10))
+            if t:
+                np.testing.assert_array_equal(got["act_hist"][-1], np.concatenate(self.df.loc[t-1, list(ACTIONS)].values))
+        base = training_features(self.df, 10)
+        self.assertEqual((base["suffix_mask"].sum(), base["has_delta_label"], base["sample_weight"]), (0, 0, 1))
+
+    def test_live_parity(self):
+        buf, env = LiveFeedbackBuffer(), self.env
+        self.df["commit_track_err"] = [np.array([np.sqrt(29), .1*min(i, 10), 1]) for i in range(26)]
+        for t, row in self.df.iterrows():
+            env.q, env.mjData.qpos[3:7], env.gravity = (row[k] for k in OBS)
+            env.last_cmd = NS(q_target=np.r_[env.q[:22], env.q[29:36]] + 1.)
+            env.mjData.xpos[0, 0] = t*.1
+            buf.push_obs(env)
+            live = buf.get_features(None, 0)
+            for key, value in extract_causal_feedback_from_df(self.df, t).items():
+                np.testing.assert_allclose(live[key], value, atol=1e-6, rtol=0)
+            buf.push_action(np.concatenate([row[k] for k in ACTIONS]))
+
+    def test_omega_and_boundaries(self):
+        q = np.array([np.cos(.07), 0., 0., np.sin(.07)])
+        np.testing.assert_allclose(quat_omega_from_pair([1, 0, 0, 0], -q), [0, 0, 7])
+        for t in (0, 40, -1):
+            self.assertFalse(any(np.any(x) for x in build_suffix_features(np.ones((40, 66)), t)))
+        with self.assertRaises(ValueError):
+            build_suffix_features(np.ones((39, 66)), 10)
+
+    def test_hooks_roundtrip_and_flow(self):
+        head = Head()
+        inputs = dict(**self.ef, tokens=torch.randn(3, 40, 8))
+        before = head(self.state, inputs)["output"]
+        adapter = ExecutionFeedbackAdapter(8, hidden_dim=6).eval()
+        attach_execution_feedback_adapter(head, adapter)
+        self.assertTrue(torch.equal(before, head(self.state, inputs)["output"]))
+        with torch.no_grad():
+            for module in (adapter.hist_proj, adapter.vel_mlp, adapter.suffix_mlp):
+                module[-1].weight.normal_()
+        ds, da, pred = adapter(self.state, **self.ef)
+        expected = head(self.state, inputs)["output"]
+        self.assertTrue(torch.equal(expected, (self.state + ds) + (inputs["tokens"] + da)))
+
+        single = {k: v[:1] for k, v in self.ef.items()}
+        ds, da, pred = adapter(self.state[:1], **single)
+        expected = (self.state[:1] + ds) + (inputs["tokens"][:1] + da)
+        def sample(obs, init_noise):
+            state = head.state_encoder(self.state[:1])
+            for _ in range(4):
+                out = state + head.action_encoder(inputs["tokens"][:1])
+                self.assertTrue(torch.equal(out, expected))
+            return out, {}
+        chunk, advantage = sample_actions_with_ef(NS(ah=head, sample_flow_chunks=sample), {}, single)
+        self.assertTrue(torch.equal(chunk, expected[0]))
+        self.assertEqual(advantage, pred[0].item())
+        self.assertTrue(torch.equal(head.action_encoder(inputs["tokens"]), inputs["tokens"]))
+        with tempfile.TemporaryDirectory() as tmp:
+            save_ef_adapter(adapter, tmp)
+            loaded = load_ef_adapter(tmp, "cpu")
+            for x, y in zip((ds, da, pred), loaded(self.state[:1], **single)):
+                self.assertTrue(torch.equal(x, y))
+
+    def test_modes_gradients_and_dropout(self):
+        modes = dict(none="", vel_only="v", hist_only="h", suffix_only="s", vel_suffix="vs",
+                     causal_fb="vh", full="vhs", shuffled_hist="vhs")
+        for mode in ABLATION_MODES:
+            adapter = ExecutionFeedbackAdapter(8, mode, 0, 0, 0, 6)
+            ds, da, pred = adapter(self.state, **self.ef)
+            self.assertFalse(ds.any() or da.any())
+            out = dict(action_loss=ds.sum()+da.sum(), action_mask=torch.ones(3, 1, 1), pred_delta_adv=pred)
+            batch = dict(sample_weight=torch.ones(3), has_delta_label=torch.zeros(3), delta_label=torch.ones(3))
+            combined_loss(out, batch, .2).backward()
+            for module, name in zip((adapter.vel_mlp, adapter.hist_proj, adapter.suffix_mlp, adapter.adv_head), "vhsa"):
+                active = any(p.grad is not None and p.grad.abs().max() > 0 for p in module.parameters())
+                self.assertEqual(active, name in modes[mode], (mode, name))
+        with torch.no_grad():
+            adapter.hist_proj[-1].weight.normal_()
+            shuffled = adapter(self.state, **self.ef)[0]
+            adapter.ablation_mode = "full"
+            aligned = adapter(self.state, **self.ef)[0]
+            self.assertFalse(torch.equal(shuffled, aligned))
+            torch.testing.assert_close(shuffled, aligned.roll(1, 0))
+            adapter.p_drop_hist = 1
+            self.assertFalse(adapter(self.state, **self.ef)[0].any())
+
+    def test_weighted_huber(self):
+        pred = torch.tensor([2., 0.], requires_grad=True)
+        output = dict(action_loss=torch.tensor([1., 3.])[:, None, None], action_mask=torch.ones(2, 1, 1),
+                      pred_delta_adv=pred)
+        batch = dict(sample_weight=torch.tensor([1., 3.]), has_delta_label=torch.tensor([1., 0.]),
+                     delta_label=torch.tensor([-1., 1.]))
+        loss = combined_loss(output, batch, .2)
+        self.assertAlmostEqual(loss.item(), 3., places=5)
+        loss.backward()
+        torch.testing.assert_close(pred.grad, torch.tensor([.2, 0.]))
+
+    def test_branch_to_parquet(self):
+        env = self.env
+        plan = np.broadcast_to(np.arange(40, dtype="f")[:, None], (40, 66))
+        def query(steerer, obs, seed, tick):
+            return (plan if not tick else plan + 100), None
+        def restore(e, snap):
+            e.step_50hz = snap.tick
+            return (deepcopy(snap.judge),)
+        snapshots = NS(capture_snapshot=lambda e, j, *args: NS(tick=e.step_50hz, judge=deepcopy(j)),
+                       restore_snapshot=restore, state_hash=lambda e: str(e.step_50hz))
+        job = dict(task_id="T", scene_idx=1, rec_name="rec", pert_seed=0, seed=2)
+        log = StringIO()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict("sys.modules", {"coevodagger.det_snapshot": snapshots}), \
+                mock.patch("commit_vla.harvest_paired.policy_query", query):
+            folder = Path(tmp) / "episodes/shard_00"
+            folder.mkdir(parents=True)
+            harvest(env, Judge(), None, job, NS(branch_ticks=[10], max_branches_per_ep=4, use_cont30=True), log, folder)
+            self.assertEqual(json.loads(log.getvalue())["delta"], -1)
+            dest = Path(tmp) / "dataset"
+            with mock.patch("sys.argv", ["harvest", "--build-only", "--out-dir", tmp, "--dataset-out-dir", str(dest)]):
+                harvest_main()
+            df = pd.read_parquet(dest / "data/chunk-000/episode_000000.parquet")
+            self.assertEqual(json.loads((dest / "meta/info.json").read_text())["total_frames"], len(df))
+            self.assertEqual(df.commit_has_delta_label.sum(), 10)
+            np.testing.assert_array_equal(df.commit_sample_weight.iloc[10:20], 3.)
+            self.assertEqual(df.at[10, ACTIONS[0]][0], 100)
+            df.at[10, ACTIONS[0]] = np.full(64, np.nan)
+            f = training_features(df, 10)
+            np.testing.assert_array_equal(f["suffix_66"][:30], plan[10:])
+            self.assertEqual((f["suffix_mask"].sum(), f["age_norm"], f["delta_label"]), (30, .25, -1))
+
+    def test_gate_windows_and_rechecks(self):
+        plan = np.zeros((40, 66), np.float32)
+        plan[10:, 0] = 1
+        plan[20:, 0] = 1.03125
+        fresh = np.zeros_like(plan)
+        m = plan_metrics(plan, fresh, 20)
+        self.assertAlmostEqual(m["alpha"], -32.)
+        self.assertAlmostEqual(m["step_norm"], .03125)
+        for mode, ages in (("pr_gate_r1", [0, 10, 20, 10, 10]), ("learned_gate", [0, 10, 20, 30, 0])):
+            env = deepcopy(self.env)
+            predictions = [(plan, 1.)] + [(fresh, 1.)] * 4
+            with mock.patch("commit_vla.eval_commit_vla.policy_query", side_effect=predictions) as query:
+                evaluate(env, Rollout(env, Judge()), None, 4, mode, True, 0.)
+            self.assertEqual([c.args[3] for c in query.call_args_list], [0, 10, 20, 30, 40])
+            self.assertEqual([40*c.args[4]["age_norm"] for c in query.call_args_list], ages)
+
+    def test_sharding_noise_and_falls(self):
+        manifest = {"T": [dict(rec_name=str(i//2)) for i in range(20)]}
+        train, held = ([j[2] for j in scene_jobs(manifest, None, 99, s)] for s in ("harvest", "train_raw"))
+        self.assertEqual(len(set(train + held)), 10)
+        self.assertFalse(set(train) & set(held))
+        steerer = NS(ah=Head(), dtype=torch.float32, sample_flow_chunks=lambda obs, init_noise: (init_noise.numpy(), {}))
+        def query(t):
+            return policy_query(steerer, {}, 4, t)[0]
+        first = query(40)
+        self.assertFalse(np.array_equal(first, query(10)))
+        np.testing.assert_array_equal(first, query(40))
+        self.env.mjData.xpos[0, 2] = .39
+        run = Rollout(self.env, Judge())
+        for _ in range(24):
+            run.advance(self.env, np.zeros(66))
+        self.assertFalse(run.phys_fell)
+        result = evaluate(self.env, run, steerer, 4, "fixed10", False, 0.)
+        self.assertTrue(result["phys_fell"])
+        self.assertEqual(result["policy_calls"], 2)
+
+    def test_wise(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base, tuned, out = (Path(tmp) / x for x in ("base", "tuned", "out"))
+            for path, value in ((base, 1.), (tuned, 3.)):
+                path.mkdir()
+                (path / "statistics.json").write_bytes(b"{}\n")
+                save_file({"action_head.model.weight": torch.tensor([value])}, path / "model.safetensors")
+            save_ef_adapter(ExecutionFeedbackAdapter(8, hidden_dim=6), tuned)
+            export_wise(base, tuned, out, NS(lora_r=0, lora_alpha=32, alpha_vlm=1., alpha_cond=.5, alpha_dit=.25))
+            self.assertEqual(load_file(out / "model.safetensors")["action_head.model.weight"].item(), 1.5)
+            for name in ("statistics.json", "ef_adapter.safetensors", "ef_adapter_config.json"):
+                self.assertEqual((out / name).read_bytes(), (tuned / name).read_bytes())
+
+    def test_vel_suffix_scale_and_synth_suffix(self):
+        adapter = ExecutionFeedbackAdapter(8, "vel_suffix", 0, 0, 0, 6, suffix_scale=20.0, use_track_err=False).eval()
+        ds0, da0, _ = adapter(self.state, **self.ef)
+        self.assertFalse(ds0.any() or da0.any())
+        with torch.no_grad():
+            adapter.vel_mlp[-1].weight.normal_()
+            adapter.suffix_mlp[-1].weight.normal_()
+        ef_trk = dict(self.ef, track_err=self.ef["track_err"] + 5.0)
+        ds1, da1, _ = adapter(self.state, **self.ef)
+        ds2, da2, _ = adapter(self.state, **ef_trk)
+        self.assertTrue(torch.equal(ds1, ds2))  # use_track_err=False removes domain-flag shift
+        adapter.suffix_scale = 1.0
+        _, da_unscaled, _ = adapter(self.state, **self.ef)
+        torch.testing.assert_close(da1, da_unscaled * 20.0)
+        adapter.suffix_scale = 20.0
+        with tempfile.TemporaryDirectory() as tmp:
+            save_ef_adapter(adapter, tmp)
+            reloaded = load_ef_adapter(tmp, "cpu")
+            self.assertEqual((reloaded.suffix_scale, reloaded.use_track_err), (20.0, False))
+            self.assertTrue(torch.equal(da1, reloaded(self.state, **self.ef)[1]))
+        np.random.seed(0)
+        seen_zero, seen_valid = False, False
+        for t in (0, 10, 20, 25):
+            for _ in range(12):
+                f = training_features(self.df, t, synth_base_suffix=True, stale_prob=0.25)
+                self.assertEqual(f["suffix_66"].shape, (40, 66))
+                self.assertTrue(np.isfinite(f["suffix_66"]).all())
+                seen_zero |= (f["suffix_mask"].sum() == 0)
+                seen_valid |= (f["suffix_mask"].sum() > 0)
+        self.assertTrue(seen_zero and seen_valid)
