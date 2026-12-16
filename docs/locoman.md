@@ -48,21 +48,23 @@ PYTHONPATH=src third_party/SIMPLE/.venv/bin/python -c "from locomani.locoman.con
 ### 1.3 数据和权重（只有真实运行才要，冒烟不要）
 
 ```bash
+REV=48eb3836d72805bb2c672001401f668afb06c928
 mkdir -p datasets/locoman
-hf download Zhutengjie/LocoMan --repo-type dataset --local-dir datasets/locoman \
-  --include 'data/eval_tasks_six_categories/*' 'data/raw_trajectories/Bimanual-Coordination/*' 'mujoco/*'
-hf download Zhutengjie/LocoMan --repo-type dataset --local-dir datasets/locoman \
-  --revision 48eb3836d72805bb2c672001401f668afb06c928 --include 'models/gr00t/checkpoint-70000/*'
+hf download Zhutengjie/LocoMan --repo-type dataset --revision $REV --local-dir datasets/locoman \
+  --include 'data/eval_tasks_six_categories/*' --include 'data/raw_trajectories/Bimanual-Coordination/*' \
+  --include 'mujoco/*'
+hf download Zhutengjie/LocoMan --repo-type dataset --revision $REV --local-dir datasets/locoman \
+  --include 'models/gr00t/checkpoint-70000/*'
 ```
 
-做什么：下载三样东西：
-- 评测场景，加上每个任务的时限；
-- 三个试点任务的原始轨迹场景，失败池只从这里抽；
-- 场景引用的机器人模型。
+做什么：第一条下载三样东西，约 12.1 GB、3.6 万个文件：
+- 评测场景，加上每个任务的时限（0.09 GB）；
+- 三个试点所在类别的原始轨迹场景，失败池只从这里抽（8.3 GB）；
+- 场景引用的机器人和物体模型（3.7 GB）。
 
-然后按集群用过的版本下载 `checkpoint-70000`。`hf` 命令来自 huggingface_hub。`datasets/` 是运行时目录，永远不进 git。
+第二条下载学生 `checkpoint-70000`（6.9 GB，7 个文件）。两条都固定在 2026-12-10 发布 checkpoint 的那个版本；12-16 核对过，这几个目录在这个版本和 main 上完全相同。`hf` 是 huggingface_hub 2.x 的命令行，每个模式各写一个 `--include`；把几个模式跟在同一个 `--include` 后面，后面的会被当成文件名，`--include` 就被忽略了。命令末尾加 `--dry-run` 只列出要下的文件和大小。`datasets/` 是运行时目录，永远不进 git。
 
-得到什么：`datasets/locoman/data/` 和 `datasets/locoman/mujoco/`，路径和 `LocomanConfig.data_root` 的默认值对得上；以及 `datasets/locoman/models/gr00t/checkpoint-70000/`。训练还要 LeRobot 演示集，下载时把 `--include` 换成 `'data/sonic_six_mujoco_left/*'`。
+得到什么：`datasets/locoman/data/` 和 `datasets/locoman/mujoco/`，路径和 `LocomanConfig.data_root` 的默认值对得上；以及 `datasets/locoman/models/gr00t/checkpoint-70000/`。训练（3.7、3.8 节）还要 LeRobot 演示集，用同样的命令，把 `--include` 换成 `'data/sonic_six_mujoco_left/*'`（20.1 GB，1.8 万个文件）。Cosmos-Reason2-2B 不用再下：本机 `~/Checkpoints/Cosmos-Reason2-2B` 和 LocoMan 仓库里 `models/gr00t/Cosmos-Reason2-2B` 的每个文件哈希都一致（12-16 核对过）；别的机器上用 `--include 'models/gr00t/Cosmos-Reason2-2B/*'` 下载（4.9 GB）。
 
 ```bash
 (cd third_party/LocoMan && python3 -m eval.sync_eval_mujoco_gr00t.checkpoint \
