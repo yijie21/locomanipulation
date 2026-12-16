@@ -2,7 +2,7 @@
 
 这条线让 RSI 循环改写 Teacher 的技能代码。Teacher 在 GR00T 学生失败的地方接管，把任务做对后交还给学生；这样得到的纠正数据用来微调学生。代码在分支 `locoman-henry` 上。每个设计决定和它的来由见[方案](handoff/locoman-rsi-teacher-plan-20261215.md)。
 
-**现在的状态**：代码已写完，替身场景上的冒烟测试也跑通了。下面这些在本机一次都没跑过：真实 LocoMan 场景、GR00T 推理、训练、RSI 的真实迭代。第 3 节的命令是按接口写的，跑之前先看第 4 节。
+**现在的状态**：代码已写完，替身场景上的冒烟测试也跑通了。本机 2026-12-16 做完了第 1.2 到 1.4 节：官方仓库、数据、checkpoint-70000 和演示集都已就位，运行时目录和配置文件也已生成。下面这些在本机一次都没跑过：GR00T 环境、真实 LocoMan 场景、GR00T 推理、训练、RSI 的真实迭代。第 3 节的命令是按接口写的，跑之前先看第 4 节。
 
 所有命令都在仓库根目录执行。
 
@@ -345,15 +345,17 @@ $PY -m locomani.locoman.evaluate report \
 
 ## 4 没验证过的和已知问题
 
+本机做过的：第 1.2 节的克隆；第 1.3 节的两条下载、演示集下载和 checkpoint 核对；第 1.4 节的配置文件。
+
 在本机都没跑过：
-- 1.3 节的下载；
+- 1.5 节的 GR00T 环境；
 - GR00T 推理（`Gr00tPolicy` 和 `--policy gr00t` 的服务）；
 - 官方判分器在真实场景上的结果；
 - 3.2–3.9 的每一步；
 - `loop.py` 在 `locoman_bc` 上一次都没跑过，`--stub` 也没有，因为诊断池要用到真实场景上建出来的失败池；
 - 训练只核对过 `--dry-run` 的计划。
 
-`BASE` 指向的 HF 目录名 `sonic_six_mujoco_left`，是不是训练用的那份 LeRobot 根目录，也没核对过。
+`BASE` 指向的 `sonic_six_mujoco_left` 是 LeRobot v2.1 的根目录：4549 条演示，50 fps，36 个任务都有，`dataset.py` 要读的 meta 文件也都有。它和集群训练 checkpoint-70000 用的 `locoman_36tasks_base` 是不是同一份，还没核对过。
 
 已知问题：
 - 风险模型没接上：`find_root` 能接收风险模型，但失败池、`run` 和 `harvest` 都传 `risk=None`，接管点只按物理告警和停滞规则选。
@@ -365,4 +367,5 @@ $PY -m locomani.locoman.evaluate report \
 - 小步移动不准：走路最低速度是 0.3 m/s。
 - `intent_tol`（0.03）要用真实学生重新调；替身上学生的采样从来没有被选中过，Teacher 的 tick 全部是兜底。
 - `prolonged_stall` 会在交还后约 120 tick 停掉一个站着不动的学生。
-- `src/locomani/locoman/train.py` 有 789 行，超过了文件大小检查的上限。
+- 学生每 10 tick 推理一次，只执行每段 40 tick 动作的前 10 个。这个数是 `src/locomani/locoman/rollout.py` 里 `exec_steps` 的默认值，入口没有参数能改。上游 `locoman` 分支（f228efae）的 Commit-VLA 结果里，同一个 70k 换成每 30 tick 推理一次或按门控决定何时重推，成功率比每 10 tick 高 12 到 15 个百分点。所以失败池里可能有一部分只是频繁重新规划造成的停顿，不该由 Teacher 来修。要不要在试点前先用这几种节奏各测一次 70k，还没定。
+- `src/locomani/locoman/train.py` 有 777 行，超过了文件大小检查的 600 行上限。
