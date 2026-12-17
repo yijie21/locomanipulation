@@ -608,3 +608,132 @@ class LocalTests(TestCase):
                 seen_zero |= (f["suffix_mask"].sum() == 0)
                 seen_valid |= (f["suffix_mask"].sum() > 0)
         self.assertTrue(seen_zero and seen_valid)
+
+
+class BasinBridgeTests(TestCase):
+    def test_distance(self):
+        from . import pilot_basin_bridge as b
+        q = np.array([1., 0., 0., 0.])
+        topo = NS(joints={0: (0,), 1: (1,), 2: (2,), 3: (3,)}, ancestors={7: {0}, 8: {1}})
+        a = NS(pelvis_pos=np.zeros(3), pelvis_quat=q, ee_pos=np.zeros((4, 3)), robot_qpos=np.zeros(2),
+               pelvis_linvel=np.zeros(3), pelvis_angvel=np.zeros(3), body_qvel=np.zeros(2),
+               scene_joints={0: np.r_[0., 0., 0., q], 1: q, 2: np.zeros(1), 3: np.zeros(1)}, contacts=set())
+        t = deepcopy(a)
+        t.contacts = {(1, 7), (2, 7)}
+        t.scene_joints[1] = -q
+        t.scene_joints[2][0] = .011
+        t.scene_joints[3][0] = .09
+        groups = b.identify_active_scene_joints(a, [t], topo)
+        self.assertEqual(groups, ({0, 2, 3}, {1}))
+        self.assertEqual(b.quat_geodesic(q, -q), 0)
+        c = deepcopy(t)
+        c.contacts = {(1, 7), (2, 8)}
+        self.assertAlmostEqual(b.phys_distance(c, t, topo, *groups), .025)
+        c.scene_joints[1] = np.roll(q, 1)
+        self.assertGreater(b.phys_distance(c, t, topo, *groups), .025)
+
+    def test_search_and_summary(self):
+        from . import pilot_basin_bridge as b
+        env = PilotEnv()
+        env._pelvis_id = 4
+        indices = NS(BODY29_QPOS_IDX=[0], LH_QPOS_IDX=[1], RH_QPOS_IDX=[2], BODY29_QVEL_IDX=[0])
+        with mock.patch.object(b.mj, "mj_name2id", side_effect=[2, 3]):
+            topo = b.extract_scene_topology(env, indices)
+        run = Rollout(env, PilotJudge(env))
+        d = NS(snap=b.capture_snapshot(env, run.judge, [], [], 0, 0), audit=(0, False),
+               tick=0, buf=run.buffer, fresh=np.zeros((40, 66), "f"))
+        d.fresh[:, 0] = 1
+        source = dict(task_id="a", rec_name="one", scene_idx=0, seed=12, tick=0, pert_seed=-1, digest="abc")
+        basis = {k: np.zeros((40, 64)) for k in b.BASIS}
+        calls = []
+
+        def sample(obs, num_particles=1, init_noise=None, apply_fsq=False):
+            calls.append((obs["tick"], num_particles))
+            x = np.zeros((num_particles, 40, 66), "f")
+            x[:, :, 0] = 1
+            x[:, :, 2] = np.arange(num_particles)[:, None]*.0001
+            if num_particles == 32:
+                x[0, :, 2] = -.1
+            return x, {}
+
+        def step(action, render_obs):
+            PilotEnv.step(env, action, render_obs)
+            if env.step_50hz == 11:
+                env.mjData.qpos[0] = float(action[0] > .5)
+            env.mjData.xpos[4] = env.mjData.qpos[:3]
+
+        env.step = step
+        steerer = NS(ah=NS(action_dim=66), dtype=torch.float32, sample_flow_chunks=sample, policy=None)
+        with mock.patch.object(b, "flow_loss_10tick", return_value=1.), mock.patch.object(
+                b, "search", wraps=b.search) as search:
+            row = b.pilot(env, steerer, d, source, basis, topo)
+        self.assertIs(search.call_args_list[1].args[-2], search.call_args_list[2].args[-2])
+        self.assertIsNone(search.call_args.args[-1])
+        self.assertEqual([row["search"][k]["edges"] for k in b.METHODS[1:]], [32, 80, 80])
+        self.assertEqual(row["search"]["R1"]["rejected_falls"], 1)
+        self.assertEqual(calls.count((0, 16)), 1)
+        for k in ("R2", "R3"):
+            self.assertEqual(len({x["seeds"][0] for x in row["search"][k]["finalists"]}), 2)
+        for k in ("R3", "orig_L_fsq0"):
+            for mode in b.EXEC:
+                for t in row["arms"][k][mode]:
+                    t["success"] = False
+        early = deepcopy(row)
+        early.update(pert_seed=0, teacher_solved_during_bridge=True)
+        for s in early["selection"].values():
+            s["completed_during_bridge"] = True
+        early["arms"]["teacher"]["bridge_stop"] = "success"
+        early["arms"]["R2"]["bridge_stop"] = "success"
+        report = b.summarize_pilot([row, early])
+        self.assertEqual(report["all"]["recordings"], 1)
+        self.assertEqual(report["all"]["arms"]["R2"]["dual_pass"], .5)
+        self.assertEqual(report["handback"]["arms"]["R2"]["dual_pass"], 1)
+        self.assertEqual(report["all"]["contrasts_estimate_lo_hi"]["R2-R3"]["dual_pass"], [.5]*3)
+        self.assertEqual(report["verdict"], "PAUSE")
+        row["search"]["R1"]["rejected_falls"] = 0
+        rows = [dict(row, task_id=str(i % 4), rec_name=str(i)) for i in range(20)]
+        with mock.patch.object(b, "matched_nn", return_value={"teacher": [2, 2], "demo": [1, 1], "R2": [1, 1]}):
+            self.assertEqual(b.summarize_pilot(rows, Path("."))["verdict"], "GO")
+        self.assertEqual(b.summarize_pilot([row])["verdict"], "INCONCLUSIVE")
+        row["arms"]["R3"] = deepcopy(row["arms"]["R2"])
+        self.assertEqual(b.summarize_pilot([row])["verdict"], "NO-GO")
+        for trials in (row["selection"][b.BASIS[0]]["trials"], row["qualification"],
+                       row["search"]["R2"]["finalists"][1]["trials"], row["arms"]["R2"]["pr_gate_r1"],
+                       row["arms"]["R2"]["fixed10"]):
+            rep = trials[0]["rep"]
+            trials[0]["rep"] = 20
+            with self.assertRaises(ValueError):
+                b.summarize_pilot([row])
+            trials[0]["rep"] = rep
+
+    def test_paired_flow(self):
+        from . import pilot_basin_bridge as b
+        def head(features, item):
+            self.assertEqual(item["action_mask"].sum(), 660)
+            return {"loss": torch.randn(1)[0]+torch.rand(1)[0]}
+
+        model = NS(prepare_input=lambda x: (None, x), backbone=lambda x: x, action_head=head)
+        policy = NS(_unbatch_observation=lambda obs: [obs], _to_vla_step_data=lambda x: NS(),
+                    processor=lambda x: {"action_mask": torch.ones(40, 66)}, model=model,
+                    collate_fn=lambda x: {"inputs": x[0]})
+        with mock.patch.dict("sys.modules", {"gr00t.data.types": mock.Mock()}):
+            obs = dict(video={}, state={}, language={})
+            losses = [b.flow_loss_10tick(policy, obs, np.zeros((n, 66)), 17) for n in (30, 10)]
+        self.assertEqual(*losses)
+
+    def test_leave_recording_out(self):
+        from . import pilot_basin_bridge as b
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/"meta").mkdir()
+            data = root/"data/chunk-000"
+            data.mkdir(parents=True)
+            episodes = []
+            for i, name in enumerate(("a", "b")):
+                episodes.append(json.dumps(dict(task_id="t", episode_index=i, source_recording="raw/"+name)))
+                pd.DataFrame({ACTIONS[0]: list(np.full((32, 64), float(i)))}).to_parquet(
+                    data/f"episode_{i:06d}.parquet")
+            (root/"meta/episodes.jsonl").write_text("\n".join(episodes))
+            arms = {k: dict(actions=np.zeros((30, 66))) for k in b.METHODS}
+            nn = b.matched_nn([dict(task_id="t", tick=0, rec_name="a", arms=arms)], root)
+            np.testing.assert_allclose(list(nn.values()), [[8, np.sqrt(640)]]*5)
