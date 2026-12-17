@@ -14,7 +14,7 @@ import torch
 from torch import nn
 
 from coevodagger.test_phase2_local import Env as PhysicsEnv, Judge as PhysicsJudge
-from . import eval_commit_vla as ev, harvest_backtrack as bt
+from . import diagnose_recoverability as diag, eval_commit_vla as ev, harvest_backtrack as bt
 from .eval_commit_vla import Rollout, evaluate, plan_metrics, policy_query, scene_jobs
 from .features import (ABLATION_MODES, ACTIONS, OBS, LiveFeedbackBuffer, build_suffix_features,
                        extract_causal_feedback_from_df, quat_omega_from_pair)
@@ -471,6 +471,99 @@ class LocalTests(TestCase):
                                    args=args, harvest_dirs={first, extra}, extra_harvest=extra)
             self.assertIn(result["t"], (10, 20) if path == extra else (0,))
             self.assertEqual(result["anchor_weight"], 2. if path == extra else 0.)
+
+    def test_diagnostic_primitives_and_features(self):
+        rng = np.random.default_rng(9)
+        fresh = rng.normal(size=(40, 66)).astype("f")
+        for category, keys in (("Lower-Body-Control", ("leg_push", "step_fwd")),
+                               ("Postural-Adaptation", ("bend_bi", "step_fwd")),
+                               ("Bimanual-Coordination", ("bend_bi", "push_fwd")),
+                               ("Whole-Body-Coordination", ("push_fwd", "step_fwd"))):
+            specs = diag.teacher_specs_for_task(category+"/task1")
+            self.assertEqual([s.basis_key for _, s in specs], ["psi_"+k for k in keys])
+            for _, spec in specs:
+                basis = {spec.basis_key: np.full((60, 64), .1, "f")}
+                chunk = diag.build_teacher_chunk(spec, fresh, basis)
+                self.assertEqual(chunk.shape, (40 if spec.basis_key == "psi_leg_push" else 30, 66))
+                np.testing.assert_array_equal(chunk[:, 64:], fresh[:len(chunk), 64:])
+                np.testing.assert_array_equal(chunk[:, :64]*16, np.round(chunk[:, :64]*16))
+        for prior, age in ((None, 0), (fresh, 10)):
+            d = NS(fresh=fresh, prior=prior, prior_age=age, vel_norm=.4,
+                   metrics=plan_metrics(prior, fresh, age) if age else None)
+            orig = diag.candidate_features(d, "orig_10", fresh[:10], 10)
+            other = diag.candidate_features(d, "teacher_a", chunk, len(chunk))
+            self.assertEqual(orig["diff_from_orig_l2"], 0.)
+            self.assertGreater(other["diff_from_orig_l2"], 0.)
+            self.assertEqual(other["has_prior"], int(age > 0))
+            self.assertTrue(np.isfinite(list(other.values())).all())
+
+    def test_recoverability_selection(self):
+        def trials(wins, start):
+            return [dict(success=i < wins, phys_fell=False, censored=False, rep=start+i) for i in range(3)]
+
+        rows = []
+        for i in range(20):
+            candidates = {}
+            for name in diag.GROUPS["all_candidates"]:
+                win = name == "resample1_10"
+                candidates[name] = dict(features=dict(signal=int(win)), sel_trials=trials(3*win, 10),
+                                        ver_trials=trials(3*win, 20))
+            rows.append(dict(task_id="T", rec_name=str(i//2), failed=True, candidates=candidates))
+        planted = diag.select_unbiased_and_summarize(rows, [])["part1"]["RESIDUAL_FAILURES"]
+        self.assertEqual(planted["recordings"], 10)
+        for key in ("same_horizon_native", "all_native"):
+            self.assertEqual(planted[key]["delta_held_out"], 1.)
+            self.assertEqual(planted[key]["ci95"], [1., 1.])
+            self.assertGreaterEqual(planted[key]["recovered_pct"], 80)
+        for i, row in enumerate(rows):
+            for j, c in enumerate(row["candidates"].values()):
+                c.update(sel_trials=trials((i+j)%4, 10), ver_trials=trials(3*((i//2+j)%2), 20))
+        noise = diag.select_unbiased_and_summarize(rows, [])["part1"]["ALL"]["all_native"]
+        self.assertGreater(noise["q_sel_best"], noise["q_ver_orig"])
+        self.assertAlmostEqual(noise["delta_held_out"], 0.)
+        for name, c in rows[0]["candidates"].items():
+            c.update(sel_trials=trials(2, 10), ver_trials=trials(0 if name == "orig_10" else 3, 20))
+        tied = diag.select_unbiased_and_summarize(rows[:1], [])["part1"]["ALL"]
+        self.assertEqual(tied["all_candidates"]["q_ver_best"], 0.)
+        self.assertEqual(tied["teacher_incremental"]["delta_held_out"], 0.)
+        teacher = rows[0]["candidates"]["teacher_a"]
+        teacher["sel_trials"] = trials(3, 10)
+        advantage = diag.select_unbiased_and_summarize(rows[:1], [])["part1"]["ALL"]["teacher_incremental"]
+        self.assertEqual(advantage["delta_held_out"], 1.)
+        teacher["ver_trials"] = trials(3, 10)
+        with self.assertRaisesRegex(ValueError, "disjoint"):
+            diag.select_unbiased_and_summarize(rows, [])
+
+        candidates = {name: dict(sel_trials=[], ver_trials=trials(n, 20))
+                      for name, n in zip(diag.SURVIVAL, (0, 1, 3, 1, 2))}
+        candidates["fresh_10"]["ver_trials"][0]["phys_fell"] = True
+        for t in candidates["resample2_10"]["ver_trials"]:
+            t["success"] = t["rep"] != 20
+        report = diag.select_unbiased_and_summarize([], [dict(task_id="T", candidates=candidates)])["part2"]["ALL"]
+        self.assertEqual([report[k] for k in diag.SURVIVAL], [0., 1/3, 1., 1/3, 2/3])
+        self.assertEqual((report["phys_falls"], report["mean_single_resample_10"]), (1, .5))
+        self.assertEqual((report["best_of_2_resample_10"], report["resample_union_10"]), (2/3, 1.))
+
+    def test_diagnostic_executors(self):
+        env = PilotEnv()
+
+        def sample(obs, init_noise, num_particles=1):
+            chunks = np.zeros((num_particles, 40, 66), "f")
+            chunks[:, 10:, 0] = 1.
+            return chunks, {}
+
+        steerer = NS(ah=Head(), dtype=torch.float32, sample_flow_chunks=sample)
+        for mode in ("fixed10", "pr_gate_r1"):
+            env.reset()
+            expected = evaluate(env, Rollout(env, PilotJudge(env)), steerer, 42, mode, False, 0.)
+            digest = bt.state_hash(env)
+            env.reset()
+            ds, spine = diag.run_spine_mode(env, Rollout(env, PilotJudge(env)), steerer, 42, mode, False)
+            self.assertEqual((spine["official_stop"], bt.state_hash(env)), (expected["official_stop"], digest))
+            plan = ds[0].fresh
+            trial = diag.rollout_with_executor(env, steerer, ds[0], plan[:10], plan, 10, 42, False, 20, mode)
+            self.assertEqual(trial["success"], mode == "pr_gate_r1")
+            self.assertEqual(bt.state_hash(env), digest)
 
     def test_wise(self):
         with tempfile.TemporaryDirectory() as tmp:
