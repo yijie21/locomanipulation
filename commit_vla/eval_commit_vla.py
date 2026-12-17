@@ -34,8 +34,13 @@ def scene_jobs(manifest, tasks, count, split):
             yield task, idx, name
 
 
-def policy_query(steerer, obs, ep_seed, tick, features=None):
-    rng = torch.Generator().manual_seed(det_seed("abs_noise", ep_seed, tick))
+def trial_seed(task, name, pert_mode, replica_idx=0):
+    return det_seed(task, name, pert_mode, "replica", replica_idx) if replica_idx else det_seed(task, name, pert_mode)
+
+
+def policy_query(steerer, obs, ep_seed, tick, features=None, replica_idx=0):
+    suffix = ("rep", replica_idx) if replica_idx else ()
+    rng = torch.Generator().manual_seed(det_seed("abs_noise", ep_seed, tick, *suffix))
     noise = torch.randn(1, HORIZON, steerer.ah.action_dim, generator=rng, dtype=steerer.dtype)
     if features is None:
         chunks, _ = steerer.sample_flow_chunks(obs, init_noise=noise)
@@ -79,7 +84,7 @@ class Rollout:
 
 def evaluate(env, run, steerer, seed, mode, use_ef, tau):
     plan, age = None, 0
-    latencies, alphas = [], []
+    latencies, alphas, pr_resets, step_norms = [], [], [], []
     while not run.judge.stop:
         obs = env.get_gr00t_obs()
         start = perf_counter()
@@ -91,6 +96,8 @@ def evaluate(env, run, steerer, seed, mode, use_ef, tau):
             m = plan_metrics(plan, fresh, age)
             alphas.append(m["alpha"])
             pr_reset = m["step_norm"] > .05 and m["alpha"] < .5
+            pr_resets.append(pr_reset)
+            step_norms.append(m["step_norm"])
             retain = (mode == "pr_gate_r1" and pr_reset) or (
                 mode == "learned_gate" and pred > tau) or (
                 mode == "hybrid_gate" and ((pr_reset and pred > -tau) or pred > tau))
@@ -106,6 +113,8 @@ def evaluate(env, run, steerer, seed, mode, use_ef, tau):
                 completed_steps=run.judge.completed_steps, phys_fell=run.phys_fell,
                 policy_calls=len(latencies), mean_inf_ms=float(np.mean(latencies)),
                 alpha_mean=float(np.mean(alphas)) if alphas else None,
+                pr_reset_frac=float(np.mean(pr_resets)) if pr_resets else None,
+                step_norm_mean=float(np.mean(step_norms)) if step_norms else None,
                 reset_frac=float(np.mean(np.array(alphas) < .5)) if alphas else None)
 
 
@@ -151,10 +160,13 @@ def main():
     p.add_argument("--exec-mode", choices=MODES, default="fixed10")
     p.add_argument("--init-protocol", choices=("standard30", "official_cal40"), default="standard30")
     p.add_argument("--shard-idx", type=int, default=0)
+    p.add_argument("--replica-idx", type=int, default=0)
     p.add_argument("--num-shards", type=int, default=1)
     p.add_argument("--tau", type=float, default=0.)
     p.add_argument("--summarize", action="store_true")
     a = p.parse_args()
+    if a.replica_idx < 0:
+        p.error("--replica-idx must be nonnegative")
     if a.summarize:
         return summarize(a.out_dir)
     if not a.runtime_ckpt or not 0 <= a.shard_idx < a.num_shards or a.num_scenes < 1:
@@ -171,7 +183,8 @@ def main():
     if a.ef_adapter_dir:
         attach_execution_feedback_adapter(steerer.ah, load_ef_adapter(a.ef_adapter_dir, steerer.device))
     a.out_dir.mkdir(parents=True, exist_ok=True)
-    path = a.out_dir / f"eval_{a.split}_{a.pert_mode}_{a.init_protocol}_{a.exec_mode}_{a.shard_idx:02}.jsonl"
+    rep = f"_rep{a.replica_idx:02}" if a.replica_idx else ""
+    path = a.out_dir / f"eval_{a.split}_{a.pert_mode}_{a.init_protocol}_{a.exec_mode}{rep}_{a.shard_idx:02}.jsonl"
     with path.open("x") as out:
         for task, idx, name in jobs[a.shard_idx::a.num_shards]:
             env = ref.LocoMan36TasksEnv(task, scene_idx=idx, split=a.split)
@@ -193,10 +206,10 @@ def main():
             pert = {"pert_seed0": 0, "pert_seed2": 2, "extra_ood": 3}
             offset = None if a.pert_mode == "nom" else ref.deterministic_stance_perturbation(idx, pert[a.pert_mode])
             env.reset(stance_offset_xy_yaw=offset, settle_ticks=30 if a.init_protocol == "standard30" else 40)
-            seed = det_seed(task, name, a.pert_mode)
+            seed = trial_seed(task, name, a.pert_mode, a.replica_idx)
             result = evaluate(env, Rollout(env, ref.OfficialJudge(env)), steerer, seed, a.exec_mode,
                               bool(a.ef_adapter_dir), a.tau)
-            row = dict(task_id=task, scene_idx=idx, rec_name=name, seed=seed, split=a.split,
+            row = dict(task_id=task, scene_idx=idx, rec_name=name, seed=seed, split=a.split, replica_idx=a.replica_idx,
                        pert_mode=a.pert_mode, init_protocol=a.init_protocol, exec_mode=a.exec_mode,
                        runtime_ckpt=a.runtime_ckpt, ef_adapter_dir=a.ef_adapter_dir, tau=a.tau, **result)
             print(json.dumps(row), file=out, flush=True)

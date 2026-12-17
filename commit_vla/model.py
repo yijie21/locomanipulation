@@ -111,6 +111,8 @@ def attach_execution_feedback_adapter(action_head, adapter):
         if call is not None:
             inputs = call["inputs"]
             dtype = next(adapter.parameters()).dtype
+            if len(inputs["vel_feat"]) == 1 and len(output) > 1:
+                inputs = {k: inputs[k].expand(len(output), *inputs[k].shape[1:]) for k in EF_KEYS}
             delta, call["action"], call["adv"] = adapter(
                 output.to(dtype), *(inputs[k].to(device=output.device, dtype=dtype) for k in EF_KEYS))
             return output + delta.to(output)
@@ -148,6 +150,18 @@ def sample_actions_with_ef(steerer, obs, ef_batch, init_noise=None):
     with steerer.ah.ef_context(ef_batch) as call:
         chunks, _ = steerer.sample_flow_chunks(obs, init_noise=init_noise)
         return chunks[0], call["adv"].item()
+
+
+@torch.no_grad()
+def sample_actions_batch_with_ef(steerer, obs, ef_single, init_noise):
+    k = len(init_noise)
+    if not k or init_noise.shape != (k, HORIZON, steerer.ah.action_dim) or steerer.ah.num_inference_timesteps != 4:
+        raise ValueError("Expected K noise particles and four flow steps")
+    with steerer.ah.ef_context(ef_single) as call:
+        chunks, _ = steerer.sample_flow_chunks(obs, num_particles=k, init_noise=init_noise)
+        if chunks.shape != (k, HORIZON, ACT_DIM):
+            raise ValueError(f"Invalid flow chunks {chunks.shape}")
+        return chunks, call["adv"][0].item()
 
 
 def save_ef_adapter(adapter, out_dir):

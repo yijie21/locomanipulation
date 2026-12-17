@@ -13,12 +13,14 @@ from safetensors.torch import load_file, save_file
 import torch
 from torch import nn
 
+from coevodagger.test_phase2_local import Env as PhysicsEnv, Judge as PhysicsJudge
+from . import eval_commit_vla as ev, harvest_backtrack as bt
 from .eval_commit_vla import Rollout, evaluate, plan_metrics, policy_query, scene_jobs
 from .features import (ABLATION_MODES, ACTIONS, OBS, LiveFeedbackBuffer, build_suffix_features,
                        extract_causal_feedback_from_df, quat_omega_from_pair)
 from .harvest_paired import harvest, main as harvest_main
 from .model import (EF_KEYS, ExecutionFeedbackAdapter, attach_execution_feedback_adapter,
-                    load_ef_adapter, sample_actions_with_ef, save_ef_adapter)
+                    load_ef_adapter, sample_actions_batch_with_ef, sample_actions_with_ef, save_ef_adapter)
 from .train_commit_vla import combined_loss, export_wise, training_features
 
 
@@ -72,6 +74,27 @@ class Head(nn.Module):
     def forward(self, backbone_output, action_input):
         state = self.state_encoder(backbone_output)
         return {"output": state + self.action_encoder(action_input["tokens"])}
+
+
+class PilotEnv(PhysicsEnv):
+    last_cmd = None
+
+    def get_state_dict(self):
+        return {"projected_gravity": np.zeros(3)}
+
+    def step(self, action, render_obs):
+        self.step_50hz += 1
+        self.mjData.qpos[2] += float(action[2])
+        if self.step_50hz == 11:
+            self.mjData.qpos[0] = action[0]
+        if self.step_50hz == 21:
+            self.mjData.qpos[1] = action[1]
+
+
+class PilotJudge(PhysicsJudge):
+    def update(self, env):
+        if env.step_50hz == 31:
+            self.stop = "success" if tuple(env.mjData.qpos[:2]) == (1., 0.) else "timeout"
 
 
 class LocalTests(TestCase):
@@ -257,6 +280,111 @@ class LocalTests(TestCase):
         result = evaluate(self.env, run, steerer, 4, "fixed10", False, 0.)
         self.assertTrue(result["phys_fell"])
         self.assertEqual(result["policy_calls"], 2)
+
+    def test_batched_ef_parity(self):
+        head = Head()
+        adapter = ExecutionFeedbackAdapter(8, hidden_dim=6).eval()
+        with torch.no_grad():
+            adapter.vel_mlp[-1].weight.normal_()
+            adapter.suffix_mlp[-1].weight.normal_()
+        attach_execution_feedback_adapter(head, adapter)
+        single = {k: v[:1] for k, v in self.ef.items()}
+        noise = torch.randn(3, 40, 66)
+        for batched_state in (False, True):
+            def sample(obs, init_noise, num_particles=1):
+                state = self.state[:1].expand(num_particles if batched_state else 1, -1, -1)
+                tokens = head.state_encoder(state) + head.action_encoder(init_noise[:, :, :8])
+                return torch.cat((tokens, init_noise[:, :, 8:]), -1).numpy(), {}
+
+            steerer = NS(ah=head, sample_flow_chunks=sample)
+            chunks, adv = sample_actions_batch_with_ef(steerer, {}, single, noise)
+            for n, chunk in zip(noise, chunks):
+                serial, pred = sample_actions_with_ef(steerer, {}, single, n[None])
+                np.testing.assert_allclose(chunk, serial, atol=1e-5)
+                self.assertAlmostEqual(adv, pred, places=5)
+
+    def test_eval_pr_reset_and_replicas(self):
+        plan = np.zeros((40, 66), "f")
+        plan[10:, 0] = 1
+        with mock.patch.object(ev, "policy_query", side_effect=[(plan, None)]+[(plan*0, None)]*4):
+            result = evaluate(self.env, Rollout(self.env, Judge()), None, 4, "fixed10", False, 0.)
+        self.assertEqual((result["reset_frac"], result["pr_reset_frac"]), (1., .25))
+        self.assertAlmostEqual(result["step_norm_mean"], .25)
+        keys = ("task", "rec", "nom")
+        self.assertEqual(ev.trial_seed(*keys, 0), ev.det_seed(*keys))
+        self.assertEqual(ev.trial_seed(*keys, 2), ev.det_seed(*keys, "replica", 2))
+        self.assertNotEqual(ev.trial_seed(*keys, 1), ev.trial_seed(*keys, 2))
+
+    def test_backtrack_spine_parity(self):
+        env = PilotEnv()
+        head = Head()
+        adapter = ExecutionFeedbackAdapter(66, hidden_dim=6).eval()
+        with torch.no_grad():
+            adapter.suffix_mlp[-1].weight.normal_()
+        attach_execution_feedback_adapter(head, adapter)
+
+        def sample(obs, init_noise):
+            state = head.state_encoder(torch.zeros(1, 1, 66))
+            return (state + head.action_encoder(init_noise)).numpy(), {}
+
+        steerer = NS(ah=head, device="cpu", dtype=torch.float32, sample_flow_chunks=sample)
+        with mock.patch.object(env, "step", wraps=env.step) as step:
+            expected = evaluate(env, Rollout(env, PilotJudge(env)), steerer, 42, "fixed10", True, 0.)
+            digest = bt.state_hash(env)
+            executed = [c.args[0] for c in step.call_args_list]
+        env.reset()
+        run = Rollout(env, PilotJudge(env))
+        decisions, actions = bt.run_spine(env, run, steerer, 42, True)
+        np.testing.assert_array_equal(actions, executed)
+        self.assertEqual(digest, bt.state_hash(env))
+        self.assertEqual((run.judge.stop, run.phys_fell), (expected["official_stop"], expected["phys_fell"]))
+        self.assertEqual(len(decisions), expected["policy_calls"])
+        self.assertIsNotNone(decisions[1].pred_adv)
+
+    def test_backtrack_anchors_candidates_and_repro(self):
+        ds = [NS(tick=i*10, vel_norm=float(i >= 7), prior=None if not i else True, prior_age=10,
+                 metrics=dict(alpha=0., step_norm=1., hand_diff=float(i)) if i else None)
+              for i in range(14)]
+        self.assertEqual([d.tick for d in bt.select_causal_anchors(ds)], [10, 70, 110])
+        env = PilotEnv()
+        fail_noise = torch.randn(1, 40, 66, generator=torch.Generator().manual_seed(
+            ev.det_seed("abs_noise", 42, 20, "rep", 2)))
+
+        def sample(obs, init_noise, num_particles=1):
+            out = np.zeros((num_particles, 40, 66), "f")
+            out[:, 10:, 0] = 1.
+            if torch.equal(init_noise, fail_noise):
+                out[:, 0, 1] = 1.
+            return out, {}
+
+        steerer = NS(ah=Head(), dtype=torch.float32, sample_flow_chunks=sample)
+        job = dict(task_id="T", seed=42)
+        args = NS(ef_adapter_dir=None, max_sim_ticks_per_spine=12000, control_success_rate=0.,
+                  search_all_anchors=False, save_bundles=False)
+        row = bt.harvest(env, PilotJudge, steerer, job, None, args)
+        self.assertTrue(row["failed"] and row["replay_verified"])
+        self.assertEqual((row["anchor_tick"], row["winner"]), (10, "cont_e10"))
+        candidates = row["anchors"][0]["candidates"]
+        self.assertEqual(len(candidates), 8)
+        winner = candidates[1]
+        self.assertEqual((winner["rep_successes"], winner["rep_trials"], winner["q_hat"]), (2, 3, .6))
+        env.reset()
+        ds, _ = bt.run_spine(env, Rollout(env, PilotJudge(env)), steerer, 42, False)
+        rows, _, _ = bt.evaluate_anchor(env, steerer, ds[0], 42, False, row, 12000)
+        self.assertEqual(len(rows), 7)
+        self.assertNotIn("cont_e10", [c["cand_name"] for c in rows])
+        args.max_sim_ticks_per_spine = row["ticks"] + 3
+        short = bt.harvest(env, PilotJudge, steerer, job, None, args)
+        cut = short["anchors"][0]["candidates"][1]
+        self.assertTrue(cut["trials"][0]["censored"])
+        self.assertEqual((cut["rep_trials"], cut["q_hat"], short["sim_ticks_used"]), (0, .5, args.max_sim_ticks_per_spine))
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("sys.stdout", new_callable=StringIO) as out:
+            (Path(tmp)/"backtrack_00.jsonl").write_text(json.dumps(row)+"\n"+json.dumps(short))
+            with mock.patch("sys.argv", ["backtrack", "--summarize", "--out-dir", tmp]):
+                bt.main()
+            report = json.loads(out.getvalue())
+            self.assertEqual((report["repair_rate"], report["native_fixed10"], report["replay_mismatches"]), (.5, 1, 0))
+            self.assertGreater(report["censored_rate"], 0)
 
     def test_wise(self):
         with tempfile.TemporaryDirectory() as tmp:
