@@ -6,6 +6,9 @@ A pool is (task key, letter): the entries `first ..` of config.POOLS[letter] in 
 the pool's deterministic candidates (a scene, a repetition, a policy seed), runs the student from reset with that seed
 (the teacher's `find_root`: deterministic noise, the takeover root chosen by `select_takeover_root`), keeps only the
 failures and appends them; a later build continues where the last one stopped (`meta.json` holds the next candidate).
+A task of config.PERTURBED_START (BC6) starts every candidate at a perturbed stance: the official suite's offsets,
+`manifest.stance_perturbation(scene, pert_seed=rep + 1)`, so a scene's repetitions stand at different offsets. An episode
+restores the root's snapshot, which holds the stance; the offset is in the entry for the record.
 
 Disjoint by construction, twice:
     scenes  the task's train_raw scenes are sorted by a hash (`manifest.seed(SCENE_TAG, task, split, scene)`) and dealt
@@ -14,12 +17,18 @@ Disjoint by construction, twice:
             `manifest.seed(POOL_TAG, task, split, letter, scene, repetition)`: the letter is hashed in
 
 On disk (`LocomanBenchConfig.pool_dir`, outside git):
-    <pool_dir>/<split>/<key>/<letter>/meta.json       the task, split, student, the candidates walked, the next one
+    <pool_dir>/<split>/<key>/<letter>/meta.json       the task, split, student, the student's cadence (`exec_steps`
+                                                       of the LocomanConfig), the start (nominal or perturbed), the
+                                                       candidates walked, the next one
     <pool_dir>/<split>/<key>/<letter>/entries.jsonl   one line per entry: key, letter, n, task, split, scene_idx, rep,
-                                                       ep_seed, tick, student, student_outcome, student_steps, root, sha
+                                                       ep_seed, start, stance_offset, tick, student, student_outcome,
+                                                       student_steps, root, sha
     <pool_dir>/<split>/<key>/<letter>/roots/<n>.pkl   the pickled `Root` (its snapshot restores the takeover state)
 
-The split "eval_official" is refused before a candidate is walked (and again by `run.make_env`).
+The split "eval_official" is refused before a candidate is walked (and again by `run.make_env`). A pool built at one
+student cadence is refused, for building on and for loading roots, by a run whose LocomanConfig has another (a meta
+without `exec_steps` was built at 10); so is a pool built with another start than PERTURBED_START gives its task now (a
+meta without `start` started nominal).
 """
 
 from __future__ import annotations
@@ -31,9 +40,16 @@ import time
 from pathlib import Path
 
 from locomani.bench.locoman import episodes as EP
-from locomani.bench.locoman.config import KINDS, POOL_TAG, POOLS, SCENE_TAG, TASKS, LocomanBenchConfig
+from locomani.bench.locoman.config import KINDS, PERTURBED_START, POOL_TAG, POOLS, SCENE_TAG, TASKS, LocomanBenchConfig
 
 SCHEMA = 1
+LEGACY_EXEC_STEPS = 10  # the cadence of a pool whose meta predates `exec_steps`
+LEGACY_START = "nominal"  # the start of a pool whose meta predates `start`
+
+
+def start_of(key: str) -> str:
+    """How the task's pool candidates start: "perturbed" for a task of PERTURBED_START, else "nominal"."""
+    return "perturbed" if key in PERTURBED_START else "nominal"
 
 
 def scene_partition(key: str, split: str) -> dict[str, list[int]]:
@@ -49,15 +65,21 @@ def scene_partition(key: str, split: str) -> dict[str, list[int]]:
 
 
 def candidate(key: str, letter: str, split: str, i: int, part: list[int] | None = None) -> dict:
-    """Candidate i of a pool: {cand, scene_idx, rep, ep_seed}."""
+    """Candidate i of a pool: {cand, scene_idx, rep, ep_seed, stance_offset}; the offset [dx, dy, dyaw_deg] for a task
+    of PERTURBED_START, else None (the scene's recorded stance)."""
     from locomani.locoman import manifest
 
     part = scene_partition(key, split)[letter] if part is None else part
     if not part:
         raise EP.EpisodeRefused(f"{key}: the pool {letter} has no scene on {split}")
     scene, rep = part[i % len(part)], i // len(part)
+    offset = list(manifest.stance_perturbation(scene, pert_seed=rep + 1)) if start_of(key) == "perturbed" else None
     return dict(
-        cand=i, scene_idx=scene, rep=rep, ep_seed=manifest.seed(POOL_TAG, TASKS[key], split, letter, scene, rep)
+        cand=i,
+        scene_idx=scene,
+        rep=rep,
+        ep_seed=manifest.seed(POOL_TAG, TASKS[key], split, letter, scene, rep),
+        stance_offset=offset,
     )
 
 
@@ -81,6 +103,26 @@ class PoolStore:
     def meta(self) -> dict:
         return json.loads(self.meta_path.read_text()) if self.meta_path.is_file() else {}
 
+    def cadence_problem(self) -> str | None:
+        """Why this run may not use the pool: it was built at another student cadence; None when it may."""
+        meta = self.meta()
+        if not meta:
+            return None
+        built, now = int(meta.get("exec_steps", LEGACY_EXEC_STEPS)), int(self.cfg.locoman().exec_steps)
+        if built == now:
+            return None
+        return f"{self.dir} was built at exec_steps {built}; this run's LocomanConfig has {now}"
+
+    def start_problem(self) -> str | None:
+        """Why this pool cannot be used with the start PERTURBED_START gives its task now, or None."""
+        meta = self.meta()
+        if not meta:
+            return None
+        built, now = str(meta.get("start", LEGACY_START)), start_of(self.key)
+        if built == now:
+            return None
+        return f"{self.dir} was built with {built} starts; config.PERTURBED_START gives {self.key} {now} ones"
+
     def entries(self) -> list[dict]:
         if not self.entries_path.is_file():
             return []
@@ -94,6 +136,8 @@ class PoolStore:
 
     def load_root(self, entry: dict):
         """The entry's Root, after its file's sha256 matched the entry; its split refused if not a pool split."""
+        if why := self.cadence_problem() or self.start_problem():
+            raise EP.EpisodeRefused(why)
         data = self.root_path(entry).read_bytes()
         if hashlib.sha256(data).hexdigest() != entry.get("sha"):
             raise EP.EpisodeRefused(f"{self.key}/{self.letter}/{entry['n']}: the root file does not match its entry")
@@ -117,7 +161,8 @@ class PoolStore:
         data = pickle.dumps(root, protocol=pickle.HIGHEST_PROTOCOL)
         entry = dict(
             key=self.key, letter=self.letter, n=n, task=TASKS[self.key], split=self.split, scene_idx=int(root.scene_idx),
-            rep=int(cand["rep"]), cand=int(cand["cand"]), ep_seed=int(root.ep_seed), tick=int(root.tick),
+            rep=int(cand["rep"]), cand=int(cand["cand"]), ep_seed=int(root.ep_seed), start=start_of(self.key),
+            stance_offset=cand.get("stance_offset"), tick=int(root.tick),
             student=self.cfg.student_label(), student_outcome=str(root.student_outcome),
             student_steps=int(root.student_steps), sha=hashlib.sha256(data).hexdigest(),
             built=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -132,7 +177,8 @@ class PoolStore:
         self.dir.mkdir(parents=True, exist_ok=True)
         meta = dict(schema=SCHEMA, key=self.key, task=TASKS[self.key], split=self.split, letter=self.letter,
                     student=self.cfg.student_label(), tag=POOL_TAG, next_candidate=int(walked),
-                    entries=len(self.entries()), locoman_config=self.cfg.locoman_config or "")  # fmt: skip
+                    entries=len(self.entries()), locoman_config=self.cfg.locoman_config or "",
+                    exec_steps=int(self.cfg.locoman().exec_steps), start=start_of(self.key))  # fmt: skip
         self.meta_path.write_text(json.dumps(meta, indent=1))
 
 
@@ -156,6 +202,8 @@ def build(cfg: LocomanBenchConfig, key: str, letter: str, count: int, *, finder=
     meta = store.meta()
     if meta and meta.get("student") != cfg.student_label():
         raise EP.EpisodeRefused(f"{store.dir} was built with the student {meta.get('student')!r}")
+    if why := store.cadence_problem() or store.start_problem():
+        raise EP.EpisodeRefused(why)
     have = len(store.entries())
     first, size = POOLS[letter]
     count = min(count, size - have)
@@ -185,7 +233,10 @@ def build(cfg: LocomanBenchConfig, key: str, letter: str, count: int, *, finder=
         i += 1
         out["walked"] += 1
         env = open_env(TASKS[key], split, c["scene_idx"])
-        env.reset()
+        if c["stance_offset"] is None:
+            env.reset()
+        else:
+            env.reset(stance_offset_xy_yaw=tuple(c["stance_offset"]))
         judge = make_judge(env)
         root = finder(env, judge, student(env), task=TASKS[key], scene_idx=c["scene_idx"], split=split,
                       ep_seed=c["ep_seed"], risk=None, cfg=teacher_cfg)  # fmt: skip
@@ -196,6 +247,6 @@ def build(cfg: LocomanBenchConfig, key: str, letter: str, count: int, *, finder=
         e = store.add(root, c, i)
         out["added"].append(e["n"])
         log(f"{key}/{letter}/{e['n']}: cand {c['cand']} scene {c['scene_idx']} rep {c['rep']} root tick {e['tick']} "
-            f"({e['student_outcome']})")  # fmt: skip
+            f"({e['student_outcome']}){' stance ' + str(c['stance_offset']) if c['stance_offset'] else ''}")  # fmt: skip
     out["entries"] = len(store.entries())
     return out

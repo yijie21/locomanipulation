@@ -137,6 +137,53 @@ def test_run_student_records_and_continues(env):
 
 
 @onnx
+def test_run_student_follows_the_configured_cadence():
+    from locomani.locoman.env import LocomanEnv
+    from locomani.locoman.judge import StubJudge
+    from locomani.locoman.policy import FakePolicy
+    from locomani.locoman.rollout import run_student
+
+    e = LocomanEnv(LocomanConfig(exec_steps=30), "Stub/stand", split="stub", render=False)
+    try:
+        policy = FakePolicy.standing(e.sonic_ctrl, noise_scale=0.02)
+        e.reset()
+        rec = run_student(e, StubJudge(e), policy, ep_seed=9, max_ticks=35)
+        assert rec["chunk_idx"].tolist() == [0] * 30 + [1] * 5 and rec["queries"][1]["tick"] == 30
+        e.reset()
+        rec = run_student(e, StubJudge(e), policy, ep_seed=9, max_ticks=12, exec_steps=5)  # an explicit value wins
+        assert rec["chunk_idx"].tolist() == [0] * 5 + [1] * 5 + [2] * 2
+    finally:
+        e.close()
+
+
+@onnx
+def test_a_perturbed_start_survives_a_nominal_reset_and_restore(env):
+    # a pool root of a perturbed start (bench config.PERTURBED_START) is run after a plain env.reset(): the snapshot alone
+    # has to carry the stance, so the same actions from it end in the same state
+    from collections import deque
+
+    from locomani.locoman.judge import StubJudge
+    from locomani.locoman.policy import FakePolicy
+    from locomani.locoman.rollout import initial_history, run_student
+    from locomani.locoman.snapshot import capture_snapshot, replay_actions, state_hash
+
+    b = env.im.base_qpos
+    env.reset()
+    nominal_xy = env.mjData.qpos[b : b + 2].copy()
+    env.reset(stance_offset_xy_yaw=(-0.12, 0.08, 10.0))
+    assert np.linalg.norm(env.mjData.qpos[b : b + 2] - nominal_xy - (-0.12, 0.08)) < 0.03
+    judge = StubJudge(env)
+    run_student(env, judge, FakePolicy.standing(env.sonic_ctrl, noise_scale=0.02), ep_seed=4, max_ticks=20)
+    snap = capture_snapshot(env, judge, initial_history(env), deque(), 0, int(env.step_50hz))
+    stand = [np.r_[env.sonic_ctrl.initial_token, 0, 0].astype(np.float32)] * 15
+    for a in stand:
+        env.step(a, render_obs=False)
+    perturbed = state_hash(env)
+    env.reset()
+    assert replay_actions(env, snap, stand) == perturbed
+
+
+@onnx
 def test_stub_lift_task_success_rule(env):
     from locomani.locoman.env import LocomanEnv
 

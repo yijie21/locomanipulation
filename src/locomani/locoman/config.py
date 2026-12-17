@@ -15,6 +15,11 @@ Layout the defaults expect (docs/handoff/locoman-rsi-teacher-plan-20261215.md, "
     checkpoint      the GR00T-N1.7 runtime checkpoint folder ("" = none configured; `Gr00tPolicy` refuses)
     mjb_cache       optional folder of precompiled `eval__<task>.mjb` / `raw__<task>[__nqN].mjb` ("" = compile XML)
     stub_robot_xml  the G1 + Dex3 MJCF the stub scene is built around (split="stub")
+
+`exec_steps` is the student's cadence: one policy query every `exec_steps` ticks, executing that many actions of the
+40-tick chunk. Every student run reads it from the env's config (`rollout.student_exec_steps`), so a baseline, a
+candidate, the failure pools and the teacher's handback all run the student the same way; the evaluation rows
+record it and the report refuses to pair different cadences.
 """
 
 from __future__ import annotations
@@ -53,6 +58,7 @@ class LocomanConfig:
     onnx_threads: int = 2  # intra-op threads of every ONNX session (the legacy planner/encoder used 2)
     egl_device: int = 0  # EGL device index when rendering (here 0 is the NVIDIA card, 1 the Intel iGPU)
     stub_robot_xml: str = _DEPLOY + "/g1/g1_29dof_with_hand.xml"  # G1 43-DoF with Dex3 for split="stub"
+    exec_steps: int = 10  # student ticks per policy query (1..40): the first exec_steps actions of each chunk run
 
     def path(self, name: str) -> Path | None:
         """The absolute path of a path field; None for an empty optional field."""
@@ -79,6 +85,8 @@ class LocomanConfig:
             out.append(f"onnx_threads={self.onnx_threads}: must be >= 1")
         if self.egl_device < 0:
             out.append(f"egl_device={self.egl_device}: must be >= 0")
+        if not 1 <= self.exec_steps <= 40:
+            out.append(f"exec_steps={self.exec_steps}: must be 1..40 (the chunk has 40 actions)")
         files = {
             "parameters_hpp": [self.path("parameters_hpp")],
             "planner_onnx": [self.path("planner_onnx")],

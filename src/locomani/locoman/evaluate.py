@@ -2,11 +2,13 @@
 
 Runner: one student episode (`rollout.run_student`) per job of `manifest.eval_jobs(tasks, seeds_per_scene)`,
 jobs `i::n` of the list for `--shard i/n`, one JSONL row per episode (the job's fields, the judge's summary,
-`fall_official`, `policy`, `ep_seed`, `ticks`, `wall_s`); `merge` checks the shards cover every job
-once with one policy and writes them in job order.
+`fall_official`, `policy`, `exec_steps`, `ep_seed`, `ticks`, `wall_s`); `merge` checks the shards cover every job
+once with one policy and one cadence and writes them in job order. `exec_steps` is `LocomanConfig.exec_steps`, the
+student's ticks per policy query; rows without it (the cluster's files) ran at 10.
 
 Report: rows of a baseline and a candidate, paired by (task_id, scene_idx, suite, rep); rows without `rep` (the
 cluster's 1,080-episode files) count as repetition 0, which `manifest.eval_jobs` seeds like the cluster's 70k run.
+Both sides must share one cadence (`exec_steps`); the report refuses otherwise.
 - Student pass (Q20, tasks of 2026-12-16): the pooled BC1 + BC3 + BC6 paired bootstrap of candidate minus baseline
   success (10,000 draws, seed 20261214, the legacy report's method) has a 95 % interval whose lower bound is > 0.
   `Criteria.hard_tasks` (none by default; BC2 under the first pilot) adds a stratum that needs `min_hard_successes`
@@ -35,6 +37,7 @@ import numpy as np
 BOOTSTRAP_DRAWS = 10_000
 BOOTSTRAP_SEED = 20261214
 SPLITS = ("ID", "OOD", "Nominal", "Full")
+LEGACY_EXEC_STEPS = 10  # the cadence of rows without `exec_steps` (the cluster's 70k files: fixed10)
 EVAL_SPLIT = "eval_official"
 
 
@@ -74,6 +77,21 @@ def short_name(task_id: str) -> str:
 
 def pair_key(row) -> tuple:
     return row["task_id"], int(row["scene_idx"]), row["suite"], int(row.get("rep", 0))
+
+
+def row_exec_steps(row) -> int:
+    """The student's ticks per query of a row (`LEGACY_EXEC_STEPS` for rows written before the field)."""
+    return int(row.get("exec_steps", LEGACY_EXEC_STEPS))
+
+
+def cadence(rows, label: str) -> int:
+    """The one `exec_steps` of a run's rows; mixed cadences are an error."""
+    found = sorted({row_exec_steps(r) for r in rows.values()})
+    if len(found) != 1:
+        raise ValueError(
+            f"{label}: rows of more than one cadence (exec_steps {found})" if found else f"{label}: no rows"
+        )
+    return found[0]
 
 
 def load_rows(paths) -> dict:
@@ -183,6 +201,9 @@ def paired(baseline, candidate, tasks):
 def criteria_report(baseline, candidate, criteria: Criteria | None = None) -> dict:
     """The Q20 student verdict, per-task tables and the Q21 retention check; inputs are `load_rows` dicts."""
     criteria = criteria or Criteria()
+    steps = cadence(baseline, "baseline"), cadence(candidate, "candidate")
+    if steps[0] != steps[1]:
+        raise ValueError(f"the baseline ran at exec_steps {steps[0]}, the candidate at {steps[1]}: not comparable")
     tasks = sorted({k[0] for k in baseline} & {k[0] for k in candidate})
     # A pooled or hard task in neither run fails its rule: the verdict is over all of them or none (`paired` already
     # refuses a task that only one run holds).
@@ -232,6 +253,7 @@ def criteria_report(baseline, candidate, criteria: Criteria | None = None) -> di
         retention["missing_tasks"] = missing_retention
     return dict(
         bootstrap=dict(draws=criteria.draws, seed=criteria.seed, confidence=criteria.confidence),
+        exec_steps=steps[0],
         student_pass=pooled["pass"] and hard["pass"],
         pooled=pooled,
         hard=hard,
@@ -282,6 +304,7 @@ def report_markdown(result, baseline_label="baseline", candidate_label="candidat
         f"# Student criteria: {candidate_label} vs {baseline_label}",
         "",
         f"Paired by task, scene, suite and repetition. Intervals: {b['draws']} paired bootstrap draws, seed {b['seed']}.",
+        f"Student cadence: one policy query every {result.get('exec_steps', LEGACY_EXEC_STEPS)} ticks on both sides.",
         "",
         f"**Student {'PASSES' if result['student_pass'] else 'FAILS'}** "
         f"(pooled {'+'.join(pooled['tasks'])}: {_verdict(pooled)}"
@@ -406,13 +429,14 @@ def student_rollout(env, judge, policy, *, ep_seed, max_ticks=None):
     return run_student(env, judge, policy, ep_seed=ep_seed, max_ticks=max_ticks, record=False)
 
 
-def episode_row(job, judge, result, identity, ep_seed, wall_s) -> dict:
+def episode_row(job, judge, result, identity, ep_seed, wall_s, exec_steps=LEGACY_EXEC_STEPS) -> dict:
     summary = judge.summary()
     ticks = result.get("ticks") if isinstance(result, dict) else None
     return dict(
         job,
         ep_seed=ep_seed,
         policy=identity,
+        exec_steps=int(exec_steps),
         **summary,
         fall_official=judge.stop == "robot_fell",
         ticks=ticks,
@@ -420,13 +444,17 @@ def episode_row(job, judge, result, identity, ep_seed, wall_s) -> dict:
     )
 
 
-def run_shard(jobs, path, *, policy, identity, env_factory, judge_factory, rollout, max_ticks=None, log=print):
-    """Run the jobs not yet in `path`, rewriting the file after each episode; returns all rows of the shard."""
+def run_shard(jobs, path, *, policy, identity, env_factory, judge_factory, rollout, max_ticks=None, log=print,
+              exec_steps=LEGACY_EXEC_STEPS):  # fmt: skip
+    """Run the jobs not yet in `path`, rewriting the file after each episode; returns all rows of the shard.
+    `exec_steps` is the cadence the env factory's config runs the student at (recorded, and checked on a resume)."""
     path = Path(path)
     rows = load_rows(path) if path.exists() else {}
     for key, row in rows.items():
         if row.get("policy") != identity:
             raise ValueError(f"{path}: episode {key} was run by {row.get('policy')!r}, not {identity!r}")
+        if row_exec_steps(row) != int(exec_steps):
+            raise ValueError(f"{path}: episode {key} ran at exec_steps {row_exec_steps(row)}, not {exec_steps}")
     wanted = {pair_key(j) for j in jobs}
     if not set(rows) <= wanted:
         raise ValueError(f"{path} holds episodes outside this shard")
@@ -440,7 +468,7 @@ def run_shard(jobs, path, *, policy, identity, env_factory, judge_factory, rollo
         try:
             judge = judge_factory(env)
             result = rollout(env, judge, policy, ep_seed=ep_seed, max_ticks=max_ticks)
-            rows[key] = episode_row(job, judge, result, identity, ep_seed, time.monotonic() - start)
+            rows[key] = episode_row(job, judge, result, identity, ep_seed, time.monotonic() - start, exec_steps)
         finally:
             close = getattr(env, "close", None)
             if close is not None:
@@ -460,10 +488,11 @@ def merge_shards(jobs, out_dir, num_shards) -> Path:
             raise ValueError(
                 f"shard {i}: {len(expected - set(part))} episodes missing, {len(set(part) - expected)} extra"
             )
-        identities |= {r.get("policy") for r in part.values()}
+        identities |= {(r.get("policy"), row_exec_steps(r)) for r in part.values()}
         rows.update(part)
     if len(identities) != 1:
-        raise ValueError(f"shards were run by more than one policy: {sorted(map(str, identities))}")
+        found = sorted(f"{p} @ exec_steps {e}" for p, e in identities)
+        raise ValueError(f"shards were run by more than one policy or cadence: {found}")
     dest = Path(out_dir) / "all_eval_results.jsonl"
     write_rows(dest, [rows[pair_key(j)] for j in jobs])
     return dest
@@ -555,6 +584,7 @@ def main(argv=None):
         judge_factory=open_judge,
         rollout=student_rollout,
         max_ticks=args.max_ticks,
+        exec_steps=cfg.exec_steps,
     )
 
 

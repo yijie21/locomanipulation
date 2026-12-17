@@ -234,6 +234,33 @@ def test_runner_shards_resume_and_merge(tmp_path):
         ev.run_shard(jobs[1::2], out / "shards/shard_00.jsonl", rollout=fake_rollout, **kwargs)
 
 
+def test_the_student_cadence_is_recorded_and_never_mixed(tmp_path):
+    jobs = list(manifest.eval_jobs([BC1], seeds_per_scene=1))[:4]
+    out = tmp_path / "eval"
+    (out / "shards").mkdir(parents=True)
+    kwargs = dict(policy=None, identity="fake", env_factory=FakeEnv, judge_factory=FakeJudge, log=str)
+    shard0 = out / "shards/shard_00.jsonl"
+    done = ev.run_shard(jobs[0::2], shard0, rollout=fake_rollout, exec_steps=30, **kwargs)
+    assert {r["exec_steps"] for r in done.values()} == {30}
+    with pytest.raises(ValueError, match="ran at exec_steps 30, not 10"):
+        ev.run_shard(jobs[0::2], shard0, rollout=fake_rollout, exec_steps=10, **kwargs)
+    ev.run_shard(jobs[1::2], out / "shards/shard_01.jsonl", rollout=fake_rollout, exec_steps=10, **kwargs)
+    with pytest.raises(ValueError, match="more than one policy or cadence"):
+        ev.merge_shards(jobs, out, 2)
+    # the report pairs one cadence with the same one; rows without the field (the cluster's) ran at 10
+    legacy = merge(rows(BC1, 5), rows(BC3, 10), rows(BC6, 10))
+    at = lambda r, n: {k: dict(v, exec_steps=n) for k, v in r.items()}  # noqa: E731
+    assert ev.criteria_report(legacy, at(legacy, 10))["exec_steps"] == 10
+    with pytest.raises(ValueError, match="baseline ran at exec_steps 10, the candidate at 30"):
+        ev.criteria_report(legacy, at(legacy, 30))
+    mixed = at(legacy, 30)
+    first = next(iter(mixed))
+    mixed[first] = dict(mixed[first], exec_steps=10)
+    with pytest.raises(ValueError, match="candidate: rows of more than one cadence"):
+        ev.criteria_report(at(legacy, 30), mixed)
+    assert "one policy query every 30 ticks" in ev.report_markdown(ev.criteria_report(at(legacy, 30), at(legacy, 30)))
+
+
 def test_runner_cli_rejects_bad_arguments(tmp_path):
     with pytest.raises(SystemExit):
         ev.main(["run", "--out-dir", str(tmp_path), "--shard", "2/2"])

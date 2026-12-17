@@ -2,7 +2,7 @@
 
 这条线让 RSI 循环改写 Teacher 的技能代码。Teacher 在 GR00T 学生失败的地方接管，把任务做对后交还给学生；这样得到的纠正数据用来微调学生。代码在分支 `locoman-henry` 上。每个设计决定和它的来由见[方案](handoff/locoman-rsi-teacher-plan-20261215.md)。
 
-**现在的状态**：代码已写完，替身场景上的冒烟测试也跑通了。本机 2026-12-16 做完了第 1 节：官方仓库、数据、checkpoint-70000 和演示集都已就位，运行时目录和配置文件已生成，GR00T 环境也建好了；推理服务在一个评测场景上跑通了 200 tick。下面这些在本机一次都没跑过：完整的真实回合、训练、RSI 的真实迭代。第 3 节的命令是按接口写的，跑之前先看第 4 节。
+**现在的状态**：代码已写完，替身场景上的冒烟测试也跑通了。本机 2026-12-16 做完了第 1 节：官方仓库、数据、checkpoint-70000 和演示集都已就位，运行时目录和配置文件已生成，GR00T 环境也建好了；推理服务在一个评测场景上跑通了 200 tick。2026-12-16 到 17 日又跑了真实回合：学生节奏对比、70k 基线、三个任务的失败池，以及 `loop.py` 的 `--stub`。还没跑过的：RSI 的真实迭代、纠正数据采集和训练。跑之前先看第 4 节。
 
 所有命令都在仓库根目录执行。
 
@@ -92,11 +92,11 @@ cp -al ~/Checkpoints/Cosmos-Reason2-2B datasets/locoman/models/gr00t/nvidia/Cosm
 ```bash
 mkdir -p outputs/locoman
 cat > outputs/locoman/locoman.json <<'JSON'
-{"checkpoint": "/home/<用户>/.cache/locoman/gr00t/<哈希>"}
+{"checkpoint": "/home/<用户>/.cache/locoman/gr00t/<哈希>", "exec_steps": 40}
 JSON
 ```
 
-做什么：写一份本机的运行配置，其余字段用代码里的默认值。相对路径都相对仓库根。字段和默认值见 `src/locomani/locoman/config.py`。
+做什么：写一份本机的运行配置，其余字段用代码里的默认值。相对路径都相对仓库根。字段和默认值见 `src/locomani/locoman/config.py`。`exec_steps` 是学生的节奏：每推理一次，执行动作段（40 个动作）的前几个。默认是 10，这一轮用 40，理由见 3.2 节。
 
 得到什么：`outputs/locoman/locoman.json`。
 
@@ -227,16 +227,27 @@ export G=third_party/LocoMan/train/.venv-gr00t/bin/python BASE=datasets/locoman/
 mkdir -p $R
 ```
 
+内存：每个仿真进程（评测、建池、采集）峰值约 4.8 GB，推理服务约 3 GB。本机 62 GB，同时最多开 6 个仿真进程。2026-12-16 一次开了 15 个，内存耗尽，systemd-oomd 把 VS Code 连同从里面启动的所有进程一起杀掉了；`nohup setsid` 躲不开这一点。长时间的批量任务放进单独的 systemd 单元，内存不够时只停这个单元：
+
+```bash
+systemd-run --user --unit=<名字> -p MemoryMax=32G <脚本>
+```
+
 ### 3.1 起 GR00T 推理服务
 
 ```bash
-nohup setsid $G -m locomani.locoman.serve --endpoint tcp://127.0.0.1:5555 --policy gr00t --locoman-config $L \
-  --gr00t-root third_party/LocoMan/train/repo/Isaac-GR00T > $R/serve.log 2>&1 &
+systemd-run --user --unit=locoman-serve --working-directory=$PWD --setenv=PYTHONPATH=src -p MemoryMax=14G \
+  -p StandardOutput=file:$PWD/$R/serve.log $PWD/$G -m locomani.locoman.serve --endpoint tcp://127.0.0.1:5555 \
+  --policy gr00t --locoman-config $L --gr00t-root third_party/LocoMan/train/repo/Isaac-GR00T
 ```
 
 做什么：在 GR00T 环境里加载 `LocomanConfig.checkpoint`，然后在本机 5555 端口提供批处理推理。后面所有仿真进程都用 `--policy tcp://127.0.0.1:5555` 连它，几个进程的请求会合并成一批送进 GPU。仿真进程这边只需要 pyzmq 和 msgpack，SIMPLE 环境里都有。
 
-得到什么：`serve.log` 的第一行是一个 JSON，`serving` 是端口地址，`identity` 是 checkpoint 路径。停服务用 `kill <进程号>`，退出前它会打印请求计数。
+得到什么：`serve.log` 的最后一行是一个 JSON，`serving` 是端口地址，`identity` 是 checkpoint 路径。停服务用下面这条，退出前它会打印请求计数：
+
+```bash
+systemctl --user stop locoman-serve
+```
 
 ### 3.2 本机重测 70k 基线
 
@@ -254,6 +265,20 @@ done
 做什么：在官方评测场景上跑当前学生（checkpoint-70000）。`pilot` 是三个试点任务，每个任务 30 种场景配置（20 个场景，加上其中 10 个改了站位的扰动版本），每种 2 个种子，一共 180 局。`retention` 是 5 个保留任务（方案 Q21 的 6 个去掉 BC3），一共 300 局，用来查训练会不会让别的任务变差。每组分 4 个进程跑，跑完再合并（Q9：以后只和本机这份基线做配对比较，不和集群的数字比）。
 
 得到什么：`$R/eval_70k_pilot/all_eval_results.jsonl` 和 `$R/eval_70k_retention/all_eval_results.jsonl`，一局一行。`merge` 会检查每一局刚好出现一次、而且都用同一个策略，不满足时报错。
+
+节奏：2026-12-16 在试点任务上用新代码把 70k 按五种节奏各测了 180 局（`--locoman-set exec_steps=N`，每种 6 个进程）：
+
+| `exec_steps` | BC1 | BC3 | BC6 | 合计 |
+|---|---|---|---|---|
+| 5 | 13/60 | 38/60 | 52/60 | 57.2 % |
+| 10（代码默认） | 22/60 | 39/60 | 50/60 | 61.7 % |
+| 20 | 33/60 | 40/60 | 54/60 | 70.6 % |
+| 30 | 42/60 | 41/60 | 49/60 | 73.3 % |
+| 40 | 45/60 | 44/60 | 54/60 | 79.4 % |
+
+节奏越长越好，和上游 Commit-VLA 的结果同向（fixed10 52.3 % → fixed40 65.4 %，那是 36 个任务）。40 和 10 的 95 % 区间不重叠（73–85 % 对 54–68 %）。所以这一轮的基线、失败池和候选评测都用 40，1.4 节的配置里写着。节奏 40 的试点基线就是这次的结果，已复制到 `$R/eval_70k_pilot/`，3.2 节只需要再测 `retention`。结果在 `outputs/locoman/cadence_sweep/exec<N>/`。
+
+每一行评测结果都记着 `exec_steps`（没有这一项的旧结果按 10 算）：`run` 续跑时、`merge` 和 `report` 都拒绝混用不同的节奏，失败池也拒绝节奏不同的运行。
 
 基线要用 2026-12-16 以后的代码测。那天环境改成每个 tick 的物理子步之后再调一次 `mj_forward`，和官方评测器一样，这样相机、判分器和学生的状态都对应同一时刻。物理轨迹不变，但图像和接触会有细微差别，学生的动作和判分也会跟着变。在这之前测的结果不能和候选配对。
 
@@ -283,6 +308,10 @@ done
 
 做什么：让学生在三个任务的 `train_raw` 场景上从复位跑起，每遇到一次失败就存一个接管点。三个池各有用途：P 是诊断池，A 是验收池，S 是封存集；它们的场景互不重叠。每个任务每个池 60 个，一共 540 个。
 
+BC6 的候选从扰动站位开局（`src/locomani/bench/locoman/config.py` 的 `PERTURBED_START`）。原因：节奏 40 下 BC6 从普通站位几乎不失败（评测场景 1/40，`train_raw` 候选 2/96），从扰动站位 5/20；只用普通站位，每个池要走约 3000 个候选。偏移由官方扰动的生成函数给出（`manifest.py` 的 `stance_perturbation`，`pert_seed` 取 `rep+1`），同一场景的每次重复站在不同位置。接管回合会恢复接管点的快照，站位就在快照里；条目里记着 `start` 和 `stance_offset`。改了某个任务的开局方式之后，它的旧池子会被拒绝。BC1、BC3 从普通站位开局。
+
+同一个池不能同时有两个进程在建（建池不加锁），不同的池可以并行；同时最多 6 个进程（见第 3 节开头的内存说明）。
+
 BC1 的 `train_raw` 只用 39 个场景，第 0 个不用：它是旧版手推车，没有官方判分器要找的顶板，判分器建不起来。被排除的场景列在 `manifest.EXCLUDED_TRAIN_RAW`，环境也拒绝打开它们。BC3、BC6 的 40 个都能用。
 
 几个参数和用法：
@@ -290,7 +319,7 @@ BC1 的 `train_raw` 只用 39 个场景，第 0 个不用：它是旧版手推�
 - `student` 是给这份 checkpoint 起的名字。池子会记下它，之后换一个学生来跑这些池会被拒绝。
 - 加 `--dry-run` 只列出要走的候选，不真跑。
 
-耗时取决于学生失败得多不多，本机没测过。
+本机 2026-12-16 实测（节奏 40，同时 6 个进程）：BC1 走了 546 个候选，失败 33 %，三个池约 45 分钟；BC3 走了 778 个，23 %，约 1.5 小时；BC6（扰动开局）走了 753 个，24 %，约 45 分钟。540 个条目一共约 1.6 小时。
 
 得到什么：`outputs/locoman_bench_pools/train_raw/<任务>/<池>/` 下面三样东西：`entries.jsonl`、`meta.json` 和 `roots/*.pkl`。官方评测场景在每一层都会被拒绝。每个接管点的 pkl 里存的是官方判分器的状态，不是判分器对象本身；读回时在当前场景上重建判分器，再把状态装回去。每个接管点还存着学生从复位到接管点的动作，3.6 节要用。
 
@@ -417,22 +446,29 @@ $PY -m locomani.locoman.evaluate report \
 
 ## 4 没验证过的和已知问题
 
-本机做过的（2026-12-16）：
+本机做过的（2026-12-16、17）：
 - 第 1.2 到 1.4 节的全部步骤；
 - 第 1.5 节建环境，以及那里的三项检查：显卡、CPU Adam、推理服务在 BC1 一个评测场景上跑 200 tick；
+- 3.1 节的推理服务；3.2 节的节奏对比和 70k 基线（节奏 40：试点 143/180 = 79.4 %，保留集 260/300 = 86.7 %，在 `$R/eval_70k_pilot/` 和 `$R/eval_70k_retention/`；保留集的进程更占内存，6 个进程撞上了 32G 的单元上限，改成 4 个在 36G 内跑完）；
+- 3.4 节的失败池，三个任务各 180 个条目；
+- 3.5 节的 `scripts/rsi/loop.py run locoman_bc --stub --max-iters 1`：诊断池 30 个真实回合（另外 30 个按设计留作检查）、探测、各角色的提示词、候选补丁和验收门的静态检查都正常，没有报错，约 8 分钟；
 - 3.8 节训练的 `--dry-run`。
 
 在本机都没跑过：
-- 完整的真实回合，也就没见过官方判分器在真实场景上的结论；
-- 3.2–3.9 的每一步；
-- `loop.py` 在 `locoman_bc` 上一次都没跑过，`--stub` 也没有，因为诊断池要用到真实场景上建出来的失败池；
-- 真正的训练，一步都没跑过。
+- 3.3 节的风险模型（第一轮可以跳过）；
+- 3.5 节的真实内环；
+- 3.6–3.9 节：采纠正数据、数据集、训练、评测候选学生。
 
 `BASE` 指向的 `sonic_six_mujoco_left` 是 LeRobot v2.1 的根目录：4549 条演示，50 fps，36 个任务都有，`dataset.py` 要读的 meta 文件也都有。上游 `locoman` 分支的 README 说，集群训练用的 `locoman_36tasks_base` 就是这 4549 条演示转成 LeRobot v2.1 的结果；HF 上这份本来就是 v2.1，两边的文件是否逐个相同没有核对。
 
 已知问题：
 - 风险模型没接上：`find_root` 能接收风险模型，但失败池、`run` 和 `harvest` 都传 `risk=None`，接管点只按物理告警和停滞规则选。
-- 救回的判定可以被钻空子：技能包只要随便动一下再交还，学生碰巧成功也算救回。需要交还后用多个种子复查，或者校验回合本身，这还没做。
+- 救回的判定可以被钻空子：救回只要求官方判成功、Teacher 至少动过 1 tick。2026-12-17 的 `--stub` 实测：诊断池 30 个接管点里有 8 个（BC1 2/10，BC3 5/10，BC6 1/10），Teacher 0 tick 立刻交还，学生自己就做成了。原因是学生每次重新推理时渲染有微小抖动，动作跟着变，这些失败本来就时好时坏。后果：
+  - 第一次验收几乎必然通过：种子技能包立刻交还，0 tick，永远 0 个救回；任何动过 1 tick 再交还的候选都能白拿约 27 %，哪怕什么也没修；
+  - 第一次通过以后两边都会动 Teacher，白拿的部分大体抵消，但这些回合每次结果随机，配对比较的噪声变大，验收门的灵敏度变低；
+  - 报告里的救回率偏高约 27 个百分点；采到的纠正数据里也有学生本来就能做成的回合。
+
+  第一轮试点先不修（用户 2026-12-17 决定）：看结果时扣掉这个底数。以后要修，有两种做法：A，建池时让学生从接管点自己续跑 2 次，都失败才收进池子（现有条目可以补查，BC3 会少近一半，要补建）；B，验收门里每个回合多跑一次学生自己续跑作对照，对照失败、Teacher 成功才算救回（池子不动，每次迭代的验收时间约翻倍）。
 - 显著性阈值不一致：族配置里 `p_max` 是 0.05，`teacher/gate.py` 的符号检验用的是 0.10。循环用的是 `verdict.py`。
 - Q20 的学生过线规则只在 `evaluate report` 里，循环不看。
 - 每次接管 600 tick 的预算偏紧：替身上整段抬盒子要 560 tick 左右。
@@ -440,5 +476,6 @@ $PY -m locomani.locoman.evaluate report \
 - 小步移动不准：走路最低速度是 0.3 m/s。
 - `intent_tol`（0.03）要用真实学生重新调；替身上学生的采样从来没有被选中过，Teacher 的 tick 全部是兜底。
 - `prolonged_stall` 会在交还后约 120 tick 停掉一个站着不动的学生。
-- 学生每 10 tick 推理一次，只执行每段 40 tick 动作的前 10 个。这个数是 `src/locomani/locoman/rollout.py` 里 `exec_steps` 的默认值，入口没有参数能改。上游 `locoman` 分支（f228efae）的 Commit-VLA 结果里，同一个 70k 换成每 30 tick 推理一次或按门控决定何时重推，成功率比每 10 tick 高 12 到 15 个百分点。所以失败池里可能有一部分只是频繁重新规划造成的停顿，不该由 Teacher 来修。要不要在试点前先用这几种节奏各测一次 70k，还没定。
+- 学生节奏已改成配置项 `LocomanConfig.exec_steps`，这一轮用 40（3.2 节）。Teacher 的决策间隔 `decide_every`（10 tick）没有变。
+- 3.6 节的 `harvest` 仍然从普通站位开局。节奏 40 下 BC6 从普通站位很少失败，所以 BC6 能采到的纠正数据会很少。要不要也改成扰动开局还没定；改的话，数据集里的 `suite` 和 `pert_seed` 也要跟着改。
 - `src/locomani/locoman/train.py` 有 777 行，超过了文件大小检查的 600 行上限。

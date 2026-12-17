@@ -5,8 +5,9 @@ the bed reads `os.environ` for a switch. `--set teacher.<field>=value` lands in 
 and checked by run.py before an episode starts).
 
 An episode of this bed is one student failure: a task key, a `train_raw` scene and a policy seed whose student rollout from
-reset failed. The failures are found ahead of time by `pools.py` and stored in a pool file (outside git, under `pool_dir`):
-an id `<key>/<letter>/<n>` names entry n of the pool `letter` of the task `key`.
+reset failed (for a task of PERTURBED_START, from reset at a perturbed stance). The failures are found ahead of time by
+`pools.py` and stored in a pool file (outside git, under `pool_dir`): an id `<key>/<letter>/<n>` names entry n of the pool
+`letter` of the task `key`.
 
     P  diagnostic   indices   0 ..  59   (the loop's diagnostic pool: P/0 .. P/<per_task - 1>)
     A  acceptance   indices 100 .. 159   (the gate; the loop draws a block at index >= bench_pools.OFFSET_FLOOR)
@@ -46,6 +47,11 @@ POOLS = {  # letter -> (first index, entries per task); pools.py fills these, ba
     "S": (100, 60),
 }
 KINDS = "".join(POOLS)
+# Tasks whose pool candidates start at a perturbed stance: `manifest.stance_perturbation(scene, pert_seed=rep + 1)`, the
+# official perturbed suite's offsets (dx, dy m, dyaw deg). 2026-12-16, at exec_steps 40: the 70k student failed BC6 from
+# the nominal stance 1 time in 40 on eval_official and 2 in 96 pool candidates on train_raw, from the perturbed stance
+# 5 in 20; nominal starts would need about 3000 candidates per pool. BC1 and BC3 fail often enough from the nominal one.
+PERTURBED_START = ("bc6",)
 POOL_SPLITS = ("train_raw", "stub")  # where the failure pools come from
 REFUSED_SPLITS = ("eval_official",)  # the official evaluation scenes: never a pool, never run by this bed
 POOL_TAG = "locoman_rsi_pool"  # the policy seed stream's tag (pools.py)

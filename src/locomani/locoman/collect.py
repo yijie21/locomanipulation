@@ -89,14 +89,15 @@ class _LastState:
         return self.last
 
 
-def on_policy_episode(env, judge, policy, *, ep_seed, monitor, exec_steps=10, hashes=False, run=None, snapshot=None):
+def on_policy_episode(env, judge, policy, *, ep_seed, monitor, exec_steps=None, hashes=False, run=None, snapshot=None):
     """The student's episode from the env's current state, one `run_student` segment per policy query.
 
     Each segment starts with an empty action queue, so it is preceded by a `snapshot.capture_snapshot` of the loop
     state (the record's `snapshot`, the root of its MC continuations) and holds exactly one query; segments continue
     the same carry and noise stream, so the episode equals a single `run_student` call. Returns the records (query
     rows with `snapshot` and the physical state before the query), the executed actions, the state hashes (when
-    asked), the judge's stop and the first physical alert.
+    asked), the judge's stop and the first physical alert. `exec_steps` None: the env config's
+    (`rollout.student_exec_steps`).
     """
     if run is None or snapshot is None:
         from .rollout import run_student
@@ -106,8 +107,9 @@ def on_policy_episode(env, judge, policy, *, ep_seed, monitor, exec_steps=10, ha
     from collections import deque
 
     from .manifest import seed
-    from .rollout import initial_history
+    from .rollout import initial_history, student_exec_steps
 
+    exec_steps = student_exec_steps(env) if exec_steps is None else int(exec_steps)
     tick = int(env.step_50hz)
     carry = dict(
         judge=judge,
@@ -208,7 +210,7 @@ def collect_episode(
     mc_rollouts=3,
     mc_snapshots_per_fail=4,
     mc_snapshots_per_success=2,
-    exec_steps=10,
+    exec_steps=None,
     export_dir=None,
     run=None,
     snapshot=None,

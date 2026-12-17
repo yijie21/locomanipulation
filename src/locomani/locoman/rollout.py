@@ -1,7 +1,7 @@
 """Student rollouts: `run_student` runs a policy closed loop until the judge stops (legacy `collect_episode.rollout`).
 
-Every `exec_steps` ticks (when the action queue is empty) the policy is queried once with the current observation
-and deterministic noise `det_diffusion_noise(seed(ep_seed, start_tick), query_idx, policy.noise_shape, stream)`;
+Every `exec_steps` ticks (when the action queue is empty; by default the env config's `exec_steps`,
+`student_exec_steps`) the policy is queried once with the current observation and deterministic noise `det_diffusion_noise(seed(ep_seed, start_tick), query_idx, policy.noise_shape, stream)`;
 the first `exec_steps` actions of the 40-tick chunk are executed. The judge's `stop` ends the episode (the env's
 own `done` is recorded as `legacy_outcome` but does not stop it), as in the legacy collection and evaluation.
 
@@ -21,6 +21,12 @@ from locomani.locoman.manifest import seed
 from locomani.locoman.snapshot import det_diffusion_noise, restore_snapshot, state_hash
 
 PROP_HIST = 16  # risk.PROP_HIST
+DEFAULT_EXEC_STEPS = 10  # LocomanConfig.exec_steps's default
+
+
+def student_exec_steps(env) -> int:
+    """The student's ticks per policy query: the env's `LocomanConfig.exec_steps` (the default for an env without one)."""
+    return int(getattr(getattr(env, "cfg", None), "exec_steps", DEFAULT_EXEC_STEPS))
 
 
 def initial_history(env) -> deque:
@@ -34,7 +40,7 @@ def run_student(
     *,
     ep_seed: int,
     max_ticks: int | None = None,
-    exec_steps: int = 10,
+    exec_steps: int | None = None,
     start=None,
     record: bool = True,
     monitor=None,
@@ -48,6 +54,7 @@ def run_student(
     earlier call (continued in place with the same noise stream).
     `max_ticks` caps the ticks of this call (stop "max_ticks"). `hashes=True` records `state_hash` after each tick.
     """
+    exec_steps = student_exec_steps(env) if exec_steps is None else int(exec_steps)
     if not 1 <= exec_steps <= 40:
         raise ValueError("exec_steps must be in 1..40")
     if start is None:

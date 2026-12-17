@@ -81,7 +81,8 @@ def _int(v) -> int:
 
 
 def student_of(entry: dict) -> dict:
-    return {k: entry.get(k) for k in ("scene_idx", "rep", "ep_seed", "tick", "student_outcome", "student_steps")}
+    keys = ("scene_idx", "rep", "ep_seed", "start", "stance_offset", "tick", "student_outcome", "student_steps")
+    return {k: entry.get(k) for k in keys}
 
 
 def make_row(base: dict, res, verdict: dict, entry: dict, flow: dict, wall_s: float, extra: dict) -> dict:

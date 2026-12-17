@@ -25,9 +25,11 @@ class Root:
 class Env:
     def __init__(self, task, split, scene_idx):
         self.task_id, self.split, self.scene_idx, self.resets = task, split, scene_idx, 0
+        self.stances = []  # the stance offset of every reset (None: the scene's recorded stance)
 
-    def reset(self):
+    def reset(self, stance_offset_xy_yaw=None):
         self.resets += 1
+        self.stances.append(stance_offset_xy_yaw)
 
 
 def fake_finder(fail_every=2):
@@ -45,8 +47,8 @@ def fake_finder(fail_every=2):
     return find_root
 
 
-def build(c, key, letter, count, finder, **kw):
-    envs = {}
+def build(c, key, letter, count, finder, envs=None, **kw):
+    envs = {} if envs is None else envs
 
     def open_env(task, split, scene_idx):
         return envs.setdefault((task, split, scene_idx), Env(task, split, scene_idx))
@@ -128,6 +130,61 @@ def test_build_stops_at_the_budget_and_the_pool_size(tmp_path):
     assert [x["cand"] for x in dry["candidates"]] == [0, 1, 2] and not (tmp_path / "d").exists()
     with pytest.raises(EP.EpisodeRefused, match="student"):
         build(dataclasses.replace(c, fake_noise=0.5), "bc3", "P", 1, fake_finder())
+
+
+def test_a_pool_is_refused_at_another_student_cadence(tmp_path):
+    from locomani.locoman.config import LocomanConfig
+
+    c = LocomanBenchConfig(pool_dir=str(tmp_path / "pools"))
+    build(c, "bc1", "P", 1, fake_finder())
+    store = pools.PoolStore(c, "bc1", "P")
+    assert store.meta()["exec_steps"] == 10 and store.cadence_problem() is None
+    LocomanConfig(exec_steps=30).dump(tmp_path / "exec30.json")
+    c30 = dataclasses.replace(c, locoman_config=str(tmp_path / "exec30.json"))
+    with pytest.raises(EP.EpisodeRefused, match="built at exec_steps 10; this run's LocomanConfig has 30"):
+        build(c30, "bc1", "P", 1, fake_finder())
+    with pytest.raises(EP.EpisodeRefused, match="exec_steps 10"):
+        pools.PoolStore(c30, "bc1", "P").load_root(store.entries()[0])
+    assert build(c30, "bc1", "A", 1, fake_finder())["added"]  # a new pool takes the run's cadence
+    assert pools.PoolStore(c30, "bc1", "A").meta()["exec_steps"] == 30
+
+
+def test_bc6_candidates_start_at_a_perturbed_stance(tmp_path, monkeypatch):
+    for i in range(40):
+        c = pools.candidate("bc6", "A", "train_raw", i)
+        assert c["stance_offset"] == list(manifest.stance_perturbation(c["scene_idx"], pert_seed=c["rep"] + 1))
+    assert pools.candidate("bc1", "A", "train_raw", 0)["stance_offset"] is None
+    assert pools.candidate("stub_lift", "P", "stub", 3)["stance_offset"] is None
+    part = pools.scene_partition("bc6", "train_raw")["P"]
+    first, again = pools.candidate("bc6", "P", "train_raw", 0), pools.candidate("bc6", "P", "train_raw", len(part))
+    assert first["scene_idx"] == again["scene_idx"] and first["stance_offset"] != again["stance_offset"]  # rep 0 vs 1
+
+    c = LocomanBenchConfig(pool_dir=str(tmp_path / "pools"))
+    envs = {}
+    build(c, "bc6", "P", 2, fake_finder(), envs=envs)
+    store = pools.PoolStore(c, "bc6", "P")
+    assert store.meta()["start"] == "perturbed"
+    ents = store.entries()
+    walked = [pools.candidate("bc6", "P", "train_raw", i) for i in range(store.meta()["next_candidate"])]
+    assert sorted(tuple(x) for e in envs.values() for x in e.stances) == sorted(
+        tuple(w["stance_offset"]) for w in walked
+    )
+    for e in ents:
+        assert e["start"] == "perturbed" and e["stance_offset"] == walked[e["cand"]]["stance_offset"]
+    envs = {}
+    build(c, "bc1", "P", 1, fake_finder(), envs=envs)
+    assert pools.PoolStore(c, "bc1", "P").meta()["start"] == "nominal"
+    assert {x for e in envs.values() for x in e.stances} == {None}
+    assert pools.PoolStore(c, "bc1", "P").entries()[0]["stance_offset"] is None
+
+    # a pool is refused once its task's start changes (a meta without `start` started nominal)
+    monkeypatch.setattr(pools, "PERTURBED_START", ("bc1",))
+    with pytest.raises(
+        EP.EpisodeRefused, match="built with nominal starts; config.PERTURBED_START gives bc1 perturbed"
+    ):
+        build(c, "bc1", "P", 1, fake_finder())
+    with pytest.raises(EP.EpisodeRefused, match="built with perturbed starts"):
+        pools.PoolStore(c, "bc6", "P").load_root(ents[0])
 
 
 def test_stub_pools_share_the_one_scene_but_not_the_seeds(tmp_path):

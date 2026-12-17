@@ -41,7 +41,6 @@ from locomani.locoman.teacher.intent import taper
 
 STUDENT, REPAIR, HANDBACK, RECOVERY, FALLBACK = 0, 1, 2, 3, 4
 MODES = ("full", "screen")
-EXEC_STEPS = 10  # rollout.run_student's default
 
 
 @dataclass
@@ -331,8 +330,10 @@ def run_takeover(env, judge, policy, run_package, root, cfg: TeacherConfig | Non
 
 def _student_after(env, judge, policy, session, motor, cfg, risk, hist, stream_seed) -> str:
     """The student from the handback tick to the episode end (or a grace stop); returns the outcome."""
+    from locomani.locoman.rollout import student_exec_steps
     from locomani.locoman.snapshot import det_diffusion_noise
 
+    exec_steps = student_exec_steps(env)
     queue: deque = deque()
     query = 0
     k = 0
@@ -353,7 +354,7 @@ def _student_after(env, judge, policy, session, motor, cfg, risk, hist, stream_s
                     start_risk = r if start_risk is None else start_risk
                     if k >= cfg.handback_grace and r >= max(cfg.risk_hi, start_risk + cfg.risk_jump):
                         return "risk_stop"
-            queue.extend(chunk[:EXEC_STEPS])
+            queue.extend(chunk[:exec_steps])
             query += 1
         a = queue.popleft()
         if k < cfg.taper_ticks and motor is not None:  # from the motor's held reference into the student
@@ -372,10 +373,11 @@ def find_root(env, judge, policy, *, task: str, scene_idx: int, split: str, ep_s
     from locomani.locoman.judge import judge_class
     from locomani.locoman.manifest import seed
     from locomani.locoman.monitor import PhysicalMonitor
-    from locomani.locoman.rollout import initial_history
+    from locomani.locoman.rollout import initial_history, student_exec_steps
     from locomani.locoman.snapshot import capture_snapshot, det_diffusion_noise
 
     cfg = cfg or TeacherConfig()
+    exec_steps = student_exec_steps(env)
     if judge is None or env.step_50hz != 0:
         env.reset()
         judge = judge_class(env)(env)
@@ -405,7 +407,7 @@ def find_root(env, judge, policy, *, task: str, scene_idx: int, split: str, ep_s
                     rec["risk"] = float(risk.predict_risk(feats["vis_tokens"], np.stack(hist).astype(np.float32), chunk,
                                                           judge.completed_steps, judge.total_steps, tick / max_steps))  # fmt: skip
             records.append(rec)
-            queue.extend(chunk[:EXEC_STEPS])
+            queue.extend(chunk[:exec_steps])
             query += 1
         a = queue.popleft()
         actions.append(np.asarray(a, dtype=np.float32))
