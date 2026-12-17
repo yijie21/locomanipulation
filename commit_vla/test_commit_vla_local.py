@@ -21,7 +21,7 @@ from .features import (ABLATION_MODES, ACTIONS, OBS, LiveFeedbackBuffer, build_s
 from .harvest_paired import harvest, main as harvest_main
 from .model import (EF_KEYS, ExecutionFeedbackAdapter, attach_execution_feedback_adapter,
                     load_ef_adapter, sample_actions_batch_with_ef, sample_actions_with_ef, save_ef_adapter)
-from .train_commit_vla import combined_loss, export_wise, training_features
+from .train_commit_vla import combined_loss, export_wise, get_datapoint, training_features
 
 
 class Env:
@@ -385,6 +385,92 @@ class LocalTests(TestCase):
             report = json.loads(out.getvalue())
             self.assertEqual((report["repair_rate"], report["native_fixed10"], report["replay_mismatches"]), (.5, 1, 0))
             self.assertGreater(report["censored_rate"], 0)
+
+    def test_backtrack_intermediate_boundaries_and_lerobot(self):
+        class Goal(PhysicsJudge):
+            def update(self, env):
+                if env.step_50hz == 51:
+                    self.stop = "success" if env.mjData.qpos[2] > .8 else "timeout"
+
+        def sample(obs, init_noise, num_particles=1):
+            out = np.zeros((num_particles, 40, 66), "f")
+            out[:, 10:, 0] = 1.
+            if obs["tick"] == 10:
+                out[:, 20, 2] = .123
+            return out, {}
+
+        env = PilotEnv()
+        env.spec["prompt"] = "Move"
+        env.render_ego_rgb = lambda: self.env.frame
+        steerer = NS(ah=Head(), dtype=torch.float32, sample_flow_chunks=sample)
+        job = dict(task_id="T", scene_idx=1, rec_name="rec", pert_seed=0, seed=42)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = NS(ef_adapter_dir=None, max_sim_ticks_per_spine=12000, control_success_rate=1.,
+                      search_all_anchors=False, save_bundles=True, out_dir=root, shard_idx=0)
+            row = bt.harvest(env, Goal, steerer, job, None, args, max_anchors=2)
+            self.assertEqual((row["winner"], row["anchor_tick"], row["replay_verified"]), ("orig_e30", 10, True))
+            episode = root / "episodes/shard_00/42.npz"
+            with np.load(episode) as z, np.load(root/"paired_losers/shard_00/42.npz") as loser:
+                self.assertNotIn("loser_chunk_40x66", z)
+                fresh = loser["loser_chunk_40x66"]
+                prior = sample(dict(tick=0), None)[0][0]
+                for t, plan, age in ((10, prior, 10), (20, fresh, 10), (30, fresh, 20), (40, fresh, 30)):
+                    suffix, mask, norm = build_suffix_features(plan, age)
+                    np.testing.assert_array_equal(z["commit_suffix_66"][t], suffix)
+                    np.testing.assert_array_equal(z["commit_suffix_mask"][t], mask)
+                    self.assertEqual(z["commit_suffix_age"][t], norm)
+                np.testing.assert_array_equal(z[ACTIONS[0]][10:40], fresh[:30, :64])
+                expected = np.zeros(51, "f")
+                expected[[10, 20, 30]] = np.clip(np.exp((z["q_hat"]-z["q_base"])/.3), 1., 3.)
+                np.testing.assert_array_equal(z["commit_anchor_weight"], expected)
+                np.testing.assert_array_equal(z["commit_sample_weight"], 1.)
+                np.testing.assert_array_equal(np.flatnonzero(z["commit_has_delta_label"]), [20, 30])
+                np.testing.assert_array_equal(z["commit_delta_label"][[20, 30]], 1.)
+
+            env.mjModel.qpos0[2] = .9
+            control = bt.harvest(env, Goal, steerer, dict(job, seed=43, pert_seed=1), None, args)
+            self.assertTrue(control["control"] and control["replay_verified"])
+            with np.load(episode.with_name("43.npz")) as z:
+                np.testing.assert_array_equal(z["commit_anchor_weight"], 0.)
+                np.testing.assert_array_equal(np.flatnonzero(z["commit_has_delta_label"]), [10])
+                np.testing.assert_array_equal(z["commit_delta_label"], 0.)
+            self.assertFalse((root/"paired_losers/shard_00/43.npz").exists())
+            episode.with_name("duplicate.npz").symlink_to(episode)
+            dest = root / "dataset"
+            with mock.patch("sys.argv", ["bt", "--build-only", "--out-dir", tmp, "--dataset-out-dir", str(dest)]):
+                bt.main()
+            info = json.loads((dest/"meta/info.json").read_text())
+            self.assertEqual((info["codebase_version"], info["total_episodes"]), ("v2.1", 2))
+            df = pd.read_parquet(dest/"data/chunk-000/episode_000000.parquet")
+            np.testing.assert_array_equal(df.commit_anchor_weight, expected)
+            self.assertEqual(training_features(df, 20)["anchor_weight"], expected[20])
+            self.assertEqual(training_features(df, 30)["suffix_66"][0, 2], np.float32(.123))
+
+    def test_anchor_loss_and_oversample(self):
+        values = torch.full((3, 40, 2), 100.)
+        values[0, :10], values[1, :10] = 2., 6.
+        output = dict(action_loss=values, action_mask=torch.ones_like(values), pred_delta_adv=torch.zeros(3))
+        batch = dict(sample_weight=torch.ones(3), has_delta_label=torch.zeros(3), delta_label=torch.zeros(3))
+        legacy = combined_loss(output, batch, .2)
+        batch["anchor_weight"] = torch.tensor([1., 3., 0.])
+        self.assertTrue(torch.equal(combined_loss(output, batch, .2, 0.), legacy))
+        with mock.patch("torch.distributed.is_initialized", return_value=True), mock.patch(
+                "torch.distributed.nn.functional.all_reduce", side_effect=lambda x: x) as reduce:
+            loss = combined_loss(output, batch, .2, .25)
+        torch.testing.assert_close(reduce.call_args.args[0][4:], torch.tensor([400., 80.]))
+        torch.testing.assert_close(loss, legacy + 1.25)
+        self.assertEqual(training_features(self.df, 0)["anchor_weight"], 0.)
+        self.df["commit_anchor_weight"] = 0.
+        self.df.loc[[10, 20], "commit_anchor_weight"] = 2.
+        extra, first = Path("R2").resolve(), Path("R1").resolve()
+        args = NS(anchor_oversample_prob=1., synth_base_suffix=True, synth_stale_prob=.2)
+        for path in (extra, first):
+            ds = NS(episode_loader=NS(dataset_path=path))
+            result = get_datapoint(ds, self.df, 0, datapoint=lambda ds, df, t: dict(t=t),
+                                   args=args, harvest_dirs={first, extra}, extra_harvest=extra)
+            self.assertIn(result["t"], (10, 20) if path == extra else (0,))
+            self.assertEqual(result["anchor_weight"], 2. if path == extra else 0.)
 
     def test_wise(self):
         with tempfile.TemporaryDirectory() as tmp:

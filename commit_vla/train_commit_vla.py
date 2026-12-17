@@ -1,5 +1,6 @@
 """Run under torchrun in the same upstream GR00T environment as coevodagger."""
 import argparse
+from functools import partialmethod
 import os
 from pathlib import Path
 import shutil
@@ -56,21 +57,42 @@ def training_features(df, t, synth_base_suffix=False, stale_prob=0.20):
     else:
         suffix, mask, age = build_suffix_features(None, 0)
         label, valid, weight = 0., 0., 1.
-    return dict(**feedback, suffix_66=suffix, suffix_mask=mask, age_norm=np.float32(age),
+    aw = df["commit_anchor_weight"].iat[t] if "commit_anchor_weight" in df else 0.
+    return dict(**feedback, suffix_66=suffix, suffix_mask=mask, age_norm=np.float32(age), anchor_weight=np.float32(aw),
                 delta_label=np.float32(label), has_delta_label=np.float32(valid), sample_weight=np.float32(weight))
 
 
-def combined_loss(output, batch, mu):
+def get_datapoint(self, episode_data, step_index, *, datapoint, args, harvest_dirs, extra_harvest):
+    path = self.episode_loader.dataset_path.resolve()
+    if (path == extra_harvest and args.anchor_oversample_prob > 0 and "commit_anchor_weight" in episode_data
+            and np.random.random() < args.anchor_oversample_prob):
+        anchors = np.flatnonzero(episode_data["commit_anchor_weight"].to_numpy() > 0)
+        if len(anchors):
+            step_index = int(np.random.choice(anchors))
+    sample = datapoint(self, episode_data, step_index)
+    sample.update(training_features(episode_data, step_index, stale_prob=args.synth_stale_prob,
+                                    synth_base_suffix=args.synth_base_suffix and path not in harvest_dirs))
+    return sample
+
+
+def combined_loss(output, batch, mu, anchor_lambda=0.0):
     weights = batch["sample_weight"].float()[:, None, None]
     valid = batch["has_delta_label"].float()
     huber = F.huber_loss(output["pred_delta_adv"].float(), batch["delta_label"].float(), reduction="none")
-    sums = torch.stack(((output["action_loss"] * weights).sum(), (output["action_mask"] * weights).sum(),
-                        (huber * valid).sum(), valid.sum()))
+    sums = [(output["action_loss"] * weights).sum(), (output["action_mask"] * weights).sum(),
+            (huber * valid).sum(), valid.sum()]
+    if anchor_lambda:
+        aw = batch["anchor_weight"].float()[:, None, None]
+        sums.extend(((output["action_loss"][:, :10] * aw).sum(), (output["action_mask"][:, :10] * aw).sum()))
+    sums = torch.stack(sums)
     if torch.distributed.is_initialized():
         from torch.distributed.nn.functional import all_reduce
         sums = all_reduce(sums)  # Normalize over the global batch, including ranks without labels.
-    flow, mask, adv, count = sums.unbind()
-    return flow / (mask + 1e-6) + mu * adv / (count + 1e-6)
+    flow, mask, adv, count = sums[:4].unbind()
+    loss = flow / (mask + 1e-6) + mu * adv / (count + 1e-6)
+    if anchor_lambda:
+        loss = loss + anchor_lambda * sums[4] / (sums[5] + 1e-6)
+    return loss
 
 
 def export_wise(checkpoint, tuned, out, args):
@@ -140,6 +162,10 @@ def main():
     p.add_argument("--output-dir", type=Path, required=True)
     p.add_argument("--base-dataset-path")
     p.add_argument("--harvest-dataset-path")
+    p.add_argument("--extra-harvest-dataset-path")
+    p.add_argument("--extra-harvest-lambda", type=float, default=0.)
+    p.add_argument("--anchor-loss-weight", type=float, default=0.)
+    p.add_argument("--anchor-oversample-prob", type=float, default=0.)
     p.add_argument("--ablation-mode", choices=ABLATION_MODES, default="full")
     p.add_argument("--harvest-lambda", type=float, default=.30)
     p.add_argument("--adv-loss-weight", type=float, default=.20)
@@ -170,9 +196,16 @@ def main():
     out = a.output_dir
     training = a.mode == "train"
     lam = a.harvest_lambda if training or a.harvest_dataset_path else 0.
+    extra_lam = a.extra_harvest_lambda
+    if not (lam >= 0 and extra_lam >= 0 and lam + extra_lam <= 1):
+        p.error("Harvest weights must be nonnegative and sum to at most one")
+    if extra_lam and not a.extra_harvest_dataset_path:
+        p.error("Positive --extra-harvest-lambda requires --extra-harvest-dataset-path")
+    if not (0 <= a.anchor_oversample_prob <= 1 and a.anchor_loss_weight >= 0):
+        p.error("Expected anchor probability in [0,1] and nonnegative anchor loss weight")
     if a.mode == "export_wise" and not a.tuned_ckpt:
         p.error("export_wise requires --tuned-ckpt")
-    if a.mode != "export_wise" and (not a.base_dataset_path or not 0 <= lam <= 1 or (lam and not a.harvest_dataset_path)):
+    if a.mode != "export_wise" and (not a.base_dataset_path or (lam and not a.harvest_dataset_path)):
         p.error("Provide the base dataset and a harvest dataset for positive --harvest-lambda in [0,1]")
     if training and (a.num_gpus < 1 or a.global_batch_size % a.num_gpus or list(out.glob("checkpoint-*"))):
         p.error("Use a fresh training directory and a batch size divisible by the GPU count")
@@ -189,6 +222,7 @@ def main():
 
     import g1_sonic_config
     import pandas as pd
+    import pyarrow.parquet as pq
     from coevodagger.lora_and_merge import inject_vlm_lora
     from gr00t.configs.base_config import get_default_config
     from gr00t.data.dataset import factory
@@ -198,7 +232,8 @@ def main():
     from gr00t.experiment.trainer import Gr00tTrainer
     from gr00t.model.gr00t_n1d7.setup import Gr00tN1d7Pipeline
 
-    harvest = Path(a.harvest_dataset_path).resolve() if lam else None
+    harvest_dirs = {Path(path).resolve() for path in (a.harvest_dataset_path, a.extra_harvest_dataset_path) if path}
+    extra_harvest = Path(a.extra_harvest_dataset_path).resolve() if extra_lam else None
     generate = factory.generate_stats
     load = LeRobotEpisodeLoader._load_parquet_data
     datapoint = ShardedSingleStepDataset.get_datapoint
@@ -207,24 +242,22 @@ def main():
 
     def generate_stats(path):
         # Harvest stats already cover every normalized channel. Never normalize nested plan metadata.
-        if Path(path).resolve() != harvest:
+        if Path(path).resolve() not in harvest_dirs:
             generate(path)
 
     def load_episode(self, episode_index):
         df = load(self, episode_index)
-        keys = OBS + ACTIONS + (AUX if self.dataset_path.resolve() == harvest else ())
+        file = self.dataset_path / self.data_path_pattern.format(episode_chunk=episode_index//self.chunk_size,
+                                                                  episode_index=episode_index)
+        keys = OBS + ACTIONS
+        if self.dataset_path.resolve() in harvest_dirs:
+            keys += AUX
+            if "commit_anchor_weight" in pq.read_schema(file).names:
+                keys += ("commit_anchor_weight",)
         missing = [k for k in keys if k not in df.columns]
         if missing:
-            file = self.data_path_pattern.format(episode_chunk=episode_index//self.chunk_size,
-                                                 episode_index=episode_index)
-            df[missing] = pd.read_parquet(self.dataset_path / file, columns=missing)
+            df[missing] = pd.read_parquet(file, columns=missing)
         return df
-
-    def get_datapoint(self, episode_data, step_index):
-        sample = datapoint(self, episode_data, step_index)
-        sample.update(training_features(episode_data, step_index,
-                                        synth_base_suffix=a.synth_base_suffix, stale_prob=a.synth_stale_prob))
-        return sample
 
     def student(self):
         model = return_model(self)
@@ -246,7 +279,7 @@ def main():
         def weighted_forward(backbone_output, action_input):
             output = forward(backbone_output, action_input)
             if "vel_feat" in action_input:
-                output["loss"] = combined_loss(output, action_input, a.adv_loss_weight)
+                output["loss"] = combined_loss(output, action_input, a.adv_loss_weight, a.anchor_loss_weight)
             return output
 
         head.forward = weighted_forward
@@ -270,16 +303,18 @@ def main():
 
     factory.generate_stats = generate_stats
     LeRobotEpisodeLoader._load_parquet_data = load_episode
-    ShardedSingleStepDataset.get_datapoint = get_datapoint
+    ShardedSingleStepDataset.get_datapoint = partialmethod(
+        get_datapoint, datapoint=datapoint, args=a, harvest_dirs=harvest_dirs, extra_harvest=extra_harvest)
     Gr00tN1d7Pipeline.return_model = student
     Gr00tTrainer.create_optimizer = create_optimizer
     Gr00tTrainer._save = save_checkpoint
 
     runtime = prepare_base()
     assert (runtime / "statistics.json").read_bytes() == stats
-    sources = [(a.base_dataset_path, 1-lam), (a.harvest_dataset_path, lam)]
+    sources = [(a.base_dataset_path, 1-(lam+extra_lam)), (a.harvest_dataset_path, lam),
+               (a.extra_harvest_dataset_path, extra_lam)]
     datasets = [dict(dataset_paths=[path], mix_ratio=w, embodiment_tag=g1_sonic_config.EMBODIMENT.value)
-                for path, w in sources if w]
+                for path, w in sources if w > 0]
     config = get_default_config().load_dict({"data": {"download_cache": False, "datasets": datasets}})
     config.load_config_path = None
     d, m, t = config.data, config.model, config.training
