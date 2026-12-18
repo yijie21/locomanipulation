@@ -349,6 +349,43 @@ def test_max_iters_drains_the_last_call_before_the_wrap_up(ow):
     assert ow.rows("stop")[-1]["reason"].startswith("max iterations 2")
 
 
+def test_a_failed_check_settled_after_the_next_reviewer_does_not_count_that_iteration_as_without_progress(ow):
+    """2026-12-18, locoman_bc round 1: iteration 2's check half failed and was settled after iteration 3's Reviewer; the
+    no-progress count (stop_no_progress 2) took iteration 3, which had only reviewed, as the second iteration in a row
+    without progress and ended the run before its Engineers. The iteration the loop is inside has not ended: not counted."""
+    ow.targets = {0: ["TaskA"], 1: ["TaskB"]}
+    ow.composer = dict(decision="adopt", adopted=1, notes="canned")
+    draft = ow.engineer
+
+    def engineer(role, it_dir, n):  # iteration 0's draft breaks every start: its check half fails
+        out = draft(role, it_dir, n)
+        if n == 0:
+            f = it_dir / f"cand_{role.split('_')[1]}" / "skills" / "skill.py"
+            f.write_text(re.sub(r"^BREAK_(\w+) = False$", r"BREAK_\1 = True", f.read_text(), flags=re.M))
+        return out
+
+    ow.engineer = engineer
+    reviewer_1 = threading.Event()
+
+    def before(where, jobs, procs):  # iteration 0's check half runs on once iteration 1's Reviewer is called
+        if jobs and jobs[-1].out.parent.name == "check" and not reviewer_1.is_set():
+            assert reviewer_1.wait(WAIT)
+
+    FB.BEFORE_JOB = before
+    state = ow.lp.module("state")
+
+    def on_role(role, n):  # ... and has ended before that Reviewer answers, so the driver settles it right after it
+        if (role, n) == ("reviewer", 1):
+            reviewer_1.set()
+            assert state.OVERLAP.pending.done.wait(WAIT)
+
+    ow.on_role = on_role
+    assert ow.run(2, stop_rate=0.99) == 0
+    assert [(c["iter"], c["sent"]) for c in ow.rows("check")] == [(0, False), (1, True)]
+    assert ("abandoned", 1) not in ow.kinds() and [e["iter"] for e in ow.rows("engineer")] == [0, 1]
+    assert ow.rows("stop")[-1]["reason"].startswith("max iterations 2")
+
+
 def test_the_gate_call_budget_counts_the_call_in_flight(ow, monkeypatch):
     monkeypatch.setattr(ow.lp.module("state"), "MAX_GATE_CALLS", 1)
     ow.targets = {0: ["TaskA"], 1: ["TaskB"]}

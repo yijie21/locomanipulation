@@ -86,6 +86,7 @@ class CheckHalf(unittest.TestCase):
         ]
         with mock.patch.object(self.lp, "CAPS", {"check_half": True, "stop_no_progress": 2}):
             self.assertIn("no progress: iterations 0, 1", self.lp.no_progress_stop(es, meta))
+            self.assertIsNone(self.lp.no_progress_stop(es, meta, running=1))  # 1 has only reviewed: it has not ended
             es2 = es + [check(1, True, "2026-11-23T02:30:00Z")]
             self.assertIsNone(self.lp.no_progress_stop(es2, meta))  # iteration 1 passed
             self.assertIsNone(self.lp.no_progress_stop(es[:1], meta))  # one iteration is not two

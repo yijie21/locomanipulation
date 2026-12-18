@@ -364,7 +364,7 @@ class Overlap:
         if r is None:
             return None, inc, base, hyps, None, None
         why, accepted = r
-        why = why or ST.stop_reason(self.meta)
+        why = why or ST.stop_reason(self.meta, running=n)  # iteration n has only reviewed: not counted as no progress
         if why:
             LG.ledger(dict(step="overlap", kind="abandoned", iter=n, reason=why))
             return why, inc, base, hyps, None, None
@@ -388,7 +388,7 @@ class Overlap:
         if self.pending is None:
             return None, inc, src, ref, cands
         why, accepted = self.wait_accept()
-        why = why or ST.stop_reason(self.meta)
+        why = why or ST.stop_reason(self.meta, running=n)  # iteration n has not composed yet: not counted either
         if why:
             LG.ledger(dict(step="overlap", kind="abandoned", iter=n, reason=why))
             return why, inc, src, ref, cands
