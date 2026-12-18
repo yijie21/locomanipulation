@@ -53,15 +53,25 @@ fi
 B="--set policy=$ENDPOINT --set student=$STUDENT --set render=true --set locoman_config=$L --set pool_dir=$POOL_DIR"
 export PYTHONPATH=src
 
+# What a systemd unit gets from this shell: a unit starts from the user manager's environment, not the shell's, so
+# ~/.bashrc's LOCOMANI_WORKSPACE (scripts/paths.sh) would be missing and locomani.paths would fall back to /workspace
+# (the loop's roles keep their scratch directories under its tmp: LOCOMANI_TMP, else <LOCOMANI_WORKSPACE>/tmp).
+UNIT_ENV=()
+for _v in LOCOMANI_WORKSPACE LOCOMANI_TMP; do
+  if [ -n "${!_v:-}" ]; then UNIT_ENV+=(--setenv="$_v=${!_v}"); fi
+done
+ROLE_SCRATCH=${LOCOMANI_TMP:-${LOCOMANI_WORKSPACE:-/workspace}/tmp} # locomani.paths.TMP as the units see it
+
 need() { [ -e "$1" ] || die "$1 is missing: $2"; }
 unit_active() { systemctl --user is-active -q "$1"; }
 port_busy() { ss -ltn 2>/dev/null | grep -q ":${ENDPOINT##*:} "; }
 
 # start_unit <unit> <MemoryMax> <log> [systemd-run options ...] -- <command ...>
 # A detached systemd user unit: over its memory cap only this job stops (not VS Code or the desktop), and its log starts
-# empty. Relative log paths are below the repository.
+# empty. Relative log paths are below the repository. The unit gets this shell's PATH and UNIT_ENV; a --setenv of the
+# caller's replaces one of the same name, as systemd-run refuses a name set twice ("Invalid environment block").
 start_unit() {
-  local unit=$1 mem=$2 log=$3 opts=()
+  local unit=$1 mem=$2 log=$3 opts=() envs=() rest=() o k i
   shift 3
   while [ $# -gt 0 ] && [ "$1" != -- ]; do
     opts+=("$1")
@@ -69,12 +79,24 @@ start_unit() {
   done
   [ "${1:-}" = -- ] || die "start_unit: no -- before the command"
   shift
+  for o in --setenv=PATH="$PATH" "${UNIT_ENV[@]}" "${opts[@]}"; do
+    if [[ $o != --setenv=* ]]; then
+      rest+=("$o")
+      continue
+    fi
+    k=${o#--setenv=}
+    k=${k%%=*}
+    for i in "${!envs[@]}"; do
+      if [[ ${envs[i]} == --setenv="$k"=* ]]; then unset 'envs[i]'; fi
+    done
+    envs+=("$o")
+  done
   if unit_active "$unit"; then die "$unit is still running (stop it with: systemctl --user stop $unit)"; fi
   systemctl --user reset-failed "$unit" 2>/dev/null || true
   case $log in /*) ;; *) log=$REPO/$log ;; esac
   mkdir -p "$(dirname "$log")"
-  systemd-run --user --quiet --unit="$unit" --setenv=PATH="$PATH" -p MemoryMax="$mem" \
-    -p StandardOutput=truncate:"$log" -p StandardError=inherit "${opts[@]}" "$@"
+  systemd-run --user --quiet --unit="$unit" "${envs[@]}" -p MemoryMax="$mem" \
+    -p StandardOutput=truncate:"$log" -p StandardError=inherit "${rest[@]}" "$@"
   echo "started $unit (memory cap $mem), log $log"
   echo "  running? systemctl --user is-active $unit    stop: systemctl --user stop $unit"
 }

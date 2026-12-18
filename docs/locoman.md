@@ -522,6 +522,8 @@ scripts/locoman/2_sandbox.sh 1              # 重建，然后回到第 3 步
 - 两个推理服务（1 和 7a）用同一个端口，不能同时开。`6_train.sh` 有仿真单元在跑时直接拒绝；否则它先停掉推理服务，再检查可用内存。内存不足 55 GB 时它也拒绝，但这时服务已经停了：腾出内存后重跑 `6_train.sh` 即可，服务不用再起。
 - 做过假迭代的沙盒不能直接跑真实内环：按上面的可选步骤先改名，再重建。
 - 沙盒默认放在 `~/workspace/code/rsi-scene`，环境变量 `LOCOMAN_SANDBOXES` 可以换位置。
+- systemd 单元不读 `~/.bashrc`，脚本把启动它的 shell 里的 `PATH`、`LOCOMANI_WORKSPACE`、`LOCOMANI_TMP` 传进去。少了 `LOCOMANI_WORKSPACE`，角色的临时目录会落到 `/workspace/tmp`，第 3 步在第一个角色处失败（2026-12-18 遇到过，没花费用）；`3_loop.sh` 现在启动前就检查这个目录可写。
+- 第 3 步中途失败或被停掉，修好后在同一个沙盒里重跑 `3_loop.sh 1 100` 即可：loop 从账本续跑，不用重建沙盒。`loop.log` 会被清空重写，旧日志要留就先复制出来。
 
 多轮怎么接起来（2026-12-17）：
 - Teacher：第 k 轮的族配置写着 `bench.seed`，指向第 k-1 轮 `4_harvest.sh` 导出的最终技能包。loop 从它开始改，它也是验收门的第一个现任；沙盒里给角色看的只读副本也换成它。第 1 轮从空种子开始（Q23 A）。

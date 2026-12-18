@@ -70,6 +70,43 @@ def test_the_harvest_takes_four_policy_seeds_per_scene():
     assert '--reps "$HARVEST_REPS"' in (SCRIPTS / "4_harvest.sh").read_text()
 
 
+def bash_env(**over) -> dict:
+    """This environment without the workspace variables, plus `over`: what a step script sees from a given shell."""
+    env = {k: v for k, v in os.environ.items() if k not in ("LOCOMANI_WORKSPACE", "LOCOMANI_TMP")}
+    return {**env, "LOCOMANI_SANDBOXES": "/sandboxes", **over}
+
+
+@pytest.mark.parametrize(
+    "over, scratch",
+    [
+        ({}, "/workspace/tmp"),
+        ({"LOCOMANI_WORKSPACE": "/ws"}, "/ws/tmp"),
+        ({"LOCOMANI_WORKSPACE": "/ws", "LOCOMANI_TMP": "/t"}, "/t"),
+    ],
+)
+def test_a_unit_gets_the_shells_workspace_and_each_variable_once(tmp_path, over, scratch):
+    # systemd-run and systemctl stubbed: start_unit prints the argv it would start the unit with
+    stub = "systemd-run() { printf '%s\\n' \"$@\"; }; systemctl() { return 3; }"
+    run = (
+        f'source scripts/locoman/env.sh 1 && {stub} && echo "$ROLE_SCRATCH" && start_unit locoman-x 1G {tmp_path}/x.log'
+    )
+    out = subprocess.run(["bash", "-c", run + " --setenv=PYTHONPATH=src --setenv=PATH=/gr00t/bin -- cmd"], cwd=REPO,
+                         capture_output=True, text=True, env=bash_env(**over), check=True).stdout.split("\n")  # fmt: skip
+    assert out[0] == scratch  # locomani.paths.TMP as the unit sees it: the loop's roles keep their scratch there
+    setenv = [a for a in out if a.startswith("--setenv=")]
+    names = [a.split("=")[1] for a in setenv]
+    assert len(names) == len(set(names))  # systemd-run refuses a name set twice ("Invalid environment block")
+    assert "--setenv=PATH=/gr00t/bin" in setenv and "cmd" in out
+    assert {f"--setenv={k}={v}" for k, v in over.items()} <= set(setenv)
+
+
+def test_the_loop_refuses_a_role_scratch_it_cannot_write(tmp_path):
+    (tmp_path / "ws").write_text("")  # a file: <workspace>/tmp cannot be made
+    out = subprocess.run([str(SCRIPTS / "3_loop.sh"), "1", "--stub"], cwd=REPO, capture_output=True, text=True,
+                         env=bash_env(LOCOMANI_WORKSPACE=str(tmp_path / "ws")))  # fmt: skip
+    assert out.returncode == 1 and "scratch directory" in out.stderr and "LOCOMANI_WORKSPACE" in out.stderr
+
+
 @pytest.mark.parametrize("arg", ["", "0", "x", "-1", "1.5"])
 def test_a_round_is_a_positive_number(arg):
     out = subprocess.run([str(SCRIPTS / "status.sh"), arg], cwd=REPO, capture_output=True, text=True)

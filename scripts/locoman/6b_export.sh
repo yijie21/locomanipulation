@@ -14,7 +14,7 @@ if [ -e "$R/candidate_runtime.txt" ]; then die "$R/candidate_runtime.txt exists:
 
 TP=$REPO/$(dirname "$G"):$CUDA/bin:$PATH
 T=(--base-dataset "$BASE" --corr-dataset "$R/corr" --cosmos "$COSMOS" --locoman-config "$L" --locoman-set "checkpoint=$CKPT70K")
-systemd-run --user --quiet --wait --pipe --collect --working-directory="$REPO" --setenv=PYTHONPATH=src \
+systemd-run --user --quiet --wait --pipe --collect --working-directory="$REPO" "${UNIT_ENV[@]}" --setenv=PYTHONPATH=src \
   --setenv=CUDA_HOME="$CUDA" --setenv=PATH="$TP" -p MemoryMax=56G "$REPO/$G" -m locomani.locoman.train \
   --mode prepare_wise --output-dir "$R/export" "${T[@]}" --tuned-ckpt "$ckpt" --out-runtime-file "$R/candidate_runtime.txt"
 echo "candidate runtime: $(cat "$R/candidate_runtime.txt")"

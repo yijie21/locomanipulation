@@ -9,6 +9,10 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh" "${1:-}"
 
 arg=${2:-100}
+# the roles' scratch directories go under it (state.SCRATCH_ROOT); checked for --stub too, whose roles are canned
+if ! mkdir -p "$ROLE_SCRATCH" 2>/dev/null || [ ! -w "$ROLE_SCRATCH" ]; then
+  die "the roles' scratch directory $ROLE_SCRATCH is not writable: export LOCOMANI_WORKSPACE (scripts/paths.sh), e.g. in ~/.bashrc"
+fi
 need "$S/scripts/rsi/loop.py" "build the sandbox first: scripts/locoman/2_sandbox.sh $ROUND"
 unit_active locoman-serve || die "the round's server is not running: scripts/locoman/1_serve.sh $ROUND"
 if [ "$arg" = --stub ]; then
