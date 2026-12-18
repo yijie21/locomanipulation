@@ -9,7 +9,7 @@
 
 ## 零、Commit-VLA 核心结果与使用说明（无教师创新主线）
 
-所有机制诊断、消融选型与 Step A 采集严格限定在 `train_raw`（按唯一 `rec_name` 做 80/20 隔离为 `harvest80` 与 `dev20`，仅用 `pert_seed ∈ {-1, 0, 1}`）；所有最终盲测在完全隔离的 `eval_official` 上对冻结模型一次性执行，独立逐 tick 物理跌倒审计全线 **`0` 跌倒**。详细统计与 2×2 因子消融见 [commit_vla/results/COMMIT_VLA_SUMMARY.md](commit_vla/results/COMMIT_VLA_SUMMARY.md)。
+所有机制诊断、消融选型与 Step A 采集严格限定在 `train_raw`（按唯一 `rec_name` 做 80/20 隔离为 `harvest80` 与 `dev20`，仅用 `pert_seed ∈ {-1, 0, 1}`）；所有最终盲测在完全隔离的 `eval_official` 上对冻结模型一次性执行，独立逐 tick 物理跌倒审计全线 **`0` 跌倒**。详细统计与 2×2 因子消融见 [commit_vla/results/COMMIT_VLA_SUMMARY.md](commit_vla/results/COMMIT_VLA_SUMMARY.md)；**含 P0/P1、无偏残余可救回性诊断、Phase 0 Basin-Bridging 7-Arm 验证、已证伪假设与全资产盘点的阶段总档案**见 [commit_vla/results/RESEARCH_ARCHIVE_AND_LESSONS.md](commit_vla/results/RESEARCH_ARCHIVE_AND_LESSONS.md)。
 
 ### 0.1 严格盲测 `eval_official` 主表（12 任务 × 20 官方场景 × `pert_seed2 & nom` = 480 局/行，0 跌倒）
 
@@ -33,7 +33,7 @@
 ### 0.2 Commit-VLA 端到端复现命令
 
 ```bash
-# 1. 本地/远端 CPU 单元测试（11 项，无需 GPU）
+# 1. 本地/远端 CPU 单元测试（24 项，无需 GPU）
 "$PY" -m unittest commit_vla.test_commit_vla_local -v
 
 # 2. Step A：多卡分片配对 Continue-30 vs Replace-10 采集（严格限于 train_raw / harvest80）
@@ -152,8 +152,11 @@ CUDA_VISIBLE_DEVICES="$GPU" MUJOCO_EGL_DEVICE_ID="$GPU" "$PY" -u -m commit_vla.e
 │   ├── harvest_paired.py              # Step A 无教师配对 Continue-30 vs Replace-10 采集与 LeRobot v2.1 构库
 │   ├── train_commit_vla.py            # Step B 多卡 DeepSpeed ZeRO-2 联合训练、合成后缀负样本与匹配 WiSE-FT 导出
 │   ├── eval_commit_vla.py             # 多协议分片盲测（fixed5..40 / learned_gate / pr_gate_r1 / hybrid_gate）与物理跌倒审计
-│   ├── test_commit_vla_local.py       # 11 项本地 CPU 单元测试（因果性、零初始化、尺度对齐、WiSE 与分片）
-│   └── results/COMMIT_VLA_SUMMARY.md  # Commit-VLA 完整机制诊断、dev20 消融与盲测 eval_official 报告
+│   ├── harvest_backtrack.py           # P1 K=8 失败回溯采集、>=2/3 复验与 LeRobot v2.1 构库
+│   ├── diagnose_recoverability.py     # 对称选拔/验证种子隔离的无偏 2-Part 残余失败可救回性诊断
+│   ├── pilot_basin_bridge.py          # Phase 0 7-Arm 双执行器 Basin-Bridging 可行性验证
+│   ├── test_commit_vla_local.py       # 24 项本地 CPU 单元测试（因果性、零初始化、尺度对齐、WiSE、诊断与 Phase 0）
+│   └── results/                       # COMMIT_VLA_SUMMARY.md 与阶段总档案 RESEARCH_ARCHIVE_AND_LESSONS.md
 ├── coevodagger/                       # CoEvoDAgger 主框架（强特权教师基线）
 │   ├── manifest.py                    # Branch A 8 Target + 4 Retention 清单与配对评测作业生成器
 │   ├── runtime_bridge.py              # 自包含运行时桥接（MuJoCo 36 任务环境、SONIC 流引导、OfficialJudge）
