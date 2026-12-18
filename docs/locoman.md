@@ -370,7 +370,7 @@ for t in bc1 bc3 bc6; do
 done
 ```
 
-做什么：用最终技能包在 `train_raw` 场景上跑全新的种子（每个场景 2 次，`--reps` 可改），和池里的种子分开。每局的流程：
+做什么：用最终技能包在 `train_raw` 场景上跑全新的种子（命令默认每个场景 2 次，`--reps` 可改；`4_harvest.sh` 用 4 次，见 3.10），和池里的种子分开。每局的流程：
 1. 学生跑到失败，记下它从复位到接管点的每个动作；
 2. 从复位把这些动作重放到接管点，状态要和接管点的快照逐位一致，不一致记 `prefix_diverged`；
 3. Teacher 接管；
@@ -456,7 +456,7 @@ $PY -m locomani.locoman.evaluate report \
 | 1b 失败池（第 2 轮起） | `1b_pools.sh` | `locoman-pools`（32G） | 新学生的 9 个池，在 `outputs/locoman_bench_pools_round<k>/` |
 | 2 沙盒 | `2_sandbox.sh` | 前台 | 沙盒 `~/workspace/code/rsi-scene/locoman-bc-round<k>` |
 | 3 Teacher 的 RSI 内环 | `3_loop.sh` | `locoman-loop`（24G） | 沙盒里的账本和封存集结果 |
-| 4 导出最终技能包、采数据 | `4_harvest.sh` | `locoman-harvest`（16G） | `teacher_final/skills`、`harvest/` |
+| 4 导出最终技能包、采数据（每个场景 4 个种子） | `4_harvest.sh` | `locoman-harvest`（16G） | `teacher_final/skills`、`harvest/` |
 | 5 纠正数据集 | `5_dataset.sh` | 前台 | `corr/`（第 1 到 k 轮合并）、`learnability.json` |
 | 6 训练学生 | `6_train.sh` | `locoman-train`（56G） | `train/checkpoint-1200` |
 | 6b 合并权重 | `6b_export.sh` | 前台（56G） | `candidate_runtime.txt` |
@@ -505,6 +505,7 @@ scripts/locoman/7c_report.sh 1              # 报告，前台
 - 只有第 3 步花 LLM 费用（`claude -p`，花到上限就停），其余步骤都在本机。
 - 第 1 到 4 步之间推理服务一直开着，第 4 步要用它；第 6 步会停掉它。第 7a 另起候选的服务。
 - 第 4 步的 verified rescues 为 0 时，先停下复盘，不要直接训练。
+- 第 4 步每个 train_raw 场景跑 4 个种子（`scripts/locoman/env.sh` 的 `HARVEST_REPS`），三个任务共 452 局（BC1 39 个场景，BC3、BC6 各 37 个），一次只跑一局。按节奏 40 下的失败率，约 90 局要 Teacher 接管，这是本轮纠正数据条数的上限。耗时没实测，粗估 2–3 小时：按 70k 试点评测里每局的实测时长（成功的局 BC1 约 9 秒、BC3 约 16 秒、BC6 约 8 秒；跑满时限的失败局约 20、36、15 秒），下限只算学生的部分，上限假定每个接管局的接管、交还和带相机重放再花两倍时间。采集不能续跑：中途停掉要先移走 `harvest/`，再从头跑。
 
 #### 可选：第 3 步前的假迭代
 

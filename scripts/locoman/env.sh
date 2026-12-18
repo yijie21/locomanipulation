@@ -29,6 +29,7 @@ GR00T_ROOT=third_party/LocoMan/train/repo/Isaac-GR00T
 CUDA=/usr/local/cuda-12.8
 ENDPOINT=tcp://127.0.0.1:5555
 TASKS=(bc1 bc3 bc6)
+HARVEST_REPS=4 # 4_harvest.sh: policy seeds per train_raw scene (the harvest command's own default is 2)
 SANDBOXES=${LOCOMAN_SANDBOXES:-$HOME/workspace/code/rsi-scene} # where the rounds' loop sandboxes go
 
 R=outputs/locoman/round$ROUND                        # this round's outputs

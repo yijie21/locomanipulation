@@ -12,7 +12,7 @@ from locomani.bench.locoman.config import LocomanBenchConfig
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "scripts" / "locoman"
-NAMES = ("R", "L", "STUDENT", "POOL_DIR", "TEACHER_SEED", "BASELINE", "S", "B")
+NAMES = ("R", "L", "STUDENT", "POOL_DIR", "TEACHER_SEED", "BASELINE", "S", "B", "HARVEST_REPS")
 
 
 def round_env(n) -> dict:
@@ -59,6 +59,15 @@ def test_the_bench_switches_are_config_fields(n):
     cfg = LocomanBenchConfig().with_overrides(words[1::2])
     assert (cfg.student, cfg.pool_dir, cfg.locoman_config) == (e["STUDENT"], e["POOL_DIR"], e["L"])
     assert cfg.policy == "tcp://127.0.0.1:5555" and cfg.render is True
+
+
+def test_the_harvest_takes_four_policy_seeds_per_scene():
+    from locomani.bench.locoman.__main__ import build_parser
+
+    reps = round_env(1)["HARVEST_REPS"]
+    a = build_parser().parse_args(["harvest", "bc1", "--skills", "pkg", "--out", "out", "--reps", reps])
+    assert a.reps == 4
+    assert '--reps "$HARVEST_REPS"' in (SCRIPTS / "4_harvest.sh").read_text()
 
 
 @pytest.mark.parametrize("arg", ["", "0", "x", "-1", "1.5"])

@@ -1,8 +1,9 @@
 #!/bin/bash
 # Step 4 of a round: export the loop's final teacher package to <round>/teacher_final/skills (the next round's
-# bench.seed), then run it on fresh student failures of the train_raw scenes and keep the verified rescues
-# (python -m locomani.bench.locoman harvest, bc1 then bc3 then bc6), in the systemd user unit locoman-harvest (memory cap
-# 16G), log <round>/harvest.log. Refuses when the loop accepted no package (final = seed). Needs step 1's server.
+# bench.seed), then run it on fresh student failures of the train_raw scenes, HARVEST_REPS policy seeds per scene
+# (env.sh: 4), and keep the verified rescues (python -m locomani.bench.locoman harvest, bc1 then bc3 then bc6, one
+# episode at a time), in the systemd user unit locoman-harvest (memory cap 16G), log <round>/harvest.log. Refuses when
+# the loop accepted no package (final = seed). Needs step 1's server.
 #
 #   scripts/locoman/4_harvest.sh <round>
 set -euo pipefail
@@ -12,7 +13,8 @@ if [ "${2:-}" = --run ]; then # inside the unit
   for t in "${TASKS[@]}"; do
     rc=0
     # shellcheck disable=SC2086  # $B is a list of --set arguments
-    "$PY" -m locomani.bench.locoman harvest "$t" --skills "$R/teacher_final/skills" --out "$R/harvest/$t" $B || rc=$?
+    "$PY" -m locomani.bench.locoman harvest "$t" --skills "$R/teacher_final/skills" --out "$R/harvest/$t" \
+      --reps "$HARVEST_REPS" $B || rc=$?
     echo "harvest $t exit=$rc $(date +%T)"
   done
   echo "verified rescues: $(find "$R/harvest" -path '*/rescues/*.pkl' | wc -l)"
@@ -42,4 +44,5 @@ unit_active locoman-serve || die "the round's server is not running: scripts/loc
 if [ -e "$R/harvest" ]; then die "$R/harvest exists: move it away to harvest again"; fi
 
 start_unit locoman-harvest 16G "$R/harvest.log" --working-directory="$REPO" -- "$REPO/scripts/locoman/4_harvest.sh" "$ROUND" --run
+echo "  $HARVEST_REPS policy seeds per train_raw scene, one episode at a time"
 echo "  next, when the unit has stopped: scripts/locoman/5_dataset.sh $ROUND"
