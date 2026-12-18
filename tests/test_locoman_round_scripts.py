@@ -1,0 +1,67 @@
+"""The step scripts of one round of the LocoMan outer loop (scripts/locoman/): they parse, every round resolves its own
+paths, student, pools, teacher seed and baseline, and the bench switches they pass are the bed's config fields."""
+
+import os
+import shlex
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from locomani.bench.locoman.config import LocomanBenchConfig
+
+REPO = Path(__file__).resolve().parents[1]
+SCRIPTS = REPO / "scripts" / "locoman"
+NAMES = ("R", "L", "STUDENT", "POOL_DIR", "TEACHER_SEED", "BASELINE", "S", "B")
+
+
+def round_env(n) -> dict:
+    show = " ".join(f'"${k}"' for k in NAMES)
+    out = subprocess.run(
+        ["bash", "-c", f'source scripts/locoman/env.sh {n} && printf "%s\\n" {show}'],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "LOCOMAN_SANDBOXES": "/sandboxes"},
+        check=True,
+    ).stdout
+    return dict(zip(NAMES, out.split("\n")))
+
+
+@pytest.mark.parametrize("script", sorted(p.name for p in SCRIPTS.glob("*.sh")))
+def test_every_script_parses(script):
+    subprocess.run(["bash", "-n", str(SCRIPTS / script)], check=True)
+    if script != "env.sh":
+        assert os.access(SCRIPTS / script, os.X_OK), script
+        assert "\nset -euo pipefail\n" in (SCRIPTS / script).read_text()
+
+
+def test_round_one_is_the_70k_student_from_the_empty_seed():
+    e = round_env(1)
+    assert e["R"] == "outputs/locoman/round1" and e["L"] == "outputs/locoman/locoman.json"
+    assert (e["STUDENT"], e["POOL_DIR"], e["TEACHER_SEED"]) == ("gr00t-70k", "outputs/locoman_bench_pools", "")
+    assert e["BASELINE"] == "outputs/locoman/round1/eval_70k" and e["S"] == "/sandboxes/locoman-bc-round1"
+
+
+def test_a_later_round_follows_the_one_before():
+    e = round_env(3)
+    assert e["R"] == "outputs/locoman/round3" and e["L"] == "outputs/locoman/round3/locoman.json"
+    assert e["STUDENT"] == "gr00t-round2" and e["POOL_DIR"] == "outputs/locoman_bench_pools_round3"
+    assert e["TEACHER_SEED"] == "outputs/locoman/round2/teacher_final/skills"
+    assert e["BASELINE"] == "outputs/locoman/round2/eval_cand" and e["S"] == "/sandboxes/locoman-bc-round3"
+
+
+@pytest.mark.parametrize("n", [1, 2])
+def test_the_bench_switches_are_config_fields(n):
+    e = round_env(n)
+    words = shlex.split(e["B"])
+    assert words[::2] == ["--set"] * (len(words) // 2)
+    cfg = LocomanBenchConfig().with_overrides(words[1::2])
+    assert (cfg.student, cfg.pool_dir, cfg.locoman_config) == (e["STUDENT"], e["POOL_DIR"], e["L"])
+    assert cfg.policy == "tcp://127.0.0.1:5555" and cfg.render is True
+
+
+@pytest.mark.parametrize("arg", ["", "0", "x", "-1", "1.5"])
+def test_a_round_is_a_positive_number(arg):
+    out = subprocess.run([str(SCRIPTS / "status.sh"), arg], cwd=REPO, capture_output=True, text=True)
+    assert out.returncode == 1 and "usage: status.sh <round: 1, 2, ...>" in out.stderr

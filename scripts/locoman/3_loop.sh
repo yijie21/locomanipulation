@@ -1,0 +1,27 @@
+#!/bin/bash
+# Step 3 of a round: the teacher's RSI inner loop in the round's sandbox, in the systemd user unit locoman-loop (memory
+# cap 24G), log <sandbox>/loop.log. The roles call `claude -p` (model cost: it stops at the cap, default 100 USD); it also
+# stops after two iterations without progress, then runs the final package on the sealed set. `--stub` runs one
+# iteration with canned role answers instead (no model calls) to check the plumbing. Needs step 1's server.
+#
+#   scripts/locoman/3_loop.sh <round> [<cost cap in USD> | --stub]
+set -euo pipefail
+source "$(dirname "$0")/env.sh" "${1:-}"
+
+arg=${2:-100}
+need "$S/scripts/rsi/loop.py" "build the sandbox first: scripts/locoman/2_sandbox.sh $ROUND"
+unit_active locoman-serve || die "the round's server is not running: scripts/locoman/1_serve.sh $ROUND"
+if [ "$arg" = --stub ]; then
+  run=(run locoman_bc --stub --max-iters 1)
+  cost=()
+else
+  [[ $arg =~ ^[0-9]+([.][0-9]+)?$ ]] || die "the cost cap must be a number of USD, or --stub: $arg"
+  command -v claude >/dev/null || die "claude is not on PATH (the roles run claude -p)"
+  run=(run locoman_bc)
+  cost=(--setenv=RSI_COST_CAP_USD="$arg")
+fi
+
+start_unit locoman-loop 24G "$S/loop.log" --working-directory="$S" --setenv=RSI_GPUS=0 "${cost[@]}" -- \
+  "$LPY" scripts/rsi/loop.py "${run[@]}"
+echo "  progress and cost: (cd $S && $LPY scripts/rsi/loop.py status locoman_bc)"
+echo "  when the unit has stopped: $H/sealed/summary.json (final package, sealed rescues)"

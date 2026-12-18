@@ -96,8 +96,22 @@ def test_harvest_keeps_the_shortest_slice_per_episode(tmp_path):
     for name, value in rescues.items():
         (tmp_path / name).write_bytes(pickle.dumps(value))
     best = ds.harvest([tmp_path], ("T/a", "T/b"))
-    assert list(best) == [("T/a", 0, "nominal", 0), ("T/a", 1, "nominal", 0), ("T/b", 0, "nominal", 0)]
-    assert best[("T/a", 0, "nominal", 0)][0].name == "a_short.pkl"
+    assert list(best) == [("T/a", 0, "nominal", 0, 0), ("T/a", 1, "nominal", 0, 0), ("T/b", 0, "nominal", 0, 0)]
+    assert best[("T/a", 0, "nominal", 0, 0)][0].name == "a_short.pkl"
+
+
+def test_the_rounds_rescues_of_one_scene_all_enter(tmp_path):
+    # the outer loop's rounds harvest the same scenes and seeds: each round's root keeps its own rescue
+    rounds = [tmp_path / f"round{k}" / "harvest" for k in (1, 2)]
+    for root, ids in zip(rounds, ([S, R, R, R, S], [S, S, S, B, S])):
+        (root / "bc1" / "rescues").mkdir(parents=True)
+        (root / "bc1" / "rescues" / "T_a_s00_r0.pkl").write_bytes(pickle.dumps(item("T/a", 0, ids)))
+    best = ds.harvest(rounds, ("T/a",))
+    assert list(best) == [("T/a", 0, "nominal", 0, 0), ("T/a", 0, "nominal", 0, 1)]
+    assert [path.parts[-5] for path, _ in best.values()] == ["round1", "round2"]
+    for roots in ([rounds[0], rounds[0]], [rounds[1], rounds[1] / "bc1"], [tmp_path, rounds[0]]):
+        with pytest.raises(ValueError, match="harvest roots overlap"):
+            ds.harvest(roots, ("T/a",))
 
 
 def write_base(root, pa, pq):

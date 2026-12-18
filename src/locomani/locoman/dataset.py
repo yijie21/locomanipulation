@@ -99,15 +99,24 @@ def episode_key(item):
 
 
 def harvest(roots, tasks, pre_context_ticks=0, segment_weights=DEFAULT_SEGMENT_WEIGHTS):
-    """The shortest supervised slice per (task, scene, suite, pert_seed) over all pickles under `roots`."""
+    """The shortest supervised slice per (task, scene, suite, pert_seed) of each root, keyed by that and the root's
+    index: every root keeps its own. The rounds of the outer loop harvest the same scenes with the same seeds (their
+    students and teacher packages differ), so the rounds' roots together train the student on all their rescues
+    (2026-12-17). Roots that are the same directory or lie inside one another are refused (one rescue would count twice).
+    """
+    resolved = [Path(r).resolve() for r in roots]
+    for i, a in enumerate(resolved):
+        for b in resolved[i + 1 :]:
+            if a == b or a in b.parents or b in a.parents:
+                raise ValueError(f"harvest roots overlap: {a} and {b}")
     best = {}
-    for root in roots:
+    for index, root in enumerate(roots):
         for path in sorted(Path(root).rglob("*.pkl")):
             item = pickle.loads(path.read_bytes())
             if item["task_id"] not in tasks:
                 continue
             selected = select_trajectory(item, pre_context_ticks, segment_weights)
-            key = episode_key(item)
+            key = (*episode_key(item), index)
             if selected is not None and (key not in best or selected[0] < best[key][1][0]):
                 best[key] = path, selected
     return dict(sorted(best.items()))

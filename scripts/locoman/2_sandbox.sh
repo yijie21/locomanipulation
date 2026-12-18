@@ -1,0 +1,58 @@
+#!/bin/bash
+# Step 2 of a round: the loop sandbox <sandboxes>/locoman-bc-round<k> (scripts/rsi/sandbox.py, which draws the
+# diagnostic and acceptance ids), its family file pointed at the round's student, LocomanConfig and pools, and from
+# round 2 on `bench.seed` = round k-1's final teacher package: the loop starts from it, it is the gate's first incumbent,
+# and the sandbox's read-only copy shows it instead of the empty seed. Checks the sandbox (backend_bench.audit) and
+# commits the edits in the sandbox's own git. No simulation.
+#
+#   scripts/locoman/2_sandbox.sh <round>
+set -euo pipefail
+source "$(dirname "$0")/env.sh" "${1:-}"
+
+if ! pools_full; then
+  pool_counts
+  die "the pools in $POOL_DIR are not full (60 per pool): scripts/locoman/1b_pools.sh $ROUND"
+fi
+need "$L" "scripts/locoman/1_serve.sh $ROUND writes it"
+if [ -n "$TEACHER_SEED" ]; then need "$TEACHER_SEED/skill.py" "4_harvest.sh $((ROUND - 1)) exports round $((ROUND - 1))'s final package"; fi
+if [ -e "$S" ]; then die "$S exists (one sandbox per round)"; fi
+
+python3 scripts/rsi/sandbox.py "$S" locoman_bc
+cd "$S"
+"$LPY" - "$ENDPOINT" "$STUDENT" "$L" "$POOL_DIR" "$TEACHER_SEED" "$ROUND" <<'EOF'
+import json
+import shutil
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "scripts/rsi")
+endpoint, student, cfg, pool_dir, seed, rnd = sys.argv[1:]
+path = Path("scripts/rsi/families/locoman_bc.json")
+fam = json.loads(path.read_text())
+fam["bench"]["config"] = dict(policy=endpoint, student=student, render=True, locoman_config=cfg, pool_dir=pool_dir)
+if seed:
+    fam["bench"]["seed"] = seed
+    fam["about"] += (
+        f" Round {rnd} of the outer loop: the package starts from round {int(rnd) - 1}'s final package ({seed}),"
+        " not from the empty seed."
+    )
+path.write_text(json.dumps(fam, indent=1) + "\n")
+
+import backend_bench as BB  # noqa: E402
+import bench_common as C  # noqa: E402
+
+fam = BB.load("locoman_bc")
+nest = Path(fam["sandbox"]["dir"])
+if seed:  # the read-only copy sandbox.py made is the adapter's empty seed: show the package the round starts from
+    stale = nest / BB.ADAPTERS["locoman"]["seed"]
+    if stale.is_dir():
+        shutil.rmtree(stale)
+    C._copy(BB.base_dir(fam), nest / BB.base_rel(fam))
+bad = BB.audit(Path("."))
+if bad:
+    sys.exit("sandbox audit: " + "; ".join(bad))
+print(f"family: bench.config {json.dumps(fam['bench']['config'])}; seed package {BB.base_dir(fam)}")
+EOF
+git add -A
+git -c user.name=rsi-scene -c user.email=rsi-scene@localhost commit -q -m "round $ROUND: student $STUDENT${TEACHER_SEED:+, seed package $TEACHER_SEED}"
+echo "sandbox $S ready; next: scripts/locoman/3_loop.sh $ROUND"

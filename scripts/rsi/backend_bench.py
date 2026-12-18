@@ -5,7 +5,11 @@ sealed) through the adapter's own command, `python -m locomani.bench.<name> run 
 
     "bench": {"name": "simple" | "locomanilab" | "bigym2" | "humanoidarena" | "locoman", "root": <a bench worktree>, "options": {BenchOptions overrides},
               "config": {the adapter's config fields, --set k=v; e.g. slots}, "python": optional, "files": optional globs,
-              "render": "every_step" optional, "memo": true optional}
+              "render": "every_step" optional, "memo": true optional,
+              "seed": optional, the package the loop starts from, below the root (default: the adapter's seed)}
+
+`bench.seed` lets a later round of an outer loop start from an earlier round's final package (LocoMan, 2026-12-17): it is
+the read-only seed and the gate's first incumbent, exactly as the adapter's own seed is when the key is absent.
 
 What is written once here: the runner's argv, the signature (the adapter's files, the resolved switches), the adapter's static
 guard, the package layout, the sandbox copy and audit, the work units and their slots, and the ONE `run_jobs`. The modules it
@@ -294,6 +298,10 @@ def check_bench(fam: dict) -> None:
         raise ValueError(f"{fam.get('name')}: bench.render {C.render_mode(fam)!r} is not one of {C.RENDER_MODES}")
     if P.seeded(ad):
         P.check_seeded(fam, ad)
+    if "seed" in b:
+        rel = b["seed"]
+        if not isinstance(rel, str) or not rel or Path(rel).is_absolute() or ".." in Path(rel).parts:
+            raise ValueError(f"{fam.get('name')}: bench.seed {rel!r} must be a relative path below bench.root")
 
 
 def load(name: str) -> dict:
@@ -331,13 +339,17 @@ def bed_root(fam: dict) -> Path:
 
 
 def base_rel(fam: dict) -> str:
-    return adapter(fam)["seed"]
+    """The seed package below the bench root: the family's `bench.seed` (an earlier round's final package), else the
+    adapter's own seed."""
+    return (bench(fam) or {}).get("seed") or adapter(fam)["seed"]
 
 
 def base_dir(fam: dict) -> Path:
     """The seed package: a read-only source. Nothing writes or deletes inside it (guard_write); the working package is a
     loop-owned copy (package_dir)."""
     b = (bed_root(fam) / base_rel(fam)).resolve()
+    if (bench(fam) or {}).get("seed") and not b.is_dir():
+        raise ValueError(f"{fam.get('name')}: bench.seed {b} is not a directory")
     C.PROTECTED.add(b)
     return b
 

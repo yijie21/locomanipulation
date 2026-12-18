@@ -1,11 +1,15 @@
 """The LocoMan bed is registered: its switches resolve, `python -m locomani.bench table` lists it, the loop's adapter
 table and family file agree with the bed's pools and tasks, and the hidden pool blocks fall inside the built pools."""
 
+import copy
 import io
 import json
+import shutil
 import sys
 from contextlib import redirect_stdout
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 RSI = REPO / "scripts" / "rsi"
@@ -86,3 +90,43 @@ def test_the_family_file_and_the_hidden_blocks(tmp_path):
         "scripts/rsi/families/locoman_bc_tasks.jsonl",
     ):
         assert f in keep and (REPO / f).exists(), f
+
+
+def test_a_later_round_starts_from_an_earlier_rounds_final_package(tmp_path, monkeypatch):
+    # bench.seed (2026-12-17): the seed package, the gate's first incumbent and the sandbox's read-only copy all come from
+    # the named package below the bench root; without the key they are the adapter's empty seed
+    from locomani.bench.locoman import guard
+
+    fam = copy.deepcopy(BB.load("locoman_bc"))
+    root = tmp_path / "root"
+    root.mkdir()
+    for d in ("src", "configs"):
+        (root / d).symlink_to(REPO / d)
+    fam["bench"]["root"] = str(root)
+    assert BB.base_rel(fam) == BB.ADAPTERS["locoman"]["seed"]
+    seed = REPO / BB.ADAPTERS["locoman"]["seed"]
+    rel = "outputs/locoman/round1/teacher_final/skills"
+    shutil.copytree(seed, root / rel, ignore=shutil.ignore_patterns("__pycache__"))
+    (root / rel / "skill.py").write_text((seed / "skill.py").read_text() + "\n# round 1 final package\n")
+    fam["bench"]["seed"] = rel
+    BB.check_bench(fam)
+    assert BB.base_rel(fam) == rel and BB.base_dir(fam) == (root / rel).resolve()
+    assert BB.layout(fam)["seed"] == (root / rel).resolve()
+    monkeypatch.setenv("RSI_PACKAGE_ROOT", str(tmp_path / "state"))
+    pkg = BB.ensure_package(fam)
+    assert "# round 1 final package" in (pkg / "skill.py").read_text()
+    assert guard.check(BB.base_dir(fam), pkg)["ok"]
+    with pytest.raises(BB.BaseWriteRefused):
+        BB.guard_write(fam, root / rel / "skill.py")
+    dest = tmp_path / "sandbox"
+    dest.mkdir()
+    BB.sandbox(dest, fam)
+    copied = dest / fam["sandbox"]["dir"] / rel / "skill.py"
+    assert "# round 1 final package" in copied.read_text()
+    for bad in ("", "/abs/skills", "../skills", "outputs/../../skills"):
+        fam["bench"]["seed"] = bad
+        with pytest.raises(ValueError, match="relative path below bench.root"):
+            BB.check_bench(fam)
+    fam["bench"]["seed"] = "outputs/locoman/round0/teacher_final/skills"
+    with pytest.raises(ValueError, match="is not a directory"):
+        BB.base_dir(fam)

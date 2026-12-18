@@ -1,0 +1,105 @@
+# The paths, labels and helpers of one round of the LocoMan outer loop (docs/locoman.md 3.10). Every step script of this
+# directory sources it with the round number:
+#
+#   source "$(dirname "$0")/env.sh" "${1:-}"
+#
+# Round 1: the student is checkpoint-70000, its pools and baseline were built in 3.2 and 3.4, the teacher starts from the
+# adapter's empty seed. Round k > 1: the student is round k-1's candidate, it gets pools of its own (1b_pools.sh), the
+# teacher starts from round k-1's final package (bench.seed), and the new candidate is trained from checkpoint-70000 on
+# the correction data of rounds 1..k together (5_dataset.sh).
+# shellcheck shell=bash
+
+die() {
+  echo "error: $*" >&2
+  exit 1
+}
+
+ROUND=${1:-}
+[[ $ROUND =~ ^[1-9][0-9]*$ ]] || die "usage: $(basename "$0") <round: 1, 2, ...>"
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+cd "$REPO"
+
+PY=third_party/SIMPLE/.venv/bin/python                            # simulation: evaluation, pools, harvest, dataset
+G=third_party/LocoMan/train/.venv-gr00t/bin/python                # GR00T: the policy server and training
+LPY=$REPO/third_party/GR00T-WholeBodyControl/.venv_sim/bin/python # the RSI loop
+BASE=datasets/locoman/data/sonic_six_mujoco_left
+CKPT70K=datasets/locoman/models/gr00t/checkpoint-70000
+COSMOS=datasets/locoman/models/gr00t/nvidia/Cosmos-Reason2-2B
+GR00T_ROOT=third_party/LocoMan/train/repo/Isaac-GR00T
+CUDA=/usr/local/cuda-12.8
+ENDPOINT=tcp://127.0.0.1:5555
+TASKS=(bc1 bc3 bc6)
+SANDBOXES=${LOCOMAN_SANDBOXES:-$HOME/workspace/code/rsi-scene} # where the rounds' loop sandboxes go
+
+R=outputs/locoman/round$ROUND                        # this round's outputs
+S=$SANDBOXES/locoman-bc-round$ROUND                  # this round's loop sandbox
+H=$S/outputs/scene_rsi_20261016_hidden/locoman_bc    # its hidden tree: the gate and the sealed set
+if [ "$ROUND" -eq 1 ]; then
+  PREV=""
+  L=outputs/locoman/locoman.json          # checkpoint-70000 at exec_steps 40
+  STUDENT=gr00t-70k
+  POOL_DIR=outputs/locoman_bench_pools
+  TEACHER_SEED=""                         # the adapter's empty seed package (decision Q23 A)
+  BASELINE=$R/eval_70k                    # <BASELINE>_pilot and <BASELINE>_retention
+else
+  PREV=outputs/locoman/round$((ROUND - 1))
+  L=$R/locoman.json                       # 1_serve.sh writes it: round 1's config with round k-1's candidate
+  STUDENT=gr00t-round$((ROUND - 1))
+  POOL_DIR=outputs/locoman_bench_pools_round$ROUND
+  TEACHER_SEED=$PREV/teacher_final/skills # 4_harvest.sh of round k-1 exports it
+  BASELINE=$PREV/eval_cand                # round k-1's evaluation of its candidate, the student of this round
+fi
+B="--set policy=$ENDPOINT --set student=$STUDENT --set render=true --set locoman_config=$L --set pool_dir=$POOL_DIR"
+export PYTHONPATH=src
+
+need() { [ -e "$1" ] || die "$1 is missing: $2"; }
+unit_active() { systemctl --user is-active -q "$1"; }
+port_busy() { ss -ltn 2>/dev/null | grep -q ":${ENDPOINT##*:} "; }
+
+# start_unit <unit> <MemoryMax> <log> [systemd-run options ...] -- <command ...>
+# A detached systemd user unit: over its memory cap only this job stops (not VS Code or the desktop), and its log starts
+# empty. Relative log paths are below the repository.
+start_unit() {
+  local unit=$1 mem=$2 log=$3 opts=()
+  shift 3
+  while [ $# -gt 0 ] && [ "$1" != -- ]; do
+    opts+=("$1")
+    shift
+  done
+  [ "${1:-}" = -- ] || die "start_unit: no -- before the command"
+  shift
+  if unit_active "$unit"; then die "$unit is still running (stop it with: systemctl --user stop $unit)"; fi
+  systemctl --user reset-failed "$unit" 2>/dev/null || true
+  case $log in /*) ;; *) log=$REPO/$log ;; esac
+  mkdir -p "$(dirname "$log")"
+  systemd-run --user --quiet --unit="$unit" --setenv=PATH="$PATH" -p MemoryMax="$mem" \
+    -p StandardOutput=truncate:"$log" -p StandardError=inherit "${opts[@]}" "$@"
+  echo "started $unit (memory cap $mem), log $log"
+  echo "  running? systemctl --user is-active $unit    stop: systemctl --user stop $unit"
+}
+
+# wait_serving <unit> <log>: until the GR00T server prints its "serving" line (at most 10 minutes)
+wait_serving() {
+  local _
+  for _ in $(seq 1 120); do
+    if grep -q '"serving"' "$2" 2>/dev/null; then
+      grep '"serving"' "$2" | tail -n 1
+      return 0
+    fi
+    unit_active "$1" || die "$1 stopped before serving: see $2 and journalctl --user -u $1"
+    sleep 5
+  done
+  die "$1 is not serving after 10 minutes: see $2"
+}
+
+entries() { cat "$POOL_DIR/train_raw/$1/$2/entries.jsonl" 2>/dev/null | wc -l; }
+pool_counts() {
+  local t
+  for t in "${TASKS[@]}"; do echo "  $t: P $(entries "$t" P)  A $(entries "$t" A)  S $(entries "$t" S)"; done
+}
+pools_full() {
+  local t p
+  for t in "${TASKS[@]}"; do
+    for p in P A S; do [ "$(entries "$t" "$p")" -ge 60 ] || return 1; done
+  done
+}
