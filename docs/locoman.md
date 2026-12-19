@@ -2,7 +2,7 @@
 
 这条线让 RSI 循环改写 Teacher 的技能代码。Teacher 在 GR00T 学生失败的地方接管，把任务做对后交还给学生；这样得到的纠正数据用来微调学生。代码在分支 `locoman-henry` 上。每个设计决定和它的来由见[方案](handoff/locoman-rsi-teacher-plan-20261215.md)。
 
-**现在的状态**：代码已写完，替身场景上的冒烟测试也跑通了。本机 2026-12-16 做完了第 1 节：官方仓库、数据、checkpoint-70000 和演示集都已就位，运行时目录和配置文件已生成，GR00T 环境也建好了；推理服务在一个评测场景上跑通了 200 tick。2026-12-16 到 17 日又跑了真实回合：学生节奏对比、70k 基线、三个任务的失败池，以及 `loop.py` 的 `--stub`。还没跑过的：RSI 的真实迭代、纠正数据采集和训练。跑之前先看第 4 节。
+**现在的状态**：代码已写完，替身场景上的冒烟测试也跑通了。本机 2026-12-16 做完了第 1 节：官方仓库、数据、checkpoint-70000 和演示集都已就位，运行时目录和配置文件已生成，GR00T 环境也建好了；推理服务在一个评测场景上跑通了 200 tick。2026-12-16 到 17 日又跑了真实回合：学生节奏对比、70k 基线、三个任务的失败池，以及 `loop.py` 的 `--stub`。2026-12-18 第 1 轮的 RSI 内环真实跑完（3.10 第 3 步）。还没跑过的：纠正数据采集和训练。跑之前先看第 4 节。
 
 所有命令都在仓库根目录执行。
 
@@ -466,46 +466,128 @@ $PY -m locomani.locoman.evaluate report \
 
 #### 第 1 轮：逐步运行
 
-每一步都在仓库根目录执行。耗时长的步骤立即返回，之后用 systemctl --user is-active 加单元名查看，显示 inactive 才算跑完；`scripts/locoman/status.sh 1` 能一次看全部单元和产出。第 1 轮的失败池和基线已经有了（3.2、3.4），跳过 1b。
+下面的命令按顺序在仓库根目录执行，上一步跑完再跑下一步，每行都可以直接复制。第 1 轮的失败池和 70k 基线已经有了（3.2、3.4），跳过 1b。第 3、4、6、7b 步放进 systemd 用户单元，脚本立刻返回；接着的 `while` 行一直等到单元停下。按 Ctrl-C 只退出等待，单元照跑，之后用 `scripts/locoman/status.sh 1` 一次看全部单元和产出。下面的路径除非注明，都在 `outputs/locoman/round1/` 下。
+
+**开始前**
 
 ```bash
-scripts/locoman/status.sh 1                 # 起点：locoman-serve 为 inactive，三个池各 60 条
-scripts/locoman/1_serve.sh 1                # 学生服务，等到打印 serving 才返回
-scripts/locoman/2_sandbox.sh 1              # 沙盒，前台
-scripts/locoman/3_loop.sh 1 100             # 真实内环，花费上限 100 USD，立即返回
-systemctl --user is-active locoman-loop     # 等到 inactive
-scripts/locoman/4_harvest.sh 1              # 导出最终包、采纠正数据，立即返回
-systemctl --user is-active locoman-harvest  # 等到 inactive
-scripts/locoman/5_dataset.sh 1              # 纠正数据集和可学性检查，前台
-scripts/locoman/6_train.sh 1                # 停掉学生服务，训练，立即返回
-systemctl --user is-active locoman-train    # 等到 inactive，约 1 小时
-scripts/locoman/6b_export.sh 1              # 合并权重，前台
-scripts/locoman/7a_serve_candidate.sh 1     # 候选学生服务，等到打印 serving 才返回
-scripts/locoman/7b_eval.sh 1                # 评测，立即返回
-systemctl --user is-active locoman-eval     # 等到 inactive，约 1 小时
-scripts/locoman/7c_report.sh 1              # 报告，前台
+echo "$LOCOMANI_WORKSPACE"                  # 要打印工作区路径；空的话先 export LOCOMANI_WORKSPACE=$HOME/workspace
+scripts/locoman/status.sh 1                 # 三个任务的 P、A、S 池各 60 条
 ```
 
-每一步跑完的标志和产出（`outputs/locoman/round1/` 下，除非注明）：
+单元不读 `~/.bashrc`，脚本把这个 shell 里的 `PATH`、`LOCOMANI_WORKSPACE`、`LOCOMANI_TMP` 传进去。少了 `LOCOMANI_WORKSPACE`，第 3 步会在第一个角色处失败（2026-12-18 遇到过），所以 `3_loop.sh` 启动前会检查。
 
-| 步 | 跑完的标志 | 产出 |
-|---|---|---|
-| 1 `1_serve.sh` | 打印 serving 那一行 | `serve.log` |
-| 2 `2_sandbox.sh` | 打印沙盒路径和 ready | 沙盒 `~/workspace/code/rsi-scene/locoman-bc-round1`（`LOCOMAN_SANDBOXES` 可改） |
-| 3 `3_loop.sh` | `locoman-loop` 为 inactive | 沙盒里的 `loop.log`；封存集结果在沙盒的 `outputs/scene_rsi_20261016_hidden/locoman_bc/sealed/summary.json` |
-| 4 `4_harvest.sh` | `locoman-harvest` 为 inactive，`harvest.log` 末尾有一行 verified rescues | `teacher_final/skills`、`harvest/<任务>/` |
-| 5 `5_dataset.sh` | 返回 | `corr/`、`learnability.json` |
-| 6 `6_train.sh` | `locoman-train` 为 inactive | `train_plan.json`、`train.log`、`train/checkpoint-1200` |
-| 6b `6b_export.sh` | 打印 candidate runtime 那一行 | `export/`、`candidate_runtime.txt` |
-| 7a `7a_serve_candidate.sh` | 打印 serving 那一行 | `serve_cand.log` |
-| 7b `7b_eval.sh` | `locoman-eval` 为 inactive | `eval_cand_pilot/`、`eval_cand_retention/`、`eval_cand.log` |
-| 7c `7c_report.sh` | 返回，提示读 report.md | `report.md`、`report.json` |
+**第 1 步：学生推理服务**
 
-注意：
-- 只有第 3 步花 LLM 费用（`claude -p`，花到上限就停），其余步骤都在本机。
-- 第 1 到 4 步之间推理服务一直开着，第 4 步要用它；第 6 步会停掉它。第 7a 另起候选的服务。
-- 第 4 步的 verified rescues 为 0 时，先停下复盘，不要直接训练。
-- 第 4 步每个 train_raw 场景跑 4 个种子（`scripts/locoman/env.sh` 的 `HARVEST_REPS`），三个任务共 452 局（BC1 39 个场景，BC3、BC6 各 37 个），一次只跑一局。按节奏 40 下的失败率，约 90 局要 Teacher 接管，这是本轮纠正数据条数的上限。耗时没实测，粗估 2–3 小时：按 70k 试点评测里每局的实测时长（成功的局 BC1 约 9 秒、BC3 约 16 秒、BC6 约 8 秒；跑满时限的失败局约 20、36、15 秒），下限只算学生的部分，上限假定每个接管局的接管、交还和带相机重放再花两倍时间。采集不能续跑：中途停掉要先移走 `harvest/`，再从头跑。
+```bash
+scripts/locoman/1_serve.sh 1                # 等到打印 serving 那一行才返回，最多 10 分钟
+```
+
+服务一直开到第 6 步，第 3、4 步都要用它。`locoman-serve` 已经是 active 时，脚本会报端口被占用，跳过这一步就行。
+
+**第 2 步：沙盒**
+
+```bash
+scripts/locoman/2_sandbox.sh 1              # 前台，最后打印沙盒路径和 ready
+```
+
+沙盒是 `~/workspace/code/rsi-scene/locoman-bc-round1`（`LOCOMAN_SANDBOXES` 可改），从当前提交导出，所以改过的代码要先提交。沙盒已存在时脚本拒绝。要换一个新沙盒从头跑第 3 步，先把旧沙盒和角色的临时目录改名留档，再重跑这一步；改名的目标名不能已经存在：
+
+```bash
+mv ~/workspace/code/rsi-scene/locoman-bc-round1 ~/workspace/code/rsi-scene/locoman-bc-round1-old
+mv $LOCOMANI_WORKSPACE/tmp/rsi_scene_locoman-bc-round1 $LOCOMANI_WORKSPACE/tmp/rsi_scene_locoman-bc-round1-old
+```
+
+**第 3 步：Teacher 的 RSI 内环**（只有这一步花 LLM 费用）
+
+```bash
+scripts/locoman/3_loop.sh 1 100             # 花费上限 100 USD，立即返回
+scripts/locoman/status.sh 1                 # 随时看进度：末尾是账本的最后几行和命中率
+while systemctl --user is-active -q locoman-loop; do sleep 600; done
+systemctl --user is-active locoman-loop     # inactive 是正常停下；failed 看沙盒里的 loop.log
+```
+
+内环停下时自动在封存集上跑最终包。看结果：
+
+```bash
+H=~/workspace/code/rsi-scene/locoman-bc-round1/outputs/scene_rsi_20261016_hidden/locoman_bc
+python3 -c "import json,sys; s=json.load(open(sys.argv[1])); f=s['final']; v=s['versions'][f]; print(f, v['ok'], v['n'], v['per_task'])" $H/sealed/summary.json
+```
+
+打印最终包、封存集救回数、局数和每个任务的救回。2026-12-18 那次跑了约 7 小时、3 轮、41.6 USD，打印 `01_f8adda681dff 20 60 {'bc1': '5/20', 'bc3': '10/20', 'bc6': '5/20'}`。
+- 最终包是 `seed` 时，说明一份包都没被接受，先停下复盘。
+- 中途失败或被停掉：修好后在同一个沙盒里重跑 `scripts/locoman/3_loop.sh 1 100`，loop 从账本续跑。`loop.log` 会被清空重写，旧日志要留就先复制出来。
+
+**第 4 步：导出最终包，采纠正数据**
+
+```bash
+scripts/locoman/4_harvest.sh 1              # 立即返回，要 locoman-serve 开着
+while systemctl --user is-active -q locoman-harvest; do sleep 300; done
+tail -n 1 outputs/locoman/round1/harvest.log   # verified rescues: 救回局数
+```
+
+- 做什么：先把最终包复制到 `teacher_final/skills`；然后每个 train_raw 场景跑 4 个种子（`scripts/locoman/env.sh` 的 `HARVEST_REPS`），三个任务共 452 局，一次一局（BC1 39 个场景，BC3、BC6 各 37 个）。学生失败的局由 Teacher 接管，救回的局重放核对后存进 `harvest/<任务>/rescues/`，一个 pkl 加一个 mp4。
+- 条数：按节奏 40 下的失败率，约 90 局要 Teacher 接管，这是本轮纠正数据条数的上限。
+- 耗时：没实测，粗估 2–3 小时。
+  - 按 70k 试点评测里每局的实测时长：成功的局 BC1 约 9 秒、BC3 约 16 秒、BC6 约 8 秒；跑满时限的失败局约 20、36、15 秒。
+  - 下限只算学生的部分；上限假定每个接管局的接管、交还和带相机重放再花两倍时间。
+- 救回局数为 0 时，先停下复盘，不要训练。
+- 采集不能续跑：中途停掉要先执行 `mv outputs/locoman/round1/harvest outputs/locoman/round1/harvest-old`，再重跑这一步。
+
+**第 5 步：纠正数据集和可学性检查**
+
+```bash
+scripts/locoman/5_dataset.sh 1              # 前台，先打印每轮的救回局数
+```
+
+得到 `corr/`（LeRobot 格式，第 1 到 k 轮合并）和 `learnability.json`。`corr/` 已存在时脚本拒绝，要先移走。
+
+**第 6 步：训练学生**
+
+```bash
+free -g                                     # available 一列要 ≥ 55（学生服务约占 3 GB，脚本会先停掉它）
+scripts/locoman/6_train.sh 1                # 停掉学生服务，写 train_plan.json，开始训练，立即返回
+while systemctl --user is-active -q locoman-train; do sleep 300; done
+ls outputs/locoman/round1/train/checkpoint-1200
+```
+
+1200 步，热身后每步约 3 秒，约 1 小时；进度看 `train.log`。仿真单元（loop、harvest、pools、eval）在跑时脚本直接拒绝。可用内存不足 55 GB 时它也拒绝，但学生服务这时已经停了：关掉浏览器之类的大程序后，重跑 `scripts/locoman/6_train.sh 1` 即可，服务不用再起。
+
+**第 6b 步：合并权重**
+
+```bash
+scripts/locoman/6b_export.sh 1              # 前台，最后打印 candidate runtime 那一行
+```
+
+按 WiSE 把训好的权重合回基座，得到 `export/` 和 `candidate_runtime.txt`（候选学生运行时目录的路径）。
+
+**第 7a 步：候选学生的推理服务**
+
+```bash
+scripts/locoman/7a_serve_candidate.sh 1     # 等到打印 serving 那一行才返回
+```
+
+和第 1 步的服务用同一个端口，两个不能同时开；第 6 步已经停掉了第 1 步的服务。
+
+**第 7b 步：评测候选**
+
+```bash
+scripts/locoman/7b_eval.sh 1                # 立即返回
+while systemctl --user is-active -q locoman-eval; do sleep 300; done
+scripts/locoman/status.sh 1                 # eval_cand_pilot、eval_cand_retention 两行都是 merged yes
+```
+
+试点 180 局、保留集 300 局，各分 4 个进程，约 1 小时，得到 `eval_cand_pilot/` 和 `eval_cand_retention/`。
+
+**第 7c 步：报告**
+
+```bash
+scripts/locoman/7c_report.sh 1              # 前台，和 3.2 的 70k 基线逐局配对
+cat outputs/locoman/round1/report.md
+systemctl --user stop locoman-serve-cand    # 看完报告后停掉候选服务
+```
+
+判过的条件见 3.9：BC1、BC3、BC6 合起来，候选减 70k 的成功率配对 bootstrap 95 % 区间下界大于 0。判过才开始第 2 轮；没过就停下复盘（Q12）。
 
 #### 可选：第 3 步前的假迭代
 
@@ -513,17 +595,10 @@ scripts/locoman/7c_report.sh 1              # 报告，前台
 
 ```bash
 scripts/locoman/3_loop.sh 1 --stub
-systemctl --user is-active locoman-loop     # 等到 inactive
+while systemctl --user is-active -q locoman-loop; do sleep 60; done
 mv ~/workspace/code/rsi-scene/locoman-bc-round1 ~/workspace/code/rsi-scene/locoman-bc-round1-stub
 scripts/locoman/2_sandbox.sh 1              # 重建，然后回到第 3 步
 ```
-
-几点说明：
-- 两个推理服务（1 和 7a）用同一个端口，不能同时开。`6_train.sh` 有仿真单元在跑时直接拒绝；否则它先停掉推理服务，再检查可用内存。内存不足 55 GB 时它也拒绝，但这时服务已经停了：腾出内存后重跑 `6_train.sh` 即可，服务不用再起。
-- 做过假迭代的沙盒不能直接跑真实内环：按上面的可选步骤先改名，再重建。
-- 沙盒默认放在 `~/workspace/code/rsi-scene`，环境变量 `LOCOMAN_SANDBOXES` 可以换位置。
-- systemd 单元不读 `~/.bashrc`，脚本把启动它的 shell 里的 `PATH`、`LOCOMANI_WORKSPACE`、`LOCOMANI_TMP` 传进去。少了 `LOCOMANI_WORKSPACE`，角色的临时目录会落到 `/workspace/tmp`，第 3 步在第一个角色处失败（2026-12-18 遇到过，没花费用）；`3_loop.sh` 现在启动前就检查这个目录可写。
-- 第 3 步中途失败或被停掉，修好后在同一个沙盒里重跑 `3_loop.sh 1 100` 即可：loop 从账本续跑，不用重建沙盒。`loop.log` 会被清空重写，旧日志要留就先复制出来。
 
 多轮怎么接起来（2026-12-17）：
 - Teacher：第 k 轮的族配置写着 `bench.seed`，指向第 k-1 轮 `4_harvest.sh` 导出的最终技能包。loop 从它开始改，它也是验收门的第一个现任；沙盒里给角色看的只读副本也换成它。第 1 轮从空种子开始（Q23 A）。
