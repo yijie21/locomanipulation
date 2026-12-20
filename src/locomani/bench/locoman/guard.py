@@ -52,9 +52,10 @@ FORBIDDEN_ANY = (
     "sonic_ctrl", "SonicController", "controller", "planner", "PlannerEncoder", "encoder", "MotorCommand", "step_50hz",
     "reset", "truth", "torch", "onnxruntime",
     # the episode: the judge, the root and its snapshot, the student, the seeds, the pools
-    "judge", "Judge", "OfficialJudge", "StubJudge", "outcome", "verdict", "root", "Root", "snapshot", "restore_snapshot",
-    "take_snapshot", "find_root", "run_takeover", "TakeoverResult", "TeacherConfig", "policy", "Policy", "chunk_batch",
-    "seed", "ep_seed", "scene_idx", "split", "pools", "manifest", "eval_official", "facade", "Facade", "cfg",
+    "judge", "Judge", "OfficialJudge", "PlacedJudge", "StubJudge", "outcome", "verdict", "root", "Root", "snapshot",
+    "restore_snapshot", "take_snapshot", "find_root", "run_takeover", "TakeoverResult", "TeacherConfig", "policy",
+    "Policy", "chunk_batch", "seed", "ep_seed", "scene_idx", "split", "pools", "manifest", "eval_official", "facade",
+    "Facade", "cfg",
     # files, the environment, other processes, code from strings
     "os", "sys", "pathlib", "shutil", "pickle", "json", "ctypes", "threading", "multiprocessing", "environ", "getenv",
     "open", "load", "loadtxt", "genfromtxt", "fromfile", "memmap", "save", "savez", "read_text", "read_bytes",

@@ -366,7 +366,7 @@ cd $S && $LPY scripts/rsi/loop.py status locoman_bc; cd -
 H=$S/outputs/scene_rsi_20261016_hidden/locoman_bc
 F=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['final'])" $H/sealed/summary.json)
 for t in bc1 bc3 bc6; do
-  $PY -m locomani.bench.locoman harvest $t --skills $H/gate/$F/cand/skills --out $R/harvest/$t $B
+  $PY -m locomani.bench.locoman harvest $t --skills $H/gate/$F/cand/skills --out $R/harvest/$t $B --set judge=placed
 done
 ```
 
@@ -377,6 +377,16 @@ done
 4. 救回的局整段重放一遍并录像；
 5. 重放结果和原来逐位一致，才存下来。
 
+**严格验收（`--set judge=placed`）。** 官方判定对这三个放置任务很宽：BC1 箱子第一次碰到手推车底板就算成功，这时箱子常常还在飞（1–3 m/s）；BC3 箱子还在手里、投影和货架有一点重叠就算成功。`judge=placed` 换成 `PlacedJudge`（`src/locomani/locoman/judge.py`）：官方判成功以后这一局不停，由当时的控制者继续，要连续 50 tick（1 秒）同时满足下面几条才算成功：
+- 官方的放置条件本身成立；
+- 箱子和目标面有向上的支撑接触（官方的 `supporting_contact`）；
+- 箱子中心在目标面范围内（官方的容差）；
+- 机器人没碰箱子，即已松手；
+- 箱子相对目标面的速度低于官方的 `max_speed`（0.05 m/s）；
+- 箱子倾斜不超过约 45°。
+
+摔倒、任务失败和时限照旧。找学生的失败点、Teacher 接管、带相机重放三处都用它，所以学生只拿到官方成功、箱子没放稳的局也算失败，会被接管；采集会更慢，救回率会低于官方判定下的数字。pkl 里的 `judge` 记着用的是哪个判定器。`4_harvest.sh` 默认用它（`env.sh` 的 `HARVEST_JUDGE=placed`）。评测、失败池和 RSI 内环仍用官方判定器，数字和官方可比；`run`、`check`、`pools` 收到 `judge=placed` 会拒绝，因为池里接管点的快照带着建池时的判定器。
+
 第 2 步重放记下的动作，不重新请求学生：EGL 每次渲染的图像会差几个灰度（新建的渲染器第一帧差得最多），GR00T 的动作会跟着变，重新请求就走不回同一个状态。
 
 `F` 是 `seed` 时说明一份都没被接受，先停下复盘。能并行时加 `--shard I/N`。
@@ -386,15 +396,17 @@ done
 ### 3.7 纠正数据集和可学性检查
 
 ```bash
-$PY -m locomani.locoman.dataset --base-dir $BASE --out-dir $R/corr --harvest-roots $R/harvest \
+$PY -m locomani.locoman.placed --harvest-root $R/harvest --out-dir $R/harvest_placed --locoman-config $L
+$PY -m locomani.locoman.dataset --base-dir $BASE --out-dir $R/corr --harvest-roots $R/harvest_placed \
   --third-person-dir $R/corr_third_person --locoman-config $L
 $PY -m locomani.locoman.learnability --sources demo=$BASE corr=$R/corr --out $R/learnability.json
 ```
 
 做什么：
-- 第一条把采到的局转成 LeRobot 格式的纠正数据集。每帧按控制者加权：学生 1.0、纠正 2.0、交还 1.5、整段接管 1.0、兜底 0.5，可以用 `--segment-weights` 改。
+- 第一条用 `PlacedJudge` 复核采到的局，只把通过的链接进 `$R/harvest_placed/`，见下面的“严格复核”。
+- 第二条把通过的局转成 LeRobot 格式的纠正数据集。每帧按控制者加权：学生 1.0、纠正 2.0、交还 1.5、整段接管 1.0、兜底 0.5，可以用 `--segment-weights` 改。
 - 同一条命令接着给每个纠正局渲染一段第三视角视频，供人看（`src/locomani/locoman/views.py`），见下面的“第三视角视频”。不要视频时去掉最后两个参数。
-- 第二条比较纠正数据和演示集的 motion token 分布：最近邻距离、FSQ 网格的占用情况、演示集里从没出现过的取值所占的比例（Q7 C）。
+- 第三条比较纠正数据和演示集的 motion token 分布：最近邻距离、FSQ 网格的占用情况、演示集里从没出现过的取值所占的比例（Q7 C）。
 
 得到什么：`$R/corr/`（LeRobot 目录）和 `$R/learnability.json`。纠正数据离演示集太远时，学生多半学不会，先回头查 Teacher 的 token。
 
@@ -422,6 +434,18 @@ $PY -m locomani.locoman.views --dataset-dir $R/corr --out-dir $R/corr_third_pers
 输出目录已存在时会拒绝。命令在入口处就切到 EGL 离屏渲染（显卡 0），终端里没有 DISPLAY 也能跑。
 
 2026-12-20 在本机给第 1 轮的 `corr/` 渲染过一次，输出在临时目录：36 局全部渲染，没有跳过；重放和记录的状态完全一致（最大偏差 0）；预览 83–476 KB，原片合计 80 MB；共约 6 分钟，每局 6–14 秒。
+
+**严格复核（`src/locomani/locoman/placed.py`）。** 给 `judge=placed` 之前按官方判定采的局用（pkl 里没有 `judge`，或者是 `official`）。这些局停在官方第一次判成功的那个 tick，看不出箱子之后会不会掉。每一局这样复核：
+- 从复位按记录的动作重放，判定器换成 `PlacedJudge`；`state43` 逐 tick 对比，偏离就记 `diverged`；
+- 重放完以后“松手”：保持最后一个 motion token，双手张开，最多 2 秒（`--settle-s`），不受任务时限截断；
+- 这期间 `PlacedJudge` 判成功就算通过（`placed`）。
+
+松手只用来检验记录的结束状态，不写进数据集，数据集仍只用记录里的 tick。按 `judge=placed` 采的局直接通过。通过的局在 `$R/harvest_placed/<任务>/rescues/` 下各有一个指向原 pkl 的符号链接（不链接视频）。`audit.jsonl` 每局一行，写着结论、停止原因和最后一个 tick 各项检查的结果。输出目录先写成 `<目录>.partial`，跑完才改名；两者已存在都会拒绝。
+
+2026-12-20 复核第 1 轮的 36 局，约 5 分钟：通过 12 局，BC1 11/18，BC3 1/18，重放偏差都是 0。和人工看视频的标注（标了 10 局失败）对比：
+- 人工标失败的 10 局里有 9 局没通过。ep4（BC1 s10_r2）通过了：松手后箱子正立、静止地停在手推车上；
+- 人工看着成功的 26 局里有 15 局没通过。BC1 的 ep0、6、10、14 松手后箱子从手推车边上掉到地上；BC3 有 11 局在官方判成功时箱子还在手里，悬在货架边上，中心在货架外，一松手就掉到地上；
+- 7 局松手过程的第三视角预览在 `outputs/locoman/round1/placed_release_check/`（ep0、4、8、10、20、22、27）。
 
 ### 3.8 训练学生
 
@@ -481,8 +505,8 @@ $PY -m locomani.locoman.evaluate report \
 | 1b 失败池（第 2 轮起） | `1b_pools.sh` | `locoman-pools`（32G） | 新学生的 9 个池，在 `outputs/locoman_bench_pools_round<k>/` |
 | 2 沙盒 | `2_sandbox.sh` | 前台 | 沙盒 `~/workspace/code/rsi-scene/locoman-bc-round<k>` |
 | 3 Teacher 的 RSI 内环 | `3_loop.sh` | `locoman-loop`（24G） | 沙盒里的账本和封存集结果 |
-| 4 导出最终技能包、采数据（每个场景 4 个种子） | `4_harvest.sh` | `locoman-harvest`（16G） | `teacher_final/skills`、`harvest/` |
-| 5 纠正数据集 | `5_dataset.sh` | 前台 | `corr/`（第 1 到 k 轮合并）、`corr_third_person/`（第三视角视频）、`learnability.json` |
+| 4 导出最终技能包、采数据（每个场景 4 个种子，`judge=placed`） | `4_harvest.sh` | `locoman-harvest`（16G） | `teacher_final/skills`、`harvest/` |
+| 5 严格复核、纠正数据集 | `5_dataset.sh` | 前台 | `harvest_placed/`、`corr/`（第 1 到 k 轮合并）、`corr_third_person/`（第三视角视频）、`learnability.json` |
 | 6 训练学生 | `6_train.sh` | `locoman-train`（56G） | `train/checkpoint-1200` |
 | 6b 合并权重 | `6b_export.sh` | 前台（56G） | `candidate_runtime.txt` |
 | 7a 候选的推理服务 | `7a_serve_candidate.sh` | `locoman-serve-cand`（14G） | |
@@ -552,6 +576,7 @@ tail -n 1 outputs/locoman/round1/harvest.log   # verified rescues: 救回局数
 ```
 
 - 做什么：先把最终包复制到 `teacher_final/skills`；然后每个 train_raw 场景跑 4 个种子（`scripts/locoman/env.sh` 的 `HARVEST_REPS`），三个任务共 452 局，一次一局（BC1 39 个场景，BC3、BC6 各 37 个）。学生失败的局由 Teacher 接管，救回的局重放核对后存进 `harvest/<任务>/rescues/`，一个 pkl 加一个 mp4。
+- 判定：`PlacedJudge`（`env.sh` 的 `HARVEST_JUDGE`，见 3.6 节），箱子放稳 1 秒才算救回。
 - 条数：按节奏 40 下的失败率，约 90 局要 Teacher 接管，这是本轮纠正数据条数的上限。
 - 耗时：没实测，粗估 2–3 小时。
   - 按 70k 试点评测里每局的实测时长：成功的局 BC1 约 9 秒、BC3 约 16 秒、BC6 约 8 秒；跑满时限的失败局约 20、36、15 秒。
@@ -565,16 +590,12 @@ tail -n 1 outputs/locoman/round1/harvest.log   # verified rescues: 救回局数
 scripts/locoman/5_dataset.sh 1              # 前台，先打印每轮的救回局数
 ```
 
-得到 `corr/`（LeRobot 格式，第 1 到 k 轮合并）、`corr_third_person/`（每个纠正局一段第三视角视频，右下角小窗是第一视角，见 3.7 节）和 `learnability.json`。`corr/` 或 `corr_third_person/` 已存在时脚本拒绝，要先移走。
+脚本先看每一轮有没有 `harvest_placed/`，没有就先用 `placed.py` 复核那一轮的 `harvest/`（3.7 节的“严格复核”），再打印 `round k: m of n verified rescues placed`；数据集只读 `harvest_placed/`。得到 `harvest_placed/`、`corr/`（LeRobot 格式，第 1 到 k 轮合并）、`corr_third_person/`（每个纠正局一段第三视角视频，右下角小窗是第一视角，见 3.7 节）和 `learnability.json`。`corr/` 或 `corr_third_person/` 已存在时脚本拒绝，要先移走。
 
-第 1 轮的 `corr/` 是在加视频之前建的。只补视频、不重建数据集：
-
-```bash
-PYTHONPATH=src third_party/SIMPLE/.venv/bin/python -m locomani.locoman.views \
-  --dataset-dir outputs/locoman/round1/corr --out-dir outputs/locoman/round1/corr_third_person \
-  --locoman-config outputs/locoman/locoman.json
-ls outputs/locoman/round1/corr_third_person/*.mp4   # 预览，每个不超过 500,000 字节
-```
+第 1 轮在 2026-12-20 按严格复核重建过：
+- 旧的产出改名保留：`corr-lenient/`（36 局，19643 帧）、`corr_third_person-lenient/`、`learnability-lenient.json`；中途被杀的半成品在 `corr-killed-20261220/`；
+- 新的 `corr/`：12 局，13 个 episode（BC3 只有 1 局，按任务平衡复制了一份），6222 帧；`corr_third_person/` 有 12 段预览，117–320 KB；
+- 可学性：到演示集的最近邻距离中位数 0.447（旧的 0.456），落在 FSQ 网格上的比例 0.41（旧的 0.37），没有演示集里没见过的取值。
 
 **第 6 步：训练学生**
 
@@ -694,3 +715,5 @@ scripts/locoman/2_sandbox.sh 2              # 沙盒，种子是第 1 轮的最�
 - 学生节奏已改成配置项 `LocomanConfig.exec_steps`，这一轮用 40（3.2 节）。Teacher 的决策间隔 `decide_every`（10 tick）没有变。
 - 3.6 节的 `harvest` 仍然从普通站位开局。节奏 40 下 BC6 从普通站位很少失败，所以 BC6 能采到的纠正数据会很少。要不要也改成扰动开局还没定；改的话，数据集里的 `suite` 和 `pert_seed` 也要跟着改。
 - `src/locomani/locoman/train.py` 有 777 行，超过了文件大小检查的 600 行上限。
+- `judge=placed` 的采集还没真跑过：`PlacedJudge` 只在替身检查器上做了单元测试。第 1 轮的复核用“松手”代替“控制者继续操作 1 秒”，两种做法得到的结果不一定相同。
+- 严格判定下 BC3 几乎救不回（第 1 轮复核 1/18）：Teacher 把箱子送到货架边、官方判成功就结束了，从没学过“推进去再松手”。RSI 内环按官方判定优化，不会自己学会。内环要不要也改用严格判定，还没定。

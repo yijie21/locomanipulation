@@ -1,4 +1,5 @@
-"""Episode judges: `OfficialJudge` (the official LocoMan checker) and `StubJudge` (the stub scene's tasks).
+"""Episode judges: `OfficialJudge` (the official LocoMan checker), `PlacedJudge` (the official checker, then the object
+physically placed) and `StubJudge` (the stub scene's tasks).
 
 Both follow the legacy `coevodagger/runtime_bridge.py::OfficialJudge`: construct with the env after `reset`, call
 `update(env)` after every `env.step`, read `stop` (None while running, else "success", "task_failure",
@@ -11,6 +12,15 @@ imported lazily under a private package name (`g1.official_module`); building on
 `checker_for` builds its classes inside the function, which pickle cannot name, so a pickled `OfficialJudge` (a pool
 root's snapshot) keeps the checker's state only: the unpickled judge rebuilds the checker on the env's model at its
 next `update` and puts the state back, with the checker's context (model, initial data) taken from the rebuilt one.
+
+`PlacedJudge` exists because the official success of the placement tasks is lenient: BC1's hand truck counts the first
+supporting contact (a box still flying at 2 m/s), BC3's shelf a box still in the hands with its footprint overlapping the
+shelf. Its success needs the official success and then, on every placement predicate of the checker's final goal,
+`PLACED_HOLD_TICKS` consecutive ticks of: the predicate's own condition, a supporting contact with the region's support
+geoms (the official `supporting_contact`), the object's centre over the region's footprint (the checker's tolerance), no
+contact with the robot (unless the predicate does not ask for a release), a speed relative to the region's body below
+the checker's `max_speed` (finite difference over one tick), and the object's z axis within ~45 deg of its initial one.
+`make_judge(env, kind)` builds the judge of a kind of JUDGES.
 """
 
 from __future__ import annotations
@@ -18,7 +28,10 @@ from __future__ import annotations
 import copy
 import io
 import pickle
+import sys
 from typing import Any
+
+import numpy as np
 
 from locomani.locoman import g1, stub_scene
 
@@ -26,6 +39,10 @@ FALL_Z = 0.40
 FALL_UP_Z = 0.25
 FALL_TICKS = 25
 STOPS = ("success", "task_failure", "robot_fell", "timeout")
+JUDGES = ("official", "placed")  # make_judge's kinds
+PLACED_HOLD_TICKS = 50  # PlacedJudge: 1 s of the placed checks at 50 Hz
+UPRIGHT_COS = 0.7  # PlacedJudge: the object's z axis within ~45 deg of its initial one
+TICK_S = 0.02
 
 
 class _JudgeBase:
@@ -48,6 +65,10 @@ class _JudgeBase:
     def _evaluate(self, env) -> dict:
         raise NotImplementedError
 
+    def _succeeded(self, env, r: dict) -> bool:
+        """Whether this tick ends the episode in success (called every tick after the first unless it failed)."""
+        return bool(r.get("success"))
+
     def update(self, env) -> None:
         if self.stop is not None:
             return
@@ -61,7 +82,7 @@ class _JudgeBase:
         self.falls = (self.falls + 1) if fell else 0
         if r.get("failure"):
             self.stop = "task_failure"
-        elif r.get("success"):
+        elif self._succeeded(env, r):
             self.stop = "success"
         elif self.falls >= FALL_TICKS:
             self.stop = "robot_fell"
@@ -190,6 +211,73 @@ class OfficialJudge(_JudgeBase):
         return state
 
 
+def _primitives(predicate):
+    """The official module that defines the predicate's Placement base: its `supporting_contact` and `contact`."""
+    for cls in type(predicate).__mro__:
+        mod = sys.modules.get(cls.__module__)
+        if mod is not None and hasattr(mod, "supporting_contact") and hasattr(mod, "contact"):
+            return mod
+    raise TypeError(f"{type(predicate).__name__}: no official primitives module among its bases")
+
+
+def placements(checker) -> list:
+    """The checker's final predicates that place an object in a region (`object`, `region`, `ctx`)."""
+    return [p for p in getattr(checker, "final", ()) if all(hasattr(p, a) for a in ("object", "region", "ctx"))]
+
+
+def placed_checks(data, predicate, elapsed: float, prev_rel) -> tuple[dict, np.ndarray]:
+    """One placement predicate's checks on `data` (PlacedJudge's, module doc) and the object's position relative to the
+    region's body, the next tick's `prev_rel` (None: no speed yet, `still` is False)."""
+    prim, region, ctx = _primitives(predicate), predicate.region, predicate.ctx
+    tol, body = float(ctx.tolerance), int(predicate.object.body)
+    rel = np.array(data.xpos[body] - data.xpos[int(region.body)], dtype=np.float64)
+    speed = float("inf") if prev_rel is None else float(np.linalg.norm(rel - prev_rel)) / TICK_S
+    points = region.local(data, getattr(predicate, "shape", predicate.object))
+    center = (points.min(0) + points.max(0)) / 2
+    up = region.frame(data)[1][:, 2]
+    z_now = np.asarray(data.xmat[body]).reshape(3, 3)[:, 2]
+    z_start = np.asarray(ctx.initial.xmat[body]).reshape(3, 3)[:, 2]
+    released = not prim.contact(data, predicate.object.geoms, ctx.robot)
+    checks = dict(
+        valid=bool(predicate.evaluate(data, elapsed)[0]),
+        supported=bool(prim.supporting_contact(data, predicate.object.geoms, region.supports, up, tol)),
+        centered=bool(np.all(center[:2] @ np.asarray(region.normals).T <= np.asarray(region.offsets) + tol)),
+        released=bool(released or not getattr(predicate, "release", True)),
+        still=speed < float(ctx.max_speed),
+        upright=float(z_now @ z_start) >= UPRIGHT_COS,
+    )
+    return checks, rel
+
+
+class PlacedJudge(OfficialJudge):
+    """`OfficialJudge` whose success also needs the object physically placed for PLACED_HOLD_TICKS ticks (module doc).
+    A checker without placement predicates: the official success alone."""
+
+    def __init__(self, env) -> None:
+        self.official_done = False  # the official success seen (it latches in the official checkers too)
+        self.placed_ticks = 0
+        self.checks: list[dict] = []  # the last tick's placed_checks, one per placement predicate
+        self._prev: list | None = None
+        super().__init__(env)
+
+    def _succeeded(self, env, r: dict) -> bool:
+        self.official_done |= bool(r.get("success"))
+        preds = placements(self.checker)
+        if not preds:
+            return self.official_done
+        prev = self._prev if self._prev is not None and len(self._prev) == len(preds) else [None] * len(preds)
+        out = [placed_checks(env.mjData, p, env.step_50hz * TICK_S, q) for p, q in zip(preds, prev, strict=True)]
+        self.checks = [c for c, _ in out]
+        self._prev = [rel for _, rel in out]
+        placed = self.official_done and all(all(c.values()) for c in self.checks)
+        self.placed_ticks = self.placed_ticks + 1 if placed else 0
+        return self.placed_ticks >= PLACED_HOLD_TICKS
+
+    def summary(self) -> dict[str, Any]:
+        return dict(super().summary(), judge="placed", official_done=self.official_done,
+                    placed_ticks=self.placed_ticks, placed_checks=list(self.checks))  # fmt: skip
+
+
 class _StubChecker:
     """The stub tasks as an official-style checker: two stages for lift_box (box raised 3 cm, then held 10 cm)."""
 
@@ -247,3 +335,15 @@ class StubJudge(_JudgeBase):
 def judge_class(env):
     """The judge class for an env: StubJudge on the stub split, OfficialJudge otherwise."""
     return StubJudge if env.split == "stub" else OfficialJudge
+
+
+def make_judge(env, kind: str = "official"):
+    """The judge of `kind` (JUDGES) on an env after its reset: "official" is judge_class's; "placed" PlacedJudge, which
+    the stub split refuses (its tasks place nothing)."""
+    if kind not in JUDGES:
+        raise ValueError(f"judge {kind!r}: one of {JUDGES}")
+    if kind == "placed":
+        if env.split == "stub":
+            raise ValueError("judge=placed: the stub tasks place nothing; use it on train_raw")
+        return PlacedJudge(env)
+    return judge_class(env)(env)

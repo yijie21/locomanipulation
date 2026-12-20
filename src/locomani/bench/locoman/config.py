@@ -57,6 +57,7 @@ REFUSED_SPLITS = ("eval_official",)  # the official evaluation scenes: never a p
 POOL_TAG = "locoman_rsi_pool"  # the policy seed stream's tag (pools.py)
 SCENE_TAG = "locoman_rsi_scene"  # the scene deal's hash tag (pools.py)
 MODES = ("full", "screen")
+JUDGES = ("official", "placed")  # locomani.locoman.judge.JUDGES (kept import-free here)
 
 
 def pool_size(letter: str) -> int:
@@ -82,6 +83,9 @@ class LocomanBenchConfig:
     lock_file: str = ""  # one LocoMan bed at a time on this machine; "" = <run_dir or tmp>/locoman.lock
     lock_wait_s: float = 3600.0
     seed_skills: str = ""  # package folder when --skills is not given; "" = the seed package inside this module
+    # the episode judge (locomani.locoman.judge.make_judge); "placed" (PlacedJudge) is for harvest only: a pool root's
+    # snapshot carries the judge it was found with, so run and pools keep "official"
+    judge: str = field(default="official", metadata={"choices": JUDGES})
 
     def split(self) -> str:
         """The split this run's pools come from: "stub" or "train_raw"; never "eval_official"."""
@@ -130,6 +134,8 @@ class LocomanBenchConfig:
             root == repo / "outputs" or repo / "outputs" in root.parents
         ):
             raise ValueError(f"pool_dir {root}: inside the repository only below outputs/ (pools stay out of git)")
+        if self.judge == "placed" and self.stub:
+            raise ValueError("judge=placed: the stub tasks place nothing; it runs on train_raw only")
         if self.max_candidates < 0 or self.lock_wait_s < 0 or self.fake_noise < 0:
             raise ValueError("max_candidates, lock_wait_s and fake_noise are >= 0")
         for kv in self.teacher:

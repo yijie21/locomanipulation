@@ -8,7 +8,8 @@
     pools --task KEY --pool P|A|S --count K [--set k=v ...] [--dry-run]
         append up to K student failures to the pool (pools.py); --dry-run lists the candidates it would walk first
     harvest <key> --skills DIR --out DIR [--reps R] [--shard I/N] --set render=true [--set k=v ...]
-        the accepted package on fresh train_raw failures: verified rescues as dataset.py's pickles + videos (harvest.py)
+        the accepted package on fresh train_raw failures: verified rescues as dataset.py's pickles + videos (harvest.py);
+        --set judge=placed judges them with PlacedJudge (the object placed and at rest, not the official first contact)
 
 Keys: bc1, bc3, bc6 (train_raw scenes), stub_lift, stub_stand (the stub scene, --set stub=true). --skills DIR is the teacher
 package (default: the empty seed package of this module). --bench-set k=v are the run's switches (locomani.bench.options;
@@ -114,6 +115,10 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError(f"this is the LocoMan bed; bench={resolved.options.bench}")
         cfg = cfgmod.LocomanBenchConfig().with_overrides(a.set)
         cfg.validate_scope()
+        if cfg.judge != "official" and a.cmd != "harvest":
+            raise ValueError(
+                f"judge={cfg.judge} is for harvest: a pool root's snapshot carries the judge it was found with"
+            )
         setting = json.loads(a.setting)
         cfgmod.check_scope(resolved.options)
         if a.cmd == "pools":

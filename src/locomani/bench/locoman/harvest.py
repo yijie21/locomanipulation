@@ -19,7 +19,9 @@ Jobs: every train_raw scene of the task (the stub's one scene on the stub) times
        the replay has to end in success at the same tick ("replay_diverged" otherwise) -> rescues/<name>.pkl + .mp4
 
 A rescue's pickle holds what `dataset.harvest` reads (task_id, scene_idx, suite "nominal", pert_seed = rep, mp4_path,
-rec_frames) and the teacher's account (tier, ticks, segments, package hash, root info). Controller ids are the teacher's
+rec_frames), the judge that verified it (`judge`: the bed's `judge` setting, "official" or "placed"; the student's
+failure, the takeover and the replay all run under it) and the teacher's account (tier, ticks, segments, package hash,
+root info). Controller ids are the teacher's
 (0 student, 1 repair, 2 handback, 3 recovery, 4 fallback). Every job leaves one line in shards/shard_XX.jsonl.
 The official evaluation scenes are refused (`run.make_env`, `episodes.refuse_split`).
 """
@@ -161,7 +163,7 @@ def harvest_one(bed: RUN.Bed, key: str, job: dict, setting: dict, out: Path) -> 
             return dict(row, outcome="replay_diverged", replay_stop=stop, replay_ticks=len(frames),
                         wall_s=round(time.time() - t0, 2))  # fmt: skip
         item = dict(task_id=task, scene_idx=scene, suite=SUITE, pert_seed=rep, ep_seed=ep_seed,
-                    mp4_path=str(video.resolve()), rec_frames=frames, verified=True,
+                    mp4_path=str(video.resolve()), rec_frames=frames, verified=True, judge=cfg.judge,
                     package=RUN.package_hash(bed.pkg), flow=flow,
                     **{k: row[k] for k in ("tier", "takeover_tick", "handback_tick", "end_tick", "teacher_ticks",
                                            "fallback_ticks", "sampled_ticks", "segments", "root_info")})  # fmt: skip

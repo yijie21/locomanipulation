@@ -128,7 +128,7 @@ class Bed:
     extra: dict = dataclasses.field(default_factory=dict)  # the fields every row carries (bench, locoman_bench_config)
     teacher: Any = None  # the teacher's module (TEACHER_MODULE); tests give a fake of its contract
     open_env: Any = None  # (cfg, task, split, scene_idx) -> env; default make_env
-    make_judge: Any = None  # env -> the judge built on it after a reset; default LocoMan's (the stub judge on the stub)
+    make_judge: Any = None  # env -> the judge built on it after a reset; default judge.make_judge(env, cfg.judge)
     envs: dict = dataclasses.field(default_factory=dict)
     _student: Any = None
     _tcfg: Any = None
@@ -161,9 +161,9 @@ class Bed:
     def judge(self, env):
         if self.make_judge is not None:
             return self.make_judge(env)
-        from locomani.locoman.judge import judge_class
+        from locomani.locoman.judge import make_judge
 
-        return judge_class(env)(env)
+        return make_judge(env, self.cfg.judge)
 
     def student(self, env):
         """The run's student: FakePolicy (the standing token with seeded noise) or a client of the shared GR00T server."""

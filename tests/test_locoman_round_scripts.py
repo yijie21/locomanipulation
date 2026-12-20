@@ -12,7 +12,7 @@ from locomani.bench.locoman.config import LocomanBenchConfig
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "scripts" / "locoman"
-NAMES = ("R", "L", "STUDENT", "POOL_DIR", "TEACHER_SEED", "BASELINE", "S", "B", "HARVEST_REPS")
+NAMES = ("R", "L", "STUDENT", "POOL_DIR", "TEACHER_SEED", "BASELINE", "S", "B", "HARVEST_REPS", "HARVEST_JUDGE")
 
 
 def round_env(n) -> dict:
@@ -68,6 +68,16 @@ def test_the_harvest_takes_four_policy_seeds_per_scene():
     a = build_parser().parse_args(["harvest", "bc1", "--skills", "pkg", "--out", "out", "--reps", reps])
     assert a.reps == 4
     assert '--reps "$HARVEST_REPS"' in (SCRIPTS / "4_harvest.sh").read_text()
+
+
+def test_the_harvest_judges_by_placed_and_the_dataset_reads_the_placed_rescues():
+    e = round_env(1)
+    cfg = LocomanBenchConfig().with_overrides([*shlex.split(e["B"])[1::2], f"judge={e['HARVEST_JUDGE']}"])
+    assert cfg.judge == "placed"
+    assert '$B --set judge="$HARVEST_JUDGE"' in (SCRIPTS / "4_harvest.sh").read_text()
+    dataset = (SCRIPTS / "5_dataset.sh").read_text()
+    assert "-m locomani.locoman.placed --harvest-root" in dataset and 'roots+=("$p")' in dataset
+    assert "p=outputs/locoman/round$k/harvest_placed" in dataset
 
 
 def bash_env(**over) -> dict:
