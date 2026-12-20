@@ -18,7 +18,11 @@ A teacher episode (one pickle per verified rescue) is a dict with `task_id`, `sc
 The output keeps the legacy layout: the base dataset's meta files, `info.json` paths, one parquet and one mp4 per
 episode, and three extra columns on correction episodes (`COLUMNS`).
 
+`--third-person-dir` also films every correction episode for people to watch (`views`: over the robot's shoulder, the
+episode's head-camera video inset), beside the dataset, never inside it.
+
     python -m locomani.locoman.dataset --base-dir BASE --out-dir OUT --harvest-roots DIR [DIR ...]
+        [--third-person-dir DIR --locoman-config CFG]
     python -m locomani.locoman.dataset --base-dir BASE --out-dir OUT --build-base-subset [--targets-only]
 """
 
@@ -312,7 +316,20 @@ def main(argv=None):
         help="per-controller weights, " + ",".join(CONTROLLER_NAMES),
     )
     p.add_argument("--max-copies", type=int, default=2)
+    p.add_argument("--third-person-dir", type=Path, help="also write third-person videos here (locomani.locoman.views)")
+    p.add_argument(
+        "--locoman-config", type=Path, help="with --third-person-dir: the LocomanConfig the harvest ran with"
+    )
     args = p.parse_args(argv)
+    cfg = None
+    if args.third_person_dir is not None:
+        if args.build_base_subset or args.locoman_config is None:
+            p.error("--third-person-dir films correction episodes: give --harvest-roots and --locoman-config")
+        if args.third_person_dir.exists():
+            p.error(f"{args.third_person_dir} exists: move it away to build again")
+        from .config import LocomanConfig
+
+        cfg = LocomanConfig.load(args.locoman_config)
     tasks = args.tasks
     if tasks is None:
         from .manifest import PILOT_TASKS
@@ -329,6 +346,10 @@ def main(argv=None):
         max_copies=args.max_copies,
     )
     print(len(episodes), sum(e["length"] for e in episodes), Counter(e["task_id"] for e in episodes))
+    if cfg is not None:
+        from .views import render_dataset
+
+        render_dataset(args.out_dir, args.third_person_dir, cfg)
 
 
 if __name__ == "__main__":

@@ -386,17 +386,42 @@ done
 ### 3.7 纠正数据集和可学性检查
 
 ```bash
-$PY -m locomani.locoman.dataset --base-dir $BASE --out-dir $R/corr --harvest-roots $R/harvest
+$PY -m locomani.locoman.dataset --base-dir $BASE --out-dir $R/corr --harvest-roots $R/harvest \
+  --third-person-dir $R/corr_third_person --locoman-config $L
 $PY -m locomani.locoman.learnability --sources demo=$BASE corr=$R/corr --out $R/learnability.json
 ```
 
 做什么：
 - 第一条把采到的局转成 LeRobot 格式的纠正数据集。每帧按控制者加权：学生 1.0、纠正 2.0、交还 1.5、整段接管 1.0、兜底 0.5，可以用 `--segment-weights` 改。
+- 同一条命令接着给每个纠正局渲染一段第三视角视频，供人看（`src/locomani/locoman/views.py`），见下面的“第三视角视频”。不要视频时去掉最后两个参数。
 - 第二条比较纠正数据和演示集的 motion token 分布：最近邻距离、FSQ 网格的占用情况、演示集里从没出现过的取值所占的比例（Q7 C）。
 
 得到什么：`$R/corr/`（LeRobot 目录）和 `$R/learnability.json`。纠正数据离演示集太远时，学生多半学不会，先回头查 Teacher 的 token。
 
 `--harvest-roots` 可以给几个目录，比如几轮各自的采集结果。每个目录里，同一场景、同一种子只留最短的一份；不同目录各自保留，所以几轮在同一场景上的救回局都会进数据集。互相包含的目录会被拒绝。
+
+**第三视角视频。** 数据集本身只有头部相机一路视频，训练只用它；第三视角视频放在数据集外面的 `$R/corr_third_person/`，不写进 `info.json`，不改变训练输入。每个纠正局这样生成：
+- 按 harvest pkl 里记下的动作，在新建的 `train_raw` 场景里从复位开始重放，每个 tick 都和记录的 `state43` 对比，超过 1e-6 就跳过这一局（视频就不是数据集里那一局了）；
+- 主画面 640x480，相机在机器人起始朝向的左后方 60°，距离 2.8 m，俯角 22°，对准骨盆前方 0.35 m，随机器人平滑移动；
+- 右下角的小窗是这一局在数据集里的第一视角视频（672x376 缩到宽 240）；
+- 第 k 帧对应 parquet 的第 k 行，也就是 harvest 局的第 `start_frame + k` 个 tick。
+
+目录里有：
+- `source/episode_<序号>_<局名>.mp4`：50 fps 的原片；
+- `episode_<序号>_<局名>.mp4`：10 fps、不超过 500,000 字节的预览，看视频用这个；一个文件放不下时拆成 `_part1of2` 等；
+- `index.jsonl`：每个数据集 episode 一行，写着预览文件名，或者没有视频的原因。
+
+数据集里复制出来的 episode 指向第一份的文件。没有 pkl、扰动起点、重放偏离的局只跳过并打印 `WARN`，不会让数据集构建失败。
+
+已经建好的数据集也可以单独补视频，比如第 1 轮的 `corr/`：
+
+```bash
+$PY -m locomani.locoman.views --dataset-dir $R/corr --out-dir $R/corr_third_person --locoman-config $L
+```
+
+输出目录已存在时会拒绝。命令在入口处就切到 EGL 离屏渲染（显卡 0），终端里没有 DISPLAY 也能跑。
+
+2026-12-20 在本机给第 1 轮的 `corr/` 渲染过一次，输出在临时目录：36 局全部渲染，没有跳过；重放和记录的状态完全一致（最大偏差 0）；预览 83–476 KB，原片合计 80 MB；共约 6 分钟，每局 6–14 秒。
 
 ### 3.8 训练学生
 
@@ -457,7 +482,7 @@ $PY -m locomani.locoman.evaluate report \
 | 2 沙盒 | `2_sandbox.sh` | 前台 | 沙盒 `~/workspace/code/rsi-scene/locoman-bc-round<k>` |
 | 3 Teacher 的 RSI 内环 | `3_loop.sh` | `locoman-loop`（24G） | 沙盒里的账本和封存集结果 |
 | 4 导出最终技能包、采数据（每个场景 4 个种子） | `4_harvest.sh` | `locoman-harvest`（16G） | `teacher_final/skills`、`harvest/` |
-| 5 纠正数据集 | `5_dataset.sh` | 前台 | `corr/`（第 1 到 k 轮合并）、`learnability.json` |
+| 5 纠正数据集 | `5_dataset.sh` | 前台 | `corr/`（第 1 到 k 轮合并）、`corr_third_person/`（第三视角视频）、`learnability.json` |
 | 6 训练学生 | `6_train.sh` | `locoman-train`（56G） | `train/checkpoint-1200` |
 | 6b 合并权重 | `6b_export.sh` | 前台（56G） | `candidate_runtime.txt` |
 | 7a 候选的推理服务 | `7a_serve_candidate.sh` | `locoman-serve-cand`（14G） | |
@@ -540,7 +565,16 @@ tail -n 1 outputs/locoman/round1/harvest.log   # verified rescues: 救回局数
 scripts/locoman/5_dataset.sh 1              # 前台，先打印每轮的救回局数
 ```
 
-得到 `corr/`（LeRobot 格式，第 1 到 k 轮合并）和 `learnability.json`。`corr/` 已存在时脚本拒绝，要先移走。
+得到 `corr/`（LeRobot 格式，第 1 到 k 轮合并）、`corr_third_person/`（每个纠正局一段第三视角视频，右下角小窗是第一视角，见 3.7 节）和 `learnability.json`。`corr/` 或 `corr_third_person/` 已存在时脚本拒绝，要先移走。
+
+第 1 轮的 `corr/` 是在加视频之前建的。只补视频、不重建数据集：
+
+```bash
+PYTHONPATH=src third_party/SIMPLE/.venv/bin/python -m locomani.locoman.views \
+  --dataset-dir outputs/locoman/round1/corr --out-dir outputs/locoman/round1/corr_third_person \
+  --locoman-config outputs/locoman/locoman.json
+ls outputs/locoman/round1/corr_third_person/*.mp4   # 预览，每个不超过 500,000 字节
+```
 
 **第 6 步：训练学生**
 
