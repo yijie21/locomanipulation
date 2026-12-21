@@ -1,6 +1,7 @@
-"""The verdict hook of the LocoMan teacher families (spec Q17 B): with `teacher_caps` in the gate's params the tier-B,
-fallback and learnability caps add reasons; without them, and for records without a `teacher` dict, every tally and verdict
-is what it was. The arithmetic is held equal to locomani.locoman.teacher.gate's."""
+"""The verdict hook of the LocoMan teacher families (spec Q17 B): with `teacher_caps` in the gate's params the
+learnability rule adds its reason and the tier-B and fallback shares are reported (their caps were dropped 2026-12-21);
+without them, and for records without a `teacher` dict, every tally and verdict is what it was. The arithmetic is held
+equal to locomani.locoman.teacher.gate's."""
 
 import importlib.util
 import sys
@@ -35,7 +36,7 @@ def _rsi(name: str):
 GATE = _rsi("gate")
 V = _rsi("verdict")
 
-CAPS = dict(tier_b_cap=0.30, fallback_cap=0.20, exempt=["bc2"], learn_tol=0.05)
+CAPS = dict(learn_tol=0.05)
 PARAMS = dict(p_max=0.05, alpha_task=0.05, teacher_caps=CAPS)
 
 
@@ -80,27 +81,44 @@ def test_a_clean_teacher_candidate_passes_and_reports():
     assert v["teacher"]["tier_b_share"] == 0.0 and v["teacher"]["fallback_share"] == 0.08  # 80 of 1000 ticks
 
 
-def test_tier_b_share_over_all_rescues():
-    rows = [rnd("bc1", True, tier="B")] * 4 + [rnd("bc1", True)] * 6 + [rnd("bc2", True, tier="B")] * 1
+def test_tier_b_share_over_all_rescues_is_no_reason():
+    rows = [rnd("bc1", True, tier="B")] * 4 + [rnd("bc1", True)] * 6 + [rnd("bc3", True, tier="B")] * 1
     cand, inc = arms(rows, [rnd(r["task"], False, ticks=0) for r in rows])
     v = V.decide(V.counts(cand, inc), "gate", PARAMS)
-    assert not v["decision"] and any("tier B) 5 of 11" in w for w in v["reasons"]), v["reasons"]
-    rows = [rnd("bc1", True, tier="B")] * 3 + [rnd("bc1", True)] * 7
+    assert v["decision"], v["reasons"]
+    assert (v["teacher"]["rescues"], v["teacher"]["tier_b"], v["teacher"]["tier_b_share"]) == (11, 5, 0.4545)
+    rows = [rnd("bc1", True, tier="B")] * 10  # every rescue a whole-episode takeover
     cand, inc = arms(rows, [rnd("bc1", False, ticks=0)] * 10)
-    assert V.decide(V.counts(cand, inc), "gate", PARAMS)["decision"]  # exactly 30 %
+    v = V.decide(V.counts(cand, inc), "gate", PARAMS)
+    assert v["decision"] and v["reasons"] == [] and v["teacher"]["tier_b_share"] == 1.0
 
 
-def test_fallback_share_without_the_exempt_task():
+def test_fallback_share_over_every_task_is_no_reason():
     rows = [rnd("bc1", True, ticks=100, fallback=30)] * 6 + [rnd("bc1", False, ticks=100, fallback=30)] * 2
     cand, inc = arms(rows, [rnd("bc1", False, ticks=0)] * 8)
     v = V.decide(V.counts(cand, inc), "gate", PARAMS)
-    assert not v["decision"] and any("fallback tokens 240 of 800" in w for w in v["reasons"]), v["reasons"]
-    rows = [rnd("bc1", True, ticks=100, fallback=10)] * 6 + [rnd("bc2", True, ticks=100, fallback=90)] * 2
+    assert v["decision"], v["reasons"]
+    t = v["teacher"]
+    assert (t["teacher_ticks"], t["fallback_ticks"], t["fallback_share"]) == (800, 240, 0.3)
+    rows = [rnd("bc1", True, ticks=100, fallback=10)] * 6 + [rnd("bc3", True, ticks=100, fallback=100)] * 2
     cand, inc = arms(rows, [rnd(r["task"], False, ticks=0) for r in rows])
     v = V.decide(V.counts(cand, inc), "gate", PARAMS)
-    assert v["decision"], v["reasons"]  # bc2's fallback is not counted
-    v = V.decide(V.counts(cand, inc), "gate", dict(PARAMS, teacher_caps=dict(CAPS, exempt=[])))
-    assert not v["decision"]
+    assert v["decision"], v["reasons"]
+    assert v["teacher"]["fallback_share"] == 0.325 and "exempt" not in v["teacher"]  # 260 of 800, every task counted
+    rows = [rnd("bc1", True, tier="B", ticks=800, fallback=800)] * 8  # the hand-written flow: all B, all fallback
+    cand, inc = arms(rows, [rnd("bc1", False, ticks=0)] * 8)
+    v = V.decide(V.counts(cand, inc), "gate", PARAMS)
+    assert v["decision"] and v["teacher"]["fallback_share"] == 1.0
+
+
+def test_keys_of_the_dropped_caps_are_not_read():
+    """A family file that still carries the old keys is decided like one without them."""
+    rows = [rnd("bc1", True, tier="B", ticks=800, fallback=800)] * 8
+    cand, inc = arms(rows, [rnd("bc1", False, ticks=0)] * 8)
+    old = dict(tier_b_cap=0.30, fallback_cap=0.20, exempt=["bc2"], learn_tol=0.05)
+    v = V.decide(V.counts(cand, inc), "gate", dict(PARAMS, teacher_caps=old))
+    assert v["decision"] and v["reasons"] == []
+    assert V.TEACHER_CAPS == dict(learn_tol=0.05)
 
 
 def test_learnability_not_notably_worse():
@@ -113,8 +131,8 @@ def test_learnability_not_notably_worse():
     assert V.decide(V.counts(cand, inc), "gate", PARAMS)["decision"]  # the incumbent measured none: no reason
 
 
-def test_the_caps_bind_only_at_the_gate_and_the_sealed_set():
-    cand, inc = arms([rnd("bc1", True, tier="B")] * 8, [rnd("bc1", False, ticks=0)] * 8)
+def test_the_rule_binds_only_at_the_gate_and_the_sealed_set():
+    cand, inc = arms([rnd("bc1", True, tier="B", learn=1.2)] * 8, [rnd("bc1", False, ticks=0, learn=1.0)] * 8)
     t = V.counts(cand, inc)
     assert not V.decide(t, "gate", PARAMS)["decision"] and not V.decide(t, "sealed", PARAMS)["decision"]
     assert V.decide(t, "check", dict(PARAMS, check_alpha=0.1))["decision"]
@@ -149,8 +167,8 @@ def test_the_arithmetic_is_the_teacher_gates(seed):
                              fallback_ticks=rng.randint(0, ticks), learn_loss=rng.choice([None, rng.random()])))  # fmt: skip
     cand, inc = arms([dict(r, teacher=r) for r in rows_c], [dict(r, teacher=r) for r in rows_i])
     _, s = V.teacher_reasons(V.counts(cand, inc)["teacher"], CAPS)
-    tb = tg.tier_b_share(rows_c, CAPS["tier_b_cap"])
-    fb = tg.fallback_share(rows_c, CAPS["fallback_cap"], CAPS["exempt"])
+    tb = tg.tier_b_share(rows_c)
+    fb = tg.fallback_share(rows_c)
     lr = tg.learnability(rows_c, rows_i, CAPS["learn_tol"])
     assert (s["rescues"], s["tier_b"]) == (tb["rescues"], tb["tier_b"])
     assert s["tier_b_share"] == pytest.approx(tb["share"], abs=1e-4)
@@ -160,6 +178,5 @@ def test_the_arithmetic_is_the_teacher_gates(seed):
         lr["incumbent"]
     )
     why, _ = V.teacher_reasons(V.counts(cand, inc)["teacher"], CAPS)
-    assert any("tier B" in w for w in why) == (not tb["ok"])
-    assert any("fallback" in w for w in why) == (not fb["ok"])
-    assert any("learnability" in w for w in why) == (not lr["ok"])
+    assert not any("tier B" in w or "fallback" in w for w in why)
+    assert any("learnability" in w for w in why) == (not lr["ok"]) and len(why) == int(not lr["ok"])

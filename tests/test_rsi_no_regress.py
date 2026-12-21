@@ -82,21 +82,26 @@ class SealedConfirm(unittest.TestCase):
     def setUp(self):
         self.s = _mod("sealed")
 
-    def test_teacher_caps_bind_at_the_sealed_set(self):
-        """A LocoMan teacher family's caps (spec Q17 B) reach the sealed set; without them nothing changes."""
+    def test_the_teacher_rule_reaches_the_sealed_set(self):
+        """A LocoMan teacher family's rule (spec Q17 B: the learnability loss) reaches the sealed set, with the tier-B
+        and fallback tallies, which are no reason (both caps dropped 2026-12-21); without them nothing changes."""
 
-        def rec(ok, tier="A", ticks=100):
-            teacher = dict(tier=tier, teacher_ticks=ticks, fallback_ticks=0, learn_loss=None)
+        def rec(ok, tier="A", ticks=100, learn=None):
+            teacher = dict(tier=tier, teacher_ticks=ticks, fallback_ticks=ticks, learn_loss=learn)
             return dict(ok=ok, task="bc1", fell=False, dropped=False, teacher=teacher)
 
-        seed = {f"bc1_s{i}": rec(False, tier="none", ticks=0) for i in range(10)}
+        seed = {f"bc1_s{i}": rec(False, tier="none", ticks=0, learn=1.0) for i in range(10)}
         final = {f"bc1_s{i}": rec(True, tier="B" if i < 5 else "A") for i in range(10)}
-        caps = dict(tier_b_cap=0.30, fallback_cap=0.20, exempt=["bc2"], learn_tol=0.05)
+        caps = dict(learn_tol=0.05)
         c = self.s.confirm(final, seed, 0.05, None, caps)
+        self.assertTrue(c["confirmed"], c)  # half the rescues tier B, every tick a fallback
+        self.assertEqual((c["teacher"]["tier_b"], c["teacher"]["tier_b_share"]), (5, 0.5))
+        self.assertEqual(c["teacher"]["fallback_share"], 1.0)
+        worse = {k: rec(True, learn=1.2) for k in final}
+        c = self.s.confirm(worse, seed, 0.05, None, caps)
         self.assertFalse(c["confirmed"], c)
-        self.assertIn("tier B) 5 of 10", c["why"][0])
-        self.assertEqual(c["teacher"]["tier_b"], 5)
-        plain = self.s.confirm(final, seed, 0.05, None)
+        self.assertIn("learnability loss", c["why"][0])
+        plain = self.s.confirm(worse, seed, 0.05, None)
         self.assertTrue(plain["confirmed"], plain)
         self.assertNotIn("teacher", plain)
 

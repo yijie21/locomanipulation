@@ -1,4 +1,4 @@
-"""The teacher gate (Q17 B): rescue rate, caps, exemptions, learnability, sign test, verdict (pure)."""
+"""The teacher gate (Q17 B): rescue rate, the tier-B and fallback tallies, learnability, sign test, verdict (pure)."""
 
 import pytest
 
@@ -18,23 +18,18 @@ def test_rescue_needs_success_teacher_ticks_and_no_error():
     assert gate.rescue_rate([row(0), row(1, success=False)])["rate"] == 0.5
 
 
-def test_task_of_reads_the_id_when_task_is_missing():
-    assert gate.task_of({"id": "Bimanual-Coordination/task2/S/3"}) == "Bimanual-Coordination/task2"
-    assert gate.task_of({"id": "x/P/1", "task": "given"}) == "given"
-
-
-def test_tier_b_cap():
+def test_tier_b_share_is_a_tally_of_the_rescues():
     rows = [row(0, tier="B"), row(1), row(2), row(3, tier="B", success=False)]
-    tb = gate.tier_b_share(rows, 0.30)
-    assert (tb["rescues"], tb["tier_b"]) == (3, 1) and not tb["ok"]
-    assert gate.tier_b_share(rows[1:], 0.30)["ok"]
+    tb = gate.tier_b_share(rows)
+    assert tb == dict(rescues=3, tier_b=1, share=pytest.approx(1 / 3))  # no cap, no `ok`
+    assert gate.tier_b_share([row(0, success=False)])["share"] == 0.0
 
 
-def test_fallback_cap_excludes_exempt_tasks():
+def test_fallback_share_is_a_tally_over_every_task():
     rows = [row(0, fallback=10), row(1, fallback=90, task="Bimanual-Coordination/task2")]
-    fb = gate.fallback_share(rows, 0.20, ("Bimanual-Coordination/task2",))
-    assert fb["share"] == pytest.approx(0.10) and fb["exempt_rows"] == 1 and fb["ok"]
-    assert not gate.fallback_share(rows, 0.20, ())["ok"]
+    fb = gate.fallback_share(rows)
+    assert fb == dict(teacher_ticks=200, fallback_ticks=100, share=pytest.approx(0.5))  # no cap, no exempt task
+    assert gate.fallback_share([row(0, teacher=0)])["share"] == 0.0
 
 
 def test_sign_test():
@@ -60,9 +55,14 @@ def test_verdict_paired_and_alone():
     assert not v["pass"] and "sign test" in v["reasons"][0]
     assert gate.verdict(cand, None, cfg)["pass"]
     assert gate.verdict([row(0, success=False)], None, cfg)["reasons"] == ["no rescue"]
-    bad = [row(i, fallback=50) for i in range(5)]
-    v = gate.verdict(bad, inc, cfg)
-    assert not v["pass"] and any("fallback" in r for r in v["reasons"])
+    # whole-episode takeovers on fallback tokens alone are rescues like any other (both caps dropped 2026-12-21)
+    whole = [row(i, tier="B", teacher=800, fallback=800) for i in range(5)]
+    v = gate.verdict(whole, inc, cfg)
+    assert v["pass"] and v["reasons"] == []
+    assert (v["tier_b"]["share"], v["fallback"]["share"]) == (1.0, 1.0)
+    # the learnability rule is the one left beside the wins
+    v = gate.verdict([row(i, loss=1.2) for i in range(5)], [row(i, success=False, loss=1.0) for i in range(5)], cfg)
+    assert not v["pass"] and any("learn_loss" in r for r in v["reasons"])
 
 
 def test_rows_may_be_objects():

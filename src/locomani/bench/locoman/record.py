@@ -36,7 +36,7 @@ def _get(res, name, default=None):
 
 
 def row_fields(eid: str, key: str, letter: str, n: int) -> dict:
-    """`task` is LocoMan's task id (teacher.gate's exempt_tasks name those), `key` the id's task part."""
+    """`task` is LocoMan's task id, `key` the id's task part."""
     return dict(id=eid, task=TASKS.get(key, key), key=key, pool=letter, n=n)
 
 

@@ -1,8 +1,8 @@
 """Teacher knobs: `TeacherConfig` (takeover, intent, handback, gate) with the motor's `MotorConfig` nested in it.
 
 Frozen dataclasses with the `config_base` operations (`to_dict` / `from_dict` / `load` / `dump` / `with_overrides`,
-dotted overrides such as `motor.walk_speed=0.3`). The contract fields come first; the fields after `exempt_tasks`
-are additions with defaults (the root rule, the intent score, the motor).
+dotted overrides such as `motor.walk_speed=0.3`). The contract fields come first; the fields after the
+`# additions` line are additions with defaults (the root rule, the intent score, the motor).
 
 `intent_tol` is a distance in token units: the root mean square over the window's ticks and the 64 token dimensions
 of (student sample - intended token), plus `hand_weight` times the mean absolute hand-closure difference. Measured
@@ -84,13 +84,13 @@ class TeacherConfig:
     intent_tol: float = 0.03  # accept the closest sample within this distance (module doc), else fall back
     verify_rollout: bool = False  # roll the chosen sample and the encoded tokens out from a snapshot and compare
     replan_every: int = 25  # ticks between walking replans
-    max_teacher_ticks: int = 600  # teacher budget; reaching it is a forced handback
+    # teacher budget, 40 s; reaching it is a forced handback. 600 until 2026-12-21: a whole BC1 flow (walk to the box,
+    # squeeze, lift, carry, set down, release) took 603-806 ticks, and the strict pools' roots leave 840 (bc1), 1790
+    # (bc3) and 290-690 (bc6) ticks of the episode. No episode of the three is longer, so its clock ends a takeover first
+    max_teacher_ticks: int = 2000
     handback_grace: int = 80  # student ticks after handback before a risk / physical stop may end the episode
     handback_label_ticks: int = 40  # the first student ticks after handback are labelled handback
     taper_ticks: int = 5  # crossfade at takeover and at handback
-    fallback_cap: float = 0.20  # gate: fallback ticks / teacher ticks
-    tier_b_cap: float = 0.30  # gate: tier-B rescues / rescues
-    exempt_tasks: tuple[str, ...] = ()  # no fallback cap for these (BC2 under Q13 A; none since 2026-12-16)
     # additions
     hand_weight: float = 0.5  # weight of the hand-closure distance in the intent score
     verify_tol: float = 0.05  # m, verify_rollout: largest pelvis / wrist gap between the two rollouts

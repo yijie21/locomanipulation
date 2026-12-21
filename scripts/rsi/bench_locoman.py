@@ -4,7 +4,7 @@ seed-pool rows): the same scalar fields, the same marks-to-steps rule and the sa
 
 - the row's `teacher` dict (tier, takeover and handback ticks, teacher, fallback and sampled ticks, the controller
   segments, the learnability loss) is kept in the allow-listed raw form and copied to the round's top level (`teacher`),
-  where verdict.counts aggregates it for the Q17 B caps (`caps.teacher_caps`); the row's `student` dict (the root's scene
+  where verdict.counts aggregates it for the Q17 B tally and rule (`caps.teacher_caps`); the row's `student` dict (the root's scene
   and policy seed) is never kept;
 - the row's `judge` dict (the episode judge's kind; under "placed" whether the official success was seen, the placed
   ticks and the last tick's placed checks) is kept in its allow-listed form: a card says which check kept a box from

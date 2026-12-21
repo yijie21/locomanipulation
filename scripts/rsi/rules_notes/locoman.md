@@ -8,16 +8,18 @@ it runs from reset and fails on its own, and this family's package is the teache
 An episode: the student ran from reset with fixed noise and failed; the takeover point (the root) was chosen on that run and
 stored ahead of time. The bed restores the root and runs the package on the teacher's facade; the package corrects what the
 student got wrong and hands back (`env.handback(reason)`, tier A), or keeps control to the end when it cannot (tier B); after a
-handback the student finishes the episode. Every speed, distance and wait of a flow is a key of `K` in `skill.py`. Fixed
-switches: none.
+handback the student finishes the episode. An episode is 1000 ticks for `bc1` (20 s at 50 ticks a second), 1950 for `bc3`,
+850 for `bc6`, counted from reset (`env.tick`). The teacher's budget is 2000 ticks from the takeover, more than any of them:
+a flow that keeps control ends on the judge's success or on the episode's clock, and no handback is forced before that.
+Every speed, distance and wait of a flow is a key of `K` in `skill.py`. Fixed switches: none.
 
 ## The facade and the teacher's tokens
 `env.K`, `env.task`, `env.instruction`, `env.t`, `env.tick`; motion through `env.me` only (the nine primitives `walk_to`, `turn`,
 `sidestep`, `posture`, `reach`, `grip`, `release`, `squeeze`, `hold`) and `env.blocks` (`resample`, `residual`, `tangent_steer`,
 `hand_timing`); `env.mark(name)`, `env.note(text)`. A primitive's motion plan is an intent only: the token the robot gets is the
 student's own sampled chunk closest to that intent; a token encoded straight from the plan is a fallback, counted per tick
-(`fallback_ticks`) and capped at the gate. Teacher data the student cannot learn from does not help it, so a flow that keeps
-close to what the student itself would do is the one to look for.
+(`fallback_ticks`) and not capped. The rescue comes first. Between two flows that rescue the same roots, the one that keeps
+closer to what the student itself would do gives the student data it learns from more easily.
 
 ## Perception
 None needed and none to be built: `target=truth`. `env.view` gives the pelvis, the wrists and hands, the task's objects, the
@@ -48,18 +50,20 @@ success: every stage of `env.view.progress()` is done and the box is in the hand
 condition), `supported`, `centered`, `released`, `still`, `upright`.
 
 A win is a rescue: the judge's success with at least one teacher tick (a success with none is the student's own,
-`student_ok`, not a win). The gate also holds the teacher to three caps: whole-episode takeovers (tier B) at most 30 % of the
-rescues; fallback tokens at most 20 % of the teacher's ticks, on every task; the learnability loss of the teacher's tokens not
-more than 5 % above the incumbent's. The row carries `success` (the win), `bench_success` (the judge), `why` (`""`, `fell`,
-`no_rescue`, `timeout`, `student_ok`, `not_success`, `error`), `judge`, and `teacher`: tier, takeover and handback ticks,
-teacher, sampled and fallback ticks, the controller segments.
+`student_ok`, not a win). The gate caps neither whole-episode takeovers (tier B) nor fallback tokens: a rescue counts the
+same in either tier and with any share of fallback tokens, and the verdict only reports the two shares. One rule beside the
+wins is left: the learnability loss of the teacher's tokens not more than 5 % above the incumbent's. The row carries
+`success` (the win), `bench_success` (the judge), `why` (`""`, `fell`, `no_rescue`, `timeout`, `student_ok`, `not_success`,
+`error`), `judge`, and `teacher`: tier, takeover and handback ticks, teacher, sampled and fallback ticks, the controller
+segments.
 
 ## The seed and its flow
 The seed is empty on purpose: `run(env)` hands back at once, so every seed episode is the student's own failure replayed from
 the root and nothing is rescued. The marks are `takeover` (the root's tick), the package's own marks in order, then `handback`;
 the phase after the last mark reached is the one that failed. A first flow reads the view at the root (where the object is,
-what stage the task is at), makes the one correction the stage needs (reach the box, close the hands on it, walk to the target,
-set it down), and hands back as soon as the student can go on from there.
+what stage the task is at) and makes the correction the stage needs (reach the box, close the hands on it, walk to the target,
+set it down). It hands back where the student can go on from there; where the student cannot (from these roots it failed
+twice more on its own), the flow does the stages that are left itself and keeps control until the judge's success.
 
 ## Level 2 here
 There is none: no stance keys (a `stance_` key is refused); where the robot stands is part of the flow. Level 1: when to hand

@@ -81,8 +81,8 @@ def test_the_config_never_opens_the_evaluation_scenes(tmp_path):
 
 
 def test_overrides_route_the_teachers_fields(tmp_path):
-    c = cfg(tmp_path).with_overrides(["pools=PA", "teacher.n_samples=4", "teacher.exempt_tasks=a,b", "mode=screen"])
-    assert c.pools == "PA" and c.mode == "screen" and c.teacher == ("n_samples=4", "exempt_tasks=a,b")
+    c = cfg(tmp_path).with_overrides(["pools=PA", "teacher.n_samples=4", "teacher.motor.walk_speed=0.3", "mode=screen"])
+    assert c.pools == "PA" and c.mode == "screen" and c.teacher == ("n_samples=4", "motor.walk_speed=0.3")
     with pytest.raises(ValueError):
         cfg(tmp_path).with_overrides(["mode=fast"])
 

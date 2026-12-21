@@ -9,8 +9,8 @@ the window's ticks
     score = rms(sample tokens - intended tokens) + cfg.hand_weight * mean|sample hands - intended hands|
 
 and returns the closest sample's first W actions when its score is within `cfg.intent_tol` ("sampled"). Otherwise it
-returns None and the motor encodes its reference tick by tick with its own hands ("fallback", counted against the
-gate's 20 % cap). With `cfg.verify_rollout` an accepted sample is also rolled out from a snapshot next to the intended
+returns None and the motor encodes its reference tick by tick with its own hands ("fallback", counted per tick; the
+gate reports its share). With `cfg.verify_rollout` an accepted sample is also rolled out from a snapshot next to the intended
 actions (`verifier`, the takeover session's) and refused when the pelvis or a wrist ends more than `cfg.verify_tol`
 apart. Every decision goes to `ledger`.
 

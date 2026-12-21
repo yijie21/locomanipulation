@@ -29,8 +29,7 @@ class Root:
 @dataclasses.dataclass(frozen=True)
 class FakeTeacherConfig:
     n_samples: int = 8
-    max_teacher_ticks: int = 600
-    exempt_tasks: tuple[str, ...] = ("Bimanual-Coordination/task2",)
+    max_teacher_ticks: int = 2000
 
     def with_overrides(self, overrides):
         return apply_overrides(self, overrides)

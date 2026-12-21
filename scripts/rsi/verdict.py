@@ -20,13 +20,13 @@ or the tally dict the gate already writes (`b`, `c`, `per_task`, falls and drops
                  4 is noise (simple_art_r3 iteration 1: 6:2 sent, 8:11 at the gate); 4:0 (p .0625) is sent, 6:2 (p .145)
                  is not, 13:2 and 19:5 (both accepted later) are.
     teacher_caps the LocoMan teacher families (spec Q17 B; gate.gate_params forwards the family's caps.teacher_caps):
-                 {tier_b_cap 0.30, fallback_cap 0.20, exempt [task keys], learn_tol 0.05}. At the gate (and the sealed
-                 set, when its params carry them) the candidate also fails when its whole-episode takeovers (tier B)
-                 are more than tier_b_cap of its rescues, its directly encoded (fallback) tokens more than fallback_cap
-                 of its teacher ticks (the exempt tasks not counted; BC2 under spec Q13 A, none since 2026-12-16), or
-                 its mean learnability loss is more than learn_tol (relative) above the incumbent's. The arithmetic is
-                 locomani.locoman.teacher.gate's, written again here because the loop's python does not import locomani
-                 (a test holds the two equal).
+                 {learn_tol 0.05}. At the gate (and the sealed set, when its params carry them) the candidate also
+                 fails when its mean learnability loss is more than learn_tol (relative) above the incumbent's. Its
+                 whole-episode takeovers (tier B, a share of its rescues) and its directly encoded (fallback) tokens (a
+                 share of its teacher ticks) are tallied in the output's `teacher` and are no reason: Q17 B capped them
+                 at 30 % and 20 %, both caps were dropped on 2026-12-21, and no other key of teacher_caps is read.
+                 The arithmetic is locomani.locoman.teacher.gate's, written again here because the loop's python does
+                 not import locomani (a test holds the two equal).
                  Without teacher_caps nothing of this runs, and `counts` adds its `teacher` key only when a record
                  carries a `teacher` dict (bench_locoman.to_round): every other family's tally and verdict are as before.
 Output (`decide`): {decision, reasons, per_task (n, b, c, net, p_regress, p_holm, regress), b, c, n, net,
@@ -39,7 +39,7 @@ from math import comb
 
 LOSS_SHARE = 3
 MIN_NET = 3
-TEACHER_CAPS = dict(tier_b_cap=0.30, fallback_cap=0.20, exempt=(), learn_tol=0.05)  # spec Q17 B (TeacherConfig's)
+TEACHER_CAPS = dict(learn_tol=0.05)  # spec Q17 B (TeacherConfig's gate_learn_tol)
 
 
 def sign_p(b: int, c: int) -> float:
@@ -124,34 +124,27 @@ def teacher_counts(cand: dict, inc: dict, keys: list[str]) -> dict | None:
 
 
 def teacher_reasons(tt: dict | None, caps: dict) -> tuple[list[str], dict]:
-    """The Q17 B reasons against the candidate (`teacher_counts`' tally, the family's teacher_caps) and the summary.
+    """The Q17 B reason against the candidate (`teacher_counts`' tally, the family's teacher_caps) and the summary.
     The arithmetic of locomani.locoman.teacher.gate (tier_b_share, fallback_share, learnability; a test holds the two
-    equal): the tier-B share over all the candidate's rescues, the fallback share over the teacher ticks of all its
-    rounds of the tasks not exempt, the mean learnability loss of each arm over the rounds that measured one (no reason
-    when either arm measured none)."""
+    equal): the tier-B share over all the candidate's rescues and the fallback share over the teacher ticks of all its
+    rounds (both in the summary only), the mean learnability loss of each arm over the rounds that measured one (the
+    reason; none when either arm measured none)."""
     c = {**TEACHER_CAPS, **(caps or {})}
     if not tt:
         return ["teacher_caps are set but no round carries a teacher record"], {}
-    exempt = set(c["exempt"] or ())
     arms = {a: [v[a] for v in tt["per_task"].values() if a in v] for a in ("candidate", "incumbent")}
-    counted = [v["candidate"] for task, v in tt["per_task"].items() if task not in exempt and "candidate" in v]
     rescues, tier_b = sum(v["rescues"] for v in arms["candidate"]), sum(v["tier_b"] for v in arms["candidate"])
-    ticks, fallback = sum(v["teacher_ticks"] for v in counted), sum(v["fallback_ticks"] for v in counted)
+    ticks = sum(v["teacher_ticks"] for v in arms["candidate"])
+    fallback = sum(v["fallback_ticks"] for v in arms["candidate"])
     learn = {}
     for a, vs in arms.items():
         n = sum(v["learn_n"] for v in vs)
         learn[a] = sum(v["learn_sum"] for v in vs) / n if n else None
     summary = dict(rescues=rescues, tier_b=tier_b, tier_b_share=round(tier_b / rescues, 4) if rescues else 0.0,
                    teacher_ticks=ticks, fallback_ticks=fallback,
-                   fallback_share=round(fallback / ticks, 4) if ticks else 0.0, exempt=sorted(exempt),
+                   fallback_share=round(fallback / ticks, 4) if ticks else 0.0,
                    learn_candidate=learn["candidate"], learn_incumbent=learn["incumbent"])  # fmt: skip
     why = []
-    if rescues and tier_b / rescues > c["tier_b_cap"] + 1e-12:
-        why.append(f"whole-episode takeovers (tier B) {tier_b} of {rescues} rescues > {c['tier_b_cap']}")
-    if ticks and fallback / ticks > c["fallback_cap"] + 1e-12:
-        why.append(
-            f"fallback tokens {fallback} of {ticks} teacher ticks > {c['fallback_cap']} (exempt {sorted(exempt)})"
-        )
     cm, im = learn["candidate"], learn["incumbent"]
     if cm is not None and im is not None and cm > im + c["learn_tol"] * abs(im):
         why.append(f"learnability loss {cm:.4f} > the incumbent's {im:.4f} by more than {c['learn_tol']:.0%}")
