@@ -1,7 +1,13 @@
 """The row one LocoMan takeover episode leaves: bench_seeded's fields (what the loop reads) plus the teacher's account.
 
 id, task, key, pool, n                 the episode (task: LocoMan's task id; key: the id's task part)
-success, bench_success, why, fell      judge.verdict: a rescue / the official judge / the reason / a fall
+success, bench_success, why, fell      judge.verdict: a rescue / the episode judge's success / the reason / a fall
+judge                                  the episode's judge: kind ("official", "placed"; "none" on an error row, where no
+                                       episode ran); under "placed" also
+                                       official_done (the official success was seen), placed_ticks (consecutive
+                                       ticks placed at the end; 50 make the success) and checks (the last tick's
+                                       placed checks per placement: valid, supported, centered, released, still,
+                                       upright)
 steps                                  the episode's last 50 Hz tick (from reset, the student's part included)
 marks                                  {name: tick}: `takeover`, the package's own marks, `handback`, in tick order
 flow                                   what the package returned, its notes, the teacher's alerts
@@ -80,18 +86,33 @@ def _int(v) -> int:
     return int(v) if isinstance(v, int | float) and not isinstance(v, bool) else 0
 
 
+def judge_of(res) -> dict:
+    """The episode judge's kind and, under PlacedJudge, what it saw last (module doc), from the result's summary."""
+    s = _get(res, "judge_summary") or {}
+    out = dict(kind=str(s.get("judge") or "official"))
+    if out["kind"] == "placed":
+        checks = [
+            {str(k): bool(v) for k, v in c.items()} for c in (s.get("placed_checks") or []) if isinstance(c, dict)
+        ]
+        out.update(
+            official_done=bool(s.get("official_done")), placed_ticks=_int(s.get("placed_ticks")), checks=checks[:4]
+        )
+    return out
+
+
 def student_of(entry: dict) -> dict:
     keys = ("scene_idx", "rep", "ep_seed", "start", "stance_offset", "tick", "student_outcome", "student_steps")
     return {k: entry.get(k) for k in keys}
 
 
 def make_row(base: dict, res, verdict: dict, entry: dict, flow: dict, wall_s: float, extra: dict) -> dict:
-    """`success` is a rescue (official success with a teacher tick); `bench_success` LocoMan's own judge."""
+    """`success` is a rescue (the episode judge's success with a teacher tick); `bench_success` that judge's success."""
     return dict(
         base,
         success=bool(verdict["ok"]),
         bench_success=bool(verdict["official"]),
         why=verdict["why"],
+        judge=judge_of(res),
         fell=bool(_get(res, "fell")),
         steps=_int(_get(res, "end_tick")),
         marks=marks_of(res),
@@ -105,8 +126,9 @@ def make_row(base: dict, res, verdict: dict, entry: dict, flow: dict, wall_s: fl
 
 
 def error_row(base: dict, err: str, wall_s: float, extra: dict) -> dict:
-    return dict(base, success=False, bench_success=False, why="error", fell=False, steps=0, marks={}, flow={},
-                wall_s=round(wall_s, 2), error=err[-600:], teacher=teacher_of({}), student={}, **extra)  # fmt: skip
+    return dict(base, success=False, bench_success=False, why="error", judge=dict(kind="none"), fell=False, steps=0,
+                marks={}, flow={}, wall_s=round(wall_s, 2), error=err[-600:], teacher=teacher_of({}), student={},
+                **extra)  # fmt: skip
 
 
 def _plain(x):

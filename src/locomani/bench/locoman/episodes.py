@@ -94,6 +94,11 @@ def resolve(cfg: LocomanBenchConfig, episode_id: str) -> dict:
             f"{episode_id}: the pool was built with the student {entry.get('student')!r}, this run's is "
             f"{cfg.student_label()!r} (a root is the student's own failure)"
         )
+    if entry.get("judge", pools.LEGACY_JUDGE) != cfg.judge:
+        raise EpisodeRefused(
+            f"{episode_id}: the pool was built under judge={entry.get('judge', pools.LEGACY_JUDGE)} (its roots carry "
+            f"that judge), this run has judge={cfg.judge}"
+        )
     return entry
 
 

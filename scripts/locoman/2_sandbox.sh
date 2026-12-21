@@ -1,6 +1,6 @@
 #!/bin/bash
 # Step 2 of a round: the loop sandbox <sandboxes>/locoman-bc-round<k> (scripts/rsi/sandbox.py, which draws the
-# diagnostic and acceptance ids), its family file pointed at the round's student, LocomanConfig and pools, and from
+# diagnostic and acceptance ids), its family file pointed at the round's student, LocomanConfig, pools and judge, and from
 # round 2 on `bench.seed` = round k-1's final teacher package: the loop starts from it, it is the gate's first incumbent,
 # and the sandbox's read-only copy shows it instead of the empty seed. Checks the sandbox (backend_bench.audit) and
 # commits the edits in the sandbox's own git. No simulation.
@@ -19,17 +19,19 @@ if [ -e "$S" ]; then die "$S exists (one sandbox per round)"; fi
 
 python3 scripts/rsi/sandbox.py "$S" locoman_bc
 cd "$S"
-"$LPY" - "$ENDPOINT" "$STUDENT" "$L" "$POOL_DIR" "$TEACHER_SEED" "$ROUND" <<'EOF'
+"$LPY" - "$ENDPOINT" "$STUDENT" "$L" "$POOL_DIR" "$TEACHER_SEED" "$ROUND" "$JUDGE" <<'EOF'
 import json
 import shutil
 import sys
 from pathlib import Path
 
 sys.path.insert(0, "scripts/rsi")
-endpoint, student, cfg, pool_dir, seed, rnd = sys.argv[1:]
+endpoint, student, cfg, pool_dir, seed, rnd, judge = sys.argv[1:]
 path = Path("scripts/rsi/families/locoman_bc.json")
 fam = json.loads(path.read_text())
-fam["bench"]["config"] = dict(policy=endpoint, student=student, render=True, locoman_config=cfg, pool_dir=pool_dir)
+fam["bench"]["config"] = dict(
+    policy=endpoint, student=student, render=True, locoman_config=cfg, pool_dir=pool_dir, judge=judge
+)
 if seed:
     fam["bench"]["seed"] = seed
     fam["about"] += (

@@ -20,8 +20,9 @@ clone; the `judge` argument is used only when the root has no snapshot judge) an
   * mode "full": the student continues from the handback tick with noise `seed(ep_seed, handback tick)`; the first
     `taper_ticks` ticks crossfade from the motor's held reference into the student's actions; the first
     `handback_label_ticks` student ticks are labelled handback; after `handback_grace` ticks the student is stopped
-    on a physical alert ("phys_alert") or, with a risk model, on risk >= max(risk_hi, start risk + risk_jump)
-    ("risk_stop"). mode "screen": the episode stops at the handback point with `screen` filled.
+    on a physical alert ("phys_alert"; not while the judge is `settling`, judge module doc) or, with a risk model, on
+    risk >= max(risk_hi, start risk + risk_jump) ("risk_stop"). mode "screen": the episode stops at the handback point
+    with `screen` filled.
 
 Tier: "B" when the episode ended while the teacher had control, "A" when the package handed back after at least one
 teacher tick, "none" otherwise (no teacher tick, or an error). Segment controllers: 0 student, 1 teacher repair
@@ -85,6 +86,7 @@ class TakeoverResult:
     calls: list = field(default_factory=list)  # the motor's primitive and block calls
     package_return: dict | None = None
     learn_loss: float | None = None
+    judge_summary: dict = field(default_factory=dict)  # the judge's `summary()` at the episode's end
 
 
 class Handback(BaseException):  # BaseException: a package's `except Exception` must not swallow it
@@ -325,6 +327,7 @@ def run_takeover(env, judge, policy, run_package, root, cfg: TeacherConfig | Non
         ledger=list(intent.ledger),
         calls=list(motor.calls) if motor is not None else [],
         package_return=package_return,
+        judge_summary=dict(judge.summary()) if hasattr(judge, "summary") else {},
     )
 
 
@@ -362,7 +365,8 @@ def _student_after(env, judge, policy, session, motor, cfg, risk, hist, stream_s
         label = "handback" if k < cfg.handback_label_ticks else "student"
         session._advance(a, label)
         k += 1
-        if judge.stop is None and k >= cfg.handback_grace and session.phys["alert"]:
+        settling = bool(getattr(judge, "settling", False))  # a box set down low reads as dropped: let the judge decide
+        if judge.stop is None and k >= cfg.handback_grace and session.phys["alert"] and not settling:
             return "phys_alert"
     return judge.stop
 

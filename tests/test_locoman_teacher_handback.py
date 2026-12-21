@@ -16,6 +16,7 @@ from locomani.locoman.teacher.handback import (
     EpisodeOver,
     Handback,
     Session,
+    _student_after,
     segments_of,
 )
 
@@ -37,7 +38,7 @@ def test_root_pickles_and_result_fields():
     names = set(TakeoverResult.__dataclass_fields__)
     assert {"success", "outcome", "fell", "takeover_tick", "handback_tick", "end_tick", "tier", "teacher_ticks",
             "fallback_ticks", "sampled_ticks", "segments", "marks", "notes", "alerts", "screen", "actions",
-            "error"} <= names  # fmt: skip
+            "error", "judge_summary"} <= names  # fmt: skip
 
 
 def test_control_exceptions_escape_except_exception():
@@ -111,3 +112,29 @@ def test_budget_episode_end_and_alerts():
     assert s.alerts == [{"tick": 101, "reason": "fall_risk", "phase": "teacher"}]  # deduplicated by reason
     with pytest.raises(Handback):
         s.request_handback("done")
+
+
+class ChunkPolicy:
+    noise_shape = (1, 2)
+
+    def chunk(self, obs, noise):
+        return np.zeros((40, 66), np.float32)
+
+
+def after_handback(judge, alert_at):
+    env = FakeEnv()
+    env.spec, env._last_obs = {"max_steps_50hz": 1000}, {}
+    env.cfg = type("Cfg", (), {"exec_steps": 10})()
+    cfg = TeacherConfig(handback_grace=5, taper_ticks=0)
+    s = Session(env, judge, FakeMonitor(alert_at=alert_at), cfg, tick=100, history=[])
+    s.obs = lambda: {}
+    return _student_after(env, judge, ChunkPolicy(), s, None, cfg, None, [], 7), s
+
+
+def test_a_physical_alert_does_not_stop_the_student_while_the_judge_is_settling():
+    out, s = after_handback(FakeJudge(stop_at=40), alert_at=8)
+    assert out == "phys_alert" and len(s.actions) == 8  # the alert, after the grace: the student is stopped
+    judge = FakeJudge(stop_at=40)
+    judge.settling = True  # a placed judge after the official success: a box set down low reads as dropped
+    out, s = after_handback(judge, alert_at=8)
+    assert out == "success" and len(s.actions) == 40 and s.alerts[0]["reason"] == "fall_risk"

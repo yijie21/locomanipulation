@@ -141,3 +141,27 @@ def test_segment_controllers_are_named():
     """The teacher's integer segment ids (0 student ... 4 fallback) reach the row as names; names pass through."""
     t = record.teacher_of(dict(tier="A", segments=[(0, 0, 50), (4, 50, 301), (2, 301, 341), ("sampled", 341, 400)]))
     assert t["segments"] == [["student", 0, 50], ["fallback", 50, 301], ["handback", 301, 341], ["sampled", 341, 400]]
+
+
+PLACED = dict(judge="placed", official_done=True, placed_ticks=12,
+              placed_checks=[dict(valid=True, supported=True, centered=True, released=False, still=False, upright=True)])  # fmt: skip
+
+
+def test_the_row_and_the_card_say_what_the_placed_judge_missed():
+    assert row(result())["judge"] == dict(kind="official")
+    # an error row had no episode, so no judge ran
+    assert record.error_row(record.row_fields("bc1/P/0", "bc1", "P", 0), "x", 1.0, {})["judge"] == dict(kind="none")
+    r = row(result(teacher_ticks=30, handback_tick=170, judge_summary=PLACED))
+    assert r["judge"] == dict(kind="placed", official_done=True, placed_ticks=12, checks=PLACED["placed_checks"])
+    rnd = L.to_round(r, "bc1_s3", "h", {}, "sig")
+    assert rnd["locoman"]["judge"] == r["judge"]
+    text = "\n".join(L.card_text(rnd))
+    assert "placed judge: the official success was seen; placed for 12 ticks" in text
+    assert "checks failing at the last tick: released, still" in text and "check: the judge False" in text
+    never = row(result(teacher_ticks=30, handback_tick=170, judge_summary=dict(PLACED, official_done=False)))
+    assert "the official success was never seen" in "\n".join(L.card_text(L.to_round(never, "bc1_s3", "h", {}, "sig")))
+    assert "placed judge" not in "\n".join(
+        L.card_text(L.to_round(row(result(teacher_ticks=30)), "bc1_s3", "h", {}, "sig"))
+    )
+    odd = dict(r, judge=dict(kind="placed", official_done=True, checks=[{"released": 0, "x": "y"}, "junk"], extra=[1]))
+    assert L.public(odd)["judge"] == dict(kind="placed", official_done=True, checks=[{"released": False, "x": True}])

@@ -12,7 +12,7 @@ from locomani.bench.locoman.config import LocomanBenchConfig
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "scripts" / "locoman"
-NAMES = ("R", "L", "STUDENT", "POOL_DIR", "TEACHER_SEED", "BASELINE", "S", "B", "HARVEST_REPS", "HARVEST_JUDGE")
+NAMES = ("R", "L", "STUDENT", "POOL_DIR", "TEACHER_SEED", "BASELINE", "S", "B", "HARVEST_REPS", "JUDGE")
 
 
 def round_env(n) -> dict:
@@ -39,7 +39,7 @@ def test_every_script_parses(script):
 def test_round_one_is_the_70k_student_from_the_empty_seed():
     e = round_env(1)
     assert e["R"] == "outputs/locoman/round1" and e["L"] == "outputs/locoman/locoman.json"
-    assert (e["STUDENT"], e["POOL_DIR"], e["TEACHER_SEED"]) == ("gr00t-70k", "outputs/locoman_bench_pools", "")
+    assert (e["STUDENT"], e["POOL_DIR"], e["TEACHER_SEED"]) == ("gr00t-70k", "outputs/locoman_bench_pools_placed", "")
     assert e["BASELINE"] == "outputs/locoman/round1/eval_70k" and e["S"] == "/sandboxes/locoman-bc-round1"
 
 
@@ -70,11 +70,17 @@ def test_the_harvest_takes_four_policy_seeds_per_scene():
     assert '--reps "$HARVEST_REPS"' in (SCRIPTS / "4_harvest.sh").read_text()
 
 
-def test_the_harvest_judges_by_placed_and_the_dataset_reads_the_placed_rescues():
-    e = round_env(1)
-    cfg = LocomanBenchConfig().with_overrides([*shlex.split(e["B"])[1::2], f"judge={e['HARVEST_JUDGE']}"])
-    assert cfg.judge == "placed"
-    assert '$B --set judge="$HARVEST_JUDGE"' in (SCRIPTS / "4_harvest.sh").read_text()
+def test_the_round_judges_by_placed_and_the_dataset_reads_the_placed_rescues():
+    """Pools, the loop's family file and the harvest take the round's judge; round 1's placed pools are their own."""
+    for k in (1, 2):
+        e = round_env(k)
+        cfg = LocomanBenchConfig().with_overrides(shlex.split(e["B"])[1::2])
+        assert e["JUDGE"] == "placed" and cfg.judge == "placed" and cfg.root_reruns == 2
+    assert round_env(1)["POOL_DIR"] == "outputs/locoman_bench_pools_placed"
+    harvest, sandbox = (SCRIPTS / "4_harvest.sh").read_text(), (SCRIPTS / "2_sandbox.sh").read_text()
+    assert '--reps "$HARVEST_REPS" $B ||' in harvest and "is not this loop's final package" in harvest
+    assert "pool_dir=pool_dir, judge=judge" in sandbox and '"$ROUND" "$JUDGE" <<' in sandbox
+    assert "pools --task" in (SCRIPTS / "1b_pools.sh").read_text()
     dataset = (SCRIPTS / "5_dataset.sh").read_text()
     assert "-m locomani.locoman.placed --harvest-root" in dataset and 'roots+=("$p")' in dataset
     assert "p=outputs/locoman/round$k/harvest_placed" in dataset

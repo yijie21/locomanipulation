@@ -3,10 +3,10 @@
 #
 #   source "$(dirname "$0")/env.sh" "${1:-}"
 #
-# Round 1: the student is checkpoint-70000, its pools and baseline were built in 3.2 and 3.4, the teacher starts from the
-# adapter's empty seed. Round k > 1: the student is round k-1's candidate, it gets pools of its own (1b_pools.sh), the
-# teacher starts from round k-1's final package (bench.seed), and the new candidate is trained from checkpoint-70000 on
-# the correction data of rounds 1..k together (5_dataset.sh).
+# Round 1: the student is checkpoint-70000, its baseline was measured in 3.2, its pools are built by 1b_pools.sh, the
+# teacher starts from the adapter's empty seed. Round k > 1: the student is round k-1's candidate, it gets pools of its
+# own (1b_pools.sh), the teacher starts from round k-1's final package (bench.seed), and the new candidate is trained
+# from checkpoint-70000 on the correction data of rounds 1..k together (5_dataset.sh).
 # shellcheck shell=bash
 
 die() {
@@ -30,7 +30,9 @@ CUDA=/usr/local/cuda-12.8
 ENDPOINT=tcp://127.0.0.1:5555
 TASKS=(bc1 bc3 bc6)
 HARVEST_REPS=4 # 4_harvest.sh: policy seeds per train_raw scene (the harvest command's own default is 2)
-HARVEST_JUDGE=placed # 4_harvest.sh: PlacedJudge (the box placed and at rest 1 s); the loop and the evaluations: official
+# The round's episode judge: PlacedJudge (the box placed and at rest 1 s) for the pools, the loop (a pool's roots carry
+# their judge) and the harvest. The evaluations (3.2, step 7) keep LocoMan's official checker.
+JUDGE=placed
 SANDBOXES=${LOCOMAN_SANDBOXES:-$HOME/workspace/code/rsi-scene} # where the rounds' loop sandboxes go
 
 R=outputs/locoman/round$ROUND                        # this round's outputs
@@ -40,7 +42,8 @@ if [ "$ROUND" -eq 1 ]; then
   PREV=""
   L=outputs/locoman/locoman.json          # checkpoint-70000 at exec_steps 40
   STUDENT=gr00t-70k
-  POOL_DIR=outputs/locoman_bench_pools
+  # the 2026-12-17 pools (official judge, roots not rerun) stay in outputs/locoman_bench_pools: round 1's first loop
+  POOL_DIR=outputs/locoman_bench_pools_placed
   TEACHER_SEED=""                         # the adapter's empty seed package (decision Q23 A)
   BASELINE=$R/eval_70k                    # <BASELINE>_pilot and <BASELINE>_retention
 else
@@ -52,6 +55,7 @@ else
   BASELINE=$PREV/eval_cand                # round k-1's evaluation of its candidate, the student of this round
 fi
 B="--set policy=$ENDPOINT --set student=$STUDENT --set render=true --set locoman_config=$L --set pool_dir=$POOL_DIR"
+B="$B --set judge=$JUDGE"
 export PYTHONPATH=src
 
 # What a systemd unit gets from this shell: a unit starts from the user manager's environment, not the shell's, so

@@ -1,7 +1,8 @@
 #!/bin/bash
-# Step 1b, round 2 on (round 1's pools are built, 3.4): the failure pools of the round's student, P, A and S of bc1, bc3
-# and bc6, 60 entries each (BC6 from perturbed starts), in the systemd user unit locoman-pools (memory cap 32G): at most
-# 6 builds at once, each peaks at about 4.8 GB. Needs step 1's server. A rerun tops the pools up where they stopped.
+# Step 1b: the failure pools of the round's student, P, A and S of bc1, bc3 and bc6, 60 entries each (BC6 from perturbed
+# starts), judged by JUDGE (env.sh: placed), in the systemd user unit locoman-pools (memory cap 32G): at most 6 builds
+# at once, each peaks at about 4.8 GB. A failure is kept only when the student, run on alone from its root twice more,
+# fails both times (pools.py). Needs step 1's server. A rerun tops the pools up where they stopped.
 #
 #   scripts/locoman/1b_pools.sh <round>
 set -euo pipefail
@@ -27,4 +28,4 @@ unit_active locoman-serve || die "the round's server is not running: scripts/loc
 echo "pools of $STUDENT in $POOL_DIR now:"
 pool_counts
 start_unit locoman-pools 32G "$R/pools.log" --working-directory="$REPO" -- "$REPO/scripts/locoman/1b_pools.sh" "$ROUND" --run
-echo "  per pool: $R/pools/pool_<task>_<pool>.log; about 1.5-2 hours at checkpoint-70000's failure rates"
+echo "  per pool: $R/pools/pool_<task>_<pool>.log; judge=$JUDGE, two student reruns per root"

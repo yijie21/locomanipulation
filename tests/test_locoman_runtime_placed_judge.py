@@ -129,6 +129,19 @@ def test_the_hold_starts_at_the_official_success(official):
     assert j.stop_step == 10 + HOLD - 1
 
 
+def test_the_judge_is_settling_between_the_official_success_and_its_own(official):
+    FLAGS["official"] = lambda elapsed: elapsed >= 10 * judge.TICK_S - 1e-9
+    env = FakeEnv("Bimanual-Coordination/task1", max_steps=500)
+    j = judge.PlacedJudge(env)
+    seen = []
+    run(j, env, 200, lambda k, env: seen.append(j.settling))
+    # ticks 1..9 before the official success, 10..HOLD + 8 the hold; `each` runs before its tick's update
+    assert seen == [False] * 10 + [True] * (HOLD - 1) and j.stop == "success" and not j.settling
+    env = FakeEnv("Bimanual-Coordination/task1", max_steps=500)
+    off = judge.OfficialJudge(env)
+    assert not off.settling and not run(off, env, 20).settling
+
+
 @pytest.mark.parametrize("flag, value", [("supported", False), ("touch", True), ("valid", False)])
 def test_one_tick_without_a_check_restarts_the_hold(official, flag, value):
     def each(k, env):
@@ -158,10 +171,19 @@ def test_off_the_region_or_tipped_over_never_succeeds(official, pose, key):
     if pose == "away":
         env.mjData.qpos[q] += 10.0  # 10 m off in x: the centre is outside the region
     else:
-        env.mjData.qpos[q + 3 : q + 7] = [np.cos(np.pi / 4), np.sin(np.pi / 4), 0.0, 0.0]  # 90 deg about x
+        env.mjData.qpos[q + 3 : q + 7] = [np.cos(np.pi / 6), np.sin(np.pi / 6), 0.0, 0.0]  # 60 deg about x: leaning
     j = run(judge.PlacedJudge(env), env, 150)
     assert j.stop is None and j.placed_ticks == 0
     assert j.checks[0][key] is False and sum(not v for v in j.checks[0].values()) == 1
+
+
+@pytest.mark.parametrize("quat", [[np.cos(np.pi / 4), np.sin(np.pi / 4), 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]])
+def test_a_box_flat_on_another_face_is_placed(official, quat):
+    # BC6: the box leaves the floor on one face and is set on the table on another (90 deg about x; upside down)
+    env = FakeEnv("Bimanual-Coordination/task1", max_steps=500)
+    q = box_qadr(env)
+    env.mjData.qpos[q + 3 : q + 7] = quat
+    assert run(judge.PlacedJudge(env), env, 200).stop_step == HOLD + 1
 
 
 def test_a_predicate_without_release_may_stay_in_the_hands(official, monkeypatch):

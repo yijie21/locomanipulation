@@ -6,8 +6,11 @@ seed-pool rows): the same scalar fields, the same marks-to-steps rule and the sa
   segments, the learnability loss) is kept in the allow-listed raw form and copied to the round's top level (`teacher`),
   where verdict.counts aggregates it for the Q17 B caps (`caps.teacher_caps`); the row's `student` dict (the root's scene
   and policy seed) is never kept;
+- the row's `judge` dict (the episode judge's kind; under "placed" whether the official success was seen, the placed
+  ticks and the last tick's placed checks) is kept in its allow-listed form: a card says which check kept a box from
+  counting as placed;
 - the failure classes: error, fall, no_rescue (the teacher handed back and the student failed), timeout (the teacher kept
-  control and time ran out), student_ok (the official judge's success with no teacher tick: not a rescue), short;
+  control and time ran out), student_ok (the judge's success with no teacher tick: not a rescue), short;
 - the leak patterns and forbidden paths: the hidden pools' ids, the official evaluation split, LocoMan's own source, the
   spec's handoff page and the pool files.
 
@@ -32,7 +35,7 @@ CLASS_SUGGEST = {
     "no_rescue": "the teacher handed back and the student failed after it: correct the cause before handing back (what the student got wrong at the takeover), or hold longer",  # noqa: E501
     "timeout": "the teacher kept control and the episode ran out of time: find the phase that took the clock, and hand back once the student can finish",  # noqa: E501
     "fall": "the robot fell: speeds, turns, crouch height, a hand pulling or pushing against the walk, the moment of the handback",
-    "student_ok": "the official judge succeeded with no teacher tick: the student's own success after an immediate handback is no rescue; act before handing back",  # noqa: E501
+    "student_ok": "the judge succeeded with no teacher tick: the student's own success after an immediate handback is no rescue; act before handing back",  # noqa: E501
     "short": "the episode ended with the task failed: look at the last mark reached and at what the flow did next",
 }
 LEAK = [
@@ -74,12 +77,37 @@ def teacher(rec: dict) -> dict:
     return out
 
 
+def judged(rec: dict) -> dict:
+    """The row's judge dict in its allow-listed form: the kind, two scalars and at most 4 dicts of booleans."""
+    j = rec.get("judge") if isinstance(rec.get("judge"), dict) else {}
+    out = {k: j[k] for k in ("kind", "official_done", "placed_ticks") if isinstance(j.get(k), (str, int, bool))}
+    if isinstance(j.get("checks"), list):
+        out["checks"] = [{str(k): bool(v) for k, v in c.items()} for c in j["checks"][:4] if isinstance(c, dict)]
+    return out
+
+
 def public(rec: dict) -> dict:
-    """bench_seeded's allow-listed form plus the teacher dict; the root's scene and seed (`student`) are not kept."""
+    """bench_seeded's allow-listed form plus the teacher and judge dicts; the root's scene and seed (`student`) are
+    not kept."""
     out = S.public(rec)
     if isinstance(rec.get("teacher"), dict):
         out["teacher"] = teacher(rec)
+    if isinstance(rec.get("judge"), dict):
+        out["judge"] = judged(rec)
     return out
+
+
+def judge_line(j: dict) -> str | None:
+    """A card's line on the placed judge: what was seen and which checks failed at the last tick; None otherwise."""
+    if j.get("kind") != "placed":
+        return None
+    if not j.get("official_done"):
+        return "placed judge: the official success was never seen (the task's own check did not pass)"
+    bad = sorted({k for c in j.get("checks") or [] for k, v in c.items() if not v})
+    return (
+        f"placed judge: the official success was seen; placed for {j.get('placed_ticks', 0)} ticks at the end (50 in a "
+        f"row make the success); checks failing at the last tick: {', '.join(bad) if bad else 'none'}"
+    )
 
 
 def failure_class(rec: dict) -> str | None:
@@ -101,7 +129,7 @@ def fallback_share(t: dict):
 
 
 def to_round(rec: dict, label: str, skills_hash: str, set_: dict, signature: str) -> dict:
-    """A bed row as the loop's round dict. Pure. `ok` = the row's `success` (a rescue: the official judge's success with
+    """A bed row as the loop's round dict. Pure. `ok` = the row's `success` (a rescue: the episode judge's success with
     at least one teacher tick)."""
     ok = bool(rec.get("success"))
     cls = failure_class(rec)
@@ -152,13 +180,15 @@ def card_text(r: dict) -> list[str]:
         f"task: {r.get('task')}",
         f"instruction: {_goal(r.get('task', ''))}",
         f"outcome: {r.get('why') or 'failed'}; t_end {_f(r.get('t_end'))} s ({raw.get('steps')} steps); fell {bool(r.get('fell'))}",
-        f"check: the official judge {raw.get('bench_success')}, rescued {raw.get('success')}",
+        f"check: the judge {raw.get('bench_success')}, rescued {raw.get('success')}",
         f"teacher: tier {t.get('tier', 'none')}; takeover at tick {t.get('takeover_tick')}, "
         + (f"handback at tick {hb}" if hb is not None else "no handback")
         + f"; teacher ticks {t.get('teacher_ticks', 0)} (sampled {t.get('sampled_ticks', 0)}, fallback {t.get('fallback_ticks', 0)}"
         + (f", fallback share {_f(share, 2)}" if share is not None else "")
         + ")",
     ]
+    if line := judge_line(raw.get("judge") or {}):
+        lines.append(line)
     if t.get("learn_loss") is not None:
         lines.append(f"learnability loss {_f(t['learn_loss'], 3)}")
     segs = t.get("segments") or []

@@ -83,9 +83,10 @@ class LocomanBenchConfig:
     lock_file: str = ""  # one LocoMan bed at a time on this machine; "" = <run_dir or tmp>/locoman.lock
     lock_wait_s: float = 3600.0
     seed_skills: str = ""  # package folder when --skills is not given; "" = the seed package inside this module
-    # the episode judge (locomani.locoman.judge.make_judge); "placed" (PlacedJudge) is for harvest only: a pool root's
-    # snapshot carries the judge it was found with, so run and pools keep "official"
+    # the episode judge of pools and harvest (locomani.locoman.judge.make_judge): "placed" is PlacedJudge. A pool root's
+    # snapshot carries the judge it was found with: the pool records it and a run with another `judge` is refused
     judge: str = field(default="official", metadata={"choices": JUDGES})
+    root_reruns: int = 2  # pools: student-alone reruns from a found root; one success drops the root as flaky (0: off)
 
     def split(self) -> str:
         """The split this run's pools come from: "stub" or "train_raw"; never "eval_official"."""
@@ -136,8 +137,8 @@ class LocomanBenchConfig:
             raise ValueError(f"pool_dir {root}: inside the repository only below outputs/ (pools stay out of git)")
         if self.judge == "placed" and self.stub:
             raise ValueError("judge=placed: the stub tasks place nothing; it runs on train_raw only")
-        if self.max_candidates < 0 or self.lock_wait_s < 0 or self.fake_noise < 0:
-            raise ValueError("max_candidates, lock_wait_s and fake_noise are >= 0")
+        if self.max_candidates < 0 or self.lock_wait_s < 0 or self.fake_noise < 0 or self.root_reruns < 0:
+            raise ValueError("max_candidates, lock_wait_s, fake_noise and root_reruns are >= 0")
         for kv in self.teacher:
             if "=" not in kv:
                 raise ValueError(f"teacher override {kv!r} is not field=value")

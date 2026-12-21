@@ -1,6 +1,8 @@
-"""The LocoMan failure pools: disjoint scenes and seed streams per pool, failures only, resumable builds (no simulator)."""
+"""The LocoMan failure pools: disjoint scenes and seed streams per pool, failures only (and only those the student does not
+get out of alone), the judge they were built under, resumable builds (no simulator)."""
 
 import dataclasses
+import json
 
 import pytest
 
@@ -47,14 +49,16 @@ def fake_finder(fail_every=2):
     return find_root
 
 
-def build(c, key, letter, count, finder, envs=None, **kw):
+def build(c, key, letter, count, finder, envs=None, rerun=None, **kw):
+    """`rerun(env, judge, policy, root, i)`: the student alone from the root; by default it never succeeds."""
     envs = {} if envs is None else envs
 
     def open_env(task, split, scene_idx):
         return envs.setdefault((task, split, scene_idx), Env(task, split, scene_idx))
 
     return pools.build(c, key, letter, count, finder=finder, open_env=open_env, student=lambda env: "student",
-                       make_judge=lambda env: ("judge", env.scene_idx), log=lambda s: None, **kw)  # fmt: skip
+                       make_judge=lambda env: ("judge", env.scene_idx), rerun=rerun or (lambda *a: False),
+                       log=lambda s: None, **kw)  # fmt: skip
 
 
 @pytest.mark.parametrize("key", ["bc1", "bc3", "bc6"])
@@ -195,3 +199,86 @@ def test_stub_pools_share_the_one_scene_but_not_the_seeds(tmp_path):
     assert p["added"] == [0, 1] and s["added"] == [100, 101]
     ps = {e["ep_seed"] for e in pools.PoolStore(c, "stub_lift", "P").entries()}
     assert not ps & {e["ep_seed"] for e in pools.PoolStore(c, "stub_lift", "S").entries()}
+
+
+def test_a_root_the_student_gets_out_of_alone_is_dropped(tmp_path):
+    c = LocomanBenchConfig(pool_dir=str(tmp_path / "pools"))
+    assert c.root_reruns == 2
+    calls, logs = [], []
+
+    def rerun(env, judge, policy, root, i):
+        assert judge == ("judge", env.scene_idx) and policy == "student"
+        calls.append((root.ep_seed, i))
+        return root.ep_seed % 4 == 0 and i == 1  # the student succeeds on the second rerun of every other failure
+
+    out = build(c, "bc1", "P", 3, fake_finder(), rerun=rerun)
+    store = pools.PoolStore(c, "bc1", "P")
+    ents = store.entries()
+    assert len(ents) == 3 and all(e["ep_seed"] % 4 == 2 and e["reruns"] == 2 and e["judge"] == "official" for e in ents)
+    seeds = [s for s, _ in calls]
+    assert all(seeds.count(s) == 2 for s in set(seeds))  # both reruns ran: the first fails for every root
+    flaky = {s for s in seeds if s % 4 == 0}
+    assert out["flaky"] == len(flaky) >= 1 and store.meta()["flaky"] == out["flaky"]
+    assert store.meta()["root_reruns"] == 2 and store.meta()["next_candidate"] == out["walked"]
+    # a flaky root uses up its candidate: the next build does not walk it again
+    more = build(c, "bc1", "P", 1, fake_finder(), rerun=rerun)
+    assert more["added"] == [3] and store.meta()["flaky"] == out["flaky"] + more["flaky"]
+
+    off = dataclasses.replace(c, pool_dir=str(tmp_path / "off"), root_reruns=0)
+    build(off, "bc1", "P", 2, fake_finder(), rerun=lambda *a: logs.append(a) or True)
+    assert not logs and [e["reruns"] for e in pools.PoolStore(off, "bc1", "P").entries()] == [0, 0]
+    with pytest.raises(EP.EpisodeRefused, match="built with 2 student reruns per root; this run has root_reruns=0"):
+        build(dataclasses.replace(c, root_reruns=0), "bc1", "P", 1, fake_finder())
+    with pytest.raises(ValueError, match="root_reruns"):
+        dataclasses.replace(c, root_reruns=-1).validate_scope()
+
+
+def test_a_pool_keeps_the_judge_it_was_built_under(tmp_path):
+    c = LocomanBenchConfig(pool_dir=str(tmp_path / "pools"), judge="placed")
+    build(c, "bc1", "P", 1, fake_finder())
+    store = pools.PoolStore(c, "bc1", "P")
+    entry = store.entries()[0]
+    assert store.meta()["judge"] == "placed" and entry["judge"] == "placed" and store.judge_problem() is None
+    assert EP.resolve(c, "bc1/P/0")["n"] == 0 and store.load_root(entry).ep_seed == entry["ep_seed"]
+    official = dataclasses.replace(c, judge="official")
+    with pytest.raises(EP.EpisodeRefused, match="built under judge=placed .* this run has judge=official"):
+        build(official, "bc1", "P", 1, fake_finder())
+    with pytest.raises(EP.EpisodeRefused, match="judge=placed"):
+        pools.PoolStore(official, "bc1", "P").load_root(entry)
+    with pytest.raises(EP.EpisodeRefused, match="built under judge=placed"):
+        EP.resolve(official, "bc1/P/0")
+    # a pool from before the setting was built under the official judge, its roots not rerun
+    meta = {k: v for k, v in store.meta().items() if k not in ("judge", "root_reruns", "flaky")}
+    store.meta_path.write_text(json.dumps(meta))
+    store.entries_path.write_text(json.dumps({k: v for k, v in entry.items() if k not in ("judge", "reruns")}) + "\n")
+    assert "judge=official" in store.judge_problem() and pools.PoolStore(official, "bc1", "P").judge_problem() is None
+    assert EP.resolve(official, "bc1/P/0")["n"] == 0
+    with pytest.raises(EP.EpisodeRefused, match="built with 0 student reruns per root"):
+        build(official, "bc1", "P", 1, fake_finder())
+    assert build(dataclasses.replace(official, root_reruns=0), "bc1", "P", 1, fake_finder())["added"] == [1]
+
+
+def test_a_student_rerun_hands_back_at_once_under_a_seed_of_its_own():
+    seen = []
+
+    class Teacher:
+        @staticmethod
+        def run_takeover(env, judge, policy, run_package, root, cfg, *, mode):
+            class Facade:
+                def handback(self, reason):
+                    seen.append((root.ep_seed, root.tick, root.snapshot, reason, mode, cfg))
+                    raise KeyboardInterrupt  # what the teacher's Handback does to a package: it unwinds it
+
+            with pytest.raises(KeyboardInterrupt):
+                run_package(Facade())
+            return dataclasses.make_dataclass("Res", ["success", "error"])(root.ep_seed % 2 == 0, env)
+
+    root = Root("Bimanual-Coordination/task1", 3, "train_raw", 77, 160, {"state": 1}, "timeout", 1000)
+    wins = [pools.student_rerun(Teacher, None, "judge", "student", root, "tcfg", i) for i in range(4)]
+    seeds = [s[0] for s in seen]
+    assert len(set(seeds)) == 4 and 77 not in seeds and root.ep_seed == 77  # one stream per rerun, the root untouched
+    assert seeds == [manifest.seed(77, pools.RERUN_TAG, i) for i in range(4)]
+    assert all(s[1:] == (160, {"state": 1}, "student rerun", "full", "tcfg") for s in seen)
+    assert wins == [s % 2 == 0 for s in seeds]
+    with pytest.raises(RuntimeError, match="student rerun 0 of scene 3"):
+        pools.student_rerun(Teacher, "boom", "judge", "student", root, "tcfg", 0)

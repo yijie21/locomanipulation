@@ -19,7 +19,11 @@ shelf. Its success needs the official success and then, on every placement predi
 `PLACED_HOLD_TICKS` consecutive ticks of: the predicate's own condition, a supporting contact with the region's support
 geoms (the official `supporting_contact`), the object's centre over the region's footprint (the checker's tolerance), no
 contact with the robot (unless the predicate does not ask for a release), a speed relative to the region's body below
-the checker's `max_speed` (finite difference over one tick), and the object's z axis within ~45 deg of its initial one.
+the checker's `max_speed` (finite difference over one tick), and the object standing as it should (`_upright`): its z
+axis within ~45 deg of its initial one, or the object flat on another of its faces (BC6's box leaves the floor on one
+face and is set on the table on another; a box leaning on something is neither).
+Between the official success and its own it is `settling`: a box set down below where it started looks like a dropped one
+to the physical monitor, so the student's run after a handback is not stopped on a physical alert then (handback.py).
 `make_judge(env, kind)` builds the judge of a kind of JUDGES.
 """
 
@@ -41,7 +45,8 @@ FALL_TICKS = 25
 STOPS = ("success", "task_failure", "robot_fell", "timeout")
 JUDGES = ("official", "placed")  # make_judge's kinds
 PLACED_HOLD_TICKS = 50  # PlacedJudge: 1 s of the placed checks at 50 Hz
-UPRIGHT_COS = 0.7  # PlacedJudge: the object's z axis within ~45 deg of its initial one
+UPRIGHT_COS = 0.7  # PlacedJudge: the object's z axis within ~45 deg of its initial one, or
+FACE_COS = 0.9  # ... one of its body axes within ~25 deg of the region's up: it lies flat on another face
 TICK_S = 0.02
 
 
@@ -53,6 +58,11 @@ class _JudgeBase:
         self.stop: str | None = None
         self.stop_step: int | None = None
         self.r: dict[str, Any] = {}
+
+    @property
+    def settling(self) -> bool:
+        """The task's own check has passed and the judge still waits (PlacedJudge's hold); never for the other judges."""
+        return False
 
     @property
     def completed_steps(self) -> int:
@@ -68,6 +78,10 @@ class _JudgeBase:
     def _succeeded(self, env, r: dict) -> bool:
         """Whether this tick ends the episode in success (called every tick after the first unless it failed)."""
         return bool(r.get("success"))
+
+    def placements(self, env) -> list:
+        """The task's predicates that place an object in a region (`placements`); none for a task without one."""
+        return []
 
     def update(self, env) -> None:
         if self.stop is not None:
@@ -183,6 +197,11 @@ class OfficialJudge(_JudgeBase):
             self._rebuild(env)
         return self.checker.evaluate(env.mjData, env.step_50hz * 0.02)
 
+    def placements(self, env) -> list:
+        if self.checker is None:  # unpickled at a root and not evaluated yet
+            self._rebuild(env)
+        return placements(self.checker)
+
     def _rebuild(self, env) -> None:
         if env.task_id != self.task_id:
             raise ValueError(f"a judge of {self.task_id} cannot judge {env.task_id}")
@@ -225,6 +244,69 @@ def placements(checker) -> list:
     return [p for p in getattr(checker, "final", ()) if all(hasattr(p, a) for a in ("object", "region", "ctx"))]
 
 
+def _polygon(normals, offsets, center, reach: float = 5.0) -> np.ndarray:
+    """Corners (counter-clockwise, (n, 2)) of the convex area `normals @ p <= offsets`, cut to a square of half side
+    `reach` around `center`."""
+    poly = [
+        np.asarray(center, dtype=np.float64) + reach * np.array(c)
+        for c in ((-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0))
+    ]
+    for n, b in zip(np.asarray(normals, dtype=np.float64), np.asarray(offsets, dtype=np.float64), strict=True):
+        kept = []
+        for i, a in enumerate(poly):
+            c = poly[(i + 1) % len(poly)]
+            da, dc = float(n @ a - b), float(n @ c - b)
+            if da <= 0.0:
+                kept.append(a)
+            if da * dc < 0.0:
+                kept.append(a + (c - a) * (da / (da - dc)))
+        poly = kept
+    return np.array(poly, dtype=np.float64).reshape(-1, 2)
+
+
+def region_surface(data, predicate) -> dict:
+    """Where a placement predicate wants its object, in the world frame now: `name` of the region's body, `center` of
+    its surface, `up` (unit normal), `corners` ((n, 3), counter-clockwise from above: PlacedJudge wants the object's
+    centre inside), `ceiling` (m of free height above the surface, None: open) and `release` (whether the robot has
+    to let go). A floor region has no outline: `center` and `corners` are None."""
+    region, model = predicate.region, predicate.ctx.model
+    origin, rot = (np.array(v, dtype=np.float64) for v in region.frame(data))
+    height, top = float(region.height), getattr(region, "top", None)
+
+    def world(xy) -> np.ndarray:
+        return origin + rot @ np.array([float(xy[0]), float(xy[1]), height])
+
+    out = dict(name=model.body(int(region.body)).name, center=None, up=rot[:, 2].copy(), corners=None,
+               ceiling=None if top is None else float(top) - height, release=bool(getattr(predicate, "release", True)))  # fmt: skip
+    if not getattr(region, "floor", False) and len(region.normals):
+        out["center"] = world(region.center)
+        out["corners"] = np.array([world(p) for p in _polygon(region.normals, region.offsets, region.center)])
+    return out
+
+
+def resting_shift(data, predicate) -> np.ndarray | None:
+    """The world translation that rests a placement predicate's object, turned as it is now, in the middle of its
+    region: the middle of its bounding box (what PlacedJudge's `centered` looks at) over the surface's centre, its
+    lowest point at the surface's height. None for a floor region."""
+    region = predicate.region
+    if getattr(region, "floor", False) or not len(region.normals):
+        return None
+    points = region.local(data, getattr(predicate, "shape", predicate.object))
+    low, mid = points.min(0), (points.min(0) + points.max(0)) / 2
+    move = np.array([region.center[0] - mid[0], region.center[1] - mid[1], float(region.height) - low[2]])
+    return np.array(region.frame(data)[1], dtype=np.float64) @ move
+
+
+def _upright(now, start, up) -> bool:
+    """Whether a placed object stands as it should, from its rotation `now`, the one it started with and the region's
+    `up`: its z axis within ~45 deg of its initial one, or flat on another face, one body axis within ~25 deg of `up`.
+    The second holds only for an object whose body axes are its faces' normals (one was vertical at the start)."""
+    if float(now[:, 2] @ start[:, 2]) >= UPRIGHT_COS:
+        return True
+    boxlike = float(np.max(np.abs(start[2, :]))) >= FACE_COS
+    return boxlike and float(np.max(np.abs(now.T @ np.asarray(up, dtype=np.float64)))) >= FACE_COS
+
+
 def placed_checks(data, predicate, elapsed: float, prev_rel) -> tuple[dict, np.ndarray]:
     """One placement predicate's checks on `data` (PlacedJudge's, module doc) and the object's position relative to the
     region's body, the next tick's `prev_rel` (None: no speed yet, `still` is False)."""
@@ -235,8 +317,8 @@ def placed_checks(data, predicate, elapsed: float, prev_rel) -> tuple[dict, np.n
     points = region.local(data, getattr(predicate, "shape", predicate.object))
     center = (points.min(0) + points.max(0)) / 2
     up = region.frame(data)[1][:, 2]
-    z_now = np.asarray(data.xmat[body]).reshape(3, 3)[:, 2]
-    z_start = np.asarray(ctx.initial.xmat[body]).reshape(3, 3)[:, 2]
+    rot_now = np.asarray(data.xmat[body]).reshape(3, 3)
+    rot_start = np.asarray(ctx.initial.xmat[body]).reshape(3, 3)
     released = not prim.contact(data, predicate.object.geoms, ctx.robot)
     checks = dict(
         valid=bool(predicate.evaluate(data, elapsed)[0]),
@@ -244,7 +326,7 @@ def placed_checks(data, predicate, elapsed: float, prev_rel) -> tuple[dict, np.n
         centered=bool(np.all(center[:2] @ np.asarray(region.normals).T <= np.asarray(region.offsets) + tol)),
         released=bool(released or not getattr(predicate, "release", True)),
         still=speed < float(ctx.max_speed),
-        upright=float(z_now @ z_start) >= UPRIGHT_COS,
+        upright=_upright(rot_now, rot_start, up),
     )
     return checks, rel
 
@@ -259,6 +341,10 @@ class PlacedJudge(OfficialJudge):
         self.checks: list[dict] = []  # the last tick's placed_checks, one per placement predicate
         self._prev: list | None = None
         super().__init__(env)
+
+    @property
+    def settling(self) -> bool:
+        return self.official_done and self.stop is None
 
     def _succeeded(self, env, r: dict) -> bool:
         self.official_done |= bool(r.get("success"))

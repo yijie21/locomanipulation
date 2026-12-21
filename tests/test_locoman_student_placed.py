@@ -187,11 +187,19 @@ def test_the_judge_kinds_agree():
     assert bench_config.JUDGES == judge.JUDGES
 
 
-@pytest.mark.parametrize("cmd", [["check", "--ids", "bc1/P/0"], ["run", "bc1", "--ids", "bc1/P/0", "--out", "x"]])
-def test_only_the_harvest_takes_the_placed_judge(cmd, capsys):
-    assert cli.main([*cmd, "--set", "judge=placed"]) == cli.EXIT_ARGS
-    assert "judge=placed is for harvest" in capsys.readouterr().err
-    assert cli.main(["check", "--ids", "bc1/P/0"]) == cli.EXIT_OK
+def test_a_run_needs_the_judge_its_pool_was_built_under(tmp_path, capsys):
+    from locomani.bench.locoman import pools
+
+    c = bench_config.LocomanBenchConfig(pool_dir=str(tmp_path), judge="placed")
+    store = pools.PoolStore(c, "bc1", "P")
+    store.dir.mkdir(parents=True)
+    entry = dict(key="bc1", letter="P", n=0, task=bench_config.TASKS["bc1"], split="train_raw", judge="placed",
+                 student=c.student_label())  # fmt: skip
+    store.entries_path.write_text(json.dumps(entry) + "\n")
+    run = ["run", "bc1", "--ids", "bc1/P/0", "--out", str(tmp_path / "rows.jsonl"), "--set", f"pool_dir={tmp_path}"]
+    assert cli.main(run) == cli.EXIT_ARGS  # the default judge is the official one
+    assert "built under judge=placed" in capsys.readouterr().err
+    assert cli.main(["check", "--ids", "bc1/P/0", "--set", "judge=placed"]) == cli.EXIT_OK
 
 
 def test_the_bed_builds_the_configured_judge(monkeypatch):
