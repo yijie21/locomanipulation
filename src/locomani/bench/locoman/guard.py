@@ -19,7 +19,7 @@ simulator, the student's policy, the judge, the episode's identity, files, the n
 
 What a package may use (the teacher's facade): `env.K`, `env.task`, `env.instruction`, `env.t`, `env.tick`,
 `env.me.{walk_to, turn, sidestep, posture, reach, grip, release, squeeze, hold}`,
-`env.view.{pelvis, wrist, hand, objects, target, progress, goal}`,
+`env.view.{pelvis, wrist, hand, objects, target, progress, goal, region, support}`,
 `env.blocks.{resample, residual, tangent_steer, hand_timing}`, `env.handback(reason)`, `env.mark(name)`, `env.note(text)`.
 
 Usage:
@@ -43,7 +43,7 @@ ENV_NAME = "env"
 ENV_API = ("K", "task", "instruction", "t", "tick", "me", "view", "blocks", "handback", "mark", "note")
 SUB_API = {
     "me": ("walk_to", "turn", "sidestep", "posture", "reach", "grip", "release", "squeeze", "hold"),
-    "view": ("pelvis", "wrist", "hand", "objects", "target", "progress", "goal"),
+    "view": ("pelvis", "wrist", "hand", "objects", "target", "progress", "goal", "region", "support"),
     "blocks": ("resample", "residual", "tangent_steer", "hand_timing"),
 }
 FORBIDDEN_ANY = (
@@ -234,6 +234,7 @@ SELFTEST_BAD = {  # a line appended to the seed's skill.py -> the rule that must
 SELFTEST_GOOD = (
     "import math\n\n\ndef _approach(env):\n"
     "    p = env.view.pelvis()\n    g = env.view.goal()\n    env.me.walk_to(g, speed=env.K.get('speed', 0.3))\n"
+    "    edge = (env.view.region() or {}).get('corners'), (env.view.support() or {}).get('corners')\n"
     "    env.blocks.resample()\n    env.mark('approach')\n    env.note(f'pelvis {p}')\n    return math.pi\n"
 )
 

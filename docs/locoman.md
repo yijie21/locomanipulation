@@ -2,7 +2,7 @@
 
 这条线让 RSI 循环改写 Teacher 的技能代码。Teacher 在 GR00T 学生失败的地方接管，把任务做对后交还给学生；这样得到的纠正数据用来微调学生。代码在分支 `locoman-henry` 上。每个设计决定和它的来由见[方案](handoff/locoman-rsi-teacher-plan-20261215.md)。
 
-**现在的状态**：代码已写完，替身场景上的冒烟测试也跑通了。本机 2026-12-16 做完了第 1 节：官方仓库、数据、checkpoint-70000 和演示集都已就位，运行时目录和配置文件已生成，GR00T 环境也建好了；推理服务在一个评测场景上跑通了 200 tick。2026-12-16 到 17 日又跑了真实回合：学生节奏对比、70k 基线、三个任务的失败池，以及 `loop.py` 的 `--stub`。2026-12-18 第 1 轮的 RSI 内环真实跑完（3.10 第 3 步）。还没跑过的：纠正数据采集和训练。跑之前先看第 4 节。
+**现在的状态**：代码已写完，替身场景上的冒烟测试也跑通了。本机 2026-12-16 做完了第 1 节：官方仓库、数据、checkpoint-70000 和演示集都已就位，运行时目录和配置文件已生成，GR00T 环境也建好了；推理服务在一个评测场景上跑通了 200 tick。2026-12-16 到 17 日又跑了真实回合：学生节奏对比、70k 基线、三个任务的失败池，以及 `loop.py` 的 `--stub`。2026-12-18 第 1 轮的 RSI 内环真实跑完（3.10 第 3 步），2026-12-19 采了纠正数据（36 局，严格复核后剩 13 局）。2026-12-20 起失败池、内环和采集都按严格判定，9 个严格池当天已重建（3.4）；同一天补了技能包看得到的目标信息，改了走路和伸手的原子技能（3.5）。还没跑过的：严格判定下的内环和采集、训练。跑之前先看第 4 节。
 
 所有命令都在仓库根目录执行。
 
@@ -301,12 +301,19 @@ $PY -m locomani.locoman.train_risk --mc-dir $R/collect/mc_shards --out-dir $R/ri
 
 ```bash
 B="--set policy=tcp://127.0.0.1:5555 --set student=gr00t-70k --set render=true --set locoman_config=$L"
+B="$B --set judge=placed --set pool_dir=outputs/locoman_bench_pools_placed"
 for t in bc1 bc3 bc6; do
   for p in P A S; do $PY -m locomani.bench.locoman pools --task $t --pool $p --count 60 $B; done
 done
 ```
 
 做什么：让学生在三个任务的 `train_raw` 场景上从复位跑起，每遇到一次失败就存一个接管点。三个池各有用途：P 是诊断池，A 是验收池，S 是封存集；它们的场景互不重叠。每个任务每个池 60 个，一共 540 个。
+
+**判定器和重跑（2026-12-20 起）。** 建池有两条规则，都是为了让池里只留下 Teacher 真正要解决的失败：
+- `judge=placed`：失败按严格判定算（`PlacedJudge`，六条检查见 3.6）。学生只拿到官方成功、箱子没放稳的局也算失败，会进池。接管点的快照带着这个判定器，所以之后 RSI 内环里的每一局、验收门和封存集都按它判胜负，不用另外设置。不写 `judge` 时是官方判定器（`official`），替身任务只能用它。
+- `root_reruns=2`（默认值）：找到接管点以后，让学生从这个接管点自己再跑 2 次，每次换一条噪声流；只要有一次成功，这个接管点就丢掉（日志里记 `flaky`），两次都失败才进池。原因：学生的失败有一部分时好时坏，Teacher 什么都不做、立刻交还也能“救回”（第 4 节）。`--set root_reruns=0` 关掉。
+
+池子记下建它时的 `judge` 和 `root_reruns`。往池里再加条目时两者要和原来一致；`run` 和 `check` 要求 `judge` 一致，否则拒绝。旧池（2026-12-17，官方判定、没有重跑）留在 `outputs/locoman_bench_pools`，不要和新池混用。
 
 BC6 的候选从扰动站位开局（`src/locomani/bench/locoman/config.py` 的 `PERTURBED_START`）。原因：节奏 40 下 BC6 从普通站位几乎不失败（评测场景 1/40，`train_raw` 候选 2/96），从扰动站位 5/20；只用普通站位，每个池要走约 3000 个候选。偏移由官方扰动的生成函数给出（`manifest.py` 的 `stance_perturbation`，`pert_seed` 取 `rep+1`），同一场景的每次重复站在不同位置。接管回合会恢复接管点的快照，站位就在快照里；条目里记着 `start` 和 `stance_offset`。改了某个任务的开局方式之后，它的旧池子会被拒绝。BC1、BC3 从普通站位开局。
 
@@ -319,9 +326,35 @@ BC1 的 `train_raw` 只用 39 个场景，第 0 个不用：它是旧版手推�
 - `student` 是给这份 checkpoint 起的名字。池子会记下它，之后换一个学生来跑这些池会被拒绝。
 - 加 `--dry-run` 只列出要走的候选，不真跑。
 
-本机 2026-12-16 实测（节奏 40，同时 6 个进程）：BC1 走了 546 个候选，失败 33 %，三个池约 45 分钟；BC3 走了 778 个，23 %，约 1.5 小时；BC6（扰动开局）走了 753 个，24 %，约 45 分钟。540 个条目一共约 1.6 小时。
+本机 2026-12-16 实测（官方判定、不重跑，节奏 40，同时 6 个进程）：BC1 走了 546 个候选，失败 33 %，三个池约 45 分钟；BC3 走了 778 个，23 %，约 1.5 小时；BC6（扰动开局）走了 753 个，24 %，约 45 分钟。540 个条目一共约 1.6 小时。
 
-得到什么：`outputs/locoman_bench_pools/train_raw/<任务>/<池>/` 下面三样东西：`entries.jsonl`、`meta.json` 和 `roots/*.pkl`。官方评测场景在每一层都会被拒绝。每个接管点的 pkl 里存的是官方判分器的状态，不是判分器对象本身；读回时在当前场景上重建判分器，再把状态装回去。每个接管点还存着学生从复位到接管点的动作，3.6 节要用。
+本机 2026-12-20 用严格判定加 2 次重跑试建了三个小池（同时 2 个进程，池子在临时目录里，没有进 `outputs/`）：
+
+| 任务 | 走过的候选 | 学生成功 | 时好时坏，丢掉 | 进池 | 每个候选 |
+|---|---|---|---|---|---|
+| BC1 | 29 | 7（24 %） | 2（7 %） | 20（69 %） | 约 20 秒 |
+| BC3 | 37 | 19（51 %） | 6（16 %） | 12（32 %） | 约 30 秒 |
+| BC6 | 17 | 9（53 %） | 0 | 8（47 %） | 约 14 秒 |
+
+和官方判定相比，学生的失败多了很多：BC1 从 33 % 到 76 %，BC3 从 23 % 到 49 %，BC6 从 24 % 到 47 %。BC3 的失败里有三分之一时好时坏，BC1 只有一成，BC6 这次没有。按这些比例估算，9 个池建满 540 个条目要 2.5 到 3 小时（同时 6 个进程），最慢的是 BC3 的三个池。
+
+本机 2026-12-20 晚按这两条规则把 9 个池建到了 `outputs/locoman_bench_pools_placed/`（`scripts/locoman/1b_pools.sh 1`，同时 6 个进程）。540 个条目全部建满，用时 2 小时 26 分钟：
+
+| 任务 | 池 | 走过的候选 | 时好时坏，丢掉 | 进池 |
+|---|---|---|---|---|
+| BC1 | P | 125 | 11 | 60 |
+| BC1 | A | 109 | 8 | 60 |
+| BC1 | S | 150 | 9 | 60 |
+| BC3 | P | 212 | 52 | 60 |
+| BC3 | A | 127 | 21 | 60 |
+| BC3 | S | 144 | 40 | 60 |
+| BC6 | P | 144 | 6 | 60 |
+| BC6 | A | 152 | 7 | 60 |
+| BC6 | S | 150 | 8 | 60 |
+
+三个任务合计：BC1 走了 384 个候选，丢掉 28 个；BC3 走了 483 个，丢掉 113 个；BC6 走了 446 个，丢掉 21 个。
+
+得到什么：`<pool_dir>/train_raw/<任务>/<池>/` 下面三样东西：`entries.jsonl`、`meta.json` 和 `roots/*.pkl`（`pool_dir` 默认是 `outputs/locoman_bench_pools`，第 1 轮的脚本用 `outputs/locoman_bench_pools_placed`）。`meta.json` 里的 `flaky` 是丢掉的接管点个数。官方评测场景在每一层都会被拒绝。每个接管点的 pkl 里存的是官方判分器的状态，不是判分器对象本身；读回时在当前场景上重建判分器，再把状态装回去。每个接管点还存着学生从复位到接管点的动作，3.6 节要用。
 
 ### 3.5 RSI 内环
 
@@ -337,8 +370,11 @@ python3 scripts/rsi/sandbox.py $S locoman_bc
 然后改沙盒里的 `scripts/rsi/families/locoman_bc.json`，把 `bench.config` 改成真实学生：
 
 ```json
-"config": {"policy": "tcp://127.0.0.1:5555", "student": "gr00t-70k", "render": true, "locoman_config": "outputs/locoman/locoman.json"}
+"config": {"policy": "tcp://127.0.0.1:5555", "student": "gr00t-70k", "render": true, "locoman_config": "outputs/locoman/locoman.json",
+           "pool_dir": "outputs/locoman_bench_pools_placed", "judge": "placed"}
 ```
+
+`pool_dir` 和 `judge` 要和 3.4 建池时一致：`judge` 和池子记下的不一样，每一局都会被拒绝。
 
 `bench.root` 是适配器运行的那份代码，相对路径都相对它；默认是这台机器上的仓库。换机器时要改；长时间运行前最好指向一个固定在某个提交上的 worktree，免得改着代码影响正在跑的循环。
 
@@ -353,6 +389,62 @@ cd $S && $LPY scripts/rsi/loop.py status locoman_bc; cd -
 2. 第二条在后台跑真实内环。各角色改写 Teacher 技能包，验收门在验收池上和现任做配对比较。花费到 100 USD 就停。
 3. 第三条随时看进度。
 
+**技能包看得到的目标信息（2026-12-20 起）。** 技能包通过 `env.view` 读仿真真值。原来只有机器人自己、物体和进度，看不到要把箱子放到哪里、箱子原来放在什么上面；`goal()` 在三个任务里返回的都是箱子当前的位置。现在有：
+
+| 调用 | 给出什么 |
+|---|---|
+| `env.view.region()` | 任务要把物体放到的那个面，取自判定器自己的放置检查：所在物体的名字、面的中心、法向、轮廓的角点、上方净空（`ceiling`，没有遮挡时是 `None`）、是否要求松手（`release`） |
+| `env.view.goal()` | 物体保持当前姿态、平放在这个面正中时，它的 `pos` 应该在的位置 |
+| `env.view.support()` | 开局时物体下面那个固定的面：名字、顶面高度、轮廓。机器人走近时不能撞上它的边 |
+| `env.view.target()`、`objects()` 里的 `center` | 物体包围盒的中心。`pos` 是物体的原点，不一定在中心 |
+
+三个任务各取一个训练场景核对过（2026-12-20，和场景里的几何体逐项对照）：
+
+| 任务 | `region()` | `support()` | 要注意的 |
+|---|---|---|---|
+| BC1 | 手推车的顶板，轮廓 0.92 × 0.68 m，中心高 0.409 m | 桌子，顶面高 0.824 m，轮廓 1.208 × 0.802 m | 顶板前倾 3°，`center` 的高度取的是板的最高点，板中心实际低约 2.4 cm |
+| BC3 | 货架从下往上第二层，轮廓 0.276 × 0.501 m，高 0.439 m，`ceiling` 0.272 m | 货架第三层，顶面高 0.742 m | 箱子的原点在底面上，`center` 比 `pos` 高 6.2 cm；箱子比层板深，放上去会探出一截 |
+| BC6 | 桌面，轮廓 0.9 × 0.8 m，高 0.74 m，`release` 是 `False`（不要求松手） | 地面（没有轮廓） | 箱子高 0.48 m，`goal()` 的高度是 0.98 m |
+
+`half_extent` 的算法也改了：原来网格物体的三个方向都取包围球半径，BC3 箱子的半尺寸报成 0.32 × 0.31 × 0.27 m，实际是 0.15 × 0.20 × 0.06 m。现在按每个几何体自己的包围盒算；BC1、BC6 的箱子是长方体，数值没有变。
+
+验收：把第 4 节的手写 BC1 流程改成只从门面取手推车顶板和桌边的位置（`probe/flow_v6/skill.py`，不再用场景常数，也不越过门面读场景），在 20 个接管点上各跑 1 次，救回 12 个；用场景常数的同一版流程救回 11 个，救回的点除多出的 1 个以外相同。
+
+**走路和伸手的原子技能（2026-12-20 起）。** 第 4 节的手写流程探测里，接管时学生双臂已经伸向箱子的 11 个接管点全部失败。原因有三个，都在 `src/locomani/locoman/teacher/motor.py`：
+
+| 现象 | 原因 | 改法 |
+|---|---|---|
+| `reach` 收不回手，手掌离目标 4–32 cm | 调用时没给手掌朝向，`reach` 仍把朝向锁在起始值；肘部又不许折过直角 | 没给朝向、手里也没夹着东西时：朝向放开，肘部可以折到关节下限（−60°），腿和腰尽量留在原位。给了朝向或夹着东西的 `reach` 和原来一样 |
+| 双臂前伸时 `walk_to` 原地不动，直到超时 | 每 25 tick 重新规划一次；第一只脚还没抬起，新规划又让这一步从头开始 | 机器人还站在一个走路规划上时，这个规划保留 1 s（`walk_start_s`、`walk_start_speed`） |
+| 侧向小步走过头 13–17 cm | 侧向一步有 0.25–0.3 m，停得晚 | 一开始就是侧向的走路提前停（`side_lead_s`） |
+
+改前改后各跑一遍手写流程（BC1 的 20 个接管点各 1 次，70k 学生，`judge=placed`，预算放宽到 840 tick（`max_teacher_ticks`），`reach` 之后的稳定时间 0.5 s（`reach_settle_s`，默认 1.2 s）；改后那一遍用的是上面只读门面的流程）：
+
+| | 改前 | 改后 |
+|---|---|---|
+| 严格救回 | 7/20 | 12/20 |
+| 其中双臂前伸的 11 个点 | 0/11 | 3/11 |
+| 其中双臂下垂的 9 个点 | 7/9 | 9/9 |
+| 收手到位（双臂前伸的点） | 0/11 | 5/11 |
+| 走到箱子前到位（双臂前伸的点） | 3/10 | 8/11 |
+| 抱着箱子走到手推车前到位 | 8/9 | 10/12 |
+| 替身上 15 种走法，双臂下垂 | 11/15 | 13/15 |
+| 替身上 15 种走法，双臂前伸 | 2/15 | 14/15 |
+
+还试过一条规则，没有留下：目标不在正前方、朝向又差得多时，先原地转身再走。用场景常数的流程在同样 20 个点上，带这条规则救回 9/20，不带 11/20；抱着箱子走到位 7/11 对 10/12，走到箱子前两边一样。抱着箱子原地转约 2.5 rad，骨盆会漂约 10 cm，剩下的侧向余差走不掉。
+
+还没解决的：
+- 真实场景的回合不是确定的：同一份代码、同一个接管点重跑，一次超时、一次救回。20 个点上相差 1–2 个点不算差别。
+- 收手仍有 6/11 不到位，差 3.4–9.3 cm（改前 4–32 cm）。
+- 收手没到位的点里有 3 个，接下来走到箱子前仍然超时。
+- 双臂前伸的点上，夹箱子前的那次伸手是下一个卡点：9 局里只有 2 局到 3 cm 以内，其余差 4.6–13.4 cm。这次伸手带手掌朝向，走的还是原来的解法，上身前倾 25–29°。
+- 救回的 12 局里 11 局是整段接管（B 类），这 11 局的 Teacher 段 603–806 tick；12 局的兜底都占 100 %。第 4 节说的三个上限（600 tick 预算、B 类不超过 30 %、兜底不超过 20 %）没有动。
+- `walk_to` 走不掉 8–13 cm 的侧向余差（侧向一步比它大），会来回挪到超时；它报“到位”的标准是离目标 12.5 cm 以内。
+- 抱着箱子向前走有时原地碎步（一个点 290 tick 只走了 0.18 m）。
+- 替身上还有 3 种走法失败：双臂下垂时 `(0.45, 0.19)` 转 −0.665 rad 和 `(0.5, 0)` 转 0.5 rad 停在 13–15 cm 外，双臂前伸时 `(0.3, 0.3)` 超时。
+
+逐局结果在 `outputs/locoman/probe_bc1_flow_20261220/probe/batch/`：`T2` 是改前，`F6` 是改后（最终代码），`M2` 和 `M3` 是带和不带转身规则的对比；替身上的走法在 `motorfix/side2/`（`V0` 改前，`Vg` 改后）。
+
 验收门除了胜负，还按 Q17 B 卡三条：
 - tier B（整段接管）不超过救回局数的 30 %；
 - 兜底 token 不超过 Teacher tick 的 20 %，三个任务都算；
@@ -366,7 +458,7 @@ cd $S && $LPY scripts/rsi/loop.py status locoman_bc; cd -
 H=$S/outputs/scene_rsi_20261016_hidden/locoman_bc
 F=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['final'])" $H/sealed/summary.json)
 for t in bc1 bc3 bc6; do
-  $PY -m locomani.bench.locoman harvest $t --skills $H/gate/$F/cand/skills --out $R/harvest/$t $B --set judge=placed
+  $PY -m locomani.bench.locoman harvest $t --skills $H/gate/$F/cand/skills --out $R/harvest/$t $B
 done
 ```
 
@@ -377,15 +469,21 @@ done
 4. 救回的局整段重放一遍并录像；
 5. 重放结果和原来逐位一致，才存下来。
 
-**严格验收（`--set judge=placed`）。** 官方判定对这三个放置任务很宽：BC1 箱子第一次碰到手推车底板就算成功，这时箱子常常还在飞（1–3 m/s）；BC3 箱子还在手里、投影和货架有一点重叠就算成功。`judge=placed` 换成 `PlacedJudge`（`src/locomani/locoman/judge.py`）：官方判成功以后这一局不停，由当时的控制者继续，要连续 50 tick（1 秒）同时满足下面几条才算成功：
+**严格验收（`--set judge=placed`，3.4 的 `$B` 里已经带着）。** 官方判定对这三个放置任务很宽：BC1 箱子第一次碰到手推车底板就算成功，这时箱子常常还在飞（1–3 m/s）；BC3 箱子还在手里、投影和货架有一点重叠就算成功。`judge=placed` 换成 `PlacedJudge`（`src/locomani/locoman/judge.py`）：官方判成功以后这一局不停，由当时的控制者继续，要连续 50 tick（1 秒）同时满足下面几条才算成功：
 - 官方的放置条件本身成立；
 - 箱子和目标面有向上的支撑接触（官方的 `supporting_contact`）；
 - 箱子中心在目标面范围内（官方的容差）；
 - 机器人没碰箱子，即已松手；
 - 箱子相对目标面的速度低于官方的 `max_speed`（0.05 m/s）；
-- 箱子倾斜不超过约 45°。
+- 箱子没有歪着：z 轴和开局时相差不超过约 45°；或者换了一个面平放，某个面的法线和目标面的法线相差不超过约 25°。BC6 的箱子从地上抱起来时会翻 90°，换一个面放在桌上，这算放好；斜靠在别的东西上不算。
 
-摔倒、任务失败和时限照旧。找学生的失败点、Teacher 接管、带相机重放三处都用它，所以学生只拿到官方成功、箱子没放稳的局也算失败，会被接管；采集会更慢，救回率会低于官方判定下的数字。pkl 里的 `judge` 记着用的是哪个判定器。`4_harvest.sh` 默认用它（`env.sh` 的 `HARVEST_JUDGE=placed`）。评测、失败池和 RSI 内环仍用官方判定器，数字和官方可比；`run`、`check`、`pools` 收到 `judge=placed` 会拒绝，因为池里接管点的快照带着建池时的判定器。
+摔倒、任务失败和时限照旧。找学生的失败点、Teacher 接管、带相机重放三处都用它，所以学生只拿到官方成功、箱子没放稳的局也算失败，会被接管；采集会更慢，救回率会低于官方判定下的数字。pkl 里的 `judge` 记着用的是哪个判定器。
+
+失败池、RSI 内环和采集用同一个判定器（`env.sh` 的 `JUDGE=placed`，2026-12-20 起；之前只有采集用它）。这样内环里优化的“救回”和采集时存下来的“救回”是同一件事。评测（3.2、3.9）仍用官方判定器，数字和官方可比。每一行结果的 `judge` 一项记着判定器；严格判定下还记着官方是否判过成功（`official_done`）、连续满足了多少 tick（`placed_ticks`）和最后一刻六条检查各自的结果，卡片上也有这一行。
+
+交还以后有一处和官方判定不同：官方判过成功、严格判定还没判成功的这段时间（`settling`），物理监视器的告警不再终止这一局。原因：箱子被放到比起点低的手推车或货架上，在监视器看来和“掉了”一样。
+
+采集时不做 3.4 的重跑：学生失败的每一局都接管。
 
 第 2 步重放记下的动作，不重新请求学生：EGL 每次渲染的图像会差几个灰度（新建的渲染器第一帧差得最多），GR00T 的动作会跟着变，重新请求就走不回同一个状态。
 
@@ -442,7 +540,7 @@ $PY -m locomani.locoman.views --dataset-dir $R/corr --out-dir $R/corr_third_pers
 
 松手只用来检验记录的结束状态，不写进数据集，数据集仍只用记录里的 tick。按 `judge=placed` 采的局直接通过。通过的局在 `$R/harvest_placed/<任务>/rescues/` 下各有一个指向原 pkl 的符号链接（不链接视频）。`audit.jsonl` 每局一行，写着结论、停止原因和最后一个 tick 各项检查的结果。输出目录先写成 `<目录>.partial`，跑完才改名；两者已存在都会拒绝。
 
-2026-12-20 复核第 1 轮的 36 局，约 5 分钟：通过 12 局，BC1 11/18，BC3 1/18，重放偏差都是 0。和人工看视频的标注（标了 10 局失败）对比：
+2026-12-20 复核第 1 轮的 36 局，约 5 分钟：通过 13 局，BC1 12/18，BC3 1/18，重放偏差都是 0。当天先按旧的“没有歪着”条件复核过一次，通过 12 局；这一条改过以后（第 4 节）重新复核，多通过的 1 局是 BC1 的 `s11_r2`：箱子换了一个面平放在手推车上，其余五条本来就满足。旧的复核结果在 `harvest_placed-upright-old-20261220/`。下面的对比是按第一次复核写的，除这 1 局外没有变化。和人工看视频的标注（标了 10 局失败）对比：
 - 人工标失败的 10 局里有 9 局没通过。ep4（BC1 s10_r2）通过了：松手后箱子正立、静止地停在手推车上；
 - 人工看着成功的 26 局里有 15 局没通过。BC1 的 ep0、6、10、14 松手后箱子从手推车边上掉到地上；BC3 有 11 局在官方判成功时箱子还在手里，悬在货架边上，中心在货架外，一松手就掉到地上；
 - 7 局松手过程的第三视角预览在 `outputs/locoman/round1/placed_release_check/`（ep0、4、8、10、20、22、27）。
@@ -502,10 +600,10 @@ $PY -m locomani.locoman.evaluate report \
 | 步骤 | 脚本 | 在哪里跑（内存上限） | 产出（`outputs/locoman/round<k>/` 下） |
 |---|---|---|---|
 | 1 学生的推理服务 | `1_serve.sh` | `locoman-serve`（14G） | 第 2 轮起先写 `locoman.json`：第 1 轮的配置，checkpoint 换成上一轮的候选 |
-| 1b 失败池（第 2 轮起） | `1b_pools.sh` | `locoman-pools`（32G） | 新学生的 9 个池，在 `outputs/locoman_bench_pools_round<k>/` |
+| 1b 失败池（严格判定，每个接管点重跑 2 次） | `1b_pools.sh` | `locoman-pools`（32G） | 这一轮学生的 9 个池：第 1 轮在 `outputs/locoman_bench_pools_placed/`，第 2 轮起在 `outputs/locoman_bench_pools_round<k>/` |
 | 2 沙盒 | `2_sandbox.sh` | 前台 | 沙盒 `~/workspace/code/rsi-scene/locoman-bc-round<k>` |
 | 3 Teacher 的 RSI 内环 | `3_loop.sh` | `locoman-loop`（24G） | 沙盒里的账本和封存集结果 |
-| 4 导出最终技能包、采数据（每个场景 4 个种子，`judge=placed`） | `4_harvest.sh` | `locoman-harvest`（16G） | `teacher_final/skills`、`harvest/` |
+| 4 导出最终技能包、采数据（每个场景 4 个种子） | `4_harvest.sh` | `locoman-harvest`（16G） | `teacher_final/skills`、`harvest/` |
 | 5 严格复核、纠正数据集 | `5_dataset.sh` | 前台 | `harvest_placed/`、`corr/`（第 1 到 k 轮合并）、`corr_third_person/`（第三视角视频）、`learnability.json` |
 | 6 训练学生 | `6_train.sh` | `locoman-train`（56G） | `train/checkpoint-1200` |
 | 6b 合并权重 | `6b_export.sh` | 前台（56G） | `candidate_runtime.txt` |
@@ -515,14 +613,26 @@ $PY -m locomani.locoman.evaluate report \
 
 #### 第 1 轮：逐步运行
 
-下面的命令按顺序在仓库根目录执行，上一步跑完再跑下一步，每行都可以直接复制。第 1 轮的失败池和 70k 基线已经有了（3.2、3.4），跳过 1b。第 3、4、6、7b 步放进 systemd 用户单元，脚本立刻返回；接着的 `while` 行一直等到单元停下。按 Ctrl-C 只退出等待，单元照跑，之后用 `scripts/locoman/status.sh 1` 一次看全部单元和产出。下面的路径除非注明，都在 `outputs/locoman/round1/` 下。
+下面的命令按顺序在仓库根目录执行，上一步跑完再跑下一步，每行都可以直接复制。第 1 轮的 70k 基线已经有了（3.2）。失败池、内环和采集都按严格判定（`env.sh` 的 `JUDGE=placed`，3.4、3.6）。第 1b、3、4、6、7b 步放进 systemd 用户单元，脚本立刻返回；接着的 `while` 行一直等到单元停下。按 Ctrl-C 只退出等待，单元照跑，之后用 `scripts/locoman/status.sh 1` 一次看全部单元和产出。下面的路径除非注明，都在 `outputs/locoman/round1/` 下。
 
 **开始前**
 
 ```bash
 echo "$LOCOMANI_WORKSPACE"                  # 要打印工作区路径；空的话先 export LOCOMANI_WORKSPACE=$HOME/workspace
-scripts/locoman/status.sh 1                 # 三个任务的 P、A、S 池各 60 条
+scripts/locoman/status.sh 1                 # 一次看全部单元和产出；池子建满后三个任务的 P、A、S 各 60 条
 ```
+
+**第 1 轮在 2026-12-18 到 19 日按官方判定跑过一遍**（旧池 `outputs/locoman_bench_pools`，3 轮内环，36 局救回，严格复核后剩 13 局）。按严格判定重跑第 1 轮之前，把那一遍的沙盒和产出改名留档，否则第 2 步会因为沙盒已存在而拒绝，第 4 步会因为 `teacher_final` 不是这次内环的最终包而拒绝。改名的目标名不能已经存在；`-official` 这几个名字只是建议：
+
+```bash
+mv ~/workspace/code/rsi-scene/locoman-bc-round1 ~/workspace/code/rsi-scene/locoman-bc-round1-official
+mv $LOCOMANI_WORKSPACE/tmp/rsi_scene_locoman-bc-round1 $LOCOMANI_WORKSPACE/tmp/rsi_scene_locoman-bc-round1-official
+cd outputs/locoman/round1
+for d in teacher_final harvest harvest_placed corr corr_third_person; do [ -e $d ] && mv $d $d-official; done
+cd -
+```
+
+`eval_70k_*`（70k 基线）留着不动，第 7c 步还要用。
 
 单元不读 `~/.bashrc`，脚本把这个 shell 里的 `PATH`、`LOCOMANI_WORKSPACE`、`LOCOMANI_TMP` 传进去。少了 `LOCOMANI_WORKSPACE`，第 3 步会在第一个角色处失败（2026-12-18 遇到过），所以 `3_loop.sh` 启动前会检查。
 
@@ -532,7 +642,17 @@ scripts/locoman/status.sh 1                 # 三个任务的 P、A、S 池各 6
 scripts/locoman/1_serve.sh 1                # 等到打印 serving 那一行才返回，最多 10 分钟
 ```
 
-服务一直开到第 6 步，第 3、4 步都要用它。`locoman-serve` 已经是 active 时，脚本会报端口被占用，跳过这一步就行。
+服务一直开到第 6 步，第 1b、3、4 步都要用它。`locoman-serve` 已经是 active 时，脚本会报端口被占用，跳过这一步就行。
+
+**第 1b 步：失败池**
+
+```bash
+scripts/locoman/1b_pools.sh 1               # 立即返回，要 locoman-serve 开着
+while systemctl --user is-active -q locoman-pools; do sleep 300; done
+scripts/locoman/status.sh 1                 # 9 个池各 60 条才能进第 2 步
+```
+
+9 个池建到 `outputs/locoman_bench_pools_placed/`，估计 2.5 到 3 小时（3.4 的试建数字）。每个池的日志在 `pools/pool_<任务>_<池>.log`：`student ok` 是学生自己成功的候选，`flaky` 是重跑时学生自己成功、被丢掉的接管点。中断后重跑同一条命令，会从上次走到的候选接着建。
 
 **第 2 步：沙盒**
 
@@ -576,7 +696,7 @@ tail -n 1 outputs/locoman/round1/harvest.log   # verified rescues: 救回局数
 ```
 
 - 做什么：先把最终包复制到 `teacher_final/skills`；然后每个 train_raw 场景跑 4 个种子（`scripts/locoman/env.sh` 的 `HARVEST_REPS`），三个任务共 452 局，一次一局（BC1 39 个场景，BC3、BC6 各 37 个）。学生失败的局由 Teacher 接管，救回的局重放核对后存进 `harvest/<任务>/rescues/`，一个 pkl 加一个 mp4。
-- 判定：`PlacedJudge`（`env.sh` 的 `HARVEST_JUDGE`，见 3.6 节），箱子放稳 1 秒才算救回。
+- 判定：`PlacedJudge`（`env.sh` 的 `JUDGE`，见 3.6 节），箱子放稳 1 秒才算救回。
 - 条数：按节奏 40 下的失败率，约 90 局要 Teacher 接管，这是本轮纠正数据条数的上限。
 - 耗时：没实测，粗估 2–3 小时。
   - 按 70k 试点评测里每局的实测时长：成功的局 BC1 约 9 秒、BC3 约 16 秒、BC6 约 8 秒；跑满时限的失败局约 20、36、15 秒。
@@ -593,9 +713,9 @@ scripts/locoman/5_dataset.sh 1              # 前台，先打印每轮的救回�
 脚本先看每一轮有没有 `harvest_placed/`，没有就先用 `placed.py` 复核那一轮的 `harvest/`（3.7 节的“严格复核”），再打印 `round k: m of n verified rescues placed`；数据集只读 `harvest_placed/`。得到 `harvest_placed/`、`corr/`（LeRobot 格式，第 1 到 k 轮合并）、`corr_third_person/`（每个纠正局一段第三视角视频，右下角小窗是第一视角，见 3.7 节）和 `learnability.json`。`corr/` 或 `corr_third_person/` 已存在时脚本拒绝，要先移走。
 
 第 1 轮在 2026-12-20 按严格复核重建过：
-- 旧的产出改名保留：`corr-lenient/`（36 局，19643 帧）、`corr_third_person-lenient/`、`learnability-lenient.json`；中途被杀的半成品在 `corr-killed-20261220/`；
-- 新的 `corr/`：12 局，13 个 episode（BC3 只有 1 局，按任务平衡复制了一份），6222 帧；`corr_third_person/` 有 12 段预览，117–320 KB；
-- 可学性：到演示集的最近邻距离中位数 0.447（旧的 0.456），落在 FSQ 网格上的比例 0.41（旧的 0.37），没有演示集里没见过的取值。
+- 旧的产出改名保留：`corr-lenient/`（36 局，19643 帧）、`corr_third_person-lenient/`、`learnability-lenient.json`；中途被杀的半成品在 `corr-killed-20261220/`；按旧的“没有歪着”条件建的那一份（12 局，6222 帧）在 `corr-12of36-20261220/`、`corr_third_person-12of36-20261220/`、`learnability-12of36-20261220.json`；
+- 新的 `corr/`：13 局（BC1 12，BC3 1），14 个 episode（BC3 只有 1 局，按任务平衡复制了一份），7020 帧；`corr_third_person/` 有 13 段预览，116–320 KB；
+- 可学性：到演示集的最近邻距离中位数 0.454（36 局那份 0.456），落在 FSQ 网格上的比例 0.40（36 局那份 0.37），没有演示集里没见过的取值。
 
 **第 6 步：训练学生**
 
@@ -669,7 +789,7 @@ scripts/locoman/2_sandbox.sh 1              # 重建，然后回到第 3 步
 systemctl --user stop locoman-serve-cand    # 若第 1 轮的候选服务还开着，先让出端口
 scripts/locoman/1_serve.sh 2                # 第 1 轮的候选学生服务，写本轮的 locoman.json，等到 serving 才返回
 scripts/locoman/1b_pools.sh 2               # 新学生的 9 个池，立即返回
-systemctl --user is-active locoman-pools    # 等到 inactive，约 1.5 到 2 小时
+systemctl --user is-active locoman-pools    # 等到 inactive；严格判定加重跑，估计 2.5 到 3 小时（3.4）
 scripts/locoman/status.sh 2                 # 三个池各 60 条才能继续
 scripts/locoman/2_sandbox.sh 2              # 沙盒，种子是第 1 轮的最终包
 ```
@@ -699,7 +819,7 @@ scripts/locoman/2_sandbox.sh 2              # 沙盒，种子是第 1 轮的最�
 
 已知问题：
 - 风险模型没接上：`find_root` 能接收风险模型，但失败池、`run` 和 `harvest` 都传 `risk=None`，接管点只按物理告警和停滞规则选。
-- 救回的判定可以被钻空子：救回只要求官方判成功、Teacher 至少动过 1 tick。2026-12-17 的 `--stub` 实测：诊断池 30 个接管点里有 8 个（BC1 2/10，BC3 5/10，BC6 1/10），Teacher 0 tick 立刻交还，学生自己就做成了。原因是学生每次重新推理时渲染有微小抖动，动作跟着变，这些失败本来就时好时坏。后果：
+- 救回的判定可以被钻空子（2026-12-20 已按下面的做法 A 修：建池时每个接管点让学生自己重跑 2 次，3.4；采集不重跑）。旧池 `outputs/locoman_bench_pools` 和第 1 轮 2026-12-18 的内环仍有这个问题：救回只要求官方判成功、Teacher 至少动过 1 tick。2026-12-17 的 `--stub` 实测：诊断池 30 个接管点里有 8 个（BC1 2/10，BC3 5/10，BC6 1/10），Teacher 0 tick 立刻交还，学生自己就做成了。原因是学生每次重新推理时渲染有微小抖动，动作跟着变，这些失败本来就时好时坏。后果：
   - 第一次验收几乎必然通过：种子技能包立刻交还，0 tick，永远 0 个救回；任何动过 1 tick 再交还的候选都能白拿约 27 %，哪怕什么也没修；
   - 第一次通过以后两边都会动 Teacher，白拿的部分大体抵消，但这些回合每次结果随机，配对比较的噪声变大，验收门的灵敏度变低；
   - 报告里的救回率偏高约 27 个百分点；采到的纠正数据里也有学生本来就能做成的回合。
@@ -709,11 +829,18 @@ scripts/locoman/2_sandbox.sh 2              # 沙盒，种子是第 1 轮的最�
 - Q20 的学生过线规则只在 `evaluate report` 里，循环不看。
 - 每次接管 600 tick 的预算偏紧：替身上整段抬盒子要 560 tick 左右。
 - 替身上手写的抬盒子包对种子很敏感：池里第 0 个 id 能救回，第 1 个和新种子都救不回。
-- 小步移动不准：走路最低速度是 0.3 m/s。
+- 小步移动不准：走路最低速度是 0.3 m/s。2026-12-20 改过一部分（3.5 节“走路和伸手的原子技能”）：侧向小步不再走过头，但 8–13 cm 的侧向余差仍然走不掉。
 - `intent_tol`（0.03）要用真实学生重新调；替身上学生的采样从来没有被选中过，Teacher 的 tick 全部是兜底。
 - `prolonged_stall` 会在交还后约 120 tick 停掉一个站着不动的学生。
 - 学生节奏已改成配置项 `LocomanConfig.exec_steps`，这一轮用 40（3.2 节）。Teacher 的决策间隔 `decide_every`（10 tick）没有变。
 - 3.6 节的 `harvest` 仍然从普通站位开局。节奏 40 下 BC6 从普通站位很少失败，所以 BC6 能采到的纠正数据会很少。要不要也改成扰动开局还没定；改的话，数据集里的 `suite` 和 `pert_seed` 也要跟着改。
 - `src/locomani/locoman/train.py` 有 777 行，超过了文件大小检查的 600 行上限。
-- `judge=placed` 的采集还没真跑过：`PlacedJudge` 只在替身检查器上做了单元测试。第 1 轮的复核用“松手”代替“控制者继续操作 1 秒”，两种做法得到的结果不一定相同。
-- 严格判定下 BC3 几乎救不回（第 1 轮复核 1/18）：Teacher 把箱子送到货架边、官方判成功就结束了，从没学过“推进去再松手”。RSI 内环按官方判定优化，不会自己学会。内环要不要也改用严格判定，还没定。
+- `judge=placed` 在真实场景上只跑过建池和 `run`（2026-12-20：先试建了 BC1、BC3 两个小池，当天又把 9 个正式的池全部重建，3.4；BC1 池上的接管回合，行里的 `judge` 一项正常），采集（`harvest`）和内环还没真跑过。“没有歪着”这一条在 2026-12-20 改过：原来只认“z 轴和开局时相差不超过约 45°”，BC6 的 58 个候选因此全被判失败（箱子其实端正地放在桌上，只是换了一个面），改成也认“换一个面平放”以后，BC6 试建的池里 17 个候选有 9 个学生自己成功。第 1 轮的 36 局当天按新条件重新复核过，多通过 1 局（13/36，3.7）。第 1 轮的复核用“松手”代替“控制者继续操作 1 秒”，比让学生继续做更苛刻，两种做法得到的结果不一定相同。
+- 第 1 轮（2026-12-18，官方判定）的最终包只在抓取前调整站位，然后交还；抓、抬、搬、放都是学生自己做的，包里没有调用过 `env.me` 的原子技能。严格复核下 BC3 几乎全不通过（1/18）：官方判成功时箱子还在学生手里、悬在货架边上，这一局就结束了；复核时一松手，箱子掉到地上。内环当时按官方判定优化，不会去学“推进去再松手”。2026-12-20 起内环也按严格判定（3.4、3.6）。
+- 手写完整流程的探测（2026-12-20，只跑仿真，没有调用 LLM）。用 `env.me` 的原子技能手写了一个 BC1 包：接管后走到箱子前，双手夹住，抬起，转身走到手推车前，放下，松手，站住。在 3.4 节试建的 BC1 严格池的 20 个接管点上各跑 1 次（70k 学生，`judge=placed`）：
+  - 整段都由 Teacher 做（预算放宽到 840 tick）：救回 7/20，全是 B 类。Teacher 段 589–748 tick，只有 1 局在默认的 600 tick 以内。
+  - 抬起并搬到手推车前就交还，让学生自己放（默认 600 tick）：在能搬到位的 10 个接管点上救回 7/10，全是 A 类，Teacher 段 407–600 tick。另有 2 局官方判成功、严格判定不通过（学生放歪或放倒）。其余 10 个接管点没有跑这一组，它们在上一组里都没走到搬运。
+  - 兜底占 100 %：两组里学生的采样一次也没被选中。上一组 1574 次决策里，最近的采样和 Teacher 意图的令牌距离最小 0.038，中位 0.22，`intent_tol` 是 0.03。验收门的上限是 B 类不超过救回数的 30 %、兜底不超过 Teacher tick 的 20 %，按这两条，这些救回都不算数。
+  - 接管时学生双臂已经伸向箱子的 11 个接管点，整段流程全部失败。先用 `reach` 把手收回身前，11 局都收不到位（手掌差 4–32 cm）；之后 8 局 `walk_to` 超时，其中 2 局倒着走出约 3 m 和 4 m；2 局够不到箱子；1 局搬运途中超时。其余 9 个接管点成功 7 个。前一版不收手直接走，跑到的 5 个这类接管点也都失败。原因在原子技能里，当天已改，改后这 11 个点救回 3 个，全部 20 个点救回 12 个（3.5 节“走路和伸手的原子技能”）。
+  - 其他限制：箱子离桌边最远的那个场景（中心 x 约 0.88 m）够不着；门面里看不到手推车和桌子，探测用了场景常数，并越过门面读了一次手推车板的位置（当天已补上 `env.view.region()` 和 `support()`，3.5 节）。
+  - 包、脚本、试建的池和逐局结果在 `outputs/locoman/probe_bc1_flow_20261220/`。包是 `probe/flow/skill.py`，整段流程的结果在 `probe/batch/T2/`，搬到位后交还的在 `probe/batch/A1/`；改完原子技能和门面以后的结果也在这里（3.5 节）。

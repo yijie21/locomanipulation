@@ -13,12 +13,16 @@ task or a scene layout.
                           or planner IDLE_SQUAT (mode 4) when `MotorConfig.squat == "planner"`; neither: stand up
     reach(side, pos, R)   palm point(s) along straight legs through `via`, whole-body IK at waypoints, min-jerk between
                           them; during the settle the target is re-solved shifted by the measured miss (`reach_corrections`)
+                          Without `R` (and nothing held) the palm's orientation is free, the elbows fold to their own
+                          limit and legs and waist stay at the reference unless the hands need them
     grip / release        hand closure ramps on action[64:66] (side "left", "right" or "both"); release ends a squeeze
     squeeze(inward, s)    both palm points pushed towards each other (an offset in the pelvis yaw frame that the
                           reference keeps through posture, hold and walk_to until release, or a reach without keep_squeeze)
     hold(seconds)         the reference as it is
 
-Walking replans every `TeacherConfig.replan_every` ticks. With `MotorConfig.context_frames` (default) the planner's
+Walking replans every `TeacherConfig.replan_every` ticks, except that a robot still standing on a walking plan keeps
+it for `walk_start_s` (a plan made again before the first foot lifts starts the step over). With
+`MotorConfig.context_frames` (default) the planner's
 context is the last 4 measured frames at its 30 Hz spacing (pelvis position, orientation, 29 joints) expressed in the
 heading of the oldest one, whose quaternion re-aligns the output; the new plan's frame 0 is that frame, so the robot is
 at frame 5 now. Without it the legacy static context (4 identical frames, identity quaternion) is used and the plan
@@ -51,6 +55,7 @@ FPS = 50
 FINGER_BODIES = ("thumb_0", "middle_0", "index_0")
 DEFAULT_PALM = (0.11, 0.0, 0.0)
 CONTEXT_START = 5  # 3 planner frames at 30 Hz = 5 ticks at 50 Hz: where "now" is in a context-started plan
+ARM_PRIOR = 0.008  # per rad: WholeBodyIK's own posture weight, kept for the arms (the trunk gets trunk_weight)
 
 
 @dataclass
@@ -438,6 +443,32 @@ class LocomanMotor:
         )
         self._set_plan(plan, cursor, next_change)
 
+    def _walk_plan(self, st: dict, goal, d, cy: float, want: float, speed: float) -> None:
+        """walk_to's next plan from its state `st`: stand near the goal, else walk on towards `goal`.
+        `d`: the goal from the pelvis (world xy), `cy` the pelvis yaw, `want` the facing to reach."""
+        mc, cfg = self.mc, self.cfg
+        err, dist = wrap(want - cy), float(np.linalg.norm(d))
+        # the tracker delivers ~70 % of a facing change and ignores a few degrees: integrate the residual
+        small = abs(err) < mc.yaw_i_band
+        st["yaw_i"] = float(np.clip(st["yaw_i"] + mc.yaw_ki * err, -mc.yaw_i_max, mc.yaw_i_max)) if small else 0.0
+        cmd = want + st["yaw_i"]
+        nxt = self.k + cfg.replan_every
+        local = rot_z(-cy)[:2, :2] @ d
+        # a facing change is made while walking, also a large one to a goal behind: turned out standing first, a
+        # robot holding a box drifts ~10 cm and is left with a sideways rest it cannot step (BC1, 20 roots,
+        # 2026-12-20: carry walks there 7 of 11 turning first, 10 of 12 turning on the way; stance walks the same)
+        st["walk"] = not st["near"]
+        if not st["walk"]:
+            self._replan(MODE_IDLE, 0.0, None, cmd, nxt)
+            return
+        # sideways the planner needs a larger command to step at all (stub: 0.1 m/s right did not move)
+        side = st["side"] = bool(abs(local[1]) > abs(local[0]))
+        if st["shuffle"] is None:
+            st["shuffle"] = side
+        lo, gain = (mc.side_min_speed, mc.side_gain) if side else (mc.walk_min_speed, mc.walk_gain)
+        vel = float(np.clip(gain * dist, lo, max(speed, lo)))
+        self._replan(MODE_SLOW_WALK, vel, goal, cmd, nxt)
+
     def walk_to(self, xy, yaw: float | None = None, *, speed: float | None = None, face: str = "auto") -> Outcome:
         """Walk the pelvis to `xy` (world; extra entries ignored) and turn to `yaw` (world, rad; None: the walk's
         own heading). face "auto": a walk longer than face_travel_min_m faces its travel direction until close,
@@ -452,7 +483,8 @@ class LocomanMotor:
         travel = face == "auto" and dist0 > mc.face_travel_min_m
         turn = abs(wrap(end_yaw - yaw0)) + (np.pi / 2 if travel else 0.0)
         timeout = int(FPS * (dist0 / speed + turn / 0.6 + mc.walk_timeout_s + mc.settle_s))
-        st = {"settle": None, "last": None, "near": False, "yaw_i": 0.0, "side": False}
+        st = {"settle": None, "last": None, "near": False, "yaw_i": 0.0, "side": False, "walk": False}
+        st["shuffle"] = None  # whether the walk set off sideways (decided by its first walking plan)
 
         def update(t):
             p, q = self.pelvis()
@@ -474,37 +506,37 @@ class LocomanMotor:
                     )
                 return None
             # hysteresis: stepping to turn moves the pelvis a few cm; it is near until it leaves 2.5x the tolerance
-            # the planner stops a few steps late: switch to standing earlier the faster the pelvis moves (not when
-            # stepping sideways, whose steps are coarse and end short already)
-            enter = mc.stop_tolerance + (0.0 if st["side"] else mc.stop_lead_s * self.speed())
+            # the planner stops a few steps late: switch to standing earlier the faster the pelvis moves. A walk that
+            # set off sideways runs a stride past its goal (stub, 0.15 to 0.25 m to the side: 13 to 17 cm off without
+            # a lead, 4 to 8 cm with side_lead_s); one that ends sideways after walking a curve stops short with any
+            lead = mc.side_lead_s if st["shuffle"] else 0.0 if st["side"] else mc.stop_lead_s
+            enter = mc.stop_tolerance + lead * self.speed()
             st["near"] = dist < (max(2.5 * mc.stop_tolerance, enter) if st["near"] else enter)
             want = float(np.arctan2(d[1], d[0])) if travel and dist > 0.25 else end_yaw
-            err = wrap(want - cy)
             if st["near"] and abs(wrap(end_yaw - cy)) < mc.yaw_tolerance:
                 st["settle"] = t + int(FPS * mc.settle_s)
                 self._replan(MODE_IDLE, 0.0, None, end_yaw + st["yaw_i"], None)
                 return None
-            if st["last"] is None or t - st["last"] >= cfg.replan_every:
+            due = st["last"] is None or t - st["last"] >= cfg.replan_every
+            # a walking plan made again before the first foot leaves the ground starts over and the robot never steps
+            # (stub, arms held forward, goal 0.26 m diagonally: 258 ticks on the spot with a plan every 25 ticks, there
+            # in 77 with one every 50): a robot that stands on a walking plan keeps it for walk_start_s
+            if (
+                due
+                and st["walk"]
+                and t - st["last"] < int(FPS * mc.walk_start_s)
+                and self.speed() < mc.walk_start_speed
+            ):
+                due = False
+            if due:
                 st["last"] = t
-                # the tracker delivers ~70 % of a facing change and ignores a few degrees: integrate the residual
-                small = abs(err) < mc.yaw_i_band
-                st["yaw_i"] = (
-                    float(np.clip(st["yaw_i"] + mc.yaw_ki * err, -mc.yaw_i_max, mc.yaw_i_max)) if small else 0.0
-                )
-                cmd = want + st["yaw_i"]
-                nxt = self.k + cfg.replan_every
-                if st["near"]:
-                    self._replan(MODE_IDLE, 0.0, None, cmd, nxt)
-                else:
-                    # sideways the planner needs a larger command to step at all (stub: 0.1 m/s right did not move)
-                    local = rot_z(-cy)[:2, :2] @ d
-                    side = st["side"] = bool(abs(local[1]) > abs(local[0]))
-                    lo, gain = (mc.side_min_speed, mc.side_gain) if side else (mc.walk_min_speed, mc.walk_gain)
-                    vel = float(np.clip(gain * dist, lo, max(speed, lo)))
-                    self._replan(MODE_SLOW_WALK, vel, goal, cmd, nxt)
+                self._walk_plan(st, goal, d, cy, want, speed)
             return None
 
-        return self._run("walk_to", dict(xy=goal, yaw=yaw, speed=speed, face=face), update, timeout)
+        out = self._run("walk_to", dict(xy=goal, yaw=yaw, speed=speed, face=face), update, timeout)
+        if st["settle"] is None:  # gave up while walking: stand, or the next primitive starts on a walking reference
+            self._replan(MODE_IDLE, 0.0, None, self.yaw(), None)
+        return out
 
     def turn(self, yaw: float) -> Outcome:
         return self.walk_to(self.pelvis()[0][:2], yaw, face="fixed")
@@ -516,11 +548,14 @@ class LocomanMotor:
         return self.walk_to(goal, yaw, face="fixed")
 
     # -- whole-body IK -----------------------------------------------------------------------------------------------
-    def _solver(self, pelvis_height_target=None):
+    def _solver(self, pelvis_height_target=None, free: bool = False):
+        """A whole-body IK anchored at the measured state, seeded with the reference's joints. `free`: for a reach
+        that leaves the palms' orientation open (`_free_prior`), the elbows may fold past a right angle."""
         from locomani.primitives.whole_body_ik import WholeBodyIK
 
         pos, quat = self.pelvis()
         mc = self.mc
+        fold = dict(elbow_min_deg=mc.elbow_min_deg) if free else {}
         solver = WholeBodyIK(
             self.ik,
             dict(joints=self.joints(), pelvis=dict(pos=pos, quat=quat)),
@@ -530,6 +565,7 @@ class LocomanMotor:
             pelvis_forward_max=mc.pelvis_forward_max,
             pelvis_height_target=pelvis_height_target,
             jacobian="analytic",
+            **fold,
         )
         if pelvis_height_target is not None:
             solver.hi[2] = max(solver.hi[2], pelvis_height_target + 0.01)
@@ -537,6 +573,20 @@ class LocomanMotor:
         x[4:] = self.ref_frame()[2]
         solver.seed = np.clip(x, solver.lo, solver.hi)
         return solver
+
+    def _free_prior(self) -> dict:
+        """`solve` arguments of a reach that leaves the palms' orientation open (hands pulled back to the body): legs
+        and waist stay at the reference unless the hands need them, and the arms lean toward the planner's standing
+        arms. With the trunk as free as the arms such a reach twists the waist by more than 1 rad, leans back and
+        squats, postures SONIC stumbles on; toward the posture they start in, arms held forward come back with locked
+        elbows and wrists. Only for that reach: with palms held to a rotation the stiff trunk costs the far arm its
+        way (BC1, 2026-12-20: a hug reach 0.5 m to the side put the shoulder at -2.9 rad and ended 15 cm off; with
+        the IK's own prior the waist turns 0.3 rad and it ends 4 to 6 cm off)."""
+        weights = np.full(29, ARM_PRIOR)
+        weights[:15] = self.mc.trunk_weight
+        posture = self.ref_frame()[2]
+        posture[15:] = self.pe.default_angles[15:]
+        return dict(posture=posture, posture_weights=weights)
 
     def _ref_palms(self, solver) -> dict:
         """Palm points (world) and wrist rotations of the reference joints placed at the measured pelvis."""
@@ -659,13 +709,17 @@ class LocomanMotor:
         speed: float | None = None,
         keep_squeeze: bool = False,
     ) -> Outcome:
-        """Move `side`'s palm point to `pos` (world) with wrist rotation `rot` (3x3 world; None keeps the reference's)
-        through the points `via`, straight legs at `speed`, whole-body IK at waypoints reach_step_m apart, feet
-        planted. side "both": `pos`, `rot` and each via point are (left, right) pairs. The other hand keeps its place
-        (IK weight 0.3). A reach ends the moved hands' squeeze unless `keep_squeeze`."""
+        """Move `side`'s palm point to `pos` (world) with wrist rotation `rot` (3x3 world) through the points `via`,
+        straight legs at `speed`, whole-body IK at waypoints reach_step_m apart, feet planted. `rot` None leaves the
+        palm's orientation to the arm (with `keep_squeeze` it keeps the reference's: the hands hold something).
+        side "both": `pos`, `rot` and each via point are (left, right) pairs. The other hand keeps its place (IK
+        weight 0.3). A reach ends the moved hands' squeeze unless `keep_squeeze`."""
         mc = self.mc
         sides = sides_of(side)
-        solver = self._solver()
+        # a palm told only where to go is not held to the rotation it starts with: from hanging arms to chest height
+        # that rotation costs a 27 deg bow and a palm 13 cm off (stub, 2026-12-20)
+        free = rot is None and not keep_squeeze
+        solver = self._solver(free=free)
         cur = self._ref_palms(solver)
         if side == "both":
             goal_p = {s: np.asarray(pos[i], float) for i, s in enumerate(SIDES)}
@@ -678,6 +732,8 @@ class LocomanMotor:
         points = [{s: cur[s][0] for s in sides}, *legs, goal_p]
         weights = np.array([1.0 if s in sides else 0.3 for s in SIDES])
         solver.hand_weights = weights
+        turn = [0.0 if free and s in sides else mc.rotation_weight for s in SIDES]
+        prior = dict(self._free_prior() if free else {}, hand_rotation_weight=turn)
         frames, durations, errs = [self.ref_frame()], [], []
         for leg, (a, b) in enumerate(zip(points[:-1], points[1:], strict=True)):
             length = max(float(np.linalg.norm(b[s] - a[s])) for s in sides)
@@ -694,7 +750,7 @@ class LocomanMotor:
                     else:
                         tp.append(cur[s][0])
                         tr.append(cur[s][1])
-                pose = solver.solve(np.array(tp), np.array(tr), hand_rotation_weight=mc.rotation_weight)
+                pose = solver.solve(np.array(tp), np.array(tr), **prior)
                 frames.append((np.asarray(pose.position, float), quat_of(pose.rotation), pose.joints.copy()))
                 durations.append(dur / n)
                 errs.append(float(max(pose.hand_errors[SIDES.index(s)] for s in sides)))
@@ -723,7 +779,7 @@ class LocomanMotor:
                     "" if ok else f"palm {100 * err:.1f} cm off",
                     info=dict(
                         palm_err_cm=round(100 * err, 2),
-                        attitude_err_deg=round(att, 1),
+                        attitude_err_deg=None if free else round(att, 1),
                         ik_err_cm=round(100 * max(errs), 2),
                         corrections=st["corr"],
                         legs=len(points) - 1,
@@ -731,7 +787,7 @@ class LocomanMotor:
                 )
             if st["corr"] < mc.reach_corrections and t >= st["end"] + 15 and err > mc.reach_tolerance:
                 st["corr"] += 1
-                sv = self._solver()
+                sv = self._solver(free=free)
                 sv.hand_weights = weights
                 now = self._ref_palms(sv)
                 tp, tr = [], []
@@ -743,7 +799,7 @@ class LocomanMotor:
                     else:
                         tp.append(now[s][0])
                         tr.append(now[s][1])
-                pose = sv.solve(np.array(tp), np.array(tr), hand_rotation_weight=mc.rotation_weight)
+                pose = sv.solve(np.array(tp), np.array(tr), **prior)
                 goal = (np.asarray(pose.position, float), quat_of(pose.rotation), pose.joints.copy())
                 p2, n2 = self._blend_plan([self.ref_frame(), goal], [0.4])
                 self._set_plan(p2)

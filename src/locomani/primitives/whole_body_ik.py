@@ -239,9 +239,13 @@ class WholeBodyIK:
         hand_rotation_weight=0.6,
     ):
         """`hand_rotation_weight` scales the hand orientation residual (rad) against position (10 per metre):
-        at 0.6, 1 cm of hand position costs about as much as 10 degrees of hand orientation."""
+        at 0.6, 1 cm of hand position costs about as much as 10 degrees of hand orientation. A pair gives one
+        weight per hand (left, right); 0 leaves that hand's orientation to the posture prior."""
         d = self.ik.data
         positions, rotations = np.asarray(positions), np.asarray(rotations)
+        rotation_weights = np.broadcast_to(np.asarray(hand_rotation_weight, dtype=float), (2,))
+        if not np.isfinite(rotation_weights).all() or np.any(rotation_weights < 0):
+            raise ValueError("hand_rotation_weight must be finite and nonnegative")
         prior = self.q0 if posture is None else posture
         if posture_weights is None:
             posture_scale = 0.008 if posture is None else 0.04
@@ -275,7 +279,7 @@ class WholeBodyIK:
                 20 * (d.xpos[self.feet] - self.feet_pos).ravel(),
                 3 * foot_rot,
                 10 * ((points - positions) * self.hand_weights[:, None]).ravel(),
-                hand_rotation_weight * hand_rot * np.repeat(self.hand_weights, 3),
+                np.repeat(rotation_weights, 3) * hand_rot * np.repeat(self.hand_weights, 3),
                 self.com_weight * com_shift,
                 posture_scale * (x[4:] - prior),
                 0.3 * (x[2] - (self.base0[2] if self.pelvis_height_target is None else self.pelvis_height_target)),
@@ -305,7 +309,8 @@ class WholeBodyIK:
                 mj.mj_jac(m, d, jp, jr, d.xpos[b] + d.xmat[b].reshape(3, 3) @ self.offset, b)
                 hand_p.append(10 * w * jp[:, cols])
             hand_r = [
-                rot_rows(b, r, hand_rotation_weight * w) for b, r, w in zip(self.hands, rotations, self.hand_weights)
+                rot_rows(b, r, rw * w)
+                for b, r, rw, w in zip(self.hands, rotations, rotation_weights, self.hand_weights)
             ]
             jc = np.zeros((3, m.nv))
             mj.mj_jacSubtreeCom(m, d, jc, self.pelvis)

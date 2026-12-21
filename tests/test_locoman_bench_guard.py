@@ -19,6 +19,9 @@ import math
 def _approach(env):
     p = env.view.pelvis()
     g = env.view.goal()
+    board, table = env.view.region(), env.view.support()
+    if board is not None and table is not None:
+        env.note(f"board {board['name']} table {table['name']}")
     env.me.walk_to(g, speed=env.K.get("walk_speed", 0.3))
     env.blocks.resample()
     env.mark("approach")

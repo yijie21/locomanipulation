@@ -10,6 +10,8 @@ The facade (`env`; the guard refuses anything else):
   env.K, env.task, env.instruction, env.t, env.tick
   env.me.walk_to / turn / sidestep / posture / reach / grip / release / squeeze / hold      the nine motion primitives
   env.view.pelvis / wrist / hand / objects / target / progress / goal                       what the teacher sees (truth)
+  env.view.region / support                    where the task wants the object, what it stood on (centre, outline);
+                                               goal: where the object's pos has to be to rest there
   env.blocks.resample / residual / tangent_steer / hand_timing                              the four blocks
   env.handback(reason), env.mark(name), env.note(text)
 Every speed, distance and wait is a key of K. Units: m, m/s, s, rad.

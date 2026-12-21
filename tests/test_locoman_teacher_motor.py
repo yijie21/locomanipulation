@@ -39,6 +39,10 @@ def test_level1_screen_score():
     assert bad["level1"] == 0.0 and bad["alert_reasons"] == ["fall_risk"]
 
 
+STAND = {}  # the stub's standing qpos (a solve leaves its own pose in the shared `ik.data`)
+PLANNER_ARMS = np.array([0.2, 0.2, 0.0, 0.6, 0.0, 0.0, 0.0, 0.2, -0.2, 0.0, 0.6, 0.0, 0.0, 0.0])  # hpp default_angles
+
+
 @pytest.fixture(scope="module")
 def stub_ik():
     mujoco = pytest.importorskip("mujoco")
@@ -53,7 +57,7 @@ def stub_ik():
     scene = stub_scene.StubScene()
     model = mujoco.MjModel.from_xml_string(stub_scene.build_stub_xml(xml, scene))
     ik = M.make_envik(model)
-    ik.data.qpos[:] = stub_scene.initial_qpos(model, scene, official_root=official)
+    ik.data.qpos[:] = STAND["qpos"] = stub_scene.initial_qpos(model, scene, official_root=official)
     mujoco.mj_forward(model, ik.data)
     return ik
 
@@ -77,3 +81,84 @@ def test_whole_body_ik_reaches_forward_and_up(stub_ik):
     target = start + np.array([[0.15, 0.0, 0.15], [0.15, 0.0, 0.15]])
     pose = solver.solve(target, [M.rot_z(0.0)] * 2, hand_rotation_weight=mc.rotation_weight)
     assert max(pose.hand_errors) < 0.02
+
+
+def _reach_ik(ik, goal, mc, *, free):
+    """`LocomanMotor.reach`'s waypoint IK from the stub's standing pose to palms at `goal` (forward, half width, up
+    of the pelvis). `free`: without a palm rotation (elbows may fold, trunk prior, arms toward the planner's); else
+    the palms keep the rotation they start with. Returns the last pose and the solver's x (base xyz, base pitch,
+    29 joints)."""
+    from types import SimpleNamespace
+
+    from locomani.primitives.whole_body_ik import WholeBodyIK
+
+    q, b = STAND["qpos"], ik.base_qadr
+    pos, joints = q[b : b + 3].copy(), q[ik.qadr].copy()
+    state = dict(joints=joints, pelvis=dict(pos=pos, quat=q[b + 3 : b + 7].copy()))
+    kw = dict(elbow_min_deg=mc.elbow_min_deg) if free else {}
+    solver = WholeBodyIK(ik, state, mc, tool_offset=tuple(M.palm_offset(ik.model, ik.data)), knee_max=mc.knee_max,
+                         pelvis_forward_max=mc.pelvis_forward_max, jacobian="analytic", **kw)  # fmt: skip
+    start = solver.tools(solver.initial)
+    rots = np.array([ik.data.xmat[ik.palm_bid[s]].reshape(3, 3).copy() for s in M.SIDES])
+    fwd, half, up = goal
+    end = np.array([pos + [fwd, sign * half, up] for sign in (1.0, -1.0)])
+    default = np.r_[np.zeros(15), PLANNER_ARMS]
+    me = SimpleNamespace(
+        mc=mc, ref_frame=lambda: (None, None, joints.copy()), pe=SimpleNamespace(default_angles=default)
+    )
+    prior = M.LocomanMotor._free_prior(me) if free else {}
+    turn = [0.0, 0.0] if free else mc.rotation_weight
+    n = int(np.ceil(np.linalg.norm(end - start, axis=1).max() / mc.reach_step_m))
+    for k in range(1, n + 1):
+        pose = solver.solve(start + k / n * (end - start), rots, hand_rotation_weight=turn, **prior)
+    return pose, solver.seed
+
+
+def test_palms_pulled_to_the_body_fold_the_elbows_and_leave_the_trunk(stub_ik):
+    """A palm target 18 cm ahead of the pelvis: the arms fold; held to their rotation the waist twists or it squats."""
+    mc = MotorConfig()
+    tuck = (0.18, 0.24, 0.12)
+    pose, x = _reach_ik(stub_ik, tuck, mc, free=True)
+    stand = STAND["qpos"][stub_ik.qadr]
+    assert max(pose.hand_errors) < 0.01
+    assert np.abs(x[4 + 12 : 4 + 15] - stand[12:15]).max() < 0.15  # waist yaw, roll, pitch
+    assert max(x[4 + 3], x[4 + 9]) < stand[[3, 9]].max() + 0.15  # knees
+    assert max(x[4 + 18], x[4 + 25]) < 0.6 < stand[[18, 25]].min()  # elbows folded from the standing 1.16
+    _kept, x_old = _reach_ik(stub_ik, tuck, mc, free=False)
+    trunk = np.abs(x_old[4 + 12 : 4 + 15] - stand[12:15]).max()
+    assert trunk > 0.3 or max(x_old[4 + 3], x_old[4 + 9]) > stand[[3, 9]].max() + 0.3
+
+
+def test_a_palm_told_only_where_to_go_does_not_bow_the_trunk(stub_ik):
+    """Palms to chest height 45 cm ahead: held to the rotation they hang with, the trunk bows more than 20 deg."""
+    mc = MotorConfig()
+    chest = (0.45, 0.30, 0.26)
+    free, x_free = _reach_ik(stub_ik, chest, mc, free=True)
+    kept, x_kept = _reach_ik(stub_ik, chest, mc, free=False)
+    assert max(free.hand_errors) < 0.01 and max(kept.hand_errors) < 0.01
+    assert np.degrees(x_free[3]) < 10.0 < 20.0 < np.degrees(x_kept[3])  # base pitch
+
+
+def test_hand_rotation_weight_per_hand(stub_ik):
+    from locomani.primitives.whole_body_ik import WholeBodyIK
+
+    mc = MotorConfig()
+    q, b = STAND["qpos"], stub_ik.base_qadr
+    state = dict(joints=q[stub_ik.qadr].copy(), pelvis=dict(pos=q[b : b + 3].copy(), quat=q[b + 3 : b + 7].copy()))
+    solver = WholeBodyIK(stub_ik, state, mc, tool_offset=tuple(M.palm_offset(stub_ik.model, stub_ik.data)),
+                         knee_max=mc.knee_max, pelvis_forward_max=mc.pelvis_forward_max, jacobian="analytic")  # fmt: skip
+    target = solver.tools(solver.initial) + np.array([0.10, 0.0, 0.10])
+    turned = [M.rot_z(0.6) @ stub_ik.data.xmat[stub_ik.palm_bid[s]].reshape(3, 3) for s in M.SIDES]
+
+    def palm_turn(weight):
+        solver.seed = solver.initial.copy()
+        solver.solve(target, turned, hand_rotation_weight=weight)
+        got = [stub_ik.data.xmat[stub_ik.palm_bid[s]].reshape(3, 3) for s in M.SIDES]
+        return [float(np.linalg.norm(M.rotvec(r @ g.T))) for r, g in zip(turned, got, strict=True)]
+
+    left, right = palm_turn([mc.rotation_weight, 0.0])
+    assert left < 0.2 < right  # only the left palm follows the asked rotation
+    both = palm_turn(mc.rotation_weight)
+    assert max(both) < 0.2
+    with pytest.raises(ValueError):
+        solver.solve(target, turned, hand_rotation_weight=[0.3, -1.0])

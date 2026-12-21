@@ -21,20 +21,38 @@ close to what the student itself would do is the one to look for.
 
 ## Perception
 None needed and none to be built: `target=truth`. `env.view` gives the pelvis, the wrists and hands, the task's objects, the
-target, the task's progress and the goal, from the simulator. The ego camera is the student's, never the teacher's. The scenes
-of a task differ (training scenes, each with its own layout), so a goal value written into code as a number is a memorised
-episode; offsets measured from the view and the robot's own readings are fine.
+target, the task's progress and the goal, from the simulator. An object's `pos` is its body's origin, which need not be its
+middle (the `bc3` box has it in its bottom face): `center` is the middle of its box, `half_extent` its half sizes in its
+own frame. `env.view.region()` is where the task wants the object: the surface's body, centre, normal, outline and the free
+height above it (`ceiling`: the shelf above, None when open), read from the judge's own placement check (the hand truck's
+board, the shelf, the table top). `env.view.goal()` is where the object's `pos` has to be for the object, turned as it is
+now, to rest in the middle of that surface. `env.view.support()` is what the object stood on at the start (name, top
+height, outline): the edge the robot must not walk into. Neither surface is a free body, so `objects()` shows neither. The
+ego camera is the student's, never the teacher's. The scenes of a task differ (training scenes, each with its own layout),
+so a goal value written into code as a number is a memorised episode; offsets measured from the view and the robot's own
+readings are fine.
 
 ## What the task asks, and what a win means
-Three tasks, scored by LocoMan's own judge: `bc1` "Pick up the box from the table, then put it on the hand truck.", `bc3` "Move
-the box to the lower shelf.", `bc6` "Pick up the box from the floor, then put it on the table." The student alone (70k) solved
-about 11 of 30, 20 of 30 and 23 of 30 of them; every episode here starts from one of its failures. A win is a rescue: the
-official judge's success with at least one teacher tick (a success with none is the student's own, `student_ok`, not a win).
-The gate also holds the teacher to three caps: whole-episode takeovers (tier B) at most 30 % of the rescues; fallback tokens at
-most 20 % of the teacher's ticks, on every task; the learnability loss of the teacher's tokens not more than 5 % above the
-incumbent's. The row carries `success` (the win), `bench_success` (the official judge), `why` (`""`, `fell`, `no_rescue`,
-`timeout`, `student_ok`, `not_success`, `error`), and `teacher`: tier, takeover and handback ticks, teacher, sampled and
-fallback ticks, the controller segments.
+Three tasks: `bc1` "Pick up the box from the table, then put it on the hand truck.", `bc3` "Move the box to the lower shelf.",
+`bc6` "Pick up the box from the floor, then put it on the table." By LocoMan's own check the student alone (70k) solved about
+11 of 30, 20 of 30 and 23 of 30 of them; every episode here starts from one of its failures, and from every root here the
+student, run on alone twice more, failed both times: handing back without a correction wins nothing.
+
+The judge is the pool's, the row's `judge.kind`. `official` is LocoMan's own check. `placed` is that check and then the box
+placed: for 50 ticks in a row (1 s) the box rests on the target surface (a supporting contact), its centre lies over the
+target, nothing of the robot touches it, it does not move and it stands upright. LocoMan's own check alone passes a box that
+only touches the hand truck, and one still held in the hands over the shelf's edge; under `placed` such an episode runs on,
+and it fails when the box is never let go or falls on release. So under `placed` a root can also lie after the official
+success: every stage of `env.view.progress()` is done and the box is in the hands, not yet set down. A failed row's
+`judge` says what was missing: `official_done`, `placed_ticks`, and `checks`, the last tick's `valid` (LocoMan's own
+condition), `supported`, `centered`, `released`, `still`, `upright`.
+
+A win is a rescue: the judge's success with at least one teacher tick (a success with none is the student's own,
+`student_ok`, not a win). The gate also holds the teacher to three caps: whole-episode takeovers (tier B) at most 30 % of the
+rescues; fallback tokens at most 20 % of the teacher's ticks, on every task; the learnability loss of the teacher's tokens not
+more than 5 % above the incumbent's. The row carries `success` (the win), `bench_success` (the judge), `why` (`""`, `fell`,
+`no_rescue`, `timeout`, `student_ok`, `not_success`, `error`), `judge`, and `teacher`: tier, takeover and handback ticks,
+teacher, sampled and fallback ticks, the controller segments.
 
 ## The seed and its flow
 The seed is empty on purpose: `run(env)` hands back at once, so every seed episode is the student's own failure replayed from
@@ -56,6 +74,6 @@ view's numbers as evidence.
   at the takeover, or the handback came too early.
 - `timeout`: the teacher kept control and the clock ran out: find the phase that took it.
 - `fall`: speeds, turns, a crouch, a hand pulling against the walk, or the moment of the handback.
-- `student_ok`: the official judge succeeded with no teacher tick (the student's replay differed from its failure); not a win.
+- `student_ok`: the judge succeeded with no teacher tick (the student's replay differed from its failure); not a win.
 - `short`: the task failed before the clock ran out with the teacher in control: the last mark reached says where.
 - The student's sampled chunks and the contacts can make the same code from the same root finish differently ([noise]).

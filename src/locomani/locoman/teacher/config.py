@@ -32,11 +32,16 @@ class MotorConfig:
     side_gain: float = 3.0  # 1/s
     stop_tolerance: float = 0.05  # m, a walk switches to standing (planner mode 0) within this of its goal
     stop_lead_s: float = 0.25  # s, plus this times the measured pelvis speed, forward walks (the planner stops late)
+    side_lead_s: float = (
+        0.3  # s, the same for a walk that sets off sideways (a sideways stride is 0.25-0.3 m and runs on)
+    )
     yaw_tolerance: float = 0.07  # rad, a turn is done within this
     yaw_ki: float = 1.0  # per replan: a yaw error below yaw_i_band is added to the facing command (integral)
     yaw_i_band: float = 0.35  # rad
     yaw_i_max: float = 0.35  # rad, cap of the integral
     face_travel_min_m: float = 0.40  # a walk longer than this faces its travel direction, then turns to `yaw`
+    walk_start_s: float = 1.0  # s, a walking plan the robot still stands on is kept this long before the next one
+    walk_start_speed: float = 0.1  # m/s, the pelvis speed below which the robot counts as standing on it
     walk_timeout_s: float = 4.0  # s added to distance / speed before a walk gives up
     settle_s: float = 0.4  # s of standing after a walk or turn
     context_frames: bool = True  # replan from the last 4 measured frames (False: the legacy static context)
@@ -58,6 +63,11 @@ class MotorConfig:
     pelvis_pitch_max: float = 0.60
     knee_max: float = 1.5
     pelvis_forward_max: float = 0.12
+    elbow_min_deg: float = -60.0  # the elbows' lower limit in a reach without a palm rotation (the joint's own: with
+    # WholeBodyIK's default 5 the forearm stops at a right angle and a hand comes back to the body only by the trunk)
+    trunk_weight: float = (
+        0.05  # per rad, the same reach keeps legs and waist at the reference unless the hands need them
+    )
 
     def to_dict(self) -> dict:
         return config_to_dict(self, SCHEMA_VERSION)
