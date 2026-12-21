@@ -1,4 +1,6 @@
 # Developer checks; make check and pre-commit share scripts/check_changes.py.
+# PY_SIM also runs the config reference: it imports the config dataclasses, some of which need numpy (the system
+# python3 may not have it).
 PY_SIM := third_party/GR00T-WholeBodyControl/.venv_sim/bin/python
 # Scene scripts' environment (docs/setup.md step 9): $LOCOMANI_VENV, else the first of /venv/main, ~/venv/main.
 VENV   ?= $(or $(LOCOMANI_VENV),$(firstword $(wildcard /venv/main $(HOME)/venv/main)),/venv/main)
@@ -26,11 +28,11 @@ lint:
 	python3 scripts/lint_env.py --strict
 	python3 scripts/lint_repository.py --changed-docs
 	python3 scripts/lint_mermaid.py
-	python3 scripts/gen_config_reference.py --check
+	$(PY_SIM) scripts/gen_config_reference.py --check
 
 # Regenerate docs/reference/config_fields.md from the config dataclasses.
 config-doc:
-	python3 scripts/gen_config_reference.py
+	$(PY_SIM) scripts/gen_config_reference.py
 
 test:
 	$(PY_SIM) -m pytest -x -q $(TESTS)
