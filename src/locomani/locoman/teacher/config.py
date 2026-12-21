@@ -50,10 +50,16 @@ class MotorConfig:
     reach_speed: float = 0.15  # m/s palm point along a reach leg
     reach_min_s: float = 0.6  # shortest leg (s)
     reach_step_m: float = 0.03  # IK waypoint spacing along a leg
-    reach_settle_s: float = 1.2  # s after the last leg before the reach ends anyway
+    # s after the last leg before the reach ends anyway (`reach(settle=...)` overrides it per call). 1.2 leaves room
+    # for both corrections; on BC1 the second one rescued no more roots (3 of 3 both ways) and cost up to 98 ticks
+    # a rescue (2026-12-21)
+    reach_settle_s: float = 0.5
     reach_tolerance: float = 0.015  # m palm-point error that ends the settle early (and makes the reach ok at 2x)
     reach_corrections: int = 2  # re-solves with the target shifted by the measured miss during the settle
     rotation_weight: float = 0.3  # WholeBodyIK hand_rotation_weight (rad against 10 per metre)
+    arms_home_speed: float = 1.5  # rad/s, the fastest joint of arms_home (waist and arms back to standing)
+    arms_home_min_s: float = 0.8  # s, its shortest duration
+    arms_home_tol: float = 0.15  # rad, the largest arm joint error that still counts as home
     grip_seconds: float = 0.8  # hand closure ramp
     grip_hold_s: float = 0.2  # s after the ramp before grip returns
     # whole-body IK support envelope (names of the main motor's MotorConfig)

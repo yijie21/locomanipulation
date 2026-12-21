@@ -1,4 +1,5 @@
-"""The teacher's motor layer on SONIC v1.1: the main motor's nine primitives over a kinematic reference.
+"""The teacher's motor layer on SONIC v1.1: the main motor's nine primitives and `arms_home` over a kinematic
+reference.
 
 `LocomanMotor` keeps a whole-body reference (a `PlannedMotion` and a cursor, plus the two hand closures). Each
 primitive replaces that reference and steps the episode at 50 Hz until it is done or times out, returning an
@@ -12,13 +13,19 @@ task or a scene layout.
     posture(z, pitch)     pelvis height and torso lean by whole-body IK (feet planted) as a min-jerk joint trajectory,
                           or planner IDLE_SQUAT (mode 4) when `MotorConfig.squat == "planner"`; neither: stand up
     reach(side, pos, R)   palm point(s) along straight legs through `via`, whole-body IK at waypoints, min-jerk between
-                          them; during the settle the target is re-solved shifted by the measured miss (`reach_corrections`)
+                          them; during the settle the target is re-solved shifted by the measured miss (`reach_corrections`);
+                          `settle=` sets that wait per call (0: none)
                           Without `R` (and nothing held) the palm's orientation is free, the elbows fold to their own
-                          limit and legs and waist stay at the reference unless the hands need them
+                          limit and legs and waist stay at the reference unless the hands need them. With `R` from
+                          elbows folded that far, the IK is anchored at the standing arms (`folded_start`)
     grip / release        hand closure ramps on action[64:66] (side "left", "right" or "both"); release ends a squeeze
     squeeze(inward, s)    both palm points pushed towards each other (an offset in the pelvis yaw frame that the
                           reference keeps through posture, hold and walk_to until release, or a reach without keep_squeeze)
     hold(seconds)         the reference as it is
+    arms_home()           waist and arms back to the planner's standing upper body as a min-jerk joint trajectory (no
+                          IK), hands opened: the posture a walk and a reach are known from. For arms the student left
+                          raised: a walk holds the upper body it starts with, and a reach with a wrist rotation that
+                          starts from folded arms bows the trunk instead of unfolding them. Needs room below the hands
 
 Walking replans every `TeacherConfig.replan_every` ticks, except that a robot still standing on a walking plan keeps
 it for `walk_start_s` (a plan made again before the first foot lifts starts the step over). With
@@ -56,6 +63,7 @@ FINGER_BODIES = ("thumb_0", "middle_0", "index_0")
 DEFAULT_PALM = (0.11, 0.0, 0.0)
 CONTEXT_START = 5  # 3 planner frames at 30 Hz = 5 ticks at 50 Hz: where "now" is in a context-started plan
 ARM_PRIOR = 0.008  # per rad: WholeBodyIK's own posture weight, kept for the arms (the trunk gets trunk_weight)
+ELBOWS = np.array([18, 25])  # the two elbows among the 29 body joints
 
 
 @dataclass
@@ -217,7 +225,7 @@ class SimpleStepper:
 
 
 class LocomanMotor:
-    """The nine primitives on one env. `step(action, kind, mask=None)` advances the episode one tick (the takeover
+    """The ten primitives on one env. `step(action, kind, mask=None)` advances the episode one tick (the takeover
     session's stepper; `SimpleStepper(env).step` outside a takeover); `intent` picks student samples (None: always
     encode); `planner` is a `PlannerEncoder` (default: the env's boot planner, whose active plan this changes)."""
 
@@ -548,17 +556,22 @@ class LocomanMotor:
         return self.walk_to(goal, yaw, face="fixed")
 
     # -- whole-body IK -----------------------------------------------------------------------------------------------
-    def _solver(self, pelvis_height_target=None, free: bool = False):
+    def _solver(self, pelvis_height_target=None, free: bool = False, stand_arms: bool = False):
         """A whole-body IK anchored at the measured state, seeded with the reference's joints. `free`: for a reach
-        that leaves the palms' orientation open (`_free_prior`), the elbows may fold past a right angle."""
+        that leaves the palms' orientation open (`_free_prior`), the elbows may fold past a right angle.
+        `stand_arms`: anchored at the measured legs and waist and the planner's standing arms: the posture the IK
+        stays near and the centre of mass it balances around are those of hanging arms (`reach`)."""
         from locomani.primitives.whole_body_ik import WholeBodyIK
 
         pos, quat = self.pelvis()
         mc = self.mc
         fold = dict(elbow_min_deg=mc.elbow_min_deg) if free else {}
+        joints = self.joints()
+        if stand_arms:
+            joints[15:] = self.pe.default_angles[15:]
         solver = WholeBodyIK(
             self.ik,
-            dict(joints=self.joints(), pelvis=dict(pos=pos, quat=quat)),
+            dict(joints=joints, pelvis=dict(pos=pos, quat=quat)),
             mc,
             tool_offset=tuple(self.offset),
             knee_max=mc.knee_max,
@@ -699,6 +712,56 @@ class LocomanMotor:
 
         return self._run("posture", dict(pelvis_z=target_z, seconds=seconds, squat="planner"), update, ticks + 10)
 
+    def arms_home(self, *, seconds: float | None = None) -> Outcome:
+        """Waist and both arms back to the planner's standing upper body (hanging arms, upright waist) and the hands
+        open, as one min-jerk joint trajectory: no IK, the legs and the pelvis reference stay as they are. Ends a
+        squeeze, so not with something in the hands. `seconds` defaults to the largest joint swing at
+        `arms_home_speed`, at least `arms_home_min_s`. ok: every arm joint within `arms_home_tol` of standing.
+
+        The hanging palm points are 0.19 m ahead of the pelvis and 0.10 m below it: hands that start above a
+        table whose edge is nearer than about 0.4 m come down onto its top and stay there (ok False, `arm_err_joint`
+        names the joint that is farthest off).
+
+        Measured on BC1 (2026-12-21, the 11 strict roots where the student left its arms raised over the table; the
+        hug reach with a wrist rotation, after the walk to the stance): after `arms_home` the trunk bows 10 deg and
+        the palms end 3.0 cm off (medians, 8 of 10 within 5 cm), against 25 deg and 6.6 cm (3 of 7) after a free reach
+        that pulls the palms back to the chest; the IK keeps the joints near where they start. Over two runs the
+        hands ended on the table top 11 times of 22 (pelvis 0.27-0.38 m from its edge, a wrist 16-41 deg off); the
+        reach after those ended within 5 cm 8 times of 11, after the others 8 of 9."""
+        mc = self.mc
+        pos, quat, q = self.ref_frame()
+        goal = q.copy()
+        goal[12:] = self.pe.default_angles[12:]
+        swing = float(np.max(np.abs(goal - q)))
+        seconds = float(seconds or max(mc.arms_home_min_s, swing / mc.arms_home_speed))
+        plan, ticks = self._blend_plan([(pos, quat, q), (pos, quat, goal)], [seconds])
+        self._set_plan(plan)
+        self.squeeze_off.clear()
+        self._ramp(SIDES, 0.0, min(seconds, 0.5))
+        settle = int(FPS * mc.reach_settle_s)
+
+        def update(t):
+            if t < ticks + 10:
+                return None
+            err = np.abs(self.joints()[12:] - goal[12:])
+            arms = float(np.max(err[3:]))
+            if arms > mc.arms_home_tol and t < ticks + settle:
+                return None
+            ok = arms <= mc.arms_home_tol
+            worst = g1.BODY_JOINTS[15 + int(np.argmax(err[3:]))]
+            return Outcome(
+                ok,
+                "" if ok else f"{worst} {np.degrees(arms):.0f} deg off (an arm against something?)",
+                info=dict(
+                    arm_err_deg=round(float(np.degrees(arms)), 1),
+                    arm_err_joint=worst,
+                    waist_err_deg=round(float(np.degrees(np.max(err[:3]))), 1),
+                    swing_deg=round(float(np.degrees(swing)), 1),
+                ),
+            )
+
+        return self._run("arms_home", dict(seconds=seconds), update, ticks + settle + 5)
+
     def reach(
         self,
         side: str,
@@ -708,18 +771,35 @@ class LocomanMotor:
         via=(),
         speed: float | None = None,
         keep_squeeze: bool = False,
+        settle: float | None = None,
     ) -> Outcome:
         """Move `side`'s palm point to `pos` (world) with wrist rotation `rot` (3x3 world) through the points `via`,
         straight legs at `speed`, whole-body IK at waypoints reach_step_m apart, feet planted. `rot` None leaves the
         palm's orientation to the arm (with `keep_squeeze` it keeps the reference's: the hands hold something).
         side "both": `pos`, `rot` and each via point are (left, right) pairs. The other hand keeps its place (IK
-        weight 0.3). A reach ends the moved hands' squeeze unless `keep_squeeze`."""
+        weight 0.3). A reach ends the moved hands' squeeze unless `keep_squeeze`. info `folded_start`: a reach with
+        `rot` that began with an elbow folded past its own limit and was solved as from standing arms.
+        `settle`: seconds after the last leg in which the reach waits for the palms and re-solves for their miss
+        (None: `reach_settle_s`); 0 ends it with its last leg. BC1, 2026-12-21, box in the hands: at the lowering 0
+        saved 35 ticks and all 9 roots were still placed; at the lift it left the box low and the carry walk after it
+        stuck at 2 of 9 roots, while 1.2 s there (two corrections) made that walk shorter at 3 of 3."""
         mc = self.mc
         sides = sides_of(side)
         # a palm told only where to go is not held to the rotation it starts with: from hanging arms to chest height
         # that rotation costs a 27 deg bow and a palm 13 cm off (stub, 2026-12-20)
         free = rot is None and not keep_squeeze
         solver = self._solver(free=free)
+        # elbows folded past what this solver allows (after a free reach pulled the palms to the chest): the IK stays
+        # near the posture it is anchored at and balances around that posture's centre of mass, so from there it
+        # bows the trunk where from hanging arms it unfolds the arms. The start is not a posture this reach can hold
+        # anyway: anchor at standing arms. Seeding the solver with them instead changes nothing. BC1 hug reach after
+        # a tuck (2026-12-21, 7 reaches each, medians): tilt 25 -> 14 deg, more than 20 deg 5 -> 2 times, palms
+        # 6.6 -> 5.2 cm off, within 5 cm 3 times both (after `arms_home`: 10.5 deg, never, 3.0 cm, 8 of 10)
+        folded = (
+            not free and not keep_squeeze and bool(np.any(self.ref_frame()[2][ELBOWS] < solver.lo[4 + ELBOWS] - 1e-3))
+        )
+        if folded:
+            solver = self._solver(stand_arms=True)
         cur = self._ref_palms(solver)
         if side == "both":
             goal_p = {s: np.asarray(pos[i], float) for i, s in enumerate(SIDES)}
@@ -759,7 +839,7 @@ class LocomanMotor:
         for s in sides:
             if not keep_squeeze:
                 self.squeeze_off.pop(s, None)
-        settle = int(FPS * mc.reach_settle_s)
+        settle = int(FPS * (mc.reach_settle_s if settle is None else max(0.0, float(settle))))
         st = {"corr": 0, "shift": {s: np.zeros(3) for s in sides}, "end": ticks, "solver": solver}
 
         def miss():
@@ -783,6 +863,7 @@ class LocomanMotor:
                         ik_err_cm=round(100 * max(errs), 2),
                         corrections=st["corr"],
                         legs=len(points) - 1,
+                        folded_start=folded,
                     ),
                 )
             if st["corr"] < mc.reach_corrections and t >= st["end"] + 15 and err > mc.reach_tolerance:

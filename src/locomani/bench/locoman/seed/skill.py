@@ -8,7 +8,8 @@ is a fallback, counted per tick. The gate caps neither, and the teacher's budget
 
 The facade (`env`; the guard refuses anything else):
   env.K, env.task, env.instruction, env.t, env.tick
-  env.me.walk_to / turn / sidestep / posture / reach / grip / release / squeeze / hold      the nine motion primitives
+  env.me.walk_to / turn / sidestep / posture / reach / arms_home / grip / release / squeeze / hold   ten motion primitives
+                                               (arms_home: raised arms back to the standing posture, hands opened)
   env.view.pelvis / wrist / hand / objects / target / progress / goal                       what the teacher sees (truth)
   env.view.region / support                    where the task wants the object, what it stood on (centre, outline);
                                                goal: where the object's pos has to be to rest there

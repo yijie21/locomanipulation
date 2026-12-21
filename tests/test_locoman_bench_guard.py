@@ -31,6 +31,7 @@ def _approach(env):
 
 def run(env):
     _approach(env)
+    env.me.arms_home()
     env.me.reach("left", env.view.target())
     env.me.grip("both")
     env.handback("gripped")
@@ -60,6 +61,13 @@ def cand(tmp_path, text, extra=None):
 def test_selftest_and_the_seed():
     assert G.selftest() == "selftest ok"
     assert G.check(SEED_DIR, SEED_DIR)["ok"]
+
+
+def test_the_motion_names_the_guard_allows_are_the_motors():
+    from locomani.locoman.teacher.motor import LocomanMotor
+
+    assert "arms_home" in G.SUB_API["me"] and len(G.SUB_API["me"]) == 10
+    assert all(callable(getattr(LocomanMotor, name, None)) for name in G.SUB_API["me"])
 
 
 def test_a_scripted_package_passes(tmp_path):

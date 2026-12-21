@@ -15,10 +15,10 @@ simulator, the student's policy, the judge, the episode's identity, files, the n
   R8   no import of locomani (the bed, the runtime, the teacher's own modules): a package gets the facade (`env`)
   R9   no private attribute (`x._y`): the facade's internals are not the package's
   R10  `env.<name>` only for the facade's API (ENV_API), and `env.me.<name>`, `env.view.<name>`, `env.blocks.<name>` only for
-       theirs: motion goes through `env.me` (the nine primitives) and `env.blocks` (the four blocks), nothing else
+       theirs: motion goes through `env.me` (the ten primitives) and `env.blocks` (the four blocks), nothing else
 
 What a package may use (the teacher's facade): `env.K`, `env.task`, `env.instruction`, `env.t`, `env.tick`,
-`env.me.{walk_to, turn, sidestep, posture, reach, grip, release, squeeze, hold}`,
+`env.me.{walk_to, turn, sidestep, posture, reach, arms_home, grip, release, squeeze, hold}`,
 `env.view.{pelvis, wrist, hand, objects, target, progress, goal, region, support}`,
 `env.blocks.{resample, residual, tangent_steer, hand_timing}`, `env.handback(reason)`, `env.mark(name)`, `env.note(text)`.
 
@@ -42,7 +42,7 @@ LOCKED: dict[str, tuple[str, ...]] = {}
 ENV_NAME = "env"
 ENV_API = ("K", "task", "instruction", "t", "tick", "me", "view", "blocks", "handback", "mark", "note")
 SUB_API = {
-    "me": ("walk_to", "turn", "sidestep", "posture", "reach", "grip", "release", "squeeze", "hold"),
+    "me": ("walk_to", "turn", "sidestep", "posture", "reach", "arms_home", "grip", "release", "squeeze", "hold"),
     "view": ("pelvis", "wrist", "hand", "objects", "target", "progress", "goal", "region", "support"),
     "blocks": ("resample", "residual", "tangent_steer", "hand_timing"),
 }

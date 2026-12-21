@@ -14,12 +14,45 @@ a flow that keeps control ends on the judge's success or on the episode's clock,
 Every speed, distance and wait of a flow is a key of `K` in `skill.py`. Fixed switches: none.
 
 ## The facade and the teacher's tokens
-`env.K`, `env.task`, `env.instruction`, `env.t`, `env.tick`; motion through `env.me` only (the nine primitives `walk_to`, `turn`,
-`sidestep`, `posture`, `reach`, `grip`, `release`, `squeeze`, `hold`) and `env.blocks` (`resample`, `residual`, `tangent_steer`,
-`hand_timing`); `env.mark(name)`, `env.note(text)`. A primitive's motion plan is an intent only: the token the robot gets is the
+`env.K`, `env.task`, `env.instruction`, `env.t`, `env.tick`; motion through `env.me` only (the ten primitives `walk_to`, `turn`,
+`sidestep`, `posture`, `reach`, `arms_home`, `grip`, `release`, `squeeze`, `hold`) and `env.blocks` (`resample`, `residual`,
+`tangent_steer`, `hand_timing`); `env.mark(name)`, `env.note(text)`. A primitive's motion plan is an intent only: the token the robot gets is the
 student's own sampled chunk closest to that intent; a token encoded straight from the plan is a fallback, counted per tick
 (`fallback_ticks`) and not capped. The rescue comes first. Between two flows that rescue the same roots, the one that keeps
 closer to what the student itself would do gives the student data it learns from more easily.
+
+`env.me.arms_home()` takes the waist and both arms back to the standing posture the walking planner uses (arms hanging, the
+palms 0.19 m ahead of the pelvis and 0.10 m below it) and opens the hands. It is a joint trajectory, not a `reach`: there is
+no target to miss. It is for the arms a failed student left raised: `walk_to` holds whatever upper body it starts with, and
+a `reach` with a wrist rotation that starts from arms folded back to the chest bows the trunk instead of unfolding them. On `bc1`,
+arms raised over the table at the takeover, the reach beside the box ended 3.0 cm off after `arms_home` (trunk 10 deg) and
+6.6 cm off after a free `reach` that pulled the palms back to the chest (trunk 25 deg). Not with something in the hands: it
+ends a squeeze and opens them. It needs room under the hands: above a table whose edge is nearer than about 0.4 m they come
+down on the table top and the Outcome is not ok (`arm_err_deg`, `arm_err_joint`); that happened at half of those roots.
+The reach after a clean `arms_home` ended within 5 cm 8 times of 9, after one that ended on the table 8 times of 11.
+A `reach` with a wrist rotation that starts from elbows folded past a right angle is now solved as if the arms hung
+(`folded_start` in its Outcome): the trunk bows 14 deg instead of 25, the palms still end 5.2 cm off (3 of 7 within 5 cm),
+so it is the fallback, not the way. And a walk with the palms tucked to the chest timed out at 3 of those 11 roots, with
+`arms_home` first at none.
+
+## The clock
+On `bc1` 840 ticks are left after a takeover at tick 160, and the judge wants the box at rest for 50 of them. A hand-written
+flow (`arms_home`, walk to the box, hug reach, squeeze and grip, lift, carry walk, lowering, release) used 603 to 815 teacher
+ticks on its 15 rescues of 20 roots (median 698); two runs lost a root with every stage done, 22 and 28 ticks short of the
+rest the judge wants. Its stages, in ticks: `arms_home` 50 to 78; walk to the box 33 to 214; hug reach through one via point 119; squeeze 40 and grip 30; lift 65;
+carry walk 70 to 211; lowering 0.5 m 111; release 30.
+- A `reach` costs its legs (each at least 0.6 s; length / `speed`, default 0.15 m/s, the numbers above are at 0.35 m/s) plus
+  its settle. With a box in the hands the palms do not come within 1.5 cm, so the settle runs out: 35 ticks (one correction)
+  at the default 0.5 s. `reach(..., settle=s)` sets it per call. At the lowering `settle=0` saved 35 ticks and all 9 roots
+  tried were still placed. Not at the lift: with `settle=0` the box hangs low and the carry walk after it stuck at 2 of 9
+  roots (393 and 508 ticks); with `settle=1.2` that walk was shorter at 3 of 3 roots (61 to 106 ticks against 68 to 210).
+- The walks are the part that varies. `walk_to` stops within 5 cm and is ok within 12.5. To the stance before the box, 0.39
+  to 0.51 m with a 21 to 71 deg turn, it took 76 to 254 ticks (median 172); where the goal lay more to the side of the pelvis
+  than ahead of it, never under 172: sideways it shuffles a stride at a time. Under 0.2 m it took 33 to 235 (median 59) and
+  ended 0.04 to 0.11 m off. Turning 101 to 122 deg on the spot with the box took 85 to 149.
+- What did not pay: leaving the walk out when the pelvis already stands within 12.5 cm of the stance (a `turn` of 9 deg cost
+  the same 34 ticks and left the pelvis 10 cm off where it had been 3; at the one root with neither walk nor turn the reach
+  ended 6.5 cm off). A second `walk_to` after one that ended 0.13 to 0.15 m off costs about 55 ticks more.
 
 ## Perception
 None needed and none to be built: `target=truth`. `env.view` gives the pelvis, the wrists and hands, the task's objects, the

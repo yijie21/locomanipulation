@@ -66,6 +66,63 @@ def test_the_root_prefix_replays_to_the_root_state(setup):
     assert state_hash(env) == h
 
 
+def test_arms_home_lowers_raised_arms_and_opens_the_hands(setup):
+    """Arms raised 0.40 m ahead with the hands closed (how a student leaves them): back to the planner's standing arms."""
+    from locomani.locoman.teacher.motor import LocomanMotor, rot_z
+
+    env, _student, tc, _root = setup
+    env.reset()
+    me = LocomanMotor(env, None, tc)
+    home = np.asarray(me.pe.default_angles[15:], float)
+    p, rz = me.pelvis()[0], rot_z(me.yaw())
+    assert me.reach("both", [p + rz @ np.array([0.40, s * 0.22, 0.22]) for s in (1.0, -1.0)], None).ok
+    me.grip("both")
+    raised = float(np.abs(me.joints()[15:] - home).max())
+    out = me.arms_home()
+    assert raised > 0.5 and out.ok, (raised, out.why)
+    assert float(np.abs(me.joints()[15:] - home).max()) <= tc.motor.arms_home_tol
+    assert out.info["swing_deg"] > 30.0 and out.info["waist_err_deg"] < 5.0
+    assert max(env.hand_closure()) < 0.1
+    assert not out.info["fell"] and out.info["tilt_max_deg"] < 10.0 and out.t1 - out.t0 < 150
+    assert me.walk_to(me.pelvis()[0][:2] + rz[:2, 0] * 0.3, me.yaw()).ok  # and a walk starts from it
+
+
+def test_a_turned_reach_from_palms_at_the_chest_is_solved_as_from_standing_arms(setup):
+    """Palms pulled back to the chest by a free reach (elbows past a right angle), then a reach with a palm rotation:
+    `folded_start`, the palms get there and the robot stands. The same reach from hanging arms does not set it."""
+    from locomani.locoman.teacher.motor import ELBOWS, LocomanMotor, rot_z
+
+    env, _student, tc, _root = setup
+    outs = {}
+    for start in ("hanging", "tucked"):
+        env.reset()
+        me = LocomanMotor(env, None, tc)
+        p, rz = me.pelvis()[0], rot_z(me.yaw())
+        if start == "tucked":
+            assert me.reach("both", [p + rz @ np.array([0.12, s * 0.26, 0.20]) for s in (1.0, -1.0)], None).ok
+            assert float(me.joints()[ELBOWS].max()) < np.radians(5.0)
+        outs[start] = me.reach("both", [p + rz @ np.array([0.36, s * 0.32, 0.17]) for s in (1.0, -1.0)], (rz, rz))
+    assert outs["hanging"].info["folded_start"] is False and outs["tucked"].info["folded_start"] is True
+    for out in outs.values():
+        assert out.ok and not out.info["fell"] and out.info["tilt_max_deg"] < 15.0, (out.why, out.info)
+
+
+def test_a_reach_without_a_settle_ends_with_its_last_leg(setup):
+    """`reach(settle=0)`: no wait for the palms and no correction; the default waits `reach_settle_s` at most."""
+    from locomani.locoman.teacher.motor import FPS, LocomanMotor, rot_z
+
+    env, _student, tc, _root = setup
+    took = {}
+    for settle in (0.0, None):
+        env.reset()
+        me = LocomanMotor(env, None, tc)
+        p, rz = me.pelvis()[0], rot_z(me.yaw())
+        out = me.reach("both", [p + rz @ np.array([0.40, s * 0.22, 0.22]) for s in (1.0, -1.0)], None, settle=settle)
+        took[settle] = out.t1 - out.t0
+        assert out.info["corrections"] == 0 if settle == 0.0 else out.ok
+    assert 15 <= took[None] - took[0.0] <= int(FPS * tc.motor.reach_settle_s) + 10, took
+
+
 def test_immediate_handback_is_tier_none(setup):
     res = take(setup, lambda env: env.handback("nothing to do"))
     t = setup[3].tick

@@ -2,8 +2,9 @@
 
     env.K, env.task, env.instruction       the package's parameters (the bed sets K), the task id and its prompt
     env.t, env.tick                        ticks since takeover, the episode's 50 Hz tick
-    env.me                                 the nine primitives (`motor.LocomanMotor`): walk_to, turn, sidestep, posture,
-                                           reach, grip, release, squeeze, hold; each returns an Outcome (ok, info)
+    env.me                                 the ten primitives (`motor.LocomanMotor`): walk_to, turn, sidestep, posture,
+                                           reach, arms_home, grip, release, squeeze, hold; each returns an Outcome
+                                           (ok, info)
     env.view                               simulator truth (decision Q3 A): pelvis, wrist, hand, objects, target
                                            (origin, middle and half sizes of the object), progress, region (where the
                                            task wants the object: the surface's centre, normal, outline and the free

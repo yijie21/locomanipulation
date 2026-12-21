@@ -363,7 +363,8 @@ class _IntentLike:
 
 
 def _t_primitives(cfg, tc) -> dict:
-    """Each primitive once in three stretches from reset: locomotion, posture, and an approach + hug + lift."""
+    """Each primitive once in three stretches from reset: locomotion, arms raised and `arms_home` then posture, and
+    an approach + hug + lift."""
     from locomani.locoman.env import LocomanEnv
     from locomani.locoman.stub_scene import StubScene
     from locomani.locoman.teacher.motor import LocomanMotor, wrap
@@ -414,7 +415,10 @@ def _t_primitives(cfg, tc) -> dict:
     rec("turn back to 0 deg", -90.0, lambda: me.turn(0.0), turned)
     rec("sidestep left 0.15 m", 0.15, lambda: me.sidestep(left=0.15), lateral)
     rec("sidestep right 0.15 m", -0.15, lambda: me.sidestep(left=-0.15), lateral)
-    me = fresh()  # posture
+    me = fresh()  # arms raised and back (at the origin, clear of the table), then posture
+    ahead = [me.pelvis()[0] + _rz(me.yaw()) @ np.array([0.40, s * 0.22, 0.22]) for s in (1.0, -1.0)]
+    rec("reach both 0.40 m ahead (free)", 0.0, lambda: me.reach("both", ahead, None), info("palm_err_cm"))
+    rec("arms_home", 0.0, lambda: me.arms_home(), info("arm_err_deg"))
     rec("posture squat 0.65 m (ik)", 0.65, lambda: me.posture(0.65), info("pelvis_z"))
     rec("posture stand (ik)", round(me.stand_z, 3), lambda: me.posture(), info("pelvis_z"))
     me = fresh(tc.with_overrides(["motor.squat=planner"]))
@@ -460,6 +464,7 @@ def _t_primitives(cfg, tc) -> dict:
         and abs(get["walk_to 1 m"]["achieved"] - 1.0) < 0.1
         and abs(get["turn +90 deg"]["achieved"] - 90.0) < 8.0
         and abs(get["posture squat 0.65 m (ik)"]["achieved"] - 0.65) < 0.03
+        and get["arms_home"]["ok"]
     )
     return out
 

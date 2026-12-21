@@ -139,6 +139,47 @@ def test_a_palm_told_only_where_to_go_does_not_bow_the_trunk(stub_ik):
     assert np.degrees(x_free[3]) < 10.0 < 20.0 < np.degrees(x_kept[3])  # base pitch
 
 
+def _hug_ik(ik, joints, fwd, mc, *, stand_arms):
+    """`LocomanMotor.reach`'s waypoint IK with `LocomanMotor._solver`: the stub standing with body joints `joints`,
+    both palms turned to face each other `fwd` ahead of the pelvis, at the sides of a box at chest height (the BC1
+    hug). Returns the palm error (m), the trunk's bow (base pitch + waist pitch, deg) and the elbows (deg)."""
+    from types import SimpleNamespace
+
+    q, b = STAND["qpos"], ik.base_qadr
+    pos, quat = q[b : b + 3].copy(), q[b + 3 : b + 7].copy()
+    me = SimpleNamespace(mc=mc, ik=ik, offset=M.palm_offset(ik.model, ik.data), pelvis=lambda: (pos, quat),
+                         joints=lambda: joints.copy(), ref_frame=lambda: (pos, quat, joints.copy()),
+                         pe=SimpleNamespace(default_angles=np.r_[np.zeros(15), PLANNER_ARMS]))  # fmt: skip
+    solver = M.LocomanMotor._solver(me, stand_arms=stand_arms)
+    cur = M.LocomanMotor._ref_palms(me, solver)
+    start = np.array([cur[s][0] for s in M.SIDES])
+    end = np.array([pos + [fwd, sign * 0.323, 0.173] for sign in (1.0, -1.0)])
+    n = int(np.ceil(np.linalg.norm(end - start, axis=1).max() / mc.reach_step_m))
+    for k in range(1, n + 1):
+        rots = [cur[s][1] @ M.expmap(k / n * M.rotvec(cur[s][1].T @ M.rot_z(0.0))) for s in M.SIDES]
+        pose = solver.solve(start + k / n * (end - start), np.array(rots), hand_rotation_weight=mc.rotation_weight)
+    x = solver.seed
+    return max(pose.hand_errors), float(np.degrees(x[3] + x[4 + 14])), np.degrees(x[4 + M.ELBOWS])
+
+
+def test_a_turned_reach_from_folded_elbows_solves_as_from_hanging_arms(stub_ik):
+    """Palms pulled to the chest (elbows past a right angle), then the hug: anchored at the tucked arms the IK bows
+    the trunk; anchored at the planner's standing arms it gives the posture it finds from those arms."""
+    mc = MotorConfig()
+    _pose, x = _reach_ik(stub_ik, (0.12, 0.26, 0.20), mc, free=True)
+    tucked = x[4:].copy()
+    assert tucked[M.ELBOWS].max() < np.radians(5.0)  # below the turned reach's own elbow bound: `reach` re-anchors
+    hanging = STAND["qpos"][stub_ik.qadr].copy()
+    hanging[15:] = PLANNER_ARMS
+    for fwd in (0.38, 0.40, 0.42):
+        err_t, bow_t, elbows_t = _hug_ik(stub_ik, tucked, fwd, mc, stand_arms=False)
+        err_a, bow_a, elbows_a = _hug_ik(stub_ik, tucked, fwd, mc, stand_arms=True)
+        err_h, bow_h, _elbows = _hug_ik(stub_ik, hanging, fwd, mc, stand_arms=False)
+        assert max(err_t, err_a, err_h) < 0.01
+        assert bow_a < bow_t - 5.0 and elbows_a.min() > elbows_t.max(), (fwd, bow_t, bow_a)  # arms unfold instead
+        assert abs(bow_a - bow_h) < 2.0, (fwd, bow_a, bow_h)
+
+
 def test_hand_rotation_weight_per_hand(stub_ik):
     from locomani.primitives.whole_body_ik import WholeBodyIK
 
