@@ -1,14 +1,17 @@
 #!/bin/bash
 # Step 3 of a round: the teacher's RSI inner loop in the round's sandbox, in the systemd user unit locoman-loop (memory
 # cap 24G), log <sandbox>/loop.log. The roles call `claude -p` (model cost: it stops at the cap, default 100 USD); it also
-# stops after two iterations without progress, then runs the final package on the sealed set. `--stub` runs one
-# iteration with canned role answers instead (no model calls) to check the plumbing. Needs step 1's server.
+# stops after two iterations without progress and at the wall clock cap (48 h, env.sh; checked at the end of an
+# iteration), then runs the final package on the sealed set. `--stub` runs one iteration with canned role answers
+# instead (no model calls) to check the plumbing. Needs step 1's server.
 #
 #   scripts/locoman/3_loop.sh <round> [<cost cap in USD> | --stub]
+#   RSI_MAX_WALL_H=72 scripts/locoman/3_loop.sh <round> ...     # another wall clock cap, in hours
 set -euo pipefail
 source "$(dirname "$0")/env.sh" "${1:-}"
 
 arg=${2:-100}
+[[ $LOOP_WALL_H =~ ^[0-9]+([.][0-9]+)?$ ]] || die "RSI_MAX_WALL_H must be a number of hours: $LOOP_WALL_H"
 # the roles' scratch directories go under it (state.SCRATCH_ROOT); checked for --stub too, whose roles are canned
 if ! mkdir -p "$ROLE_SCRATCH" 2>/dev/null || [ ! -w "$ROLE_SCRATCH" ]; then
   die "the roles' scratch directory $ROLE_SCRATCH is not writable: export LOCOMANI_WORKSPACE (scripts/paths.sh), e.g. in ~/.bashrc"
@@ -25,7 +28,8 @@ else
   cost=(--setenv=RSI_COST_CAP_USD="$arg")
 fi
 
-start_unit locoman-loop 24G "$S/loop.log" --working-directory="$S" --setenv=RSI_GPUS=0 "${cost[@]}" -- \
-  "$LPY" scripts/rsi/loop.py "${run[@]}"
+start_unit locoman-loop 24G "$S/loop.log" --working-directory="$S" --setenv=RSI_GPUS=0 \
+  --setenv=RSI_MAX_WALL_H="$LOOP_WALL_H" "${cost[@]}" -- "$LPY" scripts/rsi/loop.py "${run[@]}"
+echo "  wall clock cap: $LOOP_WALL_H h (RSI_MAX_WALL_H; the hours the loop stood stopped do not count)"
 echo "  progress and cost: (cd $S && $LPY scripts/rsi/loop.py status locoman_bc)"
 echo "  when the unit has stopped: $H/sealed/summary.json (final package, sealed rescues)"

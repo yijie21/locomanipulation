@@ -79,7 +79,7 @@ def test_the_round_judges_by_placed_and_the_dataset_reads_the_placed_rescues():
     assert round_env(1)["POOL_DIR"] == "outputs/locoman_bench_pools_placed"
     harvest, sandbox = (SCRIPTS / "4_harvest.sh").read_text(), (SCRIPTS / "2_sandbox.sh").read_text()
     assert '--reps "$HARVEST_REPS" $B ||' in harvest and "is not this loop's final package" in harvest
-    assert "pool_dir=pool_dir, judge=judge" in sandbox and '"$ROUND" "$JUDGE" <<' in sandbox
+    assert "pool_dir=pool_dir, judge=judge" in sandbox and '"$ROUND" "$JUDGE" "$LOCK_WAIT_S" <<' in sandbox
     assert "pools --task" in (SCRIPTS / "1b_pools.sh").read_text()
     dataset = (SCRIPTS / "5_dataset.sh").read_text()
     assert "-m locomani.locoman.placed --harvest-root" in dataset and 'roots+=("$p")' in dataset
@@ -121,6 +121,29 @@ def test_the_loop_refuses_a_role_scratch_it_cannot_write(tmp_path):
     out = subprocess.run([str(SCRIPTS / "3_loop.sh"), "1", "--stub"], cwd=REPO, capture_output=True, text=True,
                          env=bash_env(LOCOMANI_WORKSPACE=str(tmp_path / "ws")))  # fmt: skip
     assert out.returncode == 1 and "scratch directory" in out.stderr and "LOCOMANI_WORKSPACE" in out.stderr
+
+
+def loop_settings(**over) -> list[str]:
+    env = {k: v for k, v in os.environ.items() if k != "RSI_MAX_WALL_H"}
+    show = 'source scripts/locoman/env.sh 1 && printf "%s\\n" "$LOOP_WALL_H" "$LOCK_WAIT_S"'
+    return subprocess.run(
+        ["bash", "-c", show], cwd=REPO, capture_output=True, text=True, env={**env, **over}, check=True
+    ).stdout.split()
+
+
+def test_the_loop_gets_a_48_hour_wall_clock_and_its_jobs_wait_6_hours_for_the_bed():
+    assert loop_settings() == ["48", "21600"]
+    assert loop_settings(RSI_MAX_WALL_H="72.5") == ["72.5", "21600"]  # the calling shell's value wins
+    loop, sandbox = (SCRIPTS / "3_loop.sh").read_text(), (SCRIPTS / "2_sandbox.sh").read_text()
+    assert '--setenv=RSI_MAX_WALL_H="$LOOP_WALL_H"' in loop  # a unit does not get the shell's environment
+    assert "lock_wait_s=float(lock_wait_s)" in sandbox
+    assert LocomanBenchConfig().with_overrides(["lock_wait_s=21600.0"]).lock_wait_s == 21600.0
+
+
+def test_the_loop_refuses_a_wall_clock_that_is_not_a_number():
+    out = subprocess.run([str(SCRIPTS / "3_loop.sh"), "1", "--stub"], cwd=REPO, capture_output=True, text=True,
+                         env=bash_env(RSI_MAX_WALL_H="2 days"))  # fmt: skip
+    assert out.returncode == 1 and "RSI_MAX_WALL_H must be a number of hours" in out.stderr
 
 
 @pytest.mark.parametrize("arg", ["", "0", "x", "-1", "1.5"])

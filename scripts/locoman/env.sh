@@ -30,6 +30,12 @@ CUDA=/usr/local/cuda-12.8
 ENDPOINT=tcp://127.0.0.1:5555
 TASKS=(bc1 bc3 bc6)
 HARVEST_REPS=4 # 4_harvest.sh: policy seeds per train_raw scene (the harvest command's own default is 2)
+# 3_loop.sh: the loop's wall clock cap in hours (the loop's own default is 6: one iteration here took 7.3 h on
+# 2026-12-21). The loop reads it at the end of an iteration; RSI_MAX_WALL_H in the calling shell replaces it.
+LOOP_WALL_H=${RSI_MAX_WALL_H:-48}
+# 2_sandbox.sh: how long a loop job waits for the one LocoMan bed (the bench default is 1 h; on 2026-12-21 two knob
+# sweeps waited longer behind another draft's sweep and lost 4 of 10 rows each)
+LOCK_WAIT_S=21600
 # The round's episode judge: PlacedJudge (the box placed and at rest 1 s) for the pools, the loop (a pool's roots carry
 # their judge) and the harvest. The evaluations (3.2, step 7) keep LocoMan's official checker.
 JUDGE=placed

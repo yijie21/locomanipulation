@@ -9,6 +9,10 @@ float16[32, 2048]}`) or None when the policy has none.
 `PolicyServer` serves one policy to several processes over ZeroMQ (localhost TCP or ipc only) and merges the
 requests that arrive within `max_wait_ms` into one `chunk_batch` call of up to `max_batch` items. Messages are
 msgpack with raw ndarray buffers (no pickle).
+
+Several samples of one observation: pass the same observation object for each (`[obs] * n` with n noises). The client
+then sends it once, the server hands the policy one object n times, and `Gr00tPolicy.chunk_batch` runs the backbone
+once for it.
 """
 
 from __future__ import annotations
@@ -34,7 +38,9 @@ class Policy(Protocol):
         ...
 
     def chunk_batch(self, obs_list: list[dict], noise_list: list) -> np.ndarray:
-        """(B, 40, 66) float32 for B observations and their noises (entries may be None)."""
+        """(B, 40, 66) float32 for B observations and their noises (entries may be None).
+
+        The same object at several places of `obs_list` is one observation sampled with several noises."""
         ...
 
     def features(self, obs: dict, chunk: np.ndarray) -> dict | None:
@@ -126,7 +132,11 @@ class Gr00tPolicy:
     rectified-flow ODE from the given noise (1, 40, action_dim), timestep `int(t * num_timestep_buckets)`. The chunk
     is `clamp(a[:, :40, :66], -1, 1) * scale + offset` with the processor's mean/std or min/max statistics, hands
     clamped to [0, 1]. `features` are the backbone's image tokens average-pooled to 32 (`risk.pool_visual_tokens`),
-    taken before the action head touches the backbone output. `chunk_batch` loops over `chunk` (no batched backbone).
+    taken before the action head touches the backbone output.
+
+    `chunk_batch` runs the processor and backbone once per distinct observation object of the batch and the action
+    head once per noise, one sample at a time (no batched forward pass, so a sample is the same whatever else is in
+    the batch). A teacher decision asks for `n_samples` chunks of one observation: one backbone pass, not n.
     """
 
     def __init__(self, cfg, *, device: str = "cuda:0", gr00t_root=None) -> None:
@@ -177,7 +187,7 @@ class Gr00tPolicy:
         self.act_scale = torch.from_numpy(np.concatenate(scales)).to(self.device, torch.float32)
         self.act_offset = torch.from_numpy(np.concatenate(offsets)).to(self.device, torch.float32)
         self.noise_shape = (1, int(self.ah.config.action_horizon), int(self.ah.action_dim))
-        self._last: tuple[int, Any] | None = None
+        self._tokens: dict[int, Any] = {}  # id(obs) -> pooled image tokens, for the observations of the last batch
 
     def _encode(self, obs: dict) -> dict:
         from locomani.locoman.risk import pool_visual_tokens
@@ -201,50 +211,62 @@ class Gr00tPolicy:
             "vis_tokens": tokens,
         }
 
-    def chunk(self, obs: dict, noise=None) -> np.ndarray:
+    def _sample(self, cond: dict, noise) -> np.ndarray:
+        """One chunk: the action head's flow ODE from `noise` (drawn when None), conditioned on `_encode`'s output."""
         torch, ah = self._torch, self.ah
-        with torch.inference_mode():
-            cond = self._encode(obs)
-            vl = cond["vl"]
-            if noise is not None:
-                actions = torch.as_tensor(noise).to(device=self.device, dtype=vl.dtype).clone()
+        vl = cond["vl"]
+        if noise is not None:
+            actions = torch.as_tensor(noise).to(device=self.device, dtype=vl.dtype).clone()
+        else:
+            actions = torch.randn(self.noise_shape, dtype=vl.dtype, device=self.device)
+        n_steps = int(ah.num_inference_timesteps)
+        dt = 1.0 / n_steps
+        for i in range(n_steps):
+            t = torch.full((1,), int(i / n_steps * ah.num_timestep_buckets), device=self.device, dtype=torch.long)
+            feats = ah.action_encoder(actions, t, cond["embodiment_id"])
+            if ah.config.add_pos_embed:
+                pos = torch.arange(feats.shape[1], dtype=torch.long, device=self.device)
+                feats = feats + ah.position_embedding(pos).unsqueeze(0)
+            sa = torch.cat((cond["state"], feats), dim=1)
+            if ah.config.use_alternate_vl_dit:
+                out = ah.model(
+                    hidden_states=sa,
+                    encoder_hidden_states=vl,
+                    timestep=t,
+                    image_mask=cond["image_mask"],
+                    backbone_attention_mask=cond["attention_mask"],
+                )
             else:
-                actions = torch.randn(self.noise_shape, dtype=vl.dtype, device=self.device)
-            n_steps = int(ah.num_inference_timesteps)
-            dt = 1.0 / n_steps
-            for i in range(n_steps):
-                t = torch.full((1,), int(i / n_steps * ah.num_timestep_buckets), device=self.device, dtype=torch.long)
-                feats = ah.action_encoder(actions, t, cond["embodiment_id"])
-                if ah.config.add_pos_embed:
-                    pos = torch.arange(feats.shape[1], dtype=torch.long, device=self.device)
-                    feats = feats + ah.position_embedding(pos).unsqueeze(0)
-                sa = torch.cat((cond["state"], feats), dim=1)
-                if ah.config.use_alternate_vl_dit:
-                    out = ah.model(
-                        hidden_states=sa,
-                        encoder_hidden_states=vl,
-                        timestep=t,
-                        image_mask=cond["image_mask"],
-                        backbone_attention_mask=cond["attention_mask"],
-                    )
-                else:
-                    out = ah.model(hidden_states=sa, encoder_hidden_states=vl, timestep=t)
-                vel = ah.action_decoder(out, cond["embodiment_id"])[:, -ah.action_horizon :]
-                actions = actions + dt * vel
-            raw = torch.clamp(actions[:, :CHUNK_LEN, :ACTION_DIM].float(), -1.0, 1.0)
-            unnorm = raw * self.act_scale + self.act_offset
-            chunk = torch.cat([unnorm[..., :TOKEN_DIM], torch.clamp(unnorm[..., TOKEN_DIM:], 0.0, 1.0)], dim=-1)
-        self._last = (id(obs), cond["vis_tokens"])
+                out = ah.model(hidden_states=sa, encoder_hidden_states=vl, timestep=t)
+            vel = ah.action_decoder(out, cond["embodiment_id"])[:, -ah.action_horizon :]
+            actions = actions + dt * vel
+        raw = torch.clamp(actions[:, :CHUNK_LEN, :ACTION_DIM].float(), -1.0, 1.0)
+        unnorm = raw * self.act_scale + self.act_offset
+        chunk = torch.cat([unnorm[..., :TOKEN_DIM], torch.clamp(unnorm[..., TOKEN_DIM:], 0.0, 1.0)], dim=-1)
         return chunk[0].cpu().numpy().astype(np.float32)
 
+    def chunk(self, obs: dict, noise=None) -> np.ndarray:
+        return self.chunk_batch([obs], [noise])[0]
+
     def chunk_batch(self, obs_list: list[dict], noise_list: list) -> np.ndarray:
-        return np.stack([self.chunk(o, n) for o, n in zip(obs_list, noise_list, strict=True)])
+        conds: dict[int, dict] = {}  # one backbone pass per distinct observation object
+        chunks = []
+        with self._torch.inference_mode():
+            for obs, noise in zip(obs_list, noise_list, strict=True):
+                cond = conds.get(id(obs))
+                if cond is None:
+                    cond = conds[id(obs)] = self._encode(obs)
+                chunks.append(self._sample(cond, noise))
+        self._tokens = {key: cond["vis_tokens"] for key, cond in conds.items()}
+        return np.stack(chunks)
 
     def features(self, obs: dict, chunk: np.ndarray) -> dict | None:
-        if self._last is None or self._last[0] != id(obs):
+        tokens = self._tokens.get(id(obs))
+        if tokens is None:
             with self._torch.inference_mode():
-                self._last = (id(obs), self._encode(obs)["vis_tokens"])
-        return {"vis_tokens": self._last[1].numpy()}
+                tokens = self._encode(obs)["vis_tokens"]
+            self._tokens = {id(obs): tokens}
+        return {"vis_tokens": tokens.numpy()}
 
 
 # --- wire format: msgpack with raw ndarray buffers ---------------------------------------------------------------------
@@ -306,6 +328,10 @@ class PolicyServer:
     is a list of (obs, noise) items; items from requests that arrive within `max_wait_ms` of the first are merged
     into batches of at most `max_batch`. `stats` counts requests, items and `chunk_batch` calls. `identity` names the
     served policy (the checkpoint path); clients read it back as `PolicyClient.identity`.
+
+    An item carries its observation (`obs`) or the place (`ref`) of one in the request's `obs` list; the items of one
+    `ref` get the same object, so the policy sees them as one observation. The info reply's `shared_obs` tells a
+    client that this server reads `ref`.
     """
 
     def __init__(self, policy, endpoint: str, max_batch: int = 8, max_wait_ms: float = 5.0, identity: str = "") -> None:
@@ -389,12 +415,22 @@ class PolicyServer:
         for r, (_route, msg) in enumerate(requests):
             op = msg.get("op")
             if op == "info":
-                replies[r] = {"ok": True, "noise_shape": list(self.policy.noise_shape), "identity": self.identity}
+                replies[r] = {
+                    "ok": True,
+                    "noise_shape": list(self.policy.noise_shape),
+                    "identity": self.identity,
+                    "shared_obs": True,
+                }
             elif op == "chunk":
-                items = msg.get("items", [])
+                items, shared = msg.get("items", []), msg.get("obs") or []
+                try:
+                    observations = [item["obs"] if "obs" in item else shared[item["ref"]] for item in items]
+                except (KeyError, IndexError, TypeError) as exc:
+                    replies[r] = {"ok": False, "error": f"bad chunk request: {type(exc).__name__}: {exc}"}
+                    continue
                 replies[r] = {"ok": True, "chunks": [None] * len(items), "features": [None] * len(items)}
-                for i, item in enumerate(items):
-                    work.append((r, i, item["obs"], item.get("noise"), bool(msg.get("features"))))
+                for i, (item, observation) in enumerate(zip(items, observations, strict=True)):
+                    work.append((r, i, observation, item.get("noise"), bool(msg.get("features"))))
             else:
                 replies[r] = {"ok": False, "error": f"unknown op {op!r}"}
         self.stats["requests"] += len(requests)
@@ -417,7 +453,11 @@ class PolicyServer:
 
 
 class PolicyClient:
-    """A `Policy` backed by a `PolicyServer`. One outstanding request per client (REQ socket)."""
+    """A `Policy` backed by a `PolicyServer`. One outstanding request per client (REQ socket).
+
+    `chunk_batch` sends an observation object that stands at several places of `obs_list` once (`shared_obs`: the
+    server said it reads that form; a server started from older code gets every item with its own copy).
+    """
 
     def __init__(self, endpoint: str, *, timeout_s: float = 300.0, want_features: bool = True) -> None:
         import zmq
@@ -434,6 +474,7 @@ class PolicyClient:
         info = self._call({"op": "info"})
         self.noise_shape = tuple(info["noise_shape"])
         self.identity = str(info.get("identity") or self.endpoint)  # the served policy's name, else the endpoint
+        self.shared_obs = bool(info.get("shared_obs"))
 
     def _call(self, msg: dict) -> dict:
         self._sock.send(pack(msg))
@@ -443,8 +484,19 @@ class PolicyClient:
         return reply
 
     def chunk_batch(self, obs_list: list[dict], noise_list: list) -> np.ndarray:
-        items = [{"obs": o, "noise": _np(n)} for o, n in zip(obs_list, noise_list, strict=True)]
-        reply = self._call({"op": "chunk", "items": items, "features": self.want_features})
+        if self.shared_obs:
+            place: dict[int, int] = {}
+            shared, items = [], []
+            for o, n in zip(obs_list, noise_list, strict=True):
+                if id(o) not in place:
+                    place[id(o)] = len(shared)
+                    shared.append(o)
+                items.append({"ref": place[id(o)], "noise": _np(n)})
+            msg = {"op": "chunk", "obs": shared, "items": items, "features": self.want_features}
+        else:
+            items = [{"obs": o, "noise": _np(n)} for o, n in zip(obs_list, noise_list, strict=True)]
+            msg = {"op": "chunk", "items": items, "features": self.want_features}
+        reply = self._call(msg)
         if obs_list:
             self._last = (id(obs_list[-1]), reply["features"][-1])
         return np.stack(reply["chunks"]).astype(np.float32)

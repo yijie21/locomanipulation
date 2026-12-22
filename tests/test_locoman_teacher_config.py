@@ -7,7 +7,7 @@ from locomani.locoman.teacher import MotorConfig, TeacherConfig
 
 def test_contract_defaults():
     c = TeacherConfig()
-    assert (c.n_samples, c.decide_every, c.verify_rollout, c.replan_every) == (8, 10, False, 25)
+    assert (c.n_samples, c.decide_every, c.verify_rollout, c.replan_every) == (4, 10, False, 25)
     assert (c.max_teacher_ticks, c.handback_grace, c.handback_label_ticks, c.taper_ticks) == (2000, 80, 40, 5)
     assert c.max_teacher_ticks >= 1950  # no episode of bc1, bc3, bc6 (1000, 1950, 850 ticks) outlasts the budget
     assert (c.gate_learn_tol, c.gate_sign_p) == (0.05, 0.10)

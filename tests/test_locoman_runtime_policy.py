@@ -148,3 +148,81 @@ def test_client_reports_the_server_identity():
             assert cl.identity == "gr00t:ckpt-70k"
     with pol.PolicyServer(p, "tcp://127.0.0.1:*") as server, pol.PolicyClient(server.endpoint) as cl:
         assert cl.identity == server.endpoint
+
+
+class _Seen(pol.FakePolicy):
+    """Records, per `chunk_batch` call, which place of the batch holds which observation object."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.batches = []
+
+    def chunk_batch(self, obs_list, noise_list):
+        first = {}
+        self.batches.append([first.setdefault(id(o), len(first)) for o in obs_list])
+        return super().chunk_batch(obs_list, noise_list)
+
+
+def test_one_observation_asked_several_times_is_sent_once_and_served_as_one_object():
+    p = _Seen(TOKEN, noise_scale=0.1, with_features=True)
+    a, b = obs(1), obs(2)
+    with pol.PolicyServer(p, "tcp://127.0.0.1:*") as server, pol.PolicyClient(server.endpoint) as cl:
+        assert cl.shared_obs
+        sent = []
+        call = cl._call
+        cl._call = lambda msg: sent.append(msg) or call(msg)
+        noises = [np.random.default_rng(i).standard_normal(cl.noise_shape) for i in range(8)]
+        got = cl.chunk_batch([a] * 5 + [b] * 3, noises)
+        assert cl.features(b, got[-1])["vis_tokens"].shape == pol.VIS_TOKENS_SHAPE
+    assert len(sent[0]["obs"]) == 2 and [item["ref"] for item in sent[0]["items"]] == [0] * 5 + [1] * 3
+    assert all("obs" not in item for item in sent[0]["items"])
+    assert p.batches == [[0] * 5 + [1] * 3]
+    for chunk, noise in zip(got, noises, strict=True):
+        assert np.array_equal(chunk, p.chunk(a, noise))
+
+
+def test_a_client_of_an_older_server_sends_every_item_its_observation():
+    p = _Seen(TOKEN, noise_scale=0.1)
+    a = obs(1)
+    with pol.PolicyServer(p, "tcp://127.0.0.1:*") as server, pol.PolicyClient(server.endpoint) as cl:
+        cl.shared_obs = False  # what a server without `shared_obs` in its info reply leaves
+        noises = [np.random.default_rng(i).standard_normal(cl.noise_shape) for i in range(3)]
+        got = cl.chunk_batch([a] * 3, noises)
+    assert p.batches == [[0, 1, 2]]  # three copies: the older form still works, without the saving
+    for chunk, noise in zip(got, noises, strict=True):
+        assert np.array_equal(chunk, p.chunk(a, noise))
+
+
+def test_a_request_with_a_bad_ref_gets_an_error_and_the_server_goes_on():
+    p = pol.FakePolicy(TOKEN)
+    with pol.PolicyServer(p, "tcp://127.0.0.1:*") as server, pol.PolicyClient(server.endpoint) as cl:
+        with pytest.raises(RuntimeError, match="bad chunk request"):
+            cl._call({"op": "chunk", "obs": [], "items": [{"ref": 3, "noise": None}]})
+        assert np.array_equal(cl.chunk(obs()), p.chunk(obs()))
+
+
+def test_gr00t_policy_runs_the_backbone_once_per_observation_of_a_batch():
+    torch = pytest.importorskip("torch")
+    g = pol.Gr00tPolicy.__new__(pol.Gr00tPolicy)  # no checkpoint: the two model calls are replaced
+    g._torch, g._tokens, encoded = torch, {}, []
+
+    def encode(o):
+        encoded.append(o["k"])
+        return {"k": o["k"], "vis_tokens": torch.full(pol.VIS_TOKENS_SHAPE, float(o["k"]))}
+
+    g._encode = encode
+    g._sample = lambda cond, noise: np.full((pol.CHUNK_LEN, pol.ACTION_DIM), cond["k"] + noise, np.float32)
+    a, b = {"k": 1}, {"k": 2}
+
+    out = g.chunk_batch([a] * 8, [0.1 * i for i in range(8)])
+    assert encoded == [1] and out.shape == (8, pol.CHUNK_LEN, pol.ACTION_DIM)
+    assert np.allclose(out[:, 0, 0], [1 + 0.1 * i for i in range(8)])
+    assert float(g.features(a, out[0])["vis_tokens"][0, 0]) == 1.0 and encoded == [1]  # the batch's own pass
+
+    out = g.chunk_batch([a, b, a], [0.0, 0.0, 0.5])
+    assert encoded == [1, 1, 2] and np.allclose(out[:, 0, 0], [1.0, 2.0, 1.5])
+    assert float(g.features(a, out[0])["vis_tokens"][0, 0]) == 1.0
+    assert float(g.features(b, out[1])["vis_tokens"][0, 0]) == 2.0 and encoded == [1, 1, 2]
+
+    assert np.allclose(g.chunk(b, 0.25), 2.25) and encoded == [1, 1, 2, 2]
+    assert float(g.features({"k": 3}, None)["vis_tokens"][0, 0]) == 3.0 and encoded == [1, 1, 2, 2, 3]  # not sampled

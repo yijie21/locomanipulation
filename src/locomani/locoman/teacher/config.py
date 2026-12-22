@@ -91,7 +91,9 @@ class MotorConfig:
 
 @dataclass(frozen=True)
 class TeacherConfig:
-    n_samples: int = 8  # student chunks sampled per intent decision
+    # student chunks sampled per intent decision; 8 until 2026-12-22 (the action head runs once per sample: 0.24 s a
+    # decision at 8, 0.14 s at 4). Sample i's noise depends on (ep_seed, decision, i) only: these 4 are the first 4 of 8
+    n_samples: int = 4
     decide_every: int = 10  # ticks per intent decision (the student's exec_steps)
     intent_tol: float = 0.03  # accept the closest sample within this distance (module doc), else fall back
     verify_rollout: bool = False  # roll the chosen sample and the encoded tokens out from a snapshot and compare
