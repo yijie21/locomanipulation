@@ -123,6 +123,48 @@ def test_a_reach_without_a_settle_ends_with_its_last_leg(setup):
     assert 15 <= took[None] - took[0.0] <= int(FPS * tc.motor.reach_settle_s) + 10, took
 
 
+def test_a_walk_reports_its_rest_ahead_and_sideways(setup):
+    """`walk_to` info: the rest split in the frame of the facing asked for (ahead positive, left positive)."""
+    from locomani.locoman.teacher.motor import LocomanMotor, rot_z
+
+    env, _student, tc, _root = setup
+    env.reset()
+    me = LocomanMotor(env, None, tc)
+    first = None
+    for turn in (0.0, 0.5):  # the second walk is asked to end turned: its rest is told in that facing
+        yaw = me.yaw() + turn
+        goal = me.pelvis()[0][:2] + rot_z(me.yaw())[:2, :2] @ np.array([0.30, 0.10])
+        out = me.walk_to(goal, yaw, face="fixed")
+        first = first or out
+        rest = rot_z(-yaw)[:2, :2] @ (goal - me.pelvis()[0][:2])
+        info = out.info
+        assert info["ahead_err_m"] == pytest.approx(rest[0], abs=2e-3), info
+        assert info["side_err_m"] == pytest.approx(rest[1], abs=2e-3), info
+        assert float(np.hypot(info["ahead_err_m"], info["side_err_m"])) == pytest.approx(info["pos_err_m"], abs=2e-3)
+    assert first.ok and first.info["stalled"] is False, (first.why, first.info)
+
+
+def test_a_walk_that_steps_on_the_spot_ends_as_stalled(setup):
+    """Sideways commands too slow for the robot to step: the walk stands once its rest has not changed for
+    `walk_stall_s` and says so, with its rest. With `walk_stall_s` 0 the same walk runs into its timeout, and
+    carries the rest too."""
+    from locomani.locoman.teacher.motor import FPS, LocomanMotor
+
+    env, _student, tc, _root = setup
+    outs = {}
+    for stall_s in (tc.motor.walk_stall_s, 0.0):
+        mc = dataclasses.replace(tc.motor, side_min_speed=0.02, side_gain=0.1, walk_timeout_s=8.0, walk_stall_s=stall_s)
+        env.reset()
+        me = LocomanMotor(env, None, dataclasses.replace(tc, motor=mc))
+        outs[stall_s] = out = me.sidestep(left=0.30)
+        assert not out.ok and not out.info["fell"] and out.info["side_err_m"] > 0.2, (out.why, out.info)
+    stalled, timed = outs[tc.motor.walk_stall_s], outs[0.0]
+    assert stalled.info["stalled"] is True and stalled.why.startswith("stalled 0."), stalled.why
+    assert timed.info["stalled"] is False and "timeout" in timed.why, timed.why
+    took = stalled.t1 - stalled.t0
+    assert int(FPS * tc.motor.walk_stall_s) <= took <= timed.t1 - timed.t0 - 150, (took, timed.t1 - timed.t0)
+
+
 def test_immediate_handback_is_tier_none(setup):
     res = take(setup, lambda env: env.handback("nothing to do"))
     t = setup[3].tick

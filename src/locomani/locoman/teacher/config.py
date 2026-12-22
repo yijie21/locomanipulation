@@ -43,6 +43,12 @@ class MotorConfig:
     walk_start_s: float = 1.0  # s, a walking plan the robot still stands on is kept this long before the next one
     walk_start_speed: float = 0.1  # m/s, the pelvis speed below which the robot counts as standing on it
     walk_timeout_s: float = 4.0  # s added to distance / speed before a walk gives up
+    # s on walking plans with the rest unchanged by walk_stall_m and the facing by walk_stall_rad before a walk stands
+    # and ends as stalled (0: never). Unchanged, not "no closer": a stub walk backwards drifts 10 cm forward for 2 s
+    # before it arrives. At 1.5 s and 4 cm it would have cut BC1 walks that got there 24 to 36 ticks later
+    walk_stall_s: float = 2.0
+    walk_stall_m: float = 0.03
+    walk_stall_rad: float = 0.15
     settle_s: float = 0.4  # s of standing after a walk or turn
     context_frames: bool = True  # replan from the last 4 measured frames (False: the legacy static context)
     posture_seconds: float = 2.0  # s of a posture change

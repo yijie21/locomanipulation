@@ -7,7 +7,9 @@ primitive replaces that reference and steps the episode at 50 Hz until it is don
 task or a scene layout.
 
     walk_to(xy, yaw)      planner SLOW_WALK (mode 1) toward the goal, facing its travel direction or `yaw`; IDLE
-                          (mode 0) to turn in place and to stop; arms held at the reference's upper body
+                          (mode 0) to turn in place and to stop; arms held at the reference's upper body. Its outcome
+                          splits the rest into `ahead_err_m` and `side_err_m`; a walk that steps on the spot for
+                          `walk_stall_s` stands and ends (`stalled`)
     turn(yaw)             walk_to in place
     sidestep(left, fwd)   walk_to in the pelvis frame, heading kept
     posture(z, pitch)     pelvis height and torso lean by whole-body IK (feet planted) as a min-jerk joint trajectory,
@@ -480,7 +482,20 @@ class LocomanMotor:
     def walk_to(self, xy, yaw: float | None = None, *, speed: float | None = None, face: str = "auto") -> Outcome:
         """Walk the pelvis to `xy` (world; extra entries ignored) and turn to `yaw` (world, rad; None: the walk's
         own heading). face "auto": a walk longer than face_travel_min_m faces its travel direction until close,
-        "fixed": keeps the heading it starts with (or `yaw`)."""
+        "fixed": keeps the heading it starts with (or `yaw`).
+
+        ok: the pelvis ends within 2.5 x stop_tolerance of `xy` (12.5 cm). info: `pos_err_m` and its two parts in the
+        frame of the facing asked for, `ahead_err_m` (positive: the goal is still ahead) and `side_err_m` (positive:
+        the goal is to the left), `yaw_err_deg`, `walked_m`, `stalled`; a walk that times out carries them too.
+        A rest ahead or behind can be walked off (stub: 10 cm either way ends within 2 cm). A sideways rest under about
+        12 cm cannot: the planner's sideways stride is 0.25 to 0.3 m, its slower plans and its specific root target move
+        the root in the plan and not the robot (stub, 5 to 13 cm, 2026-12-21). Reaches take world targets and absorb it.
+
+        `stalled`: on walking plans neither the rest (by walk_stall_m) nor the facing (by walk_stall_rad) changed for
+        walk_stall_s: the robot steps on the spot. Within the 12.5 cm it then turns and settles where it is; farther
+        off it stands at once and the walk ends not ok ("stalled ... from the goal") with the ticks it would have
+        spent there. A robot that moves, also the wrong way, is not stalled: a walk backwards on the stub drifts 10 cm
+        forward for 2 s and then arrives."""
         mc, cfg = self.mc, self.cfg
         goal = np.asarray(xy, dtype=float).reshape(-1)[:2]
         speed = float(np.clip(speed or mc.walk_speed, mc.walk_min_speed, 0.8))
@@ -493,25 +508,35 @@ class LocomanMotor:
         timeout = int(FPS * (dist0 / speed + turn / 0.6 + mc.walk_timeout_s + mc.settle_s))
         st = {"settle": None, "last": None, "near": False, "yaw_i": 0.0, "side": False, "walk": False}
         st["shuffle"] = None  # whether the walk set off sideways (decided by its first walking plan)
+        st["mark"] = None  # (tick, distance, facing error, which facing) when the rest or the facing last changed
+        st["stalled"] = False
+        stall = int(FPS * mc.walk_stall_s)
+        ce, se = float(np.cos(end_yaw)), float(np.sin(end_yaw))
+
+        def rest(p, cy) -> dict:
+            d = goal - p[:2]
+            return dict(
+                goal=[round(float(v), 3) for v in goal],
+                pos_err_m=round(float(np.linalg.norm(d)), 3),
+                ahead_err_m=round(float(ce * d[0] + se * d[1]), 3),
+                side_err_m=round(float(ce * d[1] - se * d[0]), 3),
+                yaw_err_deg=round(float(np.degrees(wrap(end_yaw - cy))), 1),
+                walked_m=round(float(np.linalg.norm(p[:2] - p0)), 3),
+                stalled=st["stalled"],
+            )
 
         def update(t):
             p, q = self.pelvis()
             cy = yaw_of(q)
             d = goal - p[:2]
             dist = float(np.linalg.norm(d))
+            if t >= timeout:  # here and not in `_run`, for the rest in the outcome
+                return Outcome(False, f"walk_to: timeout after {timeout} ticks", info=rest(p, cy))
             if st["settle"] is not None:
                 if t >= st["settle"]:
                     ok = dist <= 2.5 * mc.stop_tolerance  # the near band; the robot may drift while it settles
-                    return Outcome(
-                        ok,
-                        "" if ok else f"ended {dist:.2f} m from the goal",
-                        info=dict(
-                            goal=[round(float(v), 3) for v in goal],
-                            pos_err_m=round(dist, 3),
-                            yaw_err_deg=round(float(np.degrees(wrap(end_yaw - cy))), 1),
-                            walked_m=round(float(np.linalg.norm(p[:2] - p0)), 3),
-                        ),
-                    )
+                    why = "" if ok else f"{'stalled' if st['stalled'] else 'ended'} {dist:.2f} m from the goal"
+                    return Outcome(ok, why, info=rest(p, cy))
                 return None
             # hysteresis: stepping to turn moves the pelvis a few cm; it is near until it leaves 2.5x the tolerance
             # the planner stops a few steps late: switch to standing earlier the faster the pelvis moves. A walk that
@@ -525,6 +550,27 @@ class LocomanMotor:
                 st["settle"] = t + int(FPS * mc.settle_s)
                 self._replan(MODE_IDLE, 0.0, None, end_yaw + st["yaw_i"], None)
                 return None
+            # a walk that steps on the spot: a sideways rest smaller than the stride, or a robot that cannot get going
+            # (BC1, 136 recorded walks, 2026-12-21: 10 would have ended here, 7 of them walks that failed 150 to 340
+            # ticks later; of the other 3 two stood 10 and 12 cm off, one 14 cm off)
+            if st["near"] or not stall:
+                st["mark"] = None
+            else:
+                facing = bool(travel and dist > 0.25)
+                yerr = abs(wrap(want - cy))
+                m = st["mark"]
+                moved = m is None or abs(dist - m[1]) > mc.walk_stall_m or abs(yerr - m[2]) > mc.walk_stall_rad
+                if moved or m[3] != facing:
+                    st["mark"] = (t, dist, yerr, facing)
+                elif t - m[0] >= stall:
+                    st["stalled"], st["mark"] = True, None
+                    if dist > 2.5 * mc.stop_tolerance:
+                        st["settle"] = t + int(FPS * mc.settle_s)
+                        self._replan(MODE_IDLE, 0.0, None, cy, None)
+                        return None
+                    st["near"], st["last"] = True, t  # as near as it gets: turn and settle here
+                    self._walk_plan(st, goal, d, cy, want, speed)
+                    return None
             due = st["last"] is None or t - st["last"] >= cfg.replan_every
             # a walking plan made again before the first foot leaves the ground starts over and the robot never steps
             # (stub, arms held forward, goal 0.26 m diagonally: 258 ticks on the spot with a plan every 25 ticks, there

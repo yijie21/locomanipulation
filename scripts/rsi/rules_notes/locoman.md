@@ -54,6 +54,22 @@ carry walk 70 to 211; lowering 0.5 m 111; release 30.
   the same 34 ticks and left the pelvis 10 cm off where it had been 3; at the one root with neither walk nor turn the reach
   ended 6.5 cm off). A second `walk_to` after one that ended 0.13 to 0.15 m off costs about 55 ticks more.
 
+## The rest a walk leaves
+`walk_to` is ok within 12.5 cm of its goal and tells the rest in its outcome: `pos_err_m` and its two parts in the frame of
+the facing asked for, `ahead_err_m` (positive: the goal is still ahead) and `side_err_m` (positive: the goal is to the left).
+Read them before the next step, and do not walk again for a rest the robot cannot step.
+- A rest ahead or behind can be walked off: on the stub a walk of 10 cm forward or back ended within 2 cm.
+- A sideways rest under about 12 cm cannot. The planner's sideways stride is 0.25 to 0.3 m. Slower sideways commands and the
+  planner's own root target move the root in the plan and not the robot (stub, moves of 5 to 13 cm: under 2 cm). On `bc1` a
+  walk ended more than 8 cm sideways in 10 of 78 walks to the box and in 18 of 52 carries.
+- It seldom decides a rescue. A `reach` takes world targets and the whole-body IK takes up the rest: of those 18 carries, 17
+  still placed the box. After a walk to the box that ended more than 8 cm sideways the hug reach was 6.0 cm off against
+  3.4 cm (10 walks, hard roots among them): aim the palms from where the pelvis stands, not from the stance that was planned.
+- `stalled` in the outcome: the robot stepped on the spot for 2 s (neither the rest nor the facing changed) and `walk_to`
+  stood it up instead of running into its timeout. Within 12.5 cm that walk is ok. Farther off it is not, and the ticks are
+  still there: do not repeat the same walk as it is. Lower raised arms first (`arms_home`), or go on from where the robot
+  stands when the next reach can take the rest.
+
 ## Perception
 None needed and none to be built: `target=truth`. `env.view` gives the pelvis, the wrists and hands, the task's objects, the
 target, the task's progress and the goal, from the simulator. An object's `pos` is its body's origin, which need not be its
