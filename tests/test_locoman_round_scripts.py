@@ -124,20 +124,29 @@ def test_the_loop_refuses_a_role_scratch_it_cannot_write(tmp_path):
 
 
 def loop_settings(**over) -> list[str]:
-    env = {k: v for k, v in os.environ.items() if k != "RSI_MAX_WALL_H"}
-    show = 'source scripts/locoman/env.sh 1 && printf "%s\\n" "$LOOP_WALL_H" "$LOCK_WAIT_S"'
+    env = {k: v for k, v in os.environ.items() if k not in ("RSI_MAX_WALL_H", "LOOP_LATE_MIN")}
+    show = 'source scripts/locoman/env.sh 1 && printf "%s\\n" "$LOOP_WALL_H" "$LOCK_WAIT_S" "$LOOP_LATE_MIN"'
     return subprocess.run(
         ["bash", "-c", show], cwd=REPO, capture_output=True, text=True, env={**env, **over}, check=True
     ).stdout.split()
 
 
 def test_the_loop_gets_a_48_hour_wall_clock_and_its_jobs_wait_6_hours_for_the_bed():
-    assert loop_settings() == ["48", "21600"]
-    assert loop_settings(RSI_MAX_WALL_H="72.5") == ["72.5", "21600"]  # the calling shell's value wins
+    assert loop_settings() == ["48", "21600", "30"]
+    assert loop_settings(RSI_MAX_WALL_H="72.5") == ["72.5", "21600", "30"]  # the calling shell's value wins
     loop, sandbox = (SCRIPTS / "3_loop.sh").read_text(), (SCRIPTS / "2_sandbox.sh").read_text()
     assert '--setenv=RSI_MAX_WALL_H="$LOOP_WALL_H"' in loop  # a unit does not get the shell's environment
     assert "lock_wait_s=float(lock_wait_s)" in sandbox
     assert LocomanBenchConfig().with_overrides(["lock_wait_s=21600.0"]).lock_wait_s == 21600.0
+
+
+def test_a_late_engineer_gets_30_minutes_unless_the_calling_shell_says_otherwise():
+    assert loop_settings(LOOP_LATE_MIN="0")[2] == "0"  # 0: the loop waits for every draft
+    loop = (SCRIPTS / "3_loop.sh").read_text()
+    assert 'run+=(--engineer-late-min "$LOOP_LATE_MIN")' in loop
+    out = subprocess.run([str(SCRIPTS / "3_loop.sh"), "1", "--stub"], cwd=REPO, capture_output=True, text=True,
+                         env=bash_env(LOOP_LATE_MIN="-5"))  # fmt: skip
+    assert out.returncode == 1 and "LOOP_LATE_MIN must be a number of minutes" in out.stderr
 
 
 def test_the_loop_refuses_a_wall_clock_that_is_not_a_number():

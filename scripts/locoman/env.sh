@@ -33,6 +33,10 @@ HARVEST_REPS=4 # 4_harvest.sh: policy seeds per train_raw scene (the harvest com
 # 3_loop.sh: the loop's wall clock cap in hours (the loop's own default is 6: one iteration here took 7.3 h on
 # 2026-12-21). The loop reads it at the end of an iteration; RSI_MAX_WALL_H in the calling shell replaces it.
 LOOP_WALL_H=${RSI_MAX_WALL_H:-48}
+# 3_loop.sh: minutes an Engineer still at work gets once half the drafts (rounded up) are in, then its draft is void; 0
+# waits for ever. The loop's own default is 10: on 2026-12-22 it stopped bc3's Engineer in both iterations (bc3 has the
+# longest episodes, and all drafts share one simulator). LOOP_LATE_MIN in the calling shell replaces it.
+LOOP_LATE_MIN=${LOOP_LATE_MIN:-30}
 # 2_sandbox.sh: how long a loop job waits for the one LocoMan bed (the bench default is 1 h; on 2026-12-21 two knob
 # sweeps waited longer behind another draft's sweep and lost 4 of 10 rows each)
 LOCK_WAIT_S=21600

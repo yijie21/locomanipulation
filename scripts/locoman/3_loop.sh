@@ -7,11 +7,13 @@
 #
 #   scripts/locoman/3_loop.sh <round> [<cost cap in USD> | --stub]
 #   RSI_MAX_WALL_H=72 scripts/locoman/3_loop.sh <round> ...     # another wall clock cap, in hours
+#   LOOP_LATE_MIN=45 scripts/locoman/3_loop.sh <round> ...      # minutes a late Engineer gets (30, env.sh; 0: no limit)
 set -euo pipefail
 source "$(dirname "$0")/env.sh" "${1:-}"
 
 arg=${2:-100}
 [[ $LOOP_WALL_H =~ ^[0-9]+([.][0-9]+)?$ ]] || die "RSI_MAX_WALL_H must be a number of hours: $LOOP_WALL_H"
+[[ $LOOP_LATE_MIN =~ ^[0-9]+([.][0-9]+)?$ ]] || die "LOOP_LATE_MIN must be a number of minutes: $LOOP_LATE_MIN"
 # the roles' scratch directories go under it (state.SCRATCH_ROOT); checked for --stub too, whose roles are canned
 if ! mkdir -p "$ROLE_SCRATCH" 2>/dev/null || [ ! -w "$ROLE_SCRATCH" ]; then
   die "the roles' scratch directory $ROLE_SCRATCH is not writable: export LOCOMANI_WORKSPACE (scripts/paths.sh), e.g. in ~/.bashrc"
@@ -27,9 +29,11 @@ else
   run=(run locoman_bc)
   cost=(--setenv=RSI_COST_CAP_USD="$arg")
 fi
+run+=(--engineer-late-min "$LOOP_LATE_MIN")
 
 start_unit locoman-loop 24G "$S/loop.log" --working-directory="$S" --setenv=RSI_GPUS=0 \
   --setenv=RSI_MAX_WALL_H="$LOOP_WALL_H" "${cost[@]}" -- "$LPY" scripts/rsi/loop.py "${run[@]}"
 echo "  wall clock cap: $LOOP_WALL_H h (RSI_MAX_WALL_H; the hours the loop stood stopped do not count)"
+echo "  a late Engineer gets $LOOP_LATE_MIN min once half the drafts are in (LOOP_LATE_MIN; 0: no limit)"
 echo "  progress and cost: (cd $S && $LPY scripts/rsi/loop.py status locoman_bc)"
 echo "  when the unit has stopped: $H/sealed/summary.json (final package, sealed rescues)"
