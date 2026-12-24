@@ -372,8 +372,10 @@ def _student_after(env, judge, policy, session, motor, cfg, risk, hist, stream_s
 
 
 def find_root(env, judge, policy, *, task: str, scene_idx: int, split: str, ep_seed: int, risk=None,
-              cfg: TeacherConfig | None = None) -> Root | None:  # fmt: skip
-    """The student's failure from reset and its takeover root, or None when the student succeeds. Module doc."""
+              cfg: TeacherConfig | None = None, observe=None) -> Root | None:  # fmt: skip
+    """The student's failure from reset and its takeover root, or None when the student succeeds. Module doc.
+    `observe(env, judge)`, when given, is called after every tick of the student's run (the solo mode's failure
+    tracker); it changes nothing here."""
     from locomani.locoman.judge import judge_class
     from locomani.locoman.manifest import seed
     from locomani.locoman.monitor import PhysicalMonitor
@@ -420,6 +422,8 @@ def find_root(env, judge, policy, *, task: str, scene_idx: int, split: str, ep_s
         tick += 1
         hist.append(env.get_zero_oracle_50hz_vec())
         phys = monitor.update(env, judge)
+        if observe is not None:
+            observe(env, judge)
         if phys["alert"] and alert is None:
             alert = (tick, phys["reason"])
         prog = (judge.completed_steps, float(judge.r.get("normalized_score", 0.0)))

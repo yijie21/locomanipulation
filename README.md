@@ -12,6 +12,7 @@ Unitree G1 人形机器人的移动操作仿真。现在的主线是**场景 RSI
 | [场景 RSI runbook：ADT 公寓](docs/rsi.md) | RSI 在 ADT 公寓场景的应用：复现的全部命令，分四级：L0 冒烟、L1 一个任务族的内环、L2 一轮外环、L3 从头复现；另有核对已记录结果和看视频的命令 |
 | [场景 RSI runbook：物流间](docs/rsi_logistics_room.md) | RSI 在物流间场景的应用：建场景、可行性探针、内环、封存集、MuJoCo 和 Unreal 视频，双手抱起纸箱、举高 20 cm 并稳住 5 秒 |
 | [LocoMan RSI Teacher runbook](docs/locoman.md) | RSI 改写 LocoMan 上的 Teacher：环境配置、替身场景冒烟、一轮外循环（失败池、内环、采数、训练、评测）的命令和已知问题；分支 `locoman-henry`，真实运行还没跑过 |
+| [LocoMan RSI Teacher runbook：solo 模式](docs/locoman_solo.md) | Teacher 从学生失败处接管后自己把任务做完，不交还学生：和 handback 模式的差别、失败分类、一轮的步骤脚本（`--mode solo`）、严格判定下的评测和报告；2026-12-23 写完并做了小规模检查，真实的一轮还没跑过 |
 | [场景 RSI 详解](docs/rsi_design.md) | 系统怎么工作、为什么这样设计：分层、内环的五个角色、三个起点池、验收门、写回与回归、人插手的地方、试过没采用的 |
 | [进展报告](docs/handoff/scene-rsi-report-20261019.md) | 进化到哪一步：每次被接受的改动、做成了哪些任务、穿模和接触问题的修正与重测 |
 | [场景文件格式](docs/handoff/scene-file-format-20261003.md) | 场景文件的每个字段，建场景后的面板、碰撞盒、沉降、检查几步各做什么 |

@@ -5,11 +5,11 @@
 # 17.7 of 32 GB; host memory ~54 GB (26 GB of it the pinned CPU optimizer state), so this stops the GR00T server first
 # and refuses while a simulation job runs or less than 55 GB is available. Prints the dry-run plan first.
 #
-#   scripts/locoman/6_train.sh <round>
+#   scripts/locoman/6_train.sh <round> [--mode handback|solo]
 set -euo pipefail
-source "$(dirname "$0")/env.sh" "${1:-}"
+source "$(dirname "$0")/env.sh" "$@"
 
-need "$R/corr/meta/info.json" "build the correction dataset first: scripts/locoman/5_dataset.sh $ROUND"
+need "$R/corr/meta/info.json" "build the correction dataset first: scripts/locoman/5_dataset.sh $ROUND$M"
 if [ -e "$R/train" ]; then die "$R/train exists: move it away to train again"; fi
 for u in locoman-loop locoman-harvest locoman-pools locoman-eval; do
   if unit_active "$u"; then die "$u is running: training needs the machine's memory"; fi
@@ -32,4 +32,4 @@ echo "plan: $R/train_plan.json"
 start_unit locoman-train 56G "$R/train.log" --working-directory="$REPO" --setenv=PYTHONPATH=src \
   --setenv=CUDA_HOME="$CUDA" --setenv=PATH="$TP" -- "$REPO/$G" -m locomani.locoman.train --mode train \
   --output-dir "$R/train" "${T[@]}"
-echo "  1200 steps, about 3 s each once warm; next, when the unit has stopped: scripts/locoman/6b_export.sh $ROUND"
+echo "  1200 steps, about 3 s each once warm; next, when the unit has stopped: scripts/locoman/6b_export.sh $ROUND$M"

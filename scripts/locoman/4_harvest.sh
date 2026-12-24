@@ -7,15 +7,15 @@
 # contact). Refuses when the loop accepted no package (final = seed), and when <round>/teacher_final holds another
 # loop's package. Needs step 1's server.
 #
-#   scripts/locoman/4_harvest.sh <round>
+#   scripts/locoman/4_harvest.sh <round> [--mode handback|solo]
 set -euo pipefail
-source "$(dirname "$0")/env.sh" "${1:-}"
+source "$(dirname "$0")/env.sh" "$@"
 
-if [ "${2:-}" = --run ]; then # inside the unit
+if [ "${REST[0]:-}" = --run ]; then # inside the unit
   for t in "${TASKS[@]}"; do
     rc=0
     # shellcheck disable=SC2086  # $B is a list of --set arguments
-    "$PY" -m locomani.bench.locoman harvest "$t" --skills "$R/teacher_final/skills" --out "$R/harvest/$t" \
+    "$PY" -m "$BENCH" harvest "$t" --skills "$R/teacher_final/skills" --out "$R/harvest/$t" \
       --reps "$HARVEST_REPS" $B || rc=$?
     echo "harvest $t exit=$rc $(date +%T)"
   done
@@ -23,7 +23,7 @@ if [ "${2:-}" = --run ]; then # inside the unit
   exit 0
 fi
 
-if unit_active locoman-loop; then die "the loop is still running (scripts/locoman/status.sh $ROUND)"; fi
+if unit_active locoman-loop; then die "the loop is still running (scripts/locoman/status.sh $ROUND$M)"; fi
 need "$H/sealed/summary.json" "the loop has not finished: it runs the sealed set when it stops"
 final=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["final"])' "$H/sealed/summary.json")
 if [ "$final" = seed ]; then die "the loop accepted no package (final = seed): stop and review before harvesting"; fi
@@ -48,9 +48,9 @@ import sys
 
 sys.exit(0 if json.load(open(sys.argv[1])).get("source") == sys.argv[2] else 1)
 EOF
-unit_active locoman-serve || die "the round's server is not running: scripts/locoman/1_serve.sh $ROUND"
+unit_active locoman-serve || die "the round's server is not running: scripts/locoman/1_serve.sh $ROUND$M"
 if [ -e "$R/harvest" ]; then die "$R/harvest exists: move it away to harvest again"; fi
 
-start_unit locoman-harvest 16G "$R/harvest.log" --working-directory="$REPO" -- "$REPO/scripts/locoman/4_harvest.sh" "$ROUND" --run
+start_unit locoman-harvest 16G "$R/harvest.log" --working-directory="$REPO" -- "$REPO/scripts/locoman/4_harvest.sh" "$ROUND" --mode "$MODE" --run
 echo "  $HARVEST_REPS policy seeds per train_raw scene, one episode at a time, judge=$JUDGE"
-echo "  next, when the unit has stopped: scripts/locoman/5_dataset.sh $ROUND"
+echo "  next, when the unit has stopped: scripts/locoman/5_dataset.sh $ROUND$M"

@@ -3,9 +3,10 @@
 # round k-1's candidate in round k) and judge it by decision Q20 (evaluate report): <round>/report.md and .json. From
 # round 2 on also against checkpoint-70000: <round>/report_vs_70k.md and .json.
 #
-#   scripts/locoman/7c_report.sh <round>
+#   scripts/locoman/7c_report.sh <round> [--mode handback|solo]
 set -euo pipefail
-source "$(dirname "$0")/env.sh" "${1:-}"
+source "$(dirname "$0")/env.sh" "$@"
+solo_step "$@" # --mode solo: solo/7c_report.sh
 
 if unit_active locoman-eval; then die "the evaluation is still running (scripts/locoman/status.sh $ROUND)"; fi
 report() { # report <baseline label> <baseline prefix> <output stem>

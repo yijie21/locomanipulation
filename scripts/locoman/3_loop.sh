@@ -5,28 +5,28 @@
 # iteration), then runs the final package on the sealed set. `--stub` runs one iteration with canned role answers
 # instead (no model calls) to check the plumbing. Needs step 1's server.
 #
-#   scripts/locoman/3_loop.sh <round> [<cost cap in USD> | --stub]
+#   scripts/locoman/3_loop.sh <round> [<cost cap in USD> | --stub] [--mode handback|solo]
 #   RSI_MAX_WALL_H=72 scripts/locoman/3_loop.sh <round> ...     # another wall clock cap, in hours
 #   LOOP_LATE_MIN=45 scripts/locoman/3_loop.sh <round> ...      # minutes a late Engineer gets (30, env.sh; 0: no limit)
 set -euo pipefail
-source "$(dirname "$0")/env.sh" "${1:-}"
+source "$(dirname "$0")/env.sh" "$@"
 
-arg=${2:-100}
+arg=${REST[0]:-100}
 [[ $LOOP_WALL_H =~ ^[0-9]+([.][0-9]+)?$ ]] || die "RSI_MAX_WALL_H must be a number of hours: $LOOP_WALL_H"
 [[ $LOOP_LATE_MIN =~ ^[0-9]+([.][0-9]+)?$ ]] || die "LOOP_LATE_MIN must be a number of minutes: $LOOP_LATE_MIN"
 # the roles' scratch directories go under it (state.SCRATCH_ROOT); checked for --stub too, whose roles are canned
 if ! mkdir -p "$ROLE_SCRATCH" 2>/dev/null || [ ! -w "$ROLE_SCRATCH" ]; then
   die "the roles' scratch directory $ROLE_SCRATCH is not writable: export LOCOMANI_WORKSPACE (scripts/paths.sh), e.g. in ~/.bashrc"
 fi
-need "$S/scripts/rsi/loop.py" "build the sandbox first: scripts/locoman/2_sandbox.sh $ROUND"
-unit_active locoman-serve || die "the round's server is not running: scripts/locoman/1_serve.sh $ROUND"
+need "$S/scripts/rsi/loop.py" "build the sandbox first: scripts/locoman/2_sandbox.sh $ROUND$M"
+unit_active locoman-serve || die "the round's server is not running: scripts/locoman/1_serve.sh $ROUND$M"
 if [ "$arg" = --stub ]; then
-  run=(run locoman_bc --stub --max-iters 1)
+  run=(run "$FAMILY" --stub --max-iters 1)
   cost=()
 else
   [[ $arg =~ ^[0-9]+([.][0-9]+)?$ ]] || die "the cost cap must be a number of USD, or --stub: $arg"
   command -v claude >/dev/null || die "claude is not on PATH (the roles run claude -p)"
-  run=(run locoman_bc)
+  run=(run "$FAMILY")
   cost=(--setenv=RSI_COST_CAP_USD="$arg")
 fi
 run+=(--engineer-late-min "$LOOP_LATE_MIN")
@@ -35,5 +35,5 @@ start_unit locoman-loop 24G "$S/loop.log" --working-directory="$S" --setenv=RSI_
   --setenv=RSI_MAX_WALL_H="$LOOP_WALL_H" "${cost[@]}" -- "$LPY" scripts/rsi/loop.py "${run[@]}"
 echo "  wall clock cap: $LOOP_WALL_H h (RSI_MAX_WALL_H; the hours the loop stood stopped do not count)"
 echo "  a late Engineer gets $LOOP_LATE_MIN min once half the drafts are in (LOOP_LATE_MIN; 0: no limit)"
-echo "  progress and cost: (cd $S && $LPY scripts/rsi/loop.py status locoman_bc)"
-echo "  when the unit has stopped: $H/sealed/summary.json (final package, sealed rescues)"
+echo "  progress and cost: (cd $S && $LPY scripts/rsi/loop.py status $FAMILY)"
+echo "  when the unit has stopped: $H/sealed/summary.json (final package, sealed wins); then scripts/locoman/4_harvest.sh $ROUND$M"

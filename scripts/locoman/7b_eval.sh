@@ -4,11 +4,12 @@
 # more than a pilot one), log <round>/eval_cand.log. Writes <round>/eval_cand_pilot and <round>/eval_cand_retention.
 # A rerun resumes the shards. Needs 7a's server.
 #
-#   scripts/locoman/7b_eval.sh <round>
+#   scripts/locoman/7b_eval.sh <round> [--mode handback|solo]
 set -euo pipefail
-source "$(dirname "$0")/env.sh" "${1:-}"
+source "$(dirname "$0")/env.sh" "$@"
+solo_step "$@" # --mode solo: solo/7b_eval.sh
 
-if [ "${2:-}" = --run ]; then # inside the unit
+if [ "${REST[0]:-}" = --run ]; then # inside the unit
   for ts in pilot retention; do
     for i in 0 1 2 3; do
       "$PY" -m locomani.locoman.evaluate run --task-set "$ts" --out-dir "$R/eval_cand_$ts" --shard "$i/4" \

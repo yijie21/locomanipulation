@@ -1,7 +1,12 @@
 # The paths, labels and helpers of one round of the LocoMan outer loop (docs/locoman.md 3.10). Every step script of this
-# directory sources it with the round number:
+# directory sources it with its own arguments, the round number first:
 #
-#   source "$(dirname "$0")/env.sh" "${1:-}"
+#   source "$(dirname "$0")/env.sh" "$@"
+#
+# `--mode handback|solo` (anywhere after the round; default handback) picks the teacher mode: handback is the mode of
+# docs/locoman.md (the teacher corrects and hands back to the student), solo the one of docs/locoman_solo.md (the
+# teacher finishes the task itself). The two keep their outputs, pools, sandboxes and loop families apart (below), and
+# a step that differs in solo mode has its own script in solo/ (solo_step). The arguments left are in REST.
 #
 # Round 1: the student is checkpoint-70000, its baseline was measured in 3.2, its pools are built by 1b_pools.sh, the
 # teacher starts from the adapter's empty seed. Round k > 1: the student is round k-1's candidate, it gets pools of its
@@ -15,7 +20,42 @@ die() {
 }
 
 ROUND=${1:-}
-[[ $ROUND =~ ^[1-9][0-9]*$ ]] || die "usage: $(basename "$0") <round: 1, 2, ...>"
+[[ $ROUND =~ ^[1-9][0-9]*$ ]] || die "usage: $(basename "$0") <round: 1, 2, ...> [--mode handback|solo]"
+MODE=handback
+REST=() # the step's own arguments, --mode taken out
+shift
+while [ $# -gt 0 ]; do
+  case $1 in
+    --mode)
+      MODE=${2:-}
+      shift
+      ;;
+    --mode=*) MODE=${1#--mode=} ;;
+    *) REST+=("$1") ;;
+  esac
+  shift || true
+done
+case $MODE in
+  handback)
+    FAMILY=locoman_bc              # the loop family (scripts/rsi/families)
+    BENCH=locomani.bench.locoman   # the bench adapter's module
+    OUT=outputs/locoman            # the rounds' outputs
+    SANDBOX=locoman-bc             # the rounds' loop sandboxes: <SANDBOX>-round<k>
+    LABEL=gr00t                    # a later round's student: <LABEL>-round<k-1>
+    POOLS=outputs/locoman_bench_pools
+    M=""                           # what a hint for the next step adds to its command
+    ;;
+  solo)
+    FAMILY=locoman_solo
+    BENCH=locomani.bench.locoman_solo
+    OUT=outputs/locoman/solo
+    SANDBOX=locoman-solo
+    LABEL=gr00t-solo
+    POOLS=outputs/locoman_solo_pools
+    M=" --mode solo"
+    ;;
+  *) die "--mode must be handback or solo, not '$MODE'" ;;
+esac
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 cd "$REPO"
 
@@ -45,22 +85,24 @@ LOCK_WAIT_S=21600
 JUDGE=placed
 SANDBOXES=${LOCOMAN_SANDBOXES:-$HOME/workspace/code/rsi-scene} # where the rounds' loop sandboxes go
 
-R=outputs/locoman/round$ROUND                        # this round's outputs
-S=$SANDBOXES/locoman-bc-round$ROUND                  # this round's loop sandbox
-H=$S/outputs/scene_rsi_20261016_hidden/locoman_bc    # its hidden tree: the gate and the sealed set
+R=$OUT/round$ROUND                                # this round's outputs
+S=$SANDBOXES/$SANDBOX-round$ROUND                 # this round's loop sandbox
+H=$S/outputs/scene_rsi_20261016_hidden/$FAMILY    # its hidden tree: the gate and the sealed set
 if [ "$ROUND" -eq 1 ]; then
   PREV=""
   L=outputs/locoman/locoman.json          # checkpoint-70000 at exec_steps 40
   STUDENT=gr00t-70k
   # the 2026-12-17 pools (official judge, roots not rerun) stay in outputs/locoman_bench_pools: round 1's first loop
   POOL_DIR=outputs/locoman_bench_pools_placed
+  # solo: a copy of those strict pools (solo/1b_pools.sh makes it and adds how each failure went); never the original
+  if [ "$MODE" = solo ]; then POOL_DIR=${POOLS}_round1; fi
   TEACHER_SEED=""                         # the adapter's empty seed package (decision Q23 A)
   BASELINE=$R/eval_70k                    # <BASELINE>_pilot and <BASELINE>_retention
 else
-  PREV=outputs/locoman/round$((ROUND - 1))
+  PREV=$OUT/round$((ROUND - 1))
   L=$R/locoman.json                       # 1_serve.sh writes it: round 1's config with round k-1's candidate
-  STUDENT=gr00t-round$((ROUND - 1))
-  POOL_DIR=outputs/locoman_bench_pools_round$ROUND
+  STUDENT=$LABEL-round$((ROUND - 1))
+  POOL_DIR=${POOLS}_round$ROUND
   TEACHER_SEED=$PREV/teacher_final/skills # 4_harvest.sh of round k-1 exports it
   BASELINE=$PREV/eval_cand                # round k-1's evaluation of its candidate, the student of this round
 fi
@@ -78,6 +120,10 @@ done
 ROLE_SCRATCH=${LOCOMANI_TMP:-${LOCOMANI_WORKSPACE:-/workspace}/tmp} # locomani.paths.TMP as the units see it
 
 need() { [ -e "$1" ] || die "$1 is missing: $2"; }
+# solo_step "$@": in solo mode, hand this step over to its solo script (solo/<the same name>), with the same arguments
+solo_step() {
+  if [ "$MODE" = solo ]; then exec "$REPO/scripts/locoman/solo/$(basename "$0")" "$@"; fi
+}
 unit_active() { systemctl --user is-active -q "$1"; }
 port_busy() { ss -ltn 2>/dev/null | grep -q ":${ENDPOINT##*:} "; }
 

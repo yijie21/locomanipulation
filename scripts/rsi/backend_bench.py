@@ -3,7 +3,7 @@
 A family file with `"backend": "bench"` and a `"bench"` block runs every round (diagnostic, probe, draft, check half, gate,
 sealed) through the adapter's own command, `python -m locomani.bench.<name> run <Task> ...`, from the bench root:
 
-    "bench": {"name": "simple" | "locomanilab" | "bigym2" | "humanoidarena" | "locoman", "root": <a bench worktree>, "options": {BenchOptions overrides},
+    "bench": {"name": "simple" | "locomanilab" | "bigym2" | "humanoidarena" | "locoman" | "locoman_solo", "root": <a bench worktree>, "options": {BenchOptions overrides},
               "config": {the adapter's config fields, --set k=v; e.g. slots}, "python": optional, "files": optional globs,
               "render": "every_step" optional, "memo": true optional,
               "seed": optional, the package the loop starts from, below the root (default: the adapter's seed)}
@@ -19,7 +19,7 @@ stands on:
   files of a stored round, the render and memo switches, the sandbox walk;
 - bench_pools.py: the pools (the anti-leaderboard wall: the hidden split seeds and ids);
 - bench_rows.py: the round's shape, the steps, the cards file; bench_simple.py, bench_lml.py, bench_seeded.py,
-  bench_locoman.py: what an adapter's record means (the row schema, the card text, the leak patterns, the forbidden paths,
+  bench_locoman.py, bench_locoman_solo.py: what an adapter's record means (the row schema, the card text, the leak patterns, the forbidden paths,
   the failure classes).
 
 What is adapter specific is ONE table below (ADAPTERS): the module name, the seed and guard paths, which files are read and
@@ -255,6 +255,47 @@ ADAPTERS: dict[str, dict] = {
         # hidden block (at index >= bench_pools.OFFSET_FLOOR = 100) fits; small on purpose: an entry is a stored student
         # failure that `python -m locomani.bench.locoman pools` builds ahead of time (60 per task, spec Q20)
         pool_sizes=dict(P=60, A=160, S=160),
+        tasks=("bc1", "bc3", "bc6", "stub_lift", "stub_stand"),
+    ),
+    "locoman_solo": dict(  # LocoMan's solo mode: the teacher finishes a stored student failure alone, no handback
+        module="locomani.bench.locoman_solo",
+        seed="src/locomani/bench/locoman_solo/seed",
+        guard="src/locomani/bench/locoman_solo/guard.py",
+        files=(  # read-only copies for roles: the runner and its row, the guard, the switches, the solo teacher, the motor
+            "src/locomani/bench/options.py",
+            "src/locomani/bench/locoman_solo/run.py",
+            "src/locomani/bench/locoman_solo/failures.py",
+            "src/locomani/bench/locoman_solo/guard.py",
+            "src/locomani/bench/locoman/record.py",
+            "src/locomani/locoman/solo/*.py",
+            "src/locomani/locoman/teacher/*.py",
+        ),
+        hash_files=(  # in the signature, not shown to roles: both beds' modules, the config, the LocoMan runtime
+            "src/locomani/bench/locoman_solo/*.py",
+            "src/locomani/bench/locoman/*.py",
+            "src/locomani/bench/spec.py",
+            "src/locomani/config_base.py",
+            "configs/bench/locoman_solo.yaml",
+            *(
+                f"src/locomani/locoman/{m}.py"
+                for m in "env judge sonic planner g1 stub_scene snapshot rollout policy manifest config monitor".split()
+            ),
+            "src/locomani/locoman/data/*.json",
+        ),
+        kinds=None,
+        practice_keys=(),
+        render_key=None,
+        cache_key=None,
+        own=("pools", "run_dir", "lock_file"),
+        strip_env=("LOCOMAN", "SIMPLE_", "LML_"),
+        tmpdir=True,
+        units=1,  # one LocoMan bed at a time (one GPU: the shared GR00T server); the lock file is the scratch directory's
+        benchmark="third_party/LocoMan",
+        rows="bench_locoman_solo",
+        lock="locoman",  # the handback bed's lock file: one LocoMan bed at a time, whichever the mode
+        stub_file="skill.py",
+        pool_mode="seeds",
+        pool_sizes=dict(P=60, A=160, S=160),  # the handback bed's pools (locomani.bench.locoman.config.POOLS)
         tasks=("bc1", "bc3", "bc6", "stub_lift", "stub_stand"),
     ),
 }
@@ -562,7 +603,7 @@ def bench_sets(fam: dict, run_dir, full: bool) -> list[str]:
     if seeded(fam):  # the pools this call opens (a diagnostic round: the practice pool only), one simulator at a time
         sets += [
             f"pools={GATE_LETTERS if full else PROBE_LETTERS}",
-            f"lock_file={C.scratch()}/{bench(fam)['name']}.lock",
+            f"lock_file={C.scratch()}/{ad.get('lock', bench(fam)['name'])}.lock",  # `lock`: another bed's file
         ]
     if ad["render_key"]:
         sets += [
@@ -715,7 +756,10 @@ def run_jobs(jobs, family, pool, procs, log, gpus, stop=None, where: str = "prob
 # ----------------------------------------------------------------------------------------------------- cards
 def rows_module_of(rounds: list[dict]) -> str:
     """The rows module a round list belongs to: a LocoManiLab round keeps its raw record under `lml`, a seed-pool adapter's
-    under `seeded` (LocoMan's under `locoman`), SIMPLE's under `simple` (what old ledgers hold)."""
+    under `seeded` (LocoMan's under `locoman`, its solo mode's under `locoman_solo`), SIMPLE's under `simple` (what old
+    ledgers hold)."""
+    if any("locoman_solo" in r for r in rounds):
+        return "bench_locoman_solo"
     if any("locoman" in r for r in rounds):
         return "bench_locoman"
     if any("seeded" in r for r in rounds):

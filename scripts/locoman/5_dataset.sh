@@ -7,9 +7,10 @@
 # judge is replayed and released; one harvested with judge=placed passes as it is), and the dataset reads those.
 # Writes <round>/corr, <round>/corr_third_person, <round>/learnability.json and any missing round<k>/harvest_placed.
 #
-#   scripts/locoman/5_dataset.sh <round>
+#   scripts/locoman/5_dataset.sh <round> [--mode handback|solo]
 set -euo pipefail
-source "$(dirname "$0")/env.sh" "${1:-}"
+source "$(dirname "$0")/env.sh" "$@"
+solo_step "$@" # --mode solo: solo/5_dataset.sh
 
 if unit_active locoman-harvest; then die "the harvest is still running (scripts/locoman/status.sh $ROUND)"; fi
 for d in "$R/corr" "$R/corr_third_person"; do

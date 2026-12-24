@@ -445,9 +445,11 @@ def episode_row(job, judge, result, identity, ep_seed, wall_s, exec_steps=LEGACY
 
 
 def run_shard(jobs, path, *, policy, identity, env_factory, judge_factory, rollout, max_ticks=None, log=print,
-              exec_steps=LEGACY_EXEC_STEPS):  # fmt: skip
+              exec_steps=LEGACY_EXEC_STEPS, row_extra=None):  # fmt: skip
     """Run the jobs not yet in `path`, rewriting the file after each episode; returns all rows of the shard.
-    `exec_steps` is the cadence the env factory's config runs the student at (recorded, and checked on a resume)."""
+    `exec_steps` is the cadence the env factory's config runs the student at (recorded, and checked on a resume).
+    `row_extra(env, judge, result)`, when given, returns more fields for the episode's row, read before the env is
+    closed (the solo mode's strict evaluation: both verdicts and the failure class)."""
     path = Path(path)
     rows = load_rows(path) if path.exists() else {}
     for key, row in rows.items():
@@ -469,6 +471,8 @@ def run_shard(jobs, path, *, policy, identity, env_factory, judge_factory, rollo
             judge = judge_factory(env)
             result = rollout(env, judge, policy, ep_seed=ep_seed, max_ticks=max_ticks)
             rows[key] = episode_row(job, judge, result, identity, ep_seed, time.monotonic() - start, exec_steps)
+            if row_extra is not None:
+                rows[key].update(row_extra(env, judge, result))
         finally:
             close = getattr(env, "close", None)
             if close is not None:

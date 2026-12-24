@@ -3,13 +3,13 @@
 # locoman-serve (memory cap 14G). Round 1 serves checkpoint-70000 (outputs/locoman/locoman.json); round k > 1 first
 # writes its own LocomanConfig, round 1's with round k-1's candidate as the checkpoint. Waits until the server serves.
 #
-#   scripts/locoman/1_serve.sh <round>
+#   scripts/locoman/1_serve.sh <round> [--mode handback|solo]
 set -euo pipefail
-source "$(dirname "$0")/env.sh" "${1:-}"
+source "$(dirname "$0")/env.sh" "$@"
 
 mkdir -p "$R"
 if [ "$ROUND" -gt 1 ] && [ ! -f "$L" ]; then
-  need "$PREV/candidate_runtime.txt" "run 6b_export.sh $((ROUND - 1)) first"
+  need "$PREV/candidate_runtime.txt" "run 6b_export.sh $((ROUND - 1))$M first"
   python3 - "$PREV/candidate_runtime.txt" outputs/locoman/locoman.json "$L" <<'EOF'
 import json
 import sys
@@ -23,9 +23,9 @@ print(f"wrote {out}: {cfg}")
 EOF
 fi
 need "$L" "the round's LocomanConfig (docs/locoman.md 1.4)"
-if port_busy; then die "port ${ENDPOINT##*:} is in use (another GR00T server?): scripts/locoman/status.sh $ROUND"; fi
+if port_busy; then die "port ${ENDPOINT##*:} is in use (another GR00T server?): scripts/locoman/status.sh $ROUND$M"; fi
 
-echo "round $ROUND student: $STUDENT, $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["checkpoint"])' "$L")"
+echo "round $ROUND ($MODE) student: $STUDENT, $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["checkpoint"])' "$L")"
 start_unit locoman-serve 14G "$R/serve.log" --working-directory="$REPO" --setenv=PYTHONPATH=src -- \
   "$REPO/$G" -m locomani.locoman.serve --endpoint "$ENDPOINT" --policy gr00t --locoman-config "$L" \
   --gr00t-root "$GR00T_ROOT"

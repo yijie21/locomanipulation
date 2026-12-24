@@ -4,11 +4,12 @@
 # at once, each peaks at about 4.8 GB. A failure is kept only when the student, run on alone from its root twice more,
 # fails both times (pools.py). Needs step 1's server. A rerun tops the pools up where they stopped.
 #
-#   scripts/locoman/1b_pools.sh <round>
+#   scripts/locoman/1b_pools.sh <round> [--mode handback|solo]
 set -euo pipefail
-source "$(dirname "$0")/env.sh" "${1:-}"
+source "$(dirname "$0")/env.sh" "$@"
+solo_step "$@" # --mode solo: solo/1b_pools.sh
 
-if [ "${2:-}" = --run ]; then # inside the unit
+if [ "${REST[0]:-}" = --run ]; then # inside the unit
   mkdir -p "$R/pools"
   one_pool() {
     local rc=0

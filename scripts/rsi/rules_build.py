@@ -59,6 +59,7 @@ BENCH_NAME = {
     "bigym2": "the BiGym 2.0 benchmark",
     "humanoidarena": "the HumanoidArena benchmark",
     "locoman": "the LocoMan benchmark (an RSI teacher rescuing the GR00T student's failures)",
+    "locoman_solo": "the LocoMan benchmark, solo mode (an RSI teacher finishing the GR00T student's failures alone)",
 }
 BLOCK = re.compile(r"^###\s+\[([a-z0-9-]+)\]", re.M)
 

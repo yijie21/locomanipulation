@@ -72,6 +72,7 @@ COMMAND_DOCUMENTS = (
     "docs/rsi.md",  # 2026-10-20: the main line's runbook
     "docs/rsi_logistics_room.md",  # 2026-10-24: the scene RSI runbook on the logistics room (TODO 38)
     "docs/locoman.md",  # 2026-12-15: the RSI teacher on LocoMan (branch locoman-henry)
+    "docs/locoman_solo.md",  # 2026-12-23: its solo mode (the teacher finishes alone)
 )
 # Only the source tree. `outputs/` is runtime and `<name>`/`*`/`$VAR` are placeholders. A `*` inside a file name
 # (`tests/test_locoman_*.py`, 2026-12-15) is kept and checked as a glob that must match at least one path.
