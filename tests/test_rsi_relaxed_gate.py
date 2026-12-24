@@ -205,6 +205,37 @@ class PoolBase(_LoopCase):
         sent = self._iteration(dict(decision="adopt", adopted_pool="p1", notes=""))
         self.assertEqual(sent, [Path(self.lp.pool_entry("p1")["dir"])])
 
+    def test_an_unknown_pool_hash_beside_a_valid_draft_number_sends_the_draft(self):
+        # locoman_solo round 1 (2026-12-24): the Composer adopted draft 1 and wrote "diag" as `adopted_pool`, a field its
+        # prompt does not name; the draft was voided unjudged and the run stopped on "no progress"
+        sent = self._iteration(dict(decision="adopt", adopted=1, adopted_pool="diag", notes=""))
+        self.assertEqual(len(sent), 1)
+        self.assertIn("K = 1", (sent[0] / "skills" / "__init__.py").read_text())
+        rows = self.lp.entries()
+        self.assertEqual([e["pool_ignored"] for e in rows if e["step"] == "compose"], ["diag"])
+        self.assertEqual([e for e in rows if e["step"] == "gate"], [])
+
+    def test_a_known_pool_hash_wins_over_a_draft_number(self):
+        sent = self._iteration(dict(decision="adopt", adopted=1, adopted_pool="p1", notes=""))
+        self.assertEqual(sent, [Path(self.lp.pool_entry("p1")["dir"])])
+        self.assertNotIn("pool_ignored", [e for e in self.lp.entries() if e["step"] == "compose"][0])
+
+    def _lost(self, comp: dict, reason: str):
+        """An adoption that names nothing the driver has: nothing is sent, one void gate row says why."""
+        self.assertEqual(self._iteration(dict(decision="adopt", notes="", **comp)), [])
+        gate = [e for e in self.lp.entries() if e["step"] == "gate"]
+        self.assertEqual([(e["void"], e["reason"]) for e in gate], [(True, reason)])
+        self.assertTrue(self.lp.adoption_unresolved(self.lp.entries(), 3))  # the stop rule's reading of that row
+
+    def test_an_unknown_pool_hash_alone_is_a_void_gate_row(self):
+        self._lost(dict(adopted_pool="diag"), "adopted pool candidate diag is not in the pool")
+
+    def test_an_unknown_pool_hash_beside_an_unknown_draft_number_is_a_void_gate_row(self):
+        self._lost(dict(adopted=9, adopted_pool="diag"), "adopted pool candidate diag is not in the pool")
+
+    def test_an_unknown_draft_number_is_a_void_gate_row(self):
+        self._lost(dict(adopted=9), "adopted candidate 9 is not a valid one")
+
     def test_a_draft_that_names_an_object_is_void(self):
         self._iteration(dict(decision="adopt", adopted=1, notes=""), engineer_names={2: "Mug_2"})
         rows = {e["candidate"]: e for e in self.lp.entries() if e["step"] == "engineer"}

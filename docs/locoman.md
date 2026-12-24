@@ -835,7 +835,7 @@ systemctl --user is-active locoman-loop     # inactive 是正常停下；failed 
 
 内环在下面任一条成立时停下（常见的四条）：
 - 花费到上限（第二个参数，USD）；
-- 连续两轮没有进展；
+- 连续两轮没有进展（Composer 选的候选内环找不到、没有送去检查的那一轮不算）；
 - 验收池上的救回率到 70 %；
 - 时钟到上限。脚本默认 48 小时（`scripts/locoman/env.sh` 的 `LOOP_WALL_H`）；换一个值就在命令前加 `RSI_MAX_WALL_H`，比如 `RSI_MAX_WALL_H=72 scripts/locoman/3_loop.sh 1 100`。停着的时间不算；到上限时正在跑的一轮会跑完（2026-12-21 那次是这样）。2026-12-22 之前脚本不传这个变量，用的是 loop 自己的默认值 6 小时。
 

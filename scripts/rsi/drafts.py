@@ -618,9 +618,17 @@ def multi_engineer_step(n, it_dir, inc, hyps, pr, dec, common, base_changes, stu
     stray = CS.revert_strays(base_changes)
     CS.put_skills(Path(inc["dir"]) / "skills")
     LG.jdump(it_dir / "composer.json", comp)
+    # What an `adopt` names: a pool candidate by its hash (TODO 33.8), else a draft by its number. A pool hash the pool
+    # does not hold beside a valid draft number is left aside and recorded (`pool_ignored`): a Composer whose prompt does
+    # not name `adopted_pool` once wrote "diag" there, and its draft was voided unjudged (locoman_solo, 2026-12-24).
+    adopt = comp["decision"] == "adopt"
+    pe = CS.pool_entry(comp.get("adopted_pool")) if adopt else None
+    pick = next((c for c in cands if c["number"] == comp.get("adopted")), None) if adopt else None
+    ignored = comp.get("adopted_pool") if pe is None and pick is not None else None
     LG.ledger(dict(step="compose", iter=n, decision=comp["decision"], adopted=comp.get("adopted"), notes=comp["notes"],
                 mechanism=comp.get("mechanism", ""), set=comp.get("set"), stray=stray, void=bool(leaks or stray),
-                leaks=leaks, **({"mode": mode, **comp_extra} if mode else {}), **acct))  # fmt: skip
+                leaks=leaks, **({"mode": mode, **comp_extra} if mode else {}),
+                **({"pool_ignored": ignored} if ignored else {}), **acct))  # fmt: skip
     if leaks or stray:  # its working copy leaves the visible tree as a voided draft does
         AU.hide_void(n, it_dir / "compose")
         if leaks:
@@ -628,27 +636,18 @@ def multi_engineer_step(n, it_dir, inc, hyps, pr, dec, common, base_changes, stu
         return None
     if comp["decision"] == "keep":
         return None
-    if comp["decision"] == "adopt" and comp.get("adopted_pool"):  # TODO 33.8: a pool candidate as it stands
-        pe = CS.pool_entry(comp["adopted_pool"])
-        if pe is None:
-            LG.ledger(dict(step="gate", iter=n, accepted=False, void=True,
-                        reason=f"adopted pool candidate {comp['adopted_pool']} is not in the pool"))  # fmt: skip
-            return None
+    if pe is not None:  # TODO 33.8: a pool candidate as it stands
         cand = Path(pe["dir"])
-    elif comp["decision"] == "adopt":
-        pick = next((c for c in cands if c["number"] == comp.get("adopted")), None)
-        if pick is None:
-            LG.ledger(
-                dict(
-                    step="gate",
-                    iter=n,
-                    accepted=False,
-                    void=True,
-                    reason=f"adopted candidate {comp.get('adopted')} is not a valid one",
-                )
-            )
-            return None
+    elif pick is not None:
         cand = Path(pick["dir"])
+    elif adopt:  # nothing the driver has: both reasons start "adopted " (stop.adoption_unresolved reads that)
+        lost = (
+            f"adopted pool candidate {comp['adopted_pool']} is not in the pool"
+            if comp.get("adopted_pool")
+            else f"adopted candidate {comp.get('adopted')} is not a valid one"
+        )
+        LG.ledger(dict(step="gate", iter=n, accepted=False, void=True, reason=lost))
+        return None
     else:
         cand = it_dir / "candidate"
         if cand.exists():

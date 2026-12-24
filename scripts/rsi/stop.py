@@ -92,11 +92,21 @@ def progressed(es: list[dict], n: int) -> bool:
                and not str(e.get("reason", "")).startswith("stage 1") for e in es)  # fmt: skip
 
 
+def adoption_unresolved(es: list[dict], n: int) -> bool:
+    """Iteration n's Composer adopted a candidate the driver does not have (a pool hash the pool does not hold, a draft
+    number that is no valid draft): drafts.py's void gate rows, whose reason starts "adopted ". Nothing of the iteration
+    was judged."""
+    return any(e.get("step") == "gate" and e.get("iter") == n and e.get("void")
+               and str(e.get("reason", "")).startswith("adopted ") for e in es)  # fmt: skip
+
+
 def no_progress_stop(es: list[dict], meta: dict | None, running: int | None = None) -> str | None:
     """TODO 54 (review 2026-11-25, records F1 and flow F5: 45-61 % of the spend came after the last accepted candidate):
     caps `stop_no_progress` N -- the last N iterations of this run each ended without a candidate that passed the check
     half (without one that passed the gate's stage 1 where the family has no check half). An iteration whose Composer
-    kept the incumbent counts; a voided one does not. The run then ends through finish(), so the sealed set runs.
+    kept the incumbent counts; a voided one does not, and neither does one whose adoption the driver could not find
+    (adoption_unresolved: no candidate of it was judged; locoman_solo round 1, 2026-12-24, stopped on iterations 0, 2
+    with iteration 2's five-win draft unjudged). The run then ends through finish(), so the sealed set runs.
     `running` (the iteration the loop is inside) is not counted: it has a review row but has not ended. With the overlap
     the previous iteration's check half settles after this one's Reviewer (2026-12-18, locoman_bc round 1: iteration 3
     was counted after its Reviewer alone, so the run stopped before its Engineers)."""
@@ -104,6 +114,7 @@ def no_progress_stop(es: list[dict], meta: dict | None, running: int | None = No
     t0 = (meta or {}).get("started") or ""
     ran = sorted({e["iter"] for e in es if e.get("step") == "review" and not e.get("void") and isinstance(e.get("iter"), int)
                   and str(e.get("t", "")) >= t0 and e["iter"] != running})  # fmt: skip
+    ran = [i for i in ran if not adoption_unresolved(es, i)]
     if k and len(ran) >= k and not any(progressed(es, i) for i in ran[-k:]):
         what = "the check half" if S.cap("check_half") else "the gate's stage 1"
         return f"no progress: iterations {', '.join(map(str, ran[-k:]))} produced no candidate that passed {what} ([check-half])"

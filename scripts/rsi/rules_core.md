@@ -194,8 +194,9 @@ its edits overlap the accepted change, else run again on its scope. Keep edits s
 ### [stop] Stops (code)
 The run stops on the iteration limit, the wall clock, the cost cap, the gate-call budget, two voided iterations in a row, or
 `stop_no_progress` iterations in a row (2 on the benchmarks) without a candidate that passed the check half (an iteration
-whose Composer kept the incumbent counts; with no check half a candidate that passes the gate's stage 1 counts). Every way
-the run ends runs the sealed set once; a stop with a gate call in flight waits for it, records it, then runs the sealed set.
+whose Composer kept the incumbent counts, one whose adopted candidate the driver could not find does not; with no check
+half a candidate that passes the gate's stage 1 counts). Every way the run ends runs the sealed set once; a stop with a
+gate call in flight waits for it, records it, then runs the sealed set.
 
 ### [sealed] The sealed check (code)
 At the end the driver runs the final incumbent and the seed once on the sealed pool, which no role and no gate call has

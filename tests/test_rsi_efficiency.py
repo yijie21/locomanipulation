@@ -95,6 +95,17 @@ class CheckHalf(unittest.TestCase):
             )  # this run's rows only
             kept = es + [review(2, "2026-11-23T03:00:00Z")]  # a kept incumbent: no check row
             self.assertIn("iterations 1, 2", self.lp.no_progress_stop(kept + [], meta))
+            # an adoption the driver could not find (drafts.py's void gate rows) judged nothing: the iteration does not
+            # count, and the count goes on over it (locoman_solo round 1, 2026-12-24: iterations 0, 2 stopped the run)
+            lost = dict(step="gate", iter=1, accepted=False, void=True, t="2026-11-23T02:40:00Z",
+                        reason="adopted pool candidate diag is not in the pool")  # fmt: skip
+            self.assertIsNone(self.lp.no_progress_stop(es + [lost], meta))
+            self.assertIsNone(
+                self.lp.no_progress_stop(es + [dict(lost, reason="adopted candidate 9 is not a valid one")], meta)
+            )
+            self.assertIn("iterations 0, 2", self.lp.no_progress_stop(kept + [lost], meta))
+            same = dict(lost, reason="the composed candidate is the incumbent")  # nothing new was built: it counts
+            self.assertIn("iterations 0, 1", self.lp.no_progress_stop(es + [same], meta))
         with mock.patch.object(self.lp, "CAPS", {"check_half": True}):
             self.assertIsNone(self.lp.no_progress_stop(es, meta))  # no cap, no rule
         with mock.patch.object(self.lp, "CAPS", {"stop_no_progress": 2}):  # no check half: gate stage 1 counts
