@@ -37,7 +37,7 @@ from locomani.config_base import apply_overrides, config_dump, config_from_dict,
 
 SCHEMA_VERSION = 1
 
-BENCHES = ("simple", "locomanilab", "bigym2", "humanoidarena")
+BENCHES = ("simple", "locomanilab", "bigym2", "humanoidarena", "humanoiddojo")
 TARGETS = ("truth", "perception")
 SENSORS = ("none", "stereo", "rgbd")
 DEPTH_NOISE = ("none", "realsense")

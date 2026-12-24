@@ -1,0 +1,11 @@
+# bench/humanoiddojo: offline RSI teacher bed on HumanoidDojo-Main warehouse box-carrying (I05, I06, I07, I10)
+defaults:
+- _schema
+- _self_
+bench: humanoiddojo
+target: truth
+sensor: none
+depth_noise: none
+self_pose: truth
+controller_root: truth
+controller: native
