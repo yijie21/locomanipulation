@@ -390,17 +390,22 @@ def tune_draft(k: int, w: Path, eng: dict, inc: dict, it_dir: Path) -> dict:
     return out
 
 
-def wait_drafts(threads: dict, stops: dict, poll: float = 2.0, sessions: dict | None = None) -> list:
+def wait_drafts(
+    threads: dict, stops: dict, poll: float = 2.0, sessions: dict | None = None, failed: set | None = None
+) -> list:
     """TODO 37.3 (D, user 2026-10-23): wait for the Engineers; once ceil(K/2) Engineers' SESSIONS have ended, the rest get
     ENGINEER_LATE_MIN minutes counted from that moment, then the stop events of the sessions still running are set
     (run_role kills the session, RoleLate) and the iteration goes on with the drafts it has. `sessions` ({k: time the
     Engineer's session ended}, filled by the callers' threads) keeps the draft's own diagnostic rounds and knob sweep, which
     a thread also runs after its session, out of the deadline; a thread that ends without an entry counts from its end.
+    An Engineer in `failed` (its role call failed, filled the same way) handed in nothing and does not count towards the half:
+    two refused calls once put a running Engineer on the deadline (2026-12-23). run_role's own 4 h limit still holds.
     The late hypothesis counts as not built, so [scene-status] builds it first next time. A straggler is stopped rather than left
     running: the Engineers share the sandbox, and a file it changed outside its copy later could not be told from the
     Composer's ([scene-candidates]). Returns the Engineers stopped."""
     need = (len(threads) + 1) // 2
     sessions = {} if sessions is None else sessions
+    failed = set() if failed is None else failed
     late: list = []
     while True:
         for k, t in threads.items():
@@ -410,8 +415,9 @@ def wait_drafts(threads: dict, stops: dict, poll: float = 2.0, sessions: dict | 
         if not alive:
             break
         running = [k for k in alive if k not in sessions]
-        if S.ENGINEER_LATE_MIN > 0 and need <= len(sessions) < len(threads) and running and not late:
-            if time.time() - sorted(sessions.values())[need - 1] > S.ENGINEER_LATE_MIN * 60:
+        ended = sorted(t for k, t in list(sessions.items()) if k not in failed)
+        if S.ENGINEER_LATE_MIN > 0 and need <= len(ended) and running and not late:
+            if time.time() - ended[need - 1] > S.ENGINEER_LATE_MIN * 60:
                 for k in running:
                     stops[k].set()
                 late = running
@@ -459,6 +465,7 @@ def multi_engineer_step(n, it_dir, inc, hyps, pr, dec, common, base_changes, stu
 
     stops = {k: threading.Event() for k, *_ in calls}
     sess_end: dict = {}  # k -> when Engineer k's session ended (wait_drafts' deadline counts from there)
+    failed: set = set()  # the Engineers whose role call gave no draft (they do not start that deadline)
     inc_rounds = S.LOOP / "diag" / f"incumbent_{inc['hash']}"
     pooled = S.LOOP / "diag" / f"candidate_{bentry['hash']}" if bentry else None
     ref = pooled if pooled is not None and pooled.is_dir() else inc_rounds  # the rounds the drafts start from
@@ -471,6 +478,8 @@ def multi_engineer_step(n, it_dir, inc, hyps, pr, dec, common, base_changes, stu
             out[k] = e
             return
         finally:
+            if not isinstance(out.get(k), tuple):
+                failed.add(k)  # before sess_end: the waiting thread must not see the end without the failure
             sess_end[k] = time.time()
         if not stub:
             early_diag(k, w, out[k][0], inc, it_dir)
@@ -482,7 +491,7 @@ def multi_engineer_step(n, it_dir, inc, hyps, pr, dec, common, base_changes, stu
     threads = {k: threading.Thread(target=one, args=(k, w, pr_, se)) for k, _, w, pr_, se in calls}
     for t in threads.values():
         t.start()
-    wait_drafts(threads, stops, sessions=sess_end)
+    wait_drafts(threads, stops, sessions=sess_end, failed=failed)
     stray = CS.revert_strays(base_changes)
     CS.put_skills(Path(inc["dir"]) / "skills")
     draft_labels_of: dict[

@@ -80,7 +80,28 @@ class EngineerDeadline(unittest.TestCase):
         self.assertGreater(time.time() - t0, 0.7)  # waited for the slow one instead of stopping it
         self.assertFalse(stops2[2].is_set())
 
-    def test_a_stopped_engineer_is_a_late_void_draft_and_the_iteration_goes_on(self):
+    def test_a_failed_engineer_does_not_count_as_in(self):
+        # 2026-12-23: two of three role calls were refused within 16 s and the third was stopped as "late"
+        lp = _scene_loop()
+        for failed, late in (({1, 2}, []), ({1}, []), (set(), [3])):
+            stops = {k: threading.Event() for k in (1, 2, 3)}
+            threads = {1: threading.Thread(target=lambda: None), 2: threading.Thread(target=lambda: None),
+                       3: threading.Thread(target=lambda s=stops[3]: s.wait(2))}  # fmt: skip
+            for t in threads.values():
+                t.start()
+            with mock.patch.object(lp, "ENGINEER_LATE_MIN", 0.005):  # 0.3 s after the second draft
+                self.assertEqual(lp.wait_drafts(threads, stops, poll=0.1, failed=failed), late)
+            self.assertEqual(stops[3].is_set(), bool(late))
+
+    def test_a_refused_role_call_leaves_the_running_engineer_its_time(self):
+        rows, _ = self._step({1: "fail", 2: "fail", 3: "slow"})
+        eng = [r for r in rows if r["step"] == "engineer"]
+        self.assertEqual([(r["candidate"], bool(r.get("void")), bool(r.get("late"))) for r in eng],
+                         [(1, True, False), (2, True, False), (3, False, False)])  # fmt: skip
+
+    def _step(self, how: dict) -> tuple[list, list]:
+        """multi_engineer_step with three canned Engineers: `how[k]` is "ok" (answers at once), "fail" (the role call
+        fails at once), "slow" (answers after 5 s unless it is stopped) or "stuck" (runs until it is stopped)."""
         lp = _scene_loop()
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
@@ -97,16 +118,18 @@ class EngineerDeadline(unittest.TestCase):
             rows, gated = [], []
 
             def fake_claude(role, prompt, schema, it_dir_, tools, stub=None, stop=None):
-                if role == "engineer_3":
-                    stop.wait(30)
-                    raise lp.RoleLate("stopped by the driver 1 s in (--engineer-late-min)")
                 if role.startswith("engineer_"):
                     k = int(role.split("_")[1])
+                    if how[k] == "fail":
+                        raise lp.RoleFailed(f"{role}: success API Error")
+                    if how[k] in ("slow", "stuck") and stop.wait(5 if how[k] == "slow" else 30):
+                        raise lp.RoleLate("stopped by the driver 1 s in (--engineer-late-min)")
                     (it_dir / f"cand_{k}" / "skills" / "__init__.py").write_text(f"X = {k + 1}\n")
                     return (dict(mechanism=f"m{k}", files_changed=["__init__.py"], set={}, tests="t"),
                             dict(cost_usd=1.0, session=f"s{k}", seconds=1))  # fmt: skip
                 if role == "composer":
-                    return (dict(decision="adopt", adopted=1, notes="n", mechanism="m1"),
+                    first = min(k for k, v in how.items() if v in ("ok", "slow"))
+                    return (dict(decision="adopt", adopted=first, notes="n", mechanism="m"),
                             dict(cost_usd=1.0, session="sc", seconds=1))  # fmt: skip
                 raise AssertionError(role)
 
@@ -126,13 +149,17 @@ class EngineerDeadline(unittest.TestCase):
                 why = lp.multi_engineer_step(0, it_dir, inc, hyps, [], dec, common, [], stub=False)
             self.assertIsNone(why)
             self.assertLess(time.time() - t0, 30)
-            eng = [r for r in rows if r["step"] == "engineer"]
-            self.assertEqual([(r["candidate"], bool(r.get("void")), bool(r.get("late"))) for r in eng],
-                             [(1, False, False), (2, False, False), (3, True, True)])  # fmt: skip
-            self.assertIn("stopped by the driver", eng[2]["error"])
-            self.assertEqual([r["decision"] for r in rows if r["step"] == "compose"], ["adopt"])
-            self.assertEqual(len(gated), 1)
-            self.assertTrue(gated[0].endswith("candidate_1"))
+        return rows, gated
+
+    def test_a_stopped_engineer_is_a_late_void_draft_and_the_iteration_goes_on(self):
+        rows, gated = self._step({1: "ok", 2: "ok", 3: "stuck"})
+        eng = [r for r in rows if r["step"] == "engineer"]
+        self.assertEqual([(r["candidate"], bool(r.get("void")), bool(r.get("late"))) for r in eng],
+                         [(1, False, False), (2, False, False), (3, True, True)])  # fmt: skip
+        self.assertIn("stopped by the driver", eng[2]["error"])
+        self.assertEqual([r["decision"] for r in rows if r["step"] == "compose"], ["adopt"])
+        self.assertEqual(len(gated), 1)
+        self.assertTrue(gated[0].endswith("candidate_1"))
 
     def test_the_flag_reaches_the_settings(self):
         from argparse import Namespace

@@ -388,9 +388,9 @@ curl -fsSL https://claude.ai/install.sh | bash
 claude
 ```
 
-做什么：第一条安装 Claude Code 的命令行工具；第二条第一次运行时按提示登录，然后输入 `/exit` 退出。内环的 Reviewer、Manager、Engineer 和外环的任务发现都用 `claude -p` 调用它，模型由 `RSI_MODEL` 指定，默认 `claude-opus-5-6`。L0 冒烟和核对不需要它。
+做什么：第一条安装 Claude Code 的命令行工具；第二条第一次运行时按提示登录，然后输入 `/exit` 退出。内环的 Reviewer、Manager、Engineer 和外环的任务发现都用 `claude -p` 调用它，模型由 `RSI_MODEL` 指定，默认 `claude-opus-5-5`。L0 冒烟和核对不需要它。
 
-验证：`claude -p "say ok" --model claude-opus-5-6` 打印 `ok`。
+验证：`claude -p "say ok" --model claude-opus-5-5` 打印 `ok`。
 
 ## 安装排错与说明
 

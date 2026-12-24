@@ -839,7 +839,7 @@ systemctl --user is-active locoman-loop     # inactive 是正常停下；failed 
 - 验收池上的救回率到 70 %；
 - 时钟到上限。脚本默认 48 小时（`scripts/locoman/env.sh` 的 `LOOP_WALL_H`）；换一个值就在命令前加 `RSI_MAX_WALL_H`，比如 `RSI_MAX_WALL_H=72 scripts/locoman/3_loop.sh 1 100`。停着的时间不算；到上限时正在跑的一轮会跑完（2026-12-21 那次是这样）。2026-12-22 之前脚本不传这个变量，用的是 loop 自己的默认值 6 小时。
 
-一轮里几个 Engineer 同时写草稿。半数（向上取整）交稿后，其余的再给 30 分钟，到点停掉，草稿作废（`scripts/locoman/env.sh` 的 `LOOP_LATE_MIN`；0 是一直等）。换一个值：`LOOP_LATE_MIN=45 scripts/locoman/3_loop.sh 1 100`。2026-12-22 那次用的是 loop 自己的默认值 10 分钟，两轮里 bc3 的草稿都因此作废：bc3 单局最长，而所有草稿共用一个仿真。
+一轮里几个 Engineer 同时写草稿。半数（向上取整）交稿后（会话出错的不算交稿），其余的再给 30 分钟，到点停掉，草稿作废（`scripts/locoman/env.sh` 的 `LOOP_LATE_MIN`；0 是一直等）。换一个值：`LOOP_LATE_MIN=45 scripts/locoman/3_loop.sh 1 100`。2026-12-22 那次用的是 loop 自己的默认值 10 分钟，两轮里 bc3 的草稿都因此作废：bc3 单局最长，而所有草稿共用一个仿真。
 
 内环停下时自动在封存集上跑最终包。看结果：
 

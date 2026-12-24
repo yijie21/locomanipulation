@@ -8,6 +8,7 @@
 #   scripts/locoman/3_loop.sh <round> [<cost cap in USD> | --stub] [--mode handback|solo]
 #   RSI_MAX_WALL_H=72 scripts/locoman/3_loop.sh <round> ...     # another wall clock cap, in hours
 #   LOOP_LATE_MIN=45 scripts/locoman/3_loop.sh <round> ...      # minutes a late Engineer gets (30, env.sh; 0: no limit)
+#   RSI_MODEL=<model id> scripts/locoman/3_loop.sh <round> ...  # the roles' model (default: scripts/rsi/state.py)
 set -euo pipefail
 source "$(dirname "$0")/env.sh" "$@"
 

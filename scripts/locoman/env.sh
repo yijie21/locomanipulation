@@ -113,8 +113,9 @@ export PYTHONPATH=src
 # What a systemd unit gets from this shell: a unit starts from the user manager's environment, not the shell's, so
 # ~/.bashrc's LOCOMANI_WORKSPACE (scripts/paths.sh) would be missing and locomani.paths would fall back to /workspace
 # (the loop's roles keep their scratch directories under its tmp: LOCOMANI_TMP, else <LOCOMANI_WORKSPACE>/tmp).
+# RSI_MODEL is the model of the loop's roles (step 3; unset: the default in scripts/rsi/state.py).
 UNIT_ENV=()
-for _v in LOCOMANI_WORKSPACE LOCOMANI_TMP; do
+for _v in LOCOMANI_WORKSPACE LOCOMANI_TMP RSI_MODEL; do
   if [ -n "${!_v:-}" ]; then UNIT_ENV+=(--setenv="$_v=${!_v}"); fi
 done
 ROLE_SCRATCH=${LOCOMANI_TMP:-${LOCOMANI_WORKSPACE:-/workspace}/tmp} # locomani.paths.TMP as the units see it

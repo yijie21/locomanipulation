@@ -88,7 +88,7 @@ def test_the_round_judges_by_placed_and_the_dataset_reads_the_placed_rescues():
 
 def bash_env(**over) -> dict:
     """This environment without the workspace variables, plus `over`: what a step script sees from a given shell."""
-    env = {k: v for k, v in os.environ.items() if k not in ("LOCOMANI_WORKSPACE", "LOCOMANI_TMP")}
+    env = {k: v for k, v in os.environ.items() if k not in ("LOCOMANI_WORKSPACE", "LOCOMANI_TMP", "RSI_MODEL")}
     return {**env, "LOCOMANI_SANDBOXES": "/sandboxes", **over}
 
 
@@ -98,6 +98,7 @@ def bash_env(**over) -> dict:
         ({}, "/workspace/tmp"),
         ({"LOCOMANI_WORKSPACE": "/ws"}, "/ws/tmp"),
         ({"LOCOMANI_WORKSPACE": "/ws", "LOCOMANI_TMP": "/t"}, "/t"),
+        ({"RSI_MODEL": "claude-some-model"}, "/workspace/tmp"),  # the loop's roles read it (scripts/rsi/state.py)
     ],
 )
 def test_a_unit_gets_the_shells_workspace_and_each_variable_once(tmp_path, over, scratch):
