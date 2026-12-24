@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 ROOT = Path("/workspace/code/rsi-scene")
 OUT = REPO / "outputs" / "scene_rsi_20261016" / "outer" / "capabilities_wanted.json"
-MODEL = "claude-opus-5-5"
+MODEL = "claude-opus-5-6"
 SCHEMA = {
     "type": "object",
     "required": ["classes"],

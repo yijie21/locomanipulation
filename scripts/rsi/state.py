@@ -37,7 +37,7 @@ CAPS = dict(BK.SCENE_CAPS)
 STUB_FILE = (
     "__init__.py"  # the file a stub draft appends its comment to; a backend whose __init__.py is frozen names another
 )
-MODEL = os.environ.get("RSI_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("RSI_MODEL", "claude-opus-5-6")
 
 
 COST_CAP = float(os.environ["RSI_COST_CAP_USD"]) if "RSI_COST_CAP_USD" in os.environ else None  # user 10-19: no cap

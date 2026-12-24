@@ -27,7 +27,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-MODEL = "claude-opus-5-5"
+MODEL = "claude-opus-5-6"
 VISIBLE, HIDDEN = "outputs/scene_rsi_20261016", "outputs/scene_rsi_20261016_hidden"
 SCHEMA = {
     "type": "object",
