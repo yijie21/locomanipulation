@@ -40,12 +40,8 @@ as if the arms hung (`folded_start` in its Outcome): the trunk bows 14 deg inste
 roots, with `arms_home` first at none.
 
 ## The clock
-On `bc1` 840 ticks are left after a takeover at tick 160, and the judge wants the box at rest for 50 of them. A hand-written
-flow in this order (`arms_home`, walk to the box, hug reach, squeeze and grip, lift, carry walk, lowering, release) used 603
-to 815 teacher ticks on the 15 of 20 roots it solved (median 698); two runs lost a root with every stage done, 22 and 28 ticks
-short of the rest the judge wants. Its stages, in ticks: `arms_home` 50 to 78; walk to the box 33 to 214; hug reach through
-one via point 119; squeeze 40 and grip 30; lift 65; carry walk 70 to 211; lowering 0.5 m 111; release 30.
-- A `reach` costs its legs (each at least 0.6 s; length / `speed`, default 0.15 m/s, the numbers above are at 0.35 m/s) plus
+On `bc1` 840 ticks are left after a takeover at tick 160, and the judge wants the box at rest for 50 of them.
+- A `reach` costs its legs (each at least 0.6 s; length / `speed`, default 0.15 m/s) plus
   its settle. With a box in the hands the palms do not come within 1.5 cm, so the settle runs out: 35 ticks (one correction)
   at the default 0.5 s. `reach(..., settle=s)` sets it per call. At the lowering `settle=0` saved 35 ticks and all 9 roots
   tried were still placed. Not at the lift: with `settle=0` the box hangs low and the carry walk after it stuck at 2 of 9
@@ -151,13 +147,11 @@ student could not do (a `never_lifted` root needs the whole task; a `not_placed`
 When the teacher fails, the card's "the teacher's part" line is the same record of its own ticks. The classes are for
 reading; the pools are not weighted by them.
 
-## The seed and its flow
+## The seed and the marks
 The seed is empty on purpose: `run(env)` returns at once, the harness holds the robot where the student left it, and every
 seed episode ends unsolved. From round 2 on the seed is the final package of the round before. The marks are `takeover` (the
 root's tick), the package's own marks in order, then `hold` (the tick the package returned at); the phase after the last mark
-reached is the one that failed. A first flow reads the view at the root (where the object is, which hand touches it, what
-stage the task is at) and does every stage that is left itself: lower raised arms, walk to the box, take it, carry it to the
-target, set it down, let go, take the hands clear, stand still, return.
+reached is the one that failed.
 
 ## Level 2 here
 There is none: no stance keys (a `stance_` key is refused); where the robot stands is part of the flow. Level 1: the

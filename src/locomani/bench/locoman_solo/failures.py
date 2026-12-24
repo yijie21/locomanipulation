@@ -70,6 +70,22 @@ def record_of(store, entry: dict, root=None, lines: dict | None = None) -> dict:
     return {}
 
 
+def copy_root_records(store) -> int:
+    """The side file's lines for the entries that have none for their root file and whose root carries its own record
+    (a pool this bed built). `pools.build` names only the roots its own call added, so a build that was stopped leaves
+    stored roots without a line: this walks every entry. -> the lines written."""
+    lines = load(store)
+    n = 0
+    for entry in store.entries():
+        if (lines.get(int(entry["n"])) or {}).get("sha") == entry.get("sha"):
+            continue
+        rec = (store.load_root(entry).info or {}).get("failure")
+        if rec:
+            write(store, entry, rec, "root")
+            n += 1
+    return n
+
+
 def classify_entry(bed, store, entry: dict) -> tuple[dict, str, dict]:
     """(record, source, more) of one entry: the root's own record, else a tracked rerun of the student (module doc)."""
     from locomani.locoman import manifest

@@ -323,6 +323,27 @@ def test_the_cli_checks_ids_and_refuses_what_the_bed_refuses(tmp_path, bed_cfg, 
     assert not (tmp_path / "r.jsonl").exists()
 
 
+def test_a_stopped_pool_build_gets_its_records_on_the_next_call(bed_cfg, monkeypatch, capsys):
+    """`pools.build` names only the roots its own call added. The roots a stopped call stored carry their record in the
+    root file and have no line in the side file; the next call (nothing left to add) copies them."""
+    sets = ["--set", "stub=true", "--set", f"pool_dir={bed_cfg.pool_dir}", "--set", f"lock_file={bed_cfg.lock_file}"]
+    cmd = ["pools", "--task", "stub_lift", "--pool", "P", "--count", "3", *sets]
+    store = pools.PoolStore(bed_cfg, "stub_lift", "P")
+    FL.write(store, store.entry(0), {"class": "fell"}, "rerun")  # a line that is there stays as it is
+    contract = types.SimpleNamespace(find_root=None)
+    monkeypatch.setattr(run, "make_bed", lambda cfg, pkg, *a, **kw: types.SimpleNamespace(contract=lambda: contract))
+    monkeypatch.setattr(pools, "build", lambda cfg, key, letter, count, **kw: dict(key=key, letter=letter, added=[]))
+    assert cli.main(cmd) == cli.EXIT_OK
+    out = json.loads(capsys.readouterr().out)
+    lines = FL.load(store)
+    assert set(lines) == {0, 2}  # entry 1's root has no record: only `classify` can give it one
+    assert lines[2]["source"] == "root" and lines[2]["record"] == {"class": "dropped", "stop": "timeout"}
+    assert lines[0]["record"] == {"class": "fell"} and lines[0]["source"] == "rerun"
+    assert out["classes"]["dropped"] == 1 and out["classes"]["fell"] == 1
+    n = len(FL.side_path(store).read_text().splitlines())
+    assert cli.main(cmd) == cli.EXIT_OK and len(FL.side_path(store).read_text().splitlines()) == n == 2
+
+
 def test_the_cli_runs_a_round_through_the_bed(tmp_path, bed_cfg, monkeypatch):
     T = fake_teacher()
     made = {}

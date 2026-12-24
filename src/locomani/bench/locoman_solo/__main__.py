@@ -108,13 +108,9 @@ def _pools(a, cfg) -> int:
     try:
         finder = None if a.dry_run else RUN.make_bed(cfg, None).contract().find_root
         out = pools.build(cfg, key, a.pool, a.count, finder=finder, dry_run=a.dry_run, log=_log)
-        if not a.dry_run:  # the new roots' records, copied to the side file (`classes` reads no root file)
-            store = pools.PoolStore(cfg, key, a.pool)
-            for n in out["added"]:
-                entry = store.entry(n)
-                rec = (store.load_root(entry).info or {}).get("failure")
-                if rec:
-                    FL.write(store, entry, rec, "root")
+        if not a.dry_run:  # the roots' records, copied to the side file (`classes` reads no root file): every entry
+            # without a line, not only this call's roots, so the roots of a build that was stopped get theirs too
+            FL.copy_root_records(pools.PoolStore(cfg, key, a.pool))
             out["classes"] = FL.summary(cfg, [key], [a.pool])[key][a.pool]["classes"]
     except (ValueError, RuntimeError) as e:  # a refused argument, or the teacher contract missing
         print(f"error: {e}", file=sys.stderr)
