@@ -32,7 +32,9 @@ def parse_dataset_spec(spec: str) -> tuple[str, float]:
     return path, ratio
 
 
-def export_bf16_checkpoint(src_ckpt: Path, dst_dir: Path) -> None:
+def export_bf16_checkpoint(
+    src_ckpt: Path, dst_dir: Path, strip_prefixes: tuple[str, ...] = ()
+) -> None:
     import torch
     from safetensors import safe_open
     from safetensors.torch import load_file, save_file
@@ -49,6 +51,8 @@ def export_bf16_checkpoint(src_ckpt: Path, dst_dir: Path) -> None:
             with safe_open(src, framework="pt") as shard:
                 metadata = shard.metadata()
             tensors = load_file(src)
+            if strip_prefixes:
+                tensors = {k: v for k, v in tensors.items() if not k.startswith(strip_prefixes)}
             for name, tensor in tensors.items():
                 if tensor.dtype == torch.float32:
                     tensors[name] = tensor.bfloat16()
@@ -58,6 +62,10 @@ def export_bf16_checkpoint(src_ckpt: Path, dst_dir: Path) -> None:
     index = dst_dir / "model.safetensors.index.json"
     if index.exists():
         data = json.loads(index.read_text())
+        if strip_prefixes and "weight_map" in data:
+            data["weight_map"] = {
+                k: v for k, v in data["weight_map"].items() if not k.startswith(strip_prefixes)
+            }
         data.setdefault("metadata", {})["total_size"] = total_size
         index.write_text(json.dumps(data, indent=2) + "\n")
 
@@ -164,6 +172,10 @@ def main():
     parser.add_argument("--save-steps", type=int, default=1000)
     parser.add_argument("--save-total-limit", type=int, default=5)
     parser.add_argument("--num-workers", type=int, default=2)
+    parser.add_argument("--priv-teacher-dir", type=Path, help="Optional PrivFlowDiT dir for velocity distillation + 3D aux head")
+    parser.add_argument("--priv-sidecars", nargs="*", default=[], metavar="DATASET_PATH:SIDECAR_NPZ")
+    parser.add_argument("--distill-weight", type=float, default=0.5)
+    parser.add_argument("--aux3d-weight", type=float, default=0.25)
     args = parser.parse_args()
     rank = int(os.environ.get("RANK", "0"))
     world_size = int(os.environ.get("WORLD_SIZE", "1"))
@@ -261,11 +273,46 @@ def main():
                 kw.setdefault("gradient_checkpointing_kwargs", {"use_reentrant": False})
         return orig_training_args(*a, **kw)
 
+    from contextlib import ExitStack
+
     start = time.monotonic()
-    with (
-        patch.object(Qwen3VLForConditionalGeneration, "from_pretrained", from_config),
-        patch.object(experiment, "TrainingArguments", ddp_safe_training_args),
-    ):
+    with ExitStack() as stack:
+        stack.enter_context(patch.object(Qwen3VLForConditionalGeneration, "from_pretrained", from_config))
+        stack.enter_context(patch.object(experiment, "TrainingArguments", ddp_safe_training_args))
+        if args.priv_teacher_dir is not None:
+            scripts_dir = str(Path(__file__).resolve().parent)
+            if scripts_dir not in sys.path:
+                sys.path.insert(0, scripts_dir)
+            import priv_distill
+
+            from gr00t.data.dataset.sharded_single_step_dataset import ShardedSingleStepDataset
+
+            sidecar_map = {
+                ds: priv_distill.PrivSidecarIndex.load(npz)
+                for ds, npz in (priv_distill.parse_sidecar_spec(s) for s in args.priv_sidecars)
+            }
+            stack.enter_context(
+                patch.object(
+                    ShardedSingleStepDataset,
+                    "get_shard",
+                    priv_distill.build_sharded_get_shard_with_priv(sidecar_map),
+                )
+            )
+            orig_trainer = experiment.Gr00tTrainer
+
+            def distilled_trainer(*a, **kw):
+                priv_distill.install_priv_distillation(
+                    kw["model"],
+                    kw["train_dataset"].processor,
+                    args.priv_teacher_dir,
+                    distill_weight=args.distill_weight,
+                    aux3d_weight=args.aux3d_weight,
+                    logging_steps=args.logging_steps,
+                    rank=rank,
+                )
+                return orig_trainer(*a, **kw)
+
+            stack.enter_context(patch.object(experiment, "Gr00tTrainer", distilled_trainer))
         experiment.run(config)
     if rank != 0:
         return
@@ -287,10 +334,18 @@ def main():
         "rank0_peak_vram_bytes": torch.cuda.max_memory_allocated(local_rank),
         "final_checkpoint": str(latest),
     }
+    if args.priv_teacher_dir is not None:
+        summary["priv_distill"] = {
+            "teacher_dir": str(args.priv_teacher_dir),
+            "distill_weight": args.distill_weight,
+            "aux3d_weight": args.aux3d_weight,
+            "num_sidecars": len(args.priv_sidecars),
+        }
     (args.output_dir / "run_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     if args.backup_dir:
+        strip = ("action_head.aux_3d_head.",) if args.priv_teacher_dir is not None else ()
         if args.export_bf16:
-            export_bf16_checkpoint(latest, args.backup_dir)
+            export_bf16_checkpoint(latest, args.backup_dir, strip_prefixes=strip)
         else:
             shutil.copytree(latest, args.backup_dir)
         for name in ("experiment_cfg", "processor"):
